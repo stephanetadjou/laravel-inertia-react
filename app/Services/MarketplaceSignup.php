@@ -107,6 +107,7 @@ class MarketplaceSignup
             $vitrine,
             '',
             'Votre espace ClientlyX (offre Gratuit) est prêt : '.route('login'),
+            'Votre offre Gratuit comprend aussi 1 carte de visite digitale, à créer depuis votre espace (Cartes digitales).',
             '',
             'Pour être trouvé plus souvent :',
             '1. Ajoutez une photo à chaque prestation (Ma page en ligne › Photos).',
