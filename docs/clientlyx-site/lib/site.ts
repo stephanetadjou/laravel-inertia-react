@@ -232,10 +232,11 @@ export const featureMenu: { title: string; items: MenuItem[] }[] = [
     title: 'Communiquer',
     items: [
       { icon: 'send', label: 'Relances WhatsApp en un clic', href: '/fonctionnalites#whatsapp', desc: 'Le message prêt, envoyé depuis votre téléphone' },
+      { icon: 'mobile', label: 'Carte digitale', href: '/carte-digitale', desc: 'Gratuite : QR code, vCard et RDV en un scan' },
       { icon: 'message', label: 'Campagnes ciblées', href: '/fonctionnalites#whatsapp', desc: 'Un message pour chaque segment de clients' },
       { icon: 'inbox', label: 'Boîte de réception partagée', href: '/fonctionnalites#whatsapp', desc: 'Toute l’équipe répond depuis un seul numéro' },
       { icon: 'route', label: 'Répartition des conversations', href: '/fonctionnalites#whatsapp', desc: 'Chaque conversation va à la bonne personne' },
-      { icon: 'sparkles', label: 'Agent IA de prise de RDV', href: '/fonctionnalites#ia', soon: true, desc: 'Il répond et réserve sur WhatsApp, jour et nuit' },
+      { icon: 'sparkles', label: 'Agent IA de prise de RDV', href: '/assistant-ia', desc: 'Il répond et réserve sur WhatsApp, jour et nuit' },
     ],
   },
   {

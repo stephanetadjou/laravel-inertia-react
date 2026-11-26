@@ -14,7 +14,7 @@ export function SectorOrb({ f, photo }: { f: Family; photo?: string }) {
       <div className="relative mx-auto w-full max-w-[560px] pb-6 pt-6">
         <div aria-hidden className="absolute -inset-4 rounded-[2.5rem] bg-green/10 blur-2xl" />
         <figure className="relative overflow-hidden rounded-[1.75rem] border border-white shadow-float">
-          <img src={photo} alt={`${f.name} : un professionnel avec son client`} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: focus[f.slug] ?? '50% 40%' }} />
+          <img src={photo} alt={`${f.name} : un professionnel avec son client · a professional with a customer`} className="aspect-[4/3] w-full object-cover" style={{ objectPosition: focus[f.slug] ?? '50% 40%' }} />
         </figure>
         <Chip n="1" className="left-0 top-0 sm:-left-6" title={f.chips[1][0]} text={f.chips[1][1]} tone="warn" />
         <Chip n="2" className="bottom-0 right-0 sm:-right-6" title={f.chips[0][0]} text={f.chips[0][1]} tone="green" />
@@ -60,11 +60,12 @@ function Chip({ n, title, text, className, tone }: { n: string; title: string; t
   );
 }
 
-export function Timeline({ f }: { f: Family }) {
+export function Timeline({ f, lang = 'fr' }: { f: Family; lang?: 'fr' | 'en' }) {
+  const en = lang === 'en';
   return (
     <div className="flex flex-col divide-y divide-line rounded-3xl border border-line bg-white">
-      <Track title="Sans suivi" tag="Le client s’éloigne" tone="warn" steps={f.timeline.without} text={f.story.before} />
-      <Track title="Avec ClientlyX" tag="La relation tient" tone="green" steps={f.timeline.with} text={f.story.after} />
+      <Track title={en ? 'Without follow-up' : 'Sans suivi'} tag={en ? 'The customer drifts away' : 'Le client s’éloigne'} tone="warn" steps={f.timeline.without} text={f.story.before} />
+      <Track title={en ? 'With ClientlyX' : 'Avec ClientlyX'} tag={en ? 'The relationship holds' : 'La relation tient'} tone="green" steps={f.timeline.with} text={f.story.after} />
     </div>
   );
 }

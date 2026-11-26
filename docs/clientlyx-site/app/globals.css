@@ -18,3 +18,8 @@ h1, h2, h3 { text-wrap: balance; }
 .cx-brand { font-weight: 800; font-size: 1.04em; letter-spacing: -0.01em; }
 .cx-x { color: #E8590C; }
 .bg-green .cx-x, [class*="bg-green "] .cx-x, .bg-warn .cx-x { color: #fff; }
+
+/* Démos de conversation : léger glissement à l'apparition (le texte reste lisible sans animation). */
+.hx-msg { animation: hx-in 0.5s ease-out backwards; }
+@keyframes hx-in { from { transform: translateY(8px) scale(0.98); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hx-msg { animation: none; } }

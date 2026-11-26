@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import type { Family } from '@/lib/site';
+import { href, tr, type Lang } from '@/lib/i18n';
 import { Icon } from './Icon';
 
 // Menu « Activités » : à gauche les secteurs, à droite les métiers du secteur
 // survolé (ou touché, ou atteint au clavier), en liste compacte sur 2 colonnes.
-export function ActivitiesMenu({ families }: { families: Family[] }) {
+export function ActivitiesMenu({ families, lang = 'fr' }: { families: Family[]; lang?: Lang }) {
   const [active, setActive] = useState(families[0]?.slug);
   const current = families.find((f) => f.slug === active) ?? families[0];
 
@@ -16,7 +17,7 @@ export function ActivitiesMenu({ families }: { families: Family[] }) {
         {families.map((f) => (
           <a
             key={f.slug}
-            href={`/activites/${f.slug}`}
+            href={href(lang, `/activites/${f.slug}`)}
             onMouseEnter={() => setActive(f.slug)}
             onFocus={() => setActive(f.slug)}
             onTouchStart={() => setActive(f.slug)}
@@ -28,8 +29,8 @@ export function ActivitiesMenu({ families }: { families: Family[] }) {
             <span className="text-[15px] font-semibold leading-tight text-navy">{f.name}</span>
           </a>
         ))}
-        <a href="/activites" className="flex items-center gap-2 rounded-xl p-2.5 text-[14px] font-semibold text-green-text hover:bg-soft">
-          Toutes les activités <Icon name="arrow" className="h-4 w-4" />
+        <a href={href(lang, '/activites')} className="flex items-center gap-2 rounded-xl p-2.5 text-[14px] font-semibold text-green-text hover:bg-soft">
+          {tr(lang, 'Toutes les activités', 'All industries')} <Icon name="arrow" className="h-4 w-4" />
         </a>
       </div>
 
@@ -44,8 +45,8 @@ export function ActivitiesMenu({ families }: { families: Family[] }) {
               </li>
             ))}
           </ul>
-          <a href={`/activites/${current.slug}`} className="mt-4 inline-flex items-center gap-2 text-[14px] font-semibold text-green-text">
-            Voir la page {current.short ?? current.name} <Icon name="arrow" className="h-4 w-4" />
+          <a href={href(lang, `/activites/${current.slug}`)} className="mt-4 inline-flex items-center gap-2 text-[14px] font-semibold text-green-text">
+            {tr(lang, 'Voir la page', 'See the page')} {current.short ?? current.name} <Icon name="arrow" className="h-4 w-4" />
           </a>
         </div>
       )}

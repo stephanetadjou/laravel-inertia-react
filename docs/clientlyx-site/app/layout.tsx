@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   title: { default: `ClientlyX · ${brand.promise}`, template: '%s · ClientlyX' },
   description: brand.description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ClientlyX', description: brand.description },
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', languages: { fr: '/', en: '/en' } },
 };
 
 export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width', initialScale: 1 };

@@ -3,15 +3,16 @@
 import { useState } from 'react';
 import type { Family } from '@/lib/site';
 import { Icon } from './Icon';
+import { href, tr, type Lang } from '@/lib/i18n';
 
 // Les 5 secteurs du lancement en onglets : phrase-choc, problème, 3 gains, lien.
-export function SectorTabs({ families, pitch, trialHref }: { families: Family[]; pitch: Record<string, string>; trialHref: string }) {
+export function SectorTabs({ families, pitch, trialHref, lang = 'fr' }: { families: Family[]; pitch: Record<string, string>; trialHref: string; lang?: Lang }) {
   const [active, setActive] = useState(families[0].slug);
   const f = families.find((x) => x.slug === active) ?? families[0];
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" aria-label="Secteurs" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+      <div role="tablist" aria-label={tr(lang, 'Secteurs', 'Industries')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
         {families.map((x) => (
           <button
             key={x.slug}
@@ -43,8 +44,8 @@ export function SectorTabs({ families, pitch, trialHref }: { families: Family[];
             ))}
           </ul>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <a href={trialHref} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green px-6 font-semibold text-white hover:brightness-110">Essayer gratuitement</a>
-            <a href={`/activites/${f.slug}`} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line px-6 font-semibold text-navy hover:border-navy/40">Voir la solution {f.short} <Icon name="arrow" className="h-4 w-4" /></a>
+            <a href={trialHref} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green px-6 font-semibold text-white hover:brightness-110">{tr(lang, 'Essayer gratuitement', 'Try it free')}</a>
+            <a href={href(lang, `/activites/${f.slug}`)} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line px-6 font-semibold text-navy hover:border-navy/40">{tr(lang, 'Voir la solution', 'See the solution for')} {f.short} <Icon name="arrow" className="h-4 w-4" /></a>
           </div>
         </div>
       </div>

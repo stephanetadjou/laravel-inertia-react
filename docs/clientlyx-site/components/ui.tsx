@@ -59,13 +59,13 @@ export function SectionTitle({ eyebrow, title, lead, center = false, light = fal
   );
 }
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status, lang = 'fr' }: { status: Status; lang?: 'fr' | 'en' }) {
   return status === 'dispo' ? (
     <span className="inline-flex items-center gap-1 rounded-full bg-green-soft px-2.5 py-0.5 text-xs font-semibold text-green-text">
-      <Icon name="check" className="h-3 w-3" strokeWidth={3} /> Disponible
+      <Icon name="check" className="h-3 w-3" strokeWidth={3} /> {lang === 'en' ? 'Available' : 'Disponible'}
     </span>
   ) : (
-    <span className="inline-flex items-center rounded-full bg-blue-soft px-2.5 py-0.5 text-xs font-semibold text-blue-text">Bientôt</span>
+    <span className="inline-flex items-center rounded-full bg-blue-soft px-2.5 py-0.5 text-xs font-semibold text-blue-text">{lang === 'en' ? 'Coming soon' : 'Bientôt'}</span>
   );
 }
 

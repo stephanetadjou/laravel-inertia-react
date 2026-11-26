@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import { links } from '@/lib/site';
+import { linksFor, tr, type Lang } from '@/lib/i18n';
 import { Icon } from './Icon';
 
 // Créateur de carte digitale en direct, côté navigateur uniquement : rien n'est
@@ -91,7 +91,9 @@ function SampleQr({ seed, color }: { seed: string; color: string }) {
   );
 }
 
-export function CardCreator() {
+export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
+  const links = linksFor(lang);
+  const t = (fr: string, en: string) => tr(lang, fr, en);
   const [f, setF] = useState<Fields>(EMPTY);
   const [color, setColor] = useState(COLORS[0].value);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -123,20 +125,20 @@ export function CardCreator() {
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-14">
       <form className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8" onSubmit={(e) => { e.preventDefault(); window.location.href = signupUrl; }}>
         <div className="flex flex-col gap-1">
-          <p className="font-display text-xl font-bold text-navy">Composez votre carte</p>
-          <p className="text-[15px] text-muted">L’aperçu se met à jour pendant que vous tapez. Rien n’est enregistré avant l’inscription.</p>
+          <p className="font-display text-xl font-bold text-navy">{t('Composez votre carte', 'Design your card')}</p>
+          <p className="text-[15px] text-muted">{t('L’aperçu se met à jour pendant que vous tapez. Rien n’est enregistré avant l’inscription.', 'The preview updates as you type. Nothing is saved before you sign up.')}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">Nom et prénom
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">{t('Nom et prénom', 'Full name')}
             <input className={input} value={f.nom} onChange={set('nom')} placeholder={SAMPLE.nom} autoComplete="name" maxLength={60} />
           </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">Poste
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">{t('Poste', 'Job title')}
             <input className={input} value={f.poste} onChange={set('poste')} placeholder={SAMPLE.poste} autoComplete="organization-title" maxLength={60} />
           </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">Entreprise
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">{t('Entreprise', 'Business')}
             <input className={input} value={f.entreprise} onChange={set('entreprise')} placeholder={SAMPLE.entreprise} autoComplete="organization" maxLength={60} />
           </label>
-          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">Téléphone WhatsApp
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy">{t('Téléphone WhatsApp', 'WhatsApp number')}
             <input className={input} value={f.whatsapp} onChange={set('whatsapp')} placeholder={SAMPLE.whatsapp} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} />
           </label>
           <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-navy sm:col-span-2">E-mail
@@ -144,30 +146,30 @@ export function CardCreator() {
           </label>
         </div>
         <div className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-navy">Photo ou logo</span>
+          <span className="text-[14px] font-semibold text-navy">{t('Photo ou logo', 'Photo or logo')}</span>
           <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line bg-soft px-4 py-3 text-[15px] text-muted hover:border-green/50">
             <Icon name="upload" className="h-5 w-5 text-green-text" />
-            {photo ? 'Changer l’image' : 'Choisir une image (aperçu sur votre appareil uniquement)'}
+            {photo ? t('Changer l’image', 'Change the image') : t('Choisir une image (aperçu sur votre appareil uniquement)', 'Choose an image (preview on your device only)')}
             <input type="file" accept="image/*" className="sr-only" onChange={onPhoto} />
           </label>
         </div>
         <details className="group rounded-xl border border-line px-4 py-3">
           <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-semibold text-navy [&::-webkit-details-marker]:hidden">
-            Réseaux sociaux (facultatif){filledSocials.length > 0 && ` · ${filledSocials.length}`}
+            {t('Réseaux sociaux (facultatif)', 'Social networks (optional)')}{filledSocials.length > 0 && ` · ${filledSocials.length}`}
             <Icon name="chevron" className="h-5 w-5 text-muted transition group-open:rotate-180" />
           </summary>
-          <p className="pt-2 text-[13px] text-muted">Tapez votre @pseudo ou collez le lien de la page.</p>
+          <p className="pt-2 text-[13px] text-muted">{t('Tapez votre @pseudo ou collez le lien de la page.', 'Type your @handle or paste the page link.')}</p>
           <div className="grid gap-3 pt-3 sm:grid-cols-2">
             {SOCIALS.map((s) => (
               <label key={s.key} className="flex items-center gap-2">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" style={{ background: BRAND[s.key] ?? color }}><SocialGlyph path={s.path} /></span>
-                <input className={input} value={socials[s.key] ?? ''} onChange={(e) => setSocials({ ...socials, [s.key]: e.target.value })} placeholder={`${s.label} : @pseudo`} aria-label={s.label} maxLength={120} />
+                <input className={input} value={socials[s.key] ?? ''} onChange={(e) => setSocials({ ...socials, [s.key]: e.target.value })} placeholder={`${s.label} : @${t('pseudo', 'handle')}`} aria-label={s.label} maxLength={120} />
               </label>
             ))}
           </div>
         </details>
         <fieldset className="flex flex-col gap-2">
-          <legend className="pb-2 text-[14px] font-semibold text-navy">Couleur de la carte</legend>
+          <legend className="pb-2 text-[14px] font-semibold text-navy">{t('Couleur de la carte', 'Card colour')}</legend>
           <div className="flex flex-wrap gap-3">
             {COLORS.map((c) => (
               <button key={c.value} type="button" onClick={() => setColor(c.value)} aria-label={c.name} aria-pressed={color === c.value}
@@ -176,9 +178,9 @@ export function CardCreator() {
           </div>
         </fieldset>
         <button type="submit" className="mt-2 inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-green px-7 text-base font-semibold text-white transition hover:bg-green-text">
-          Créer ma carte gratuite <Icon name="arrow" className="h-5 w-5" />
+          {t('Créer ma carte gratuite', 'Create my free card')} <Icon name="arrow" className="h-5 w-5" />
         </button>
-        <p className="text-[13px] text-muted">Gratuit, sans carte bancaire. Vous retrouvez ces informations à l’inscription.</p>
+        <p className="text-[13px] text-muted">{t('Gratuit, sans carte bancaire. Vous retrouvez ces informations à l’inscription.', 'Free, no bank card. You will find these details again when you sign up.')}</p>
       </form>
 
       {/* Aperçu façon téléphone ; data-no-brand : la marque y est écrite à la main. */}
@@ -198,9 +200,9 @@ export function CardCreator() {
               <p className="text-[14px] font-semibold" style={{ color }}>{v('entreprise')}</p>
               <div className="mt-4 grid w-full grid-cols-2 gap-2">
                 <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] text-[14px] font-semibold text-white"><Icon name="message" className="h-4 w-4" /> WhatsApp</span>
-                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-white" style={{ background: color }}><Icon name="phone" className="h-4 w-4" /> Appeler</span>
-                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line text-[13px] font-semibold text-navy"><Icon name="users" className="h-4 w-4" /> Enregistrer</span>
-                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line text-[13px] font-semibold text-navy"><Icon name="calendar" className="h-4 w-4" /> Prendre RDV</span>
+                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl text-[14px] font-semibold text-white" style={{ background: color }}><Icon name="phone" className="h-4 w-4" /> {t('Appeler', 'Call')}</span>
+                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line text-[13px] font-semibold text-navy"><Icon name="users" className="h-4 w-4" /> {t('Enregistrer', 'Save')}</span>
+                <span className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line text-[13px] font-semibold text-navy"><Icon name="calendar" className="h-4 w-4" /> {t('Prendre RDV', 'Book')}</span>
               </div>
               {filledSocials.length > 0 && (
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
@@ -215,9 +217,9 @@ export function CardCreator() {
               </div>
               <div className="mt-4 flex items-center gap-3 rounded-xl border border-line p-2 pr-3 text-left">
                 <SampleQr seed={v('nom') + v('entreprise')} color="#1C1917" />
-                <p className="text-[12.5px] leading-snug text-muted">Scannez pour ouvrir la carte<br /><span className="text-[11px]">(QR d’exemple)</span></p>
+                <p className="text-[12.5px] leading-snug text-muted">{t('Scannez pour ouvrir la carte', 'Scan to open the card')}<br /><span className="text-[11px]">({t('QR d’exemple', 'sample QR')})</span></p>
               </div>
-              <p className="mt-4 text-[11.5px] text-muted">Créé avec <b className="cx-brand">Cliently<span className="cx-x">X</span></b></p>
+              <p className="mt-4 text-[11.5px] text-muted">{t('Créé avec', 'Made with')} <b className="cx-brand">Cliently<span className="cx-x">X</span></b></p>
             </div>
           </div>
         </div>

@@ -1,12 +1,13 @@
-import { families, featureGroups, links, objections, plans, problems } from '@/lib/site';
+import { content, href, tr, type Lang } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { Button, Container, SectionTitle } from './ui';
 
-export function FamilyStrip() {
+export function FamilyStrip({ lang = 'fr' }: { lang?: Lang }) {
+  const { families } = content(lang);
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       {families.map((f) => (
-        <a key={f.slug} href={`/activites/${f.slug}`} className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-card">
+        <a key={f.slug} href={href(lang, `/activites/${f.slug}`)} className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:border-blue/40 hover:shadow-card">
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-soft text-blue-text">
               <Icon name={f.icon} className="h-5 w-5" />
@@ -25,7 +26,7 @@ export function FamilyStrip() {
             ))}
           </ul>
           <span className="mt-auto inline-flex items-center gap-1 pt-1 text-[14px] font-semibold text-blue-text">
-            Découvrir la solution <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            {tr(lang, 'Découvrir la solution', 'Discover the solution')} <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </span>
         </a>
       ))}
@@ -33,7 +34,8 @@ export function FamilyStrip() {
   );
 }
 
-export function ProblemGrid() {
+export function ProblemGrid({ lang = 'fr' }: { lang?: Lang }) {
+  const { problems } = content(lang);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {problems.map((p) => (
@@ -52,21 +54,22 @@ export function ProblemGrid() {
   );
 }
 
-export function PricingCards() {
+export function PricingCards({ lang = 'fr' }: { lang?: Lang }) {
+  const { plans, links } = content(lang);
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
       {plans.map((p) => (
         <div key={p.id} className={`relative flex flex-col gap-5 rounded-3xl p-5 ${p.highlight ? 'bg-navy text-white shadow-float' : 'border border-line bg-white'}`}>
-          {p.highlight && <span className="absolute -top-3 right-6 rounded-full bg-green px-3 py-1 text-xs font-bold text-white">Le plus choisi</span>}
+          {p.highlight && <span className="absolute -top-3 right-6 rounded-full bg-green px-3 py-1 text-xs font-bold text-white">{tr(lang, 'Le plus choisi', 'Most popular')}</span>}
           <div>
             <p className={`font-display text-[22px] font-bold ${p.highlight ? 'text-white' : 'text-navy'}`}>{p.name}</p>
             <p className={`text-[14.5px] ${p.highlight ? 'text-[#D3C7DF]' : 'text-muted'}`}>{p.who}</p>
           </div>
           <div>
             <p className={`font-display text-[30px] font-bold leading-none tabular-nums ${p.highlight ? 'text-white' : 'text-navy'}`}>
-              {p.price} {/\d/.test(p.price) && <span className={`mt-1.5 block font-sans text-[13px] font-medium ${p.highlight ? 'text-[#D3C7DF]' : 'text-muted'}`}>FCFA / mois</span>}
+              {p.price} {/\d/.test(p.price) && <span className={`mt-1.5 block font-sans text-[13px] font-medium ${p.highlight ? 'text-[#D3C7DF]' : 'text-muted'}`}>{tr(lang, 'FCFA / mois', 'FCFA / month')}</span>}
             </p>
-            {p.price !== '0' && /\d/.test(p.priceCm) && <p className={`mt-2 text-[13px] font-semibold ${p.highlight ? 'text-green' : 'text-blue-text'}`}>Cameroun : {p.priceCm} FCFA / mois</p>}
+            {p.price !== '0' && /\d/.test(p.priceCm) && <p className={`mt-2 text-[13px] font-semibold ${p.highlight ? 'text-green' : 'text-blue-text'}`}>{tr(lang, 'Cameroun', 'Cameroon')} : {p.priceCm} {tr(lang, 'FCFA / mois', 'FCFA / month')}</p>}
           </div>
           <ul className="flex flex-col gap-2.5">
             {p.features.map((f) => (
@@ -77,7 +80,7 @@ export function PricingCards() {
           </ul>
           <div className={`rounded-2xl p-3.5 ${p.highlight ? 'bg-white/[0.07] ring-1 ring-white/10' : 'bg-[#FFF8EC] ring-1 ring-[#FFD43B]/50'}`}>
             <p className={`mb-2 flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] ${p.highlight ? 'text-sun' : 'text-green-text'}`}>
-              <Icon name="mobile" className="h-4 w-4" /> Carte digitale
+              <Icon name="mobile" className="h-4 w-4" /> {tr(lang, 'Carte digitale', 'Digital card')}
             </p>
             <ul className="flex flex-col gap-1.5">
               {p.card.map((f) => (
@@ -85,8 +88,8 @@ export function PricingCards() {
               ))}
             </ul>
           </div>
-          <Button href={p.id === 'entreprise' ? '/contact' : links.signupPlan(p.id)} variant={p.highlight ? 'brand' : 'dark'} className="mt-auto w-full">
-            {p.id === 'gratuit' ? 'Démarrer' : p.id === 'entreprise' ? 'Nous contacter' : `Essayer ${p.name}`}
+          <Button href={p.id === 'entreprise' ? href(lang, '/contact') : links.signupPlan(p.id)} variant={p.highlight ? 'brand' : 'dark'} className="mt-auto w-full">
+            {p.id === 'gratuit' ? tr(lang, 'Démarrer', 'Get started') : p.id === 'entreprise' ? tr(lang, 'Nous contacter', 'Contact us') : `${tr(lang, 'Essayer', 'Try')} ${p.name}`}
           </Button>
         </div>
       ))}
@@ -94,7 +97,8 @@ export function PricingCards() {
   );
 }
 
-export function Faq() {
+export function Faq({ lang = 'fr' }: { lang?: Lang } = {}) {
+  const { objections } = content(lang);
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col divide-y divide-line rounded-2xl border border-line bg-white">
       {objections.map((o) => (
@@ -110,25 +114,27 @@ export function Faq() {
   );
 }
 
-export function FeatureIndex() {
+export function FeatureIndex({ lang = 'fr' }: { lang?: Lang }) {
+  const { featureGroups } = content(lang);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {featureGroups.map((g) => (
-        <a key={g.id} href={`/fonctionnalites#${g.id}`} className="group flex flex-col gap-2 rounded-2xl border border-line bg-white p-5 hover:border-blue/40 hover:shadow-card">
+        <a key={g.id} href={href(lang, `/fonctionnalites#${g.id}`)} className="group flex flex-col gap-2 rounded-2xl border border-line bg-white p-5 hover:border-blue/40 hover:shadow-card">
           <Icon name={g.icon} className="h-6 w-6 text-blue-text" />
           <p className="font-display text-[17px] font-bold text-navy">{g.title}</p>
           <p className="text-[14px] leading-snug text-muted">{g.items.map((i) => i.title).slice(0, 3).join(' · ')}</p>
         </a>
       ))}
-      <a href="/fonctionnalites" className="flex flex-col justify-center gap-2 rounded-2xl bg-navy p-5 text-white">
-        <p className="font-display text-[17px] font-bold">Toutes les fonctionnalités</p>
-        <span className="inline-flex items-center gap-1 text-[14px] font-semibold">Voir le détail <Icon name="arrow" className="h-4 w-4" /></span>
+      <a href={href(lang, '/fonctionnalites')} className="flex flex-col justify-center gap-2 rounded-2xl bg-navy p-5 text-white">
+        <p className="font-display text-[17px] font-bold">{tr(lang, 'Toutes les fonctionnalités', 'All features')}</p>
+        <span className="inline-flex items-center gap-1 text-[14px] font-semibold">{tr(lang, 'Voir le détail', 'See details')} <Icon name="arrow" className="h-4 w-4" /></span>
       </a>
     </div>
   );
 }
 
-export function CtaBand() {
+export function CtaBand({ lang = 'fr' }: { lang?: Lang }) {
+  const { links } = content(lang);
   return (
     <section className="py-20">
       <Container>
@@ -138,13 +144,13 @@ export function CtaBand() {
           <div className="relative flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
             <SectionTitle
               light
-              eyebrow="Offre fondateurs"
-              title="Les 30 premières entreprises ont 3 mois offerts."
-              lead="Puis 50 % de remise à vie sur l’offre Équipe. Essai de 14 jours sans carte bancaire, installation faite avec vous sur place à Libreville."
+              eyebrow={tr(lang, 'Offre fondateurs', 'Founders’ offer')}
+              title={tr(lang, 'Les 30 premières entreprises ont 3 mois offerts.', 'The first 30 businesses get 3 months free.')}
+              lead={tr(lang, 'Puis 50 % de remise à vie sur l’offre Équipe. Essai de 14 jours sans carte bancaire, installation faite avec vous sur place à Libreville.', 'Then 50 % off for life on the Team plan. 14-day trial with no bank card, set-up done with you on site in Libreville.')}
             />
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col">
-              <Button href={links.signup} variant="brand" size="lg">Commencer l’essai gratuit</Button>
-              <Button href={links.demo} variant="light" size="lg">Réserver une démo</Button>
+              <Button href={links.signup} variant="brand" size="lg">{tr(lang, 'Commencer l’essai gratuit', 'Start the free trial')}</Button>
+              <Button href={links.demo} variant="light" size="lg">{tr(lang, 'Réserver une démo', 'Book a demo')}</Button>
             </div>
           </div>
         </div>
@@ -153,12 +159,12 @@ export function CtaBand() {
   );
 }
 
-export function TrustRow({ light = false }: { light?: boolean }) {
+export function TrustRow({ light = false, lang = 'fr' }: { light?: boolean; lang?: Lang }) {
   const items = [
-    { icon: 'wallet', text: 'Paiement Mobile Money' },
-    { icon: 'shield', text: 'Essai 14 jours sans carte bancaire' },
-    { icon: 'message', text: 'Support en français sur WhatsApp' },
-    { icon: 'upload', text: 'Import de votre fichier Excel' },
+    { icon: 'wallet', text: tr(lang, 'Paiement Mobile Money', 'Mobile Money payment') },
+    { icon: 'shield', text: tr(lang, 'Essai 14 jours sans carte bancaire', '14-day trial, no bank card') },
+    { icon: 'message', text: tr(lang, 'Support en français sur WhatsApp', 'Support on WhatsApp, in French and English') },
+    { icon: 'upload', text: tr(lang, 'Import de votre fichier Excel', 'Import your Excel file') },
   ];
   return (
     <ul className={`flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-medium ${light ? 'justify-center text-[#E2D8EC]' : 'text-muted'}`}>
