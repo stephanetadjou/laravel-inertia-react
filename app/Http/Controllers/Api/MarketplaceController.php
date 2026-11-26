@@ -6,6 +6,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Controller;
 use App\Models\CatalogItem;
 use App\Models\Contact;
+use App\Models\GroupClass;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
@@ -99,6 +100,9 @@ class MarketplaceController extends Controller
                 'city' => $s->city,
                 'whatsapp' => $s->bookingPhone(),
                 'bookable' => $bookable && array_filter($s->bookingHours()) !== [],
+                // Horaires d'ouverture (lundi = 1) et pause quotidienne.
+                'hours' => collect($s->bookingHours())->map(fn ($h, $day) => ['day' => $day, 'label' => GroupClass::WEEKDAYS[$day], 'open' => $h['open'] ?? null, 'close' => $h['close'] ?? null])->values(),
+                'break' => $s->bookingBreak(),
             ])->values(),
             'services' => $catalog->where('type', CatalogItem::TYPE_SERVICE)->map(fn (CatalogItem $i) => [
                 'id' => $i->id,
@@ -110,6 +114,22 @@ class MarketplaceController extends Controller
                 'bookable' => in_array($i->id, $bookableIds, true),
                 'store_ids' => $i->stores->pluck('id')->values(),
             ])->values(),
+            // Séances : cours collectifs de la semaine (module Séances de groupe), places restantes.
+            'classes' => $organization->hasModule('seances_groupe') ? GroupClass::where('organization_id', $organization->id)->where('active', true)
+                ->where(fn ($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', today()->toDateString()))
+                ->with(['store:id,name', 'catalogItem:id,price'])->withCount('activeEnrollments')
+                ->orderBy('weekday')->orderBy('start_time')->get()
+                ->map(fn (GroupClass $c) => [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'day' => (int) $c->weekday,
+                    'day_label' => GroupClass::WEEKDAYS[$c->weekday] ?? '',
+                    'start' => substr((string) $c->start_time, 0, 5),
+                    'end' => substr((string) $c->end_time, 0, 5),
+                    'store' => $c->store?->name,
+                    'price' => $c->catalogItem?->price !== null ? (int) $c->catalogItem->price : null,
+                    'places_left' => $c->capacity ? max(0, (int) $c->capacity - (int) $c->active_enrollments_count) : null,
+                ])->values() : [],
             'products' => $catalog->where('type', CatalogItem::TYPE_PRODUCT)->whereNotNull('price')->take(30)->map(fn (CatalogItem $i) => [
                 'id' => $i->id,
                 'name' => $i->name,

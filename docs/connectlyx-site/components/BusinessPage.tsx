@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
-import { type BusinessDetail, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
+import { type BusinessDetail, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
 /*
  * Fiche entreprise = landing page de site pro : en-tête (slogan), problème
@@ -116,6 +116,16 @@ export function BusinessPage() {
         </section>
       )}
 
+      {/* Séances : cours collectifs de la semaine */}
+      {(b.classes?.length ?? 0) > 0 && (
+        <section id="seances" className="bg-soft">
+          <div className="mx-auto max-w-page px-4 py-12">
+            <SectionTitle kicker="Nos séances" title="Le planning de la semaine" />
+            <Schedule classes={b.classes!} />
+          </div>
+        </section>
+      )}
+
       {/* Produits */}
       {b.products.length > 0 && (
         <section className="mx-auto max-w-page px-4 py-12">
@@ -143,7 +153,8 @@ export function BusinessPage() {
               )}
               <ul className="grid gap-3">
                 {b.stores.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">
+                  <li key={s.id} className="rounded-2xl border border-line p-4">
+                    <div className="flex items-center justify-between gap-3">
                     <span>
                       <b>{s.name}</b>
                       {s.city && <span className="block text-sm text-muted">{s.city}</span>}
@@ -153,6 +164,8 @@ export function BusinessPage() {
                         WhatsApp
                       </a>
                     )}
+                    </div>
+                    {s.hours && <Hours hours={s.hours} pause={s.break ?? null} />}
                   </li>
                 ))}
               </ul>
@@ -296,6 +309,79 @@ function Picture({ item, sector, large = false }: { item: Item; sector: string; 
       <img src={sectorCover(sector)} alt="" className="h-full w-full object-cover opacity-30 grayscale" />
       <span className={`absolute inset-0 grid place-items-center px-3 text-center font-display font-bold text-white ${large ? 'text-3xl' : 'text-lg'}`}>{item.name}</span>
     </span>
+  );
+}
+
+const today = () => ((new Date().getDay() + 6) % 7) + 1; // lundi = 1
+const hhmm = (t: string) => t.replace(':', 'h');
+
+/* Horaires d'ouverture d'un établissement : aujourd'hui en avant, ouvert ou fermé. */
+function Hours({ hours, pause }: { hours: NonNullable<BusinessDetail['stores'][number]['hours']>; pause: { start: string; end: string } | null }) {
+  const d = today();
+  const now = new Date().toTimeString().slice(0, 5);
+  const h = hours.find((x) => x.day === d);
+  const open = !!h?.open && h.open <= now && now < h.close! && !(pause && pause.start <= now && now < pause.end);
+  return (
+    <details className="group mt-3 text-sm">
+      <summary className="flex cursor-pointer list-none items-center gap-2">
+        <span className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-500' : 'bg-warn'}`} />
+        <b className={open ? 'text-emerald-700' : 'text-warn'}>{open ? 'Ouvert' : 'Fermé'}</b>
+        <span className="text-muted">· aujourd’hui {h?.open ? `${hhmm(h.open)} – ${hhmm(h.close!)}` : 'fermé'}</span>
+        <span className="ml-auto text-xs text-green-text group-open:hidden">Tous les horaires</span>
+      </summary>
+      <table className="mt-2 w-full">
+        <tbody>
+          {hours.map((x) => (
+            <tr key={x.day} className={x.day === d ? 'font-semibold' : 'text-muted'}>
+              <td className="py-0.5">{x.label}</td>
+              <td className="py-0.5 text-right">{x.open ? `${hhmm(x.open)} – ${hhmm(x.close!)}` : 'Fermé'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {pause && <p className="mt-1 text-xs text-muted">Pause chaque jour de {hhmm(pause.start)} à {hhmm(pause.end)}</p>}
+    </details>
+  );
+}
+
+/* Planning des séances, regroupé par jour. */
+function Schedule({ classes }: { classes: GroupClass[] }) {
+  const days = [...new Set(classes.map((c) => c.day))].sort();
+  const d = today();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {days.map((day) => (
+        <div key={day} className={`rounded-2xl border bg-white p-4 ${day === d ? 'border-green' : 'border-line'}`}>
+          <p className="font-display text-lg font-bold">
+            {classes.find((c) => c.day === day)!.day_label}
+            {day === d && <span className="ml-2 rounded-full bg-green-soft px-2 py-0.5 text-xs text-green-text">Aujourd’hui</span>}
+          </p>
+          <ul className="mt-3 space-y-2">
+            {classes.filter((c) => c.day === day).map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl bg-soft p-3">
+                <span>
+                  <b className="block">{c.name}</b>
+                  <span className="text-sm text-muted">
+                    {hhmm(c.start)} – {hhmm(c.end)}
+                    {c.store ? ` · ${c.store}` : ''}
+                  </span>
+                </span>
+                <span className="text-right text-sm">
+                  {formatPrice(c.price) && <b className="block">{formatPrice(c.price)}</b>}
+                  {c.places_left === null ? null : c.places_left === 0 ? (
+                    <span className="text-warn">Complet</span>
+                  ) : (
+                    <a href="#contact" className="font-semibold text-green-text hover:underline">
+                      {c.places_left} place{c.places_left > 1 ? 's' : ''} · S’inscrire
+                    </a>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 

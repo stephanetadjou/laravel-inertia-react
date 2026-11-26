@@ -46,10 +46,31 @@ export interface Item {
 export interface BusinessDetail extends Business {
   problem: string | null;
   website?: string | null;
-  stores: { id: number; name: string; city: string | null; whatsapp: string | null; bookable: boolean }[];
+  stores: {
+    id: number;
+    name: string;
+    city: string | null;
+    whatsapp: string | null;
+    bookable: boolean;
+    hours?: { day: number; label: string; open: string | null; close: string | null }[];
+    break?: { start: string; end: string } | null;
+  }[];
+  classes?: GroupClass[];
   services: Item[];
   products: Item[];
   booking: { url: string; welcome: string | null } | null;
+}
+
+export interface GroupClass {
+  id: number;
+  name: string;
+  day: number; // 1 = lundi
+  day_label: string;
+  start: string;
+  end: string;
+  store: string | null;
+  price: number | null;
+  places_left: number | null;
 }
 
 export type Facet = { value: string; label: string; count: number };

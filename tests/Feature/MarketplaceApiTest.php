@@ -51,6 +51,9 @@ it('shows a business with its services and booking link', function () {
         ->assertOk()
         ->assertJsonPath('services.0.name', 'Tresses')
         ->assertJsonPath('services.0.price', 15000)
+        ->assertJsonPath('stores.0.hours.0', ['day' => 1, 'label' => 'Lundi', 'open' => '09:00', 'close' => '12:00'])
+        ->assertJsonPath('stores.0.hours.1.open', null)
+        ->assertJsonPath('classes', [])
         ->assertJsonPath('booking.url', url("/rdv/{$this->organization->slug}").'?utm_source=connectlyx');
 });
 
