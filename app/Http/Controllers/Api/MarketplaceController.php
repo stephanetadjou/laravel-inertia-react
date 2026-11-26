@@ -180,6 +180,7 @@ class MarketplaceController extends Controller
                     'slug' => $d->organization->slug,
                     'name' => $d->organization->name,
                     'sector' => $d->organization->sector ?? 'autre',
+                    'sector_label' => $this->sectorLabel($d->organization->sector ?? 'autre'),
                     'city' => $d->organization->stores->pluck('city')->filter()->first(),
                     'logo_url' => self::publicUrl($d->organization->marketplace_logo),
                 ],

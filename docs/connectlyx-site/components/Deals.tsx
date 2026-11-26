@@ -67,19 +67,59 @@ export function HomeDeals({ country, city, sector }: { country?: string; city?: 
   return <DealsRow deals={deals} title="Bons plans du jour" sub="Des offres limitées près de chez vous, à saisir vite." />;
 }
 
-/* Onglet Bons plans : toutes les offres du jour en grille. */
+/* Onglet Bons plans : toutes les offres du jour, filtrables par activité et ville, triables. */
 export function AllDeals() {
   const [deals, setDeals] = useState<Deal[] | null>(null);
+  const [sector, setSector] = useState('');
+  const [city, setCity] = useState('');
+  const [sort, setSort] = useState<'fin' | 'remise' | 'prix'>('fin');
   useEffect(() => {
     listDeals({}).then(setDeals).catch(() => setDeals([]));
   }, []);
+
+  const all = deals ?? [];
+  const sectors = [...new Map(all.map((d) => [d.business?.sector ?? '', d.business?.sector_label ?? d.business?.sector ?? ''])).entries()].filter(([k]) => k);
+  const cities = [...new Set(all.map((d) => d.business?.city).filter(Boolean))] as string[];
+  const list = all
+    .filter((d) => (!sector || d.business?.sector === sector) && (!city || d.business?.city === city))
+    .sort((a, b) => (sort === 'remise' ? (percent(b) ?? 0) - (percent(a) ?? 0) : sort === 'prix' ? (a.price ?? Infinity) - (b.price ?? Infinity) : a.ends_on.localeCompare(b.ends_on)));
+
+  const chip = (active: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-sm ${active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink'}`;
+
   return (
     <section className="mx-auto max-w-page px-4 py-6 sm:py-10">
       <h1 className="font-display text-2xl font-bold sm:text-3xl">🔥 Bons plans du jour</h1>
       <p className="mt-1 text-sm text-muted">Des offres limitées près de chez vous. Touchez une offre pour la voir et réserver.</p>
-      {deals && deals.length === 0 && <p className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center text-muted">Pas de bon plan en cours pour le moment. Revenez demain !</p>}
-      <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 [&>*]:w-full">
-        {deals?.map((d) => (
+
+      {all.length > 0 && (
+        <div className="sticky top-16 z-10 -mx-4 mt-4 space-y-2 bg-white/95 px-4 py-2 backdrop-blur">
+          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+            <button type="button" className={chip(!sector)} onClick={() => setSector('')}>Toutes les activités</button>
+            {sectors.map(([k, label]) => (
+              <button key={k} type="button" className={chip(sector === k)} onClick={() => setSector(sector === k ? '' : k)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+            {cities.map((c) => (
+              <button key={c} type="button" className={`${chip(city === c)} text-xs`} onClick={() => setCity(city === c ? '' : c)}>
+                📍 {c}
+              </button>
+            ))}
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Trier" className="ml-auto shrink-0 rounded-full border border-line bg-white px-3 py-1.5 text-xs">
+              <option value="fin">Se termine bientôt</option>
+              <option value="remise">Plus grosse remise</option>
+              <option value="prix">Prix le plus bas</option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      <p className="mt-3 text-sm font-semibold">{deals ? `${list.length} offre${list.length > 1 ? 's' : ''}` : ''}</p>
+      {deals && list.length === 0 && <p className="mt-4 rounded-2xl border border-dashed border-line p-8 text-center text-muted">Pas de bon plan pour ces filtres. Essayez une autre activité ou une autre ville.</p>}
+      <div className="mt-3 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 [&>*]:w-full">
+        {list.map((d) => (
           <DealCard key={d.id} d={d} />
         ))}
       </div>

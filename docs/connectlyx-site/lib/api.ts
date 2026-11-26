@@ -74,7 +74,7 @@ export interface Deal {
   ends_on: string;
   item: string | null;
   image_url: string | null;
-  business?: { slug: string; name: string; sector: string; city: string | null; logo_url: string | null };
+  business?: { slug: string; name: string; sector: string; sector_label?: string; city: string | null; logo_url: string | null };
 }
 
 /** Bons plans du jour (accueil), filtrés par pays / ville / activité. */
