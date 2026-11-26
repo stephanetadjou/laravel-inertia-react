@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
+import { isFavorite, rememberChat, toggleFavorite } from '@/lib/local';
 import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
 /*
@@ -17,8 +18,23 @@ import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice
 export function BusinessPage() {
   const query = useSearchParams();
   const slug = query.get('s') ?? '';
-  const [deal, setDeal] = useState<Deal | null>(null);
   const [b, setB] = useState<BusinessDetail | null | undefined>(undefined);
+  const [deal, setDeal] = useState<Deal | null>(null);
+  const [fav, setFav] = useState(false);
+  useEffect(() => setFav(isFavorite(slug)), [slug]);
+
+  // Mes RDV : toute réservation ou demande WhatsApp depuis la fiche est gardée sur le téléphone.
+  useEffect(() => {
+    if (!b) return;
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a');
+      const href = a?.getAttribute('href') ?? '';
+      const kind = href.startsWith('https://wa.me') ? 'whatsapp' : href.includes('/rdv/') ? 'rdv' : null;
+      if (kind) rememberChat({ slug: b.slug, name: b.name, sector_label: b.sector_label, city: b.cities[0] ?? null, logo_url: b.logo_url, kind, url: href });
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [b]);
   const [error, setError] = useState(false);
   const [gallery, setGallery] = useState<number | null | false>(false);
 
@@ -74,6 +90,15 @@ export function BusinessPage() {
             <div className="flex items-center gap-3">
               <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-lg" />
               <p className="font-display text-lg font-bold">{b.name}</p>
+              <button
+                type="button"
+                aria-pressed={fav}
+                aria-label={fav ? 'Retirer de mes favoris' : 'Ajouter à mes favoris'}
+                onClick={() => setFav(toggleFavorite({ slug: b.slug, name: b.name, sector_label: b.sector_label, city: b.cities[0] ?? null, logo_url: b.logo_url }))}
+                className={`ml-auto grid h-10 w-10 place-items-center rounded-full text-xl transition ${fav ? 'bg-white text-green' : 'bg-white/15 text-white hover:bg-white/25'}`}
+              >
+                {fav ? '♥' : '♡'}
+              </button>
             </div>
             <p className="mt-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.15em] text-sun sm:mt-6 sm:tracking-[0.2em]">
               <span className="h-px w-8 bg-sun" />
@@ -356,7 +381,7 @@ export function BusinessPage() {
       )}
 
       {/* Barre d'action sur téléphone */}
-      <div className="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
+      <div className="sticky bottom-14 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
         <a href={cta.href} className="cx-btn flex-1">
           {cta.label}
         </a>

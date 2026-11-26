@@ -66,3 +66,23 @@ export function HomeDeals({ country, city, sector }: { country?: string; city?: 
   }, [country, city, sector]);
   return <DealsRow deals={deals} title="Bons plans du jour" sub="Des offres limitées près de chez vous, à saisir vite." />;
 }
+
+/* Onglet Bons plans : toutes les offres du jour en grille. */
+export function AllDeals() {
+  const [deals, setDeals] = useState<Deal[] | null>(null);
+  useEffect(() => {
+    listDeals({}).then(setDeals).catch(() => setDeals([]));
+  }, []);
+  return (
+    <section className="mx-auto max-w-page px-4 py-6 sm:py-10">
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">🔥 Bons plans du jour</h1>
+      <p className="mt-1 text-sm text-muted">Des offres limitées près de chez vous. Touchez une offre pour la voir et réserver.</p>
+      {deals && deals.length === 0 && <p className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center text-muted">Pas de bon plan en cours pour le moment. Revenez demain !</p>}
+      <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 [&>*]:w-full">
+        {deals?.map((d) => (
+          <DealCard key={d.id} d={d} />
+        ))}
+      </div>
+    </section>
+  );
+}
