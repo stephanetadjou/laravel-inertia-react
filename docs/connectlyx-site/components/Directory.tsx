@@ -24,6 +24,7 @@ const SECTOR_ICONS: Record<string, string> = {
 };
 
 const PER_PAGE = 12;
+const POPULAR = ['Coiffure', 'Tresses', 'Salle de sport', 'Voiture avec chauffeur', 'Garage', 'Photographe', 'Massage', 'Auto-école'];
 
 export function Directory() {
   const params = useSearchParams();
@@ -43,7 +44,8 @@ export function Directory() {
     setError(false);
     setPage(1); // nouvelle recherche : retour à la première page
     listBusinesses({ q: filters.q, country: filters.country, city: filters.city, sector: filters.sector })
-      .then((r) => alive && setResult(r))
+      // « Autres activités » toujours en dernier.
+      .then((r) => alive && setResult({ ...r, filters: { ...r.filters, sectors: [...r.filters.sectors].sort((x, y) => Number(x.value === 'autre') - Number(y.value === 'autre')) } }))
       .catch(() => alive && setError(true));
     return () => {
       alive = false;
@@ -99,12 +101,9 @@ export function Directory() {
             <span className="h-1.5 w-1.5 rounded-full bg-sun" /> L’annuaire des entreprises ClientlyX
           </p>
           <h1 className="max-w-3xl font-display text-[1.7rem] font-bold leading-tight sm:text-5xl">
-            Trouvez la bonne adresse, <em className="not-italic text-sun sm:italic">réservez</em> en un clic.
+            Que cherchez-vous <em className="not-italic text-sun sm:italic">aujourd’hui</em> ?
           </h1>
-          <p className="mt-3 hidden max-w-2xl text-lg text-white/80 sm:block">
-            Salons, salles de sport, agences, location de véhicules… Comparez les prestations et les prix, puis réservez en ligne. La réponse arrive sur WhatsApp.
-          </p>
-          <p className="mt-1 text-sm text-white/75 sm:hidden">Salons, sport, agences, véhicules… près de chez vous.</p>
+          <p className="mt-2 max-w-2xl text-sm text-white/80 sm:mt-3 sm:text-lg">Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit.</p>
 
           {/* Ordinateur : barre de recherche complète */}
           <form
@@ -132,6 +131,23 @@ export function Directory() {
               Rechercher
             </button>
           </form>
+          {/* Recherches populaires */}
+          <div className="mt-4 flex gap-2 overflow-x-auto [scrollbar-width:none] sm:mt-5 sm:flex-wrap">
+            <span className="shrink-0 self-center text-xs text-white/60">Populaire :</span>
+            {POPULAR.map((w) => (
+              <button
+                key={w}
+                type="button"
+                onClick={() => {
+                  setQ(w);
+                  set({ q: w });
+                }}
+                className="shrink-0 rounded-full border border-white/25 px-3 py-1 text-xs text-white/90 transition hover:border-sun hover:text-sun sm:text-sm"
+              >
+                {w}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -159,23 +175,9 @@ export function Directory() {
         </div>
       </div>
 
-      {/* Activités : une rangée qui défile au doigt */}
-      {result && result.filters.sectors.length > 0 && (
-        <div className="mx-auto max-w-page">
-          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:flex-wrap sm:py-5">
-            <SectorChip icon="🔎" text="Tout" active={!filters.sector} onClick={() => set({ sector: '' })} />
-            {result.filters.sectors.map((f) => (
-              <SectorChip key={f.value} icon={SECTOR_ICONS[f.value] ?? '✨'} text={f.label} count={f.count} active={filters.sector === f.value} onClick={() => set({ sector: filters.sector === f.value ? '' : f.value })} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {!filters.q && <HomeDeals country={filters.country} city={filters.city} sector={filters.sector} />}
-
       {!filters.q && !filters.sector && result && result.filters.sectors.length > 1 && (
         <section className="mx-auto max-w-page px-4 py-4 sm:py-6">
-          <h2 className="font-display text-lg font-bold sm:text-2xl">Explorer par activité</h2>
+          <SectionHead title="Explorer par activité" sub="Touchez une activité pour voir les pros de votre ville." />
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
             {result.filters.sectors.map((f) => (
               <button
@@ -193,7 +195,40 @@ export function Directory() {
         </section>
       )}
 
+      {!filters.q && <HomeDeals country={filters.country} city={filters.city} sector={filters.sector} />}
+
+      {/* Réservables en ligne : accès direct à la prise de RDV */}
+      {!filters.q && !filters.rdv && result && result.businesses.filter((b) => b.bookable).length > 0 && (
+        <section className="mx-auto max-w-page py-4 sm:py-6">
+          <div className="px-4">
+            <SectionHead title="📅 Réservez en ligne" sub="Choisissez un créneau, la confirmation arrive sur WhatsApp." action={{ label: 'Voir tout', onClick: () => set({ rdv: '1' }) }} />
+          </div>
+          <div className="flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+            {result.businesses.filter((b) => b.bookable).slice(0, 10).map((b) => (
+              <div key={b.slug} className="w-72 shrink-0 snap-start sm:w-80">
+                <BusinessCard b={b} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section id="annuaire" className="mx-auto max-w-page scroll-mt-32 px-4 pb-20">
+        <div className="border-t border-line pt-6 sm:pt-8">
+          <SectionHead title="Toutes les entreprises" sub="Filtrez par activité, ville ou réservation en ligne." />
+        </div>
+      {/* Activités : une rangée qui défile au doigt */}
+      {result && result.filters.sectors.length > 0 && (
+        <div className="-mx-4">
+          <div className="flex snap-x gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:flex-wrap">
+            <SectorChip icon="🔎" text="Tout" active={!filters.sector} onClick={() => set({ sector: '' })} />
+            {result.filters.sectors.map((f) => (
+              <SectorChip key={f.value} icon={SECTOR_ICONS[f.value] ?? '✨'} text={f.label} count={f.count} active={filters.sector === f.value} onClick={() => set({ sector: filters.sector === f.value ? '' : f.value })} />
+            ))}
+          </div>
+        </div>
+      )}
+
         {/* Villes rapides (téléphone) */}
         {result && result.filters.cities.length > 1 && (
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:hidden">
@@ -207,7 +242,6 @@ export function Directory() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold sm:text-2xl">
-            {!filters.q && !filters.sector && !filters.city ? 'Toutes les entreprises · ' : ''}
             {result ? `${list.length} entreprise${list.length > 1 ? 's' : ''}` : 'Entreprises'}
           </h2>
           <div className="hidden items-center gap-3 text-sm sm:flex">
@@ -358,6 +392,22 @@ export function Directory() {
         </div>
       )}
     </>
+  );
+}
+
+function SectionHead({ title, sub, action }: { title: string; sub?: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 className="font-display text-lg font-bold sm:text-2xl">{title}</h2>
+        {sub && <p className="text-xs text-muted sm:text-sm">{sub}</p>}
+      </div>
+      {action && (
+        <button type="button" onClick={action.onClick} className="shrink-0 text-sm font-semibold text-green-text hover:underline">
+          {action.label} →
+        </button>
+      )}
+    </div>
   );
 }
 
