@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
-import { type BusinessDetail, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
+import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
 /*
  * Fiche entreprise = landing page de site pro : en-tête (slogan), problème
@@ -15,7 +15,9 @@ import { type BusinessDetail, type GroupClass, type Item, formatPrice, getBusine
  */
 
 export function BusinessPage() {
-  const slug = useSearchParams().get('s') ?? '';
+  const query = useSearchParams();
+  const slug = query.get('s') ?? '';
+  const [deal, setDeal] = useState<Deal | null>(null);
   const [b, setB] = useState<BusinessDetail | null | undefined>(undefined);
   const [error, setError] = useState(false);
   const [gallery, setGallery] = useState<number | null | false>(false);
@@ -24,6 +26,12 @@ export function BusinessPage() {
     if (!slug) return setB(null);
     getBusiness(slug).then(setB).catch(() => setError(true));
   }, [slug]);
+
+  // Arrivée depuis un bon plan de l'accueil (?offre=) : l'offre s'ouvre directement.
+  useEffect(() => {
+    const id = Number(query.get('offre'));
+    if (b && id) setDeal(b.deals?.find((d) => d.id === id) ?? null);
+  }, [b, query]);
 
   useEffect(() => {
     if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · ConnectlyX`;
@@ -119,13 +127,6 @@ export function BusinessPage() {
         </section>
       )}
 
-      {/* Bons plans du jour de l'entreprise */}
-      {(b.deals?.length ?? 0) > 0 && (
-        <div className={whatsapp ? 'mt-4' : 'relative z-10 -mt-10'}>
-          <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : réservez ou écrivez vite." />
-        </div>
-      )}
-
       {/* Mission : le problème résolu, juste sous l'en-tête */}
       {b.problem && (
         <section className={`relative z-10 mx-auto max-w-page px-4 ${whatsapp ? 'mt-8' : '-mt-10'}`}>
@@ -140,6 +141,13 @@ export function BusinessPage() {
       )}
 
       {isMock && <p className="mx-auto mt-6 max-w-page px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
+
+      {/* Bons plans du jour de l'entreprise */}
+      {(b.deals?.length ?? 0) > 0 && (
+        <div id="bons-plans" className="mt-6 bg-green-soft/40 sm:mt-10">
+          <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : touchez une offre pour la voir et réserver." onSelect={setDeal} />
+        </div>
+      )}
 
       {/* Catalogue en évidence */}
       {featured.length > 0 && (
@@ -336,6 +344,7 @@ export function BusinessPage() {
         </div>
       </section>
 
+      {deal && <DealModal d={deal} b={b} whatsapp={whatsapp} onClose={() => setDeal(null)} />}
       {gallery !== false && <Gallery b={b} items={catalog} start={gallery} onClose={() => setGallery(false)} />}
 
       {wa && (
@@ -358,6 +367,62 @@ export function BusinessPage() {
         )}
       </div>
     </>
+  );
+}
+
+/* Fenêtre d'un bon plan : détails, puis réserver (page de réservation ou WhatsApp avec la demande prête). */
+function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; whatsapp: string | null; onClose: () => void }) {
+  const item = [...b.services, ...b.products].find((i) => i.name === d.item);
+  const text = `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
+  const book = b.booking && item?.bookable ? b.booking.url : null;
+  const wa = waLink(whatsapp, text);
+  const pct = d.price !== null && d.old_price ? Math.round((1 - d.price / d.old_price) * 100) : null;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={d.title} className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+      <button type="button" aria-label="Fermer" className="absolute inset-0 bg-navy/70" onClick={onClose} />
+      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white sm:max-w-lg sm:rounded-3xl">
+        <div className="relative h-44 bg-navy sm:h-52">
+          <img src={d.image_url ?? sectorCover(b.sector)} alt="" className={`h-full w-full object-cover ${d.image_url ? '' : 'opacity-60'}`} />
+          {pct ? <span className="absolute left-4 top-4 rounded-full bg-green px-3 py-1 text-sm font-bold text-white">-{pct} %</span> : null}
+          <button type="button" onClick={onClose} aria-label="Fermer" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-xl text-ink">
+            ×
+          </button>
+        </div>
+        <div className="p-5 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-wide text-green-text">Bon plan · {b.name}</p>
+          <h3 className="mt-1 font-display text-xl font-bold sm:text-2xl">{d.title}</h3>
+          {d.item && <p className="mt-1 text-sm text-muted">Sur : {d.item}</p>}
+          <p className="mt-3 text-2xl font-bold">
+            {formatPrice(d.price) ?? ''}
+            {d.old_price ? <s className="ml-2 text-base font-normal text-muted">{formatPrice(d.old_price)}</s> : null}
+          </p>
+          {d.description && <p className="mt-2 text-sm text-ink/80">{d.description}</p>}
+          <p className="mt-2 text-sm text-muted">Valable jusqu’au {new Date(`${d.ends_on}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}.</p>
+          <div className="mt-5 grid gap-2">
+            {book && (
+              <a href={book} className="cx-btn w-full py-3">
+                Réserver en ligne
+              </a>
+            )}
+            {wa && (
+              <a href={wa} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] py-3 font-semibold text-white">
+                {book ? 'Ou demander sur WhatsApp' : 'Réserver sur WhatsApp'}
+              </a>
+            )}
+            {!book && !wa && (
+              <a href="#contact" onClick={onClose} className="cx-btn w-full py-3">
+                Demander ce bon plan
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

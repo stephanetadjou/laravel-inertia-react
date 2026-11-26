@@ -29,15 +29,16 @@ export function DealCard({ d, onClick }: { d: Deal; onClick?: () => void }) {
           {d.old_price ? <s className="ml-2 text-xs text-muted">{formatPrice(d.old_price)}</s> : null}
         </p>
         {d.description && <p className="mt-1 line-clamp-1 text-xs text-muted">{d.description}</p>}
+        <span className="mt-2 inline-block text-xs font-semibold text-green-text">Voir l’offre →</span>
       </div>
     </>
   );
   const cls = 'block w-60 shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white text-left shadow-card transition hover:border-green sm:w-64';
-  if (d.business) return <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}`} className={cls}>{body}</Link>;
+  if (d.business) return <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}&offre=${d.id}`} className={cls}>{body}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
 
-export function DealsRow({ deals, title, sub }: { deals: Deal[]; title: string; sub?: string }) {
+export function DealsRow({ deals, title, sub, onSelect }: { deals: Deal[]; title: string; sub?: string; onSelect?: (d: Deal) => void }) {
   if (deals.length === 0) return null;
   return (
     <section className="mx-auto max-w-page py-4 sm:py-6">
@@ -50,7 +51,7 @@ export function DealsRow({ deals, title, sub }: { deals: Deal[]; title: string; 
       </div>
       <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
         {deals.map((d) => (
-          <DealCard key={d.id} d={d} />
+          <DealCard key={d.id} d={d} onClick={onSelect ? () => onSelect(d) : undefined} />
         ))}
       </div>
     </section>
