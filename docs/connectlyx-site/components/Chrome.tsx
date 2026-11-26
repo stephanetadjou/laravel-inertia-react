@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PRO_URL } from '@/lib/api';
 
-/* En-tête et pied de page ConnectlyX. « Pour les pros » mène au site ClientlyX. */
+/* En-tête et pied de page ConnectlyX. « Pour les entreprises » mène au site ClientlyX. */
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -23,8 +23,11 @@ export function Header() {
           <Link href="/#annuaire" className="hidden rounded-lg px-3 py-2 font-medium text-muted hover:text-ink sm:inline-block">
             Trouver une entreprise
           </Link>
-          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="hidden rounded-lg px-3 py-2 font-medium text-muted hover:text-ink md:inline-block">
-            Pour les pros
+          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="hidden items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-ink hover:text-green-text md:inline-flex">
+            Pour les entreprises
+            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
           </a>
           <Link href="/ajouter/" className="cx-btn px-3 py-2 text-sm">
             Ajouter mon entreprise
