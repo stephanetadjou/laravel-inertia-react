@@ -23,17 +23,15 @@ function cardPayload(array $extra = []): array
     return ['name' => 'Aïcha Moussavou', 'job_title' => 'Gérante', 'company' => 'Institut Éclat', 'whatsapp' => '077 12 34 56', 'color' => '#E8590C', 'booking_enabled' => true, 'is_active' => true, ...$extra];
 }
 
-it('creates cards up to the limit of the pack (3 on the free plan)', function () {
-    foreach (range(1, 3) as $i) {
-        $this->actingAs($this->admin)->post('/cards', cardPayload(['name' => "Collaborateur {$i}"]))->assertRedirect('/cards');
-    }
+it('creates cards up to the limit of the pack (1 on the free plan)', function () {
+    $this->actingAs($this->admin)->post('/cards', cardPayload(['name' => 'Collaborateur 1']))->assertRedirect('/cards');
     $this->actingAs($this->admin)->post('/cards', cardPayload())->assertSessionHas('error');
 
-    expect(DigitalCard::where('organization_id', $this->organization->id)->count())->toBe(3)
+    expect(DigitalCard::where('organization_id', $this->organization->id)->count())->toBe(1)
         ->and(DigitalCard::first()->whatsapp_e164)->toBe('24177123456');
 
     $this->actingAs($this->admin)->get('/cards')->assertInertia(fn (Assert $page) => $page
-        ->component('Cards/Index')->has('cards', 3)->where('limit', 3)->where('canCreate', false)->where('branding', true)->where('nextPack.label', 'Solo')->where('nextPack.cards', 10));
+        ->component('Cards/Index')->has('cards', 1)->where('limit', 1)->where('canCreate', false)->where('branding', true)->where('nextPack.label', 'Solo')->where('nextPack.cards', 10));
 
     // Équipe : 30 cartes, sans la mention.
     $this->organization->update(['plan' => 'equipe']);

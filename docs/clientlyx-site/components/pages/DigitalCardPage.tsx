@@ -40,7 +40,7 @@ const table: [string, Cell, Cell, Cell, Cell][] = [
 ];
 
 const faq = [
-  { q: 'La carte est-elle vraiment gratuite ?', a: 'Oui. L’offre Gratuit comprend 3 cartes, sans limite de durée et sans carte bancaire. Vous passez à une offre payante seulement si vous voulez plus de cartes, retirer la mention ou suivre les statistiques.' },
+  { q: 'La carte est-elle vraiment gratuite ?', a: 'Oui. L’offre Gratuit comprend 1 carte, sans limite de durée et sans carte bancaire. Vous passez à une offre payante seulement si vous voulez plus de cartes, retirer la mention ou suivre les statistiques.' },
   { q: 'Mes clients doivent-ils installer une application ?', a: 'Non. La carte s’ouvre dans le navigateur du téléphone, depuis le QR code ou le lien. Le client peut vous écrire sur WhatsApp, vous appeler ou enregistrer votre contact en un geste.' },
   { q: 'Que se passe-t-il quand quelqu’un me contacte depuis la carte ?', a: 'Une fiche client est créée dans ClientlyX avec la carte d’origine. Vous retrouvez la personne dans vos clients et, si elle n’a pas donné suite, dans vos relances du jour.' },
   { q: 'Puis-je modifier ma carte après l’avoir imprimée ?', a: 'Oui. Le QR code pointe vers votre carte en ligne : changez de numéro, de poste ou de photo, le QR déjà imprimé reste valable.' },
@@ -86,7 +86,7 @@ const en = {
     ['“Made with ClientlyX” mention', 'Yes', 'Yes', 'Removed', 'Removed'],
   ] as [string, Cell, Cell, Cell, Cell][],
   faq: [
-    { q: 'Is the card really free?', a: 'Yes. The Free plan includes 3 cards, with no time limit and no bank card. You only move to a paid plan if you want more cards, to remove the mention or to follow the statistics.' },
+    { q: 'Is the card really free?', a: 'Yes. The Free plan includes 1 card, with no time limit and no bank card. You only move to a paid plan if you want more cards, to remove the mention or to follow the statistics.' },
     { q: 'Do my customers need to install an app?', a: 'No. The card opens in the phone’s browser, from the QR code or the link. The customer can write to you on WhatsApp, call you or save your contact in one tap.' },
     { q: 'What happens when someone contacts me from the card?', a: 'A customer record is created in ClientlyX with the card it came from. You find the person in your customers and, if they didn’t follow through, in your follow-ups of the day.' },
     { q: 'Can I change my card after printing it?', a: 'Yes. The QR code points to your online card: change your number, job title or photo, and the QR already printed stays valid.' },
@@ -223,7 +223,7 @@ export function DigitalCardPage({ lang }: { lang: Lang }) {
               <div className="flex max-w-2xl flex-col gap-4">
                 <Eyebrow tone="light"><span className="text-sun">{t('Gratuit', 'Free')}</span></Eyebrow>
                 <h2 className="font-display text-[2rem] font-bold leading-[1.08] text-white text-balance sm:text-[2.6rem]">{t('Votre carte en ligne ce soir, vos premiers clients demain.', 'Your card online tonight, your first customers tomorrow.')}</h2>
-                <p className="text-lg leading-relaxed text-white/90">{t('3 cartes offertes, sans carte bancaire. Chaque contact reçu devient une fiche client dans ClientlyX.', '3 free cards, no bank card. Every contact you receive becomes a customer record in ClientlyX.')}</p>
+                <p className="text-lg leading-relaxed text-white/90">{t('1 carte offerte, sans carte bancaire. Chaque contact reçu devient une fiche client dans ClientlyX.', '1 free card, no bank card. Every contact you receive becomes a customer record in ClientlyX.')}</p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col">
                 <Button href={signupCard} variant="light" size="lg">{t('Créer ma carte gratuite', 'Create my free card')}</Button>

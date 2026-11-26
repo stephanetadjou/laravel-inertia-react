@@ -248,7 +248,7 @@ export const plans: Plan[] = [
     price: '0',
     priceCm: '0',
     features: ['1 user, up to 100 customers', 'Customer record, calendar and catalogue', 'One-click follow-ups by WhatsApp link', 'RFM segments and customers to follow up', 'No time limit'],
-    card: ['3 cards, QR code and link', 'Save contact, Book button', 'Customer record created for every contact', 'Manual WhatsApp follow-up', '7-day statistics', '“Made with ClientlyX” mention'],
+    card: ['1 card, QR code and link', 'Save contact, Book button', 'Customer record created for every contact', 'Manual WhatsApp follow-up', '7-day statistics', '“Made with ClientlyX” mention'],
   },
   {
     id: 'solo',

@@ -290,7 +290,7 @@ export const plans: Plan[] = [
     price: '0',
     priceCm: '0',
     features: ['1 utilisateur, jusqu’à 100 clients', 'Fiche client, agenda et catalogue', 'Relances en un clic par lien WhatsApp', 'Segments RFM et clients à relancer', 'Sans limite de durée'],
-    card: ['3 cartes, QR code et lien', 'Enregistrer le contact, bouton Prendre RDV', 'Fiche client créée à chaque contact', 'Relance WhatsApp à la main', 'Statistiques sur 7 jours', 'Mention « Créé avec ClientlyX »'],
+    card: ['1 carte, QR code et lien', 'Enregistrer le contact, bouton Prendre RDV', 'Fiche client créée à chaque contact', 'Relance WhatsApp à la main', 'Statistiques sur 7 jours', 'Mention « Créé avec ClientlyX »'],
   },
   {
     id: 'solo',
