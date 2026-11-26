@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Controller;
+use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Contact;
 use App\Models\GroupClass;
@@ -130,6 +131,18 @@ class MarketplaceController extends Controller
                     'price' => $c->catalogItem?->price !== null ? (int) $c->catalogItem->price : null,
                     'places_left' => $c->capacity ? max(0, (int) $c->capacity - (int) $c->active_enrollments_count) : null,
                 ])->values() : [],
+            // Flotte (location et vente de véhicules) : véhicules disponibles ou à vendre.
+            'vehicles' => BookableResource::where('organization_id', $organization->id)->where('kind', 'vehicule')->where('active', true)
+                ->whereIn('status', ['available', 'for_sale'])->with('store:id,city')->orderByDesc('price_day')->limit(30)->get()
+                ->map(fn (BookableResource $v) => [
+                    'id' => $v->id,
+                    'name' => $v->name,
+                    'category' => BookableResource::CATEGORIES[$v->category] ?? null,
+                    'city' => $v->store?->city,
+                    'price_day' => $v->price_day ? (int) $v->price_day : null,
+                    'sale_price' => $v->status === 'for_sale' && $v->sale_price ? (int) $v->sale_price : null,
+                    'image_url' => is_array($v->photos) && is_string($v->photos[0] ?? null) ? self::publicUrl($v->photos[0]) : null,
+                ])->values(),
             'products' => $catalog->where('type', CatalogItem::TYPE_PRODUCT)->whereNotNull('price')->take(30)->map(fn (CatalogItem $i) => [
                 'id' => $i->id,
                 'name' => $i->name,

@@ -34,7 +34,15 @@ export function BusinessPage() {
   const whatsapp = b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
   const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`);
   const place = [...b.cities, b.country_label].join(', ');
-  const catalog = [...b.services, ...b.products];
+  const fleet: Item[] = (b.vehicles ?? []).map((v) => ({
+    id: -v.id,
+    name: v.name,
+    category: [v.category, v.city].filter(Boolean).join(' · ') || null,
+    price: v.sale_price ?? v.price_day,
+    unit: v.sale_price ? 'à vendre' : '/ jour',
+    image_url: v.image_url,
+  }));
+  const catalog = [...b.services, ...fleet, ...b.products];
   const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
@@ -47,7 +55,8 @@ export function BusinessPage() {
           <Link href="/#annuaire" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
-          <div className="mt-10 max-w-3xl">
+          <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div>
             <div className="flex items-center gap-4">
               <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-2xl" />
               <div>
@@ -83,7 +92,14 @@ export function BusinessPage() {
               {b.price_from ? <span>✓ À partir de {formatPrice(b.price_from)}</span> : null}
               {b.bookable && <span>✓ Réservation en ligne</span>}
               <span>✓ Réponse sur WhatsApp</span>
+              {b.website && (
+                <a href={b.website} target="_blank" rel="noreferrer" className="underline hover:text-sun">
+                  Site web ↗
+                </a>
+              )}
             </div>
+          </div>
+          {whatsapp && <ExpressRequest b={b} whatsapp={whatsapp} />}
           </div>
         </div>
       </section>
@@ -113,6 +129,14 @@ export function BusinessPage() {
             </button>
           </div>
           <ItemGrid items={b.services} sector={b.sector} bookingUrl={b.booking?.url ?? null} />
+        </section>
+      )}
+
+      {/* Flotte */}
+      {fleet.length > 0 && (
+        <section id="vehicules" className="mx-auto max-w-page px-4 py-12">
+          <SectionTitle kicker="Nos véhicules" title={`${fleet.length} véhicule${fleet.length > 1 ? 's' : ''} disponible${fleet.length > 1 ? 's' : ''}`} />
+          <ItemGrid items={fleet} sector={b.sector} bookingUrl={null} />
         </section>
       )}
 
@@ -174,6 +198,23 @@ export function BusinessPage() {
         </section>
       )}
 
+      <section className="mx-auto max-w-page px-4 py-12">
+        <SectionTitle kicker="Comment ça se passe" title="Trois étapes, sans vous déplacer" />
+        <ol className="grid gap-4 md:grid-cols-3">
+          {[
+            ['Choisissez', b.booking ? 'Votre prestation et un créneau libre, en ligne.' : 'Votre prestation ou décrivez votre besoin.'],
+            ['Recevez la confirmation', `${b.name} vous confirme le prix et l’heure sur WhatsApp.`],
+            ['Profitez', 'On s’occupe du reste. Un rappel vous est envoyé la veille.'],
+          ].map(([title, text], i) => (
+            <li key={title} className="rounded-2xl border border-line p-5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-sun font-display font-bold text-navy">{i + 1}</span>
+              <h3 className="mt-3 font-display text-lg font-bold">{title}</h3>
+              <p className="mt-1 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {/* Réservation + contact */}
       <section id="contact" className="cx-network scroll-mt-16 text-white">
         <div className="mx-auto grid max-w-page gap-10 px-4 py-16 md:grid-cols-2 md:items-start">
@@ -193,6 +234,14 @@ export function BusinessPage() {
       </section>
 
       {gallery && <Gallery b={b} items={catalog} onClose={() => setGallery(false)} />}
+
+      {wa && (
+        <a href={wa} target="_blank" rel="noreferrer" aria-label="Écrire sur WhatsApp" className="fixed bottom-6 right-6 z-30 hidden h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-float transition hover:scale-105 sm:grid">
+          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden>
+            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.6 11.6 0 0 1-4.5-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z" />
+          </svg>
+        </a>
+      )}
 
       {/* Barre d'action sur téléphone */}
       <div className="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
@@ -385,6 +434,47 @@ function Schedule({ classes }: { classes: GroupClass[] }) {
   );
 }
 
+/* Demande express : prestation, date, heure, précisions → WhatsApp s'ouvre avec la demande prête. */
+function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }) {
+  const [f, setF] = useState({ service: '', date: '', time: '', note: '' });
+  const options = [...b.services, ...(b.vehicles ?? []), ...b.products].map((i) => i.name);
+  const text = [
+    `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`,
+    f.service && `Je souhaite : ${f.service}.`,
+    f.date && `Date : ${new Date(f.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}.`,
+    f.note,
+  ].filter(Boolean).join('\n');
+  return (
+    <form
+      className="rounded-3xl bg-white p-6 text-ink shadow-float"
+      onSubmit={(e) => {
+        e.preventDefault();
+        window.open(waLink(whatsapp, text)!, '_blank', 'noopener');
+      }}
+    >
+      <p className="font-display text-xl font-bold">Demande express</p>
+      <p className="text-sm text-muted">Remplissez, WhatsApp s’ouvre avec votre demande prête.</p>
+      <div className="mt-4 space-y-3 text-sm">
+        <select className="cx-input" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>
+          <option value="">Que souhaitez-vous ?</option>
+          {options.map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+          <option>Autre demande</option>
+        </select>
+        <div className="grid grid-cols-2 gap-3">
+          <input type="date" className="cx-input" aria-label="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
+          <input type="time" className="cx-input" aria-label="Heure" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} />
+        </div>
+        <textarea className="cx-input" rows={2} placeholder="Précisions (lieu, nombre de personnes…)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+        <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:brightness-95">
+          Envoyer sur WhatsApp
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div className="mb-6">
@@ -414,7 +504,10 @@ function ItemGrid({ items, sector, bookingUrl }: { items: Item[]; sector: string
             <h3 className="font-display text-lg font-bold">{i.name}</h3>
             <p className="text-sm text-muted">{i.duration_minutes ? duration(i.duration_minutes) : ' '}</p>
             <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-              <span className="text-lg font-bold">{formatPrice(i.price) ?? 'Sur devis'}</span>
+              <span className="text-lg font-bold">
+                {formatPrice(i.price) ?? 'Sur devis'}
+                {i.unit && formatPrice(i.price) && <span className="ml-1 text-sm font-normal text-muted">{i.unit}</span>}
+              </span>
               {bookingUrl && i.bookable ? (
                 <a href={bookingUrl} className="rounded-lg bg-green-soft px-3 py-1.5 text-sm font-semibold text-green-text hover:bg-green hover:text-white">
                   Réserver

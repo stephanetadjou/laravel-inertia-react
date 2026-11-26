@@ -41,6 +41,7 @@ export interface Item {
   duration_minutes?: number | null;
   bookable?: boolean;
   image_url?: string | null;
+  unit?: string; // « / jour » pour un véhicule
 }
 
 export interface BusinessDetail extends Business {
@@ -56,6 +57,7 @@ export interface BusinessDetail extends Business {
     break?: { start: string; end: string } | null;
   }[];
   classes?: GroupClass[];
+  vehicles?: { id: number; name: string; category: string | null; city: string | null; price_day: number | null; sale_price: number | null; image_url: string | null }[];
   services: Item[];
   products: Item[];
   booking: { url: string; welcome: string | null } | null;
