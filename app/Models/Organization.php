@@ -55,6 +55,20 @@ class Organization extends Model
         'message_credits',
         'marketing_message_cost',
         'sector_preset_applied_at',
+        'marketplace_listed',
+        'marketplace_description',
+        'country',
+    ];
+
+    /** Pays proposés sur ConnectlyX (code ISO => nom affiché). */
+    public const COUNTRIES = [
+        'GA' => 'Gabon',
+        'CM' => 'Cameroun',
+        'CG' => 'Congo',
+        'CI' => 'Côte d’Ivoire',
+        'SN' => 'Sénégal',
+        'TG' => 'Togo',
+        'BJ' => 'Bénin',
     ];
 
     /**
@@ -275,6 +289,7 @@ class Organization extends Model
             // Envoi par l'API WhatsApp Cloud (campagnes, modèles, bienvenue, webhook).
             // Désactivé : le CRM fonctionne avec des relances manuelles par lien wa.me.
             'whatsapp_api_enabled' => 'boolean',
+            'marketplace_listed' => 'boolean',
             'action_messages' => 'array',
             'booking_settings' => 'array',
             'report_settings' => 'array',
