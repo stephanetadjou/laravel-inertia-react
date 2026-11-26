@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { rememberChat } from '@/lib/local';
+import { encodeQr, qrPath } from '@/lib/qrcode';
 import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, track, waLink } from '@/lib/api';
 
 /*
@@ -135,6 +136,9 @@ export function BusinessPage() {
                 </li>
               )}
             </ul>
+            <div className="hidden md:block">
+              <QrCard b={b} whatsapp={whatsapp} compact />
+            </div>
           </div>
         </div>
       </section>
@@ -358,6 +362,7 @@ export function BusinessPage() {
                 Voir les créneaux libres
               </a>
             )}
+            <QrCard b={b} whatsapp={whatsapp} />
           </div>
           <ContactForm b={b} />
         </div>
@@ -731,6 +736,26 @@ function RotatingFor({ phrases }: { phrases: string[] }) {
         {phrases[i]}
       </span>
     </p>
+  );
+}
+
+/* QR code de la fiche : ouvre WhatsApp avec l'entreprise (ou la fiche si pas de WhatsApp). */
+function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp: string | null; compact?: boolean }) {
+  const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
+  if (!target) return null;
+  const qr = encodeQr(target, 'M');
+  const box = qr.size + 8;
+  return (
+    <div className={`mt-6 flex items-center gap-4 rounded-2xl bg-white p-4 text-ink ${compact ? 'w-fit' : ''}`}>
+      <svg viewBox={`0 0 ${box} ${box}`} className={compact ? 'h-24 w-24' : 'h-28 w-28 sm:h-32 sm:w-32'} shapeRendering="crispEdges" role="img" aria-label="QR code">
+        <rect width={box} height={box} fill="#fff" />
+        <path d={qrPath(qr)} fill="#2B1A3D" />
+      </svg>
+      <div className="text-sm">
+        <b className="block font-display text-base">Scannez pour {whatsapp ? 'écrire sur WhatsApp' : 'ouvrir cette page'}</b>
+        <span className="text-muted">Avec l’appareil photo de votre téléphone, {b.name} vous répond directement.</span>
+      </div>
+    </div>
   );
 }
 
