@@ -2,6 +2,7 @@
 
 use App\Models\Brand;
 use App\Models\CatalogItem;
+use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
@@ -152,4 +153,19 @@ it('counts visits, views and clicks without personal data and shows them in Ma v
 
     $user = User::where('organization_id', $this->organization->id)->first();
     $this->actingAs($user)->get('/settings/marketplace/affiche')->assertOk();
+});
+
+it('publishes an event and lets the public register on ConnectlyX', function () {
+    $user = User::where('organization_id', $this->organization->id)->first();
+    $this->actingAs($user)->post('/settings/marketplace/events', [
+        'title' => 'Journée tresses', 'starts_at' => now()->addDays(2)->format('Y-m-d\TH:i'), 'city' => 'Libreville', 'capacity' => 2, 'price' => 0,
+    ])->assertSessionHasNoErrors();
+    $event = MarketplaceEvent::sole();
+
+    $this->getJson('/api/public/v1/marketplace/events?city=Libreville&free=1')->assertJsonPath('events.0.title', 'Journée tresses')->assertJsonPath('events.0.places_left', 2);
+    $this->getJson("/api/public/v1/marketplace/businesses/{$this->organization->slug}")->assertJsonPath('events.0.id', $event->id);
+
+    $this->postJson("/api/public/v1/marketplace/events/{$event->id}/register", ['name' => 'Awa', 'phone' => '077 12 34 56', 'seats' => 2])->assertCreated()->assertJsonPath('places_left', 0);
+    $this->postJson("/api/public/v1/marketplace/events/{$event->id}/register", ['name' => 'Léa', 'phone' => '066 11 22 33'])->assertUnprocessable()->assertJsonValidationErrors('seats');
+    expect(Task::where('organization_id', $this->organization->id)->where('title', 'like', '%Journée tresses%')->count())->toBe(1);
 });

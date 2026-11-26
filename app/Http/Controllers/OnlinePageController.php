@@ -7,6 +7,7 @@ use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Customer;
 use App\Models\MarketplaceDeal;
+use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Task;
 use App\Modules\CarteDigitale\Models\DigitalCard;
@@ -194,6 +195,12 @@ class OnlinePageController extends Controller
                 'countries' => Organization::COUNTRIES,
                 'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
                 'stats' => MarketplaceStats::forOrganization($organization->id),
+                'events' => MarketplaceEvent::where('organization_id', $organization->id)->upcoming()->with('registrations')->orderBy('starts_at')->get()
+                    ->map(fn (MarketplaceEvent $e) => [
+                        'id' => $e->id, 'title' => $e->title, 'starts_at' => $e->starts_at->format('Y-m-d H:i'), 'venue' => $e->venue, 'city' => $e->city,
+                        'price' => $e->price, 'capacity' => $e->capacity, 'places_left' => $e->placesLeft(),
+                        'registrations' => $e->registrations->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'phone' => $r->phone, 'seats' => $r->seats])->values(),
+                    ]),
                 'deals' => MarketplaceDeal::where('organization_id', $organization->id)->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on')->get()
                     ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name]),
                 'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
@@ -255,6 +262,41 @@ class OnlinePageController extends Controller
             'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
             'logo_url' => MarketplaceController::publicUrl($organization->marketplace_logo),
         ]);
+    }
+
+    /** Événement ConnectlyX : date, lieu, prix, places ; les inscriptions arrivent depuis la marketplace. */
+    public function storeEvent(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'venue' => ['nullable', 'string', 'max:160'],
+            'city' => ['required', 'string', 'max:80'],
+            'price' => ['nullable', 'integer', 'min:0'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'image' => ['nullable', 'image', 'max:3072'],
+        ], ['title.required' => 'Donnez un titre à votre événement.', 'starts_at.after' => 'La date doit être à venir.', 'city.required' => 'Indiquez la ville.']);
+
+        $event = MarketplaceEvent::create([...collect($data)->except('image')->all(), 'organization_id' => $organization->id]);
+        if ($request->hasFile('image')) {
+            $event->update(['image_path' => $request->file('image')->store("vitrines/{$organization->id}/evenements", 'public')]);
+        }
+        Audit::record('settings.marketplace_event', $organization, 'Événement ConnectlyX publié : '.$data['title'], collect($data)->except('image')->all());
+
+        return back()->with('success', 'Événement publié sur ConnectlyX.');
+    }
+
+    public function destroyEvent(Request $request, MarketplaceEvent $event): RedirectResponse
+    {
+        abort_unless($event->organization_id === $request->user()->organization_id, 404);
+        if ($event->image_path) {
+            Storage::disk('public')->delete($event->image_path);
+        }
+        $event->delete();
+
+        return back()->with('success', 'Événement retiré.');
     }
 
     /** Bon plan du jour ConnectlyX : offre limitée (au plus 30 jours). */

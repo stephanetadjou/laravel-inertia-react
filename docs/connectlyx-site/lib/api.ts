@@ -47,6 +47,7 @@ export interface Item {
 
 export interface BusinessDetail extends Business {
   problem: string | null;
+  events?: CxEvent[];
   deals?: Deal[];
   website?: string | null;
   stores: {
@@ -84,6 +85,38 @@ export async function listDeals(f: Filters): Promise<Deal[]> {
   const res = await fetch(`${BASE}/deals?${params}`, { headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error('Bons plans indisponibles');
   return (await res.json()).deals;
+}
+
+export interface CxEvent {
+  id: number;
+  title: string;
+  description: string | null;
+  starts_at: string;
+  venue: string | null;
+  city: string | null;
+  price: number | null;
+  capacity: number | null;
+  places_left: number | null;
+  image_url: string | null;
+  business: { slug: string; name: string; sector: string; logo_url: string | null } | null;
+}
+
+export async function listEvents(f: { city?: string; period?: string; free?: string }): Promise<{ events: CxEvent[]; cities: string[] }> {
+  if (isMock) return { events: [], cities: [] };
+  const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  const res = await fetch(`${BASE}/events?${params}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Événements indisponibles');
+  return res.json();
+}
+
+export async function registerEvent(id: number, body: { name: string; phone: string; seats: number; website: string }): Promise<{ ok: true } | { ok: false; errors: Record<string, string> }> {
+  const res = await fetch(`${BASE}/events/${id}/register`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+  if (res?.ok) return { ok: true };
+  if (res?.status === 429) return { ok: false, errors: { form: 'Trop de tentatives, réessayez dans une minute.' } };
+  const json = res ? await res.json().catch(() => ({})) : {};
+  const errors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Inscription impossible, réessayez.' } };
 }
 
 export interface GroupClass {

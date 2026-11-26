@@ -9,6 +9,7 @@ use App\Models\CatalogItem;
 use App\Models\Contact;
 use App\Models\GroupClass;
 use App\Models\MarketplaceDeal;
+use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
@@ -100,6 +101,7 @@ class MarketplaceController extends Controller
         return response()->json([
             ...collect($this->summary($organization))->except('keywords')->all(),
             'problem' => $organization->marketplace_problem,
+            'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,
             'stores' => $organization->stores->map(fn (Store $s) => [
@@ -296,9 +298,19 @@ class MarketplaceController extends Controller
         $store = $organization->stores()->whereKey($data['store_id'] ?? 0)->first() ?? $organization->stores()->orderBy('id')->first()
             ?? throw new NotFoundHttpException('Entreprise sans établissement.');
 
-        DB::transaction(function () use ($organization, $store, $phone, $data) {
+        $this->intake($organization, $store, $phone, trim($data['name']), 'ConnectlyX · Demande de contact de '.trim($data['name']), trim($data['message']));
+
+        MarketplaceStats::hit('contact', $organization->id);
+
+        return response()->json(['status' => 'sent'], 201);
+    }
+
+    /** Fiche client (source « marketplace ») et tâche « À faire » : contact et inscription à un événement. */
+    private function intake(Organization $organization, Store $store, string $phone, string $name, string $title, string $details): ?int
+    {
+        return DB::transaction(function () use ($organization, $store, $phone, $name, $title, $details) {
             $contact = Contact::where('store_id', $store->id)->where('phone_e164', $phone)->first()
-                ?? Contact::create(['store_id' => $store->id, 'phone_e164' => $phone, 'name' => trim($data['name']), 'consent_status' => 'unknown']);
+                ?? Contact::create(['store_id' => $store->id, 'phone_e164' => $phone, 'name' => $name, 'consent_status' => 'unknown']);
             $customer = $contact->fresh()->customer;
 
             if ($customer !== null && $customer->acquisition_source === null) {
@@ -311,15 +323,70 @@ class MarketplaceController extends Controller
                 'customer_id' => $customer?->id,
                 'contact_id' => $contact->id,
                 'kind' => 'online_request',
-                'title' => 'ConnectlyX · Demande de contact de '.trim($data['name']),
-                'details' => mb_substr(trim($data['message']), 0, 500),
+                'title' => $title,
+                'details' => mb_substr($details, 0, 500),
                 'due_on' => today(),
             ]);
+
+            return $customer?->id;
         });
+    }
 
-        MarketplaceStats::hit('contact', $organization->id);
+    /** Événements à venir des entreprises visibles : ville, période (aujourd'hui, week-end, mois), gratuits. */
+    public function events(Request $request): JsonResponse
+    {
+        $data = $request->validate(['city' => ['nullable', 'string', 'max:80'], 'period' => ['nullable', Rule::in(['today', 'weekend', 'month'])], 'free' => ['nullable', 'boolean']]);
+        $query = MarketplaceEvent::upcoming()->whereIn('organization_id', $this->listed()->select('id'))
+            ->with('organization')->withSum('registrations', 'seats')->orderBy('starts_at');
 
-        return response()->json(['status' => 'sent'], 201);
+        if (! empty($data['city'])) {
+            $query->where('city', $data['city']);
+        }
+        if (! empty($data['free'])) {
+            $query->where(fn ($q) => $q->whereNull('price')->orWhere('price', 0));
+        }
+        match ($data['period'] ?? null) {
+            'today' => $query->where('starts_at', '<=', now()->endOfDay()),
+            'weekend' => $query->whereBetween('starts_at', [now()->endOfWeek()->subDays(1)->startOfDay(), now()->endOfWeek()]),
+            'month' => $query->where('starts_at', '<=', now()->endOfMonth()),
+            default => null,
+        };
+
+        $events = $query->limit(60)->get();
+
+        return response()->json([
+            'events' => $events->map->toPublic()->values(),
+            'cities' => MarketplaceEvent::upcoming()->whereIn('organization_id', $this->listed()->select('id'))->whereNotNull('city')->distinct()->orderBy('city')->pluck('city'),
+        ]);
+    }
+
+    /** Inscription à un événement : places vérifiées, fiche client, tâche, une seule inscription par numéro. */
+    public function registerEvent(Request $request, MarketplaceEvent $event): JsonResponse
+    {
+        abort_unless($event->starts_at->gte(now()->startOfDay()) && $this->listed()->whereKey($event->organization_id)->exists(), 404);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:30'],
+            'seats' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'website' => ['nullable', 'max:0'],
+        ], ['name.required' => 'Indiquez votre nom.', 'phone.required' => 'Indiquez votre numéro WhatsApp.']);
+        $phone = PhoneNormalizer::normalize($data['phone'])
+            ?? throw ValidationException::withMessages(['phone' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
+        $seats = (int) ($data['seats'] ?? 1);
+
+        if ($event->registrations()->where('phone', $phone)->exists()) {
+            throw ValidationException::withMessages(['phone' => 'Vous êtes déjà inscrit à cet événement.']);
+        }
+        if ($event->capacity && $event->placesLeft() < $seats) {
+            throw ValidationException::withMessages(['seats' => 'Il ne reste plus assez de places.']);
+        }
+
+        $organization = $event->organization;
+        $store = $organization->stores()->orderBy('id')->firstOrFail();
+        $customerId = $this->intake($organization, $store, $phone, trim($data['name']), "ConnectlyX · Inscription à « {$event->title} »", trim($data['name'])." ({$seats} place(s)) · ".$event->starts_at->format('d/m/Y H:i'));
+        $event->registrations()->create(['name' => trim($data['name']), 'phone' => $phone, 'seats' => $seats, 'customer_id' => $customerId]);
+
+        return response()->json(['status' => 'registered', 'places_left' => $event->placesLeft()], 201);
     }
 
     /** @return array<string, mixed> carte d'une entreprise dans la liste */

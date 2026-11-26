@@ -20,6 +20,7 @@ interface Props {
         problem: string;
         logo_url: string | null;
         items: { id: number; name: string; type: string; image_url: string | null }[];
+        events: { id: number; title: string; starts_at: string; venue: string | null; city: string | null; price: number | null; capacity: number | null; places_left: number | null; registrations: { id: number; name: string; phone: string; seats: number }[] }[];
         stats: { view: number; whatsapp: number; booking: number; contact: number };
         deals: { id: number; title: string; price: number | null; old_price: number | null; starts_on: string; ends_on: string; item: string | null }[];
         country: string;
@@ -41,6 +42,7 @@ function OnlinePageSettings() {
         logo: null,
     });
     const today = new Date().toISOString().slice(0, 10);
+    const ev = useForm<{ title: string; description: string; starts_at: string; venue: string; city: string; price: string; capacity: string; image: File | null }>({ title: '', description: '', starts_at: '', venue: '', city: marketplace.cities[0] ?? '', price: '', capacity: '', image: null });
     const deal = useForm({ title: '', description: '', catalog_item_id: '', price: '', old_price: '', starts_on: today, ends_on: today });
     const uploadPhoto = (id: number, file: File | null) => router.post(`/settings/marketplace/items/${id}/photo`, { photo: file }, { forceFormData: true, preserveScroll: true });
     const { data, setData, put, processing } = useForm({ enabled, choices: selected });
@@ -164,6 +166,83 @@ function OnlinePageSettings() {
                         Enregistrer ma vitrine
                     </button>
                 </form>
+            </Panel>
+            <Panel title="Mes événements" sub="Atelier, soirée, journée portes ouvertes, tournoi… Publiez-le sur ConnectlyX : le public s’inscrit en ligne et vous suivez vos inscrits ici.">
+                <form
+                    className="grid gap-3 text-sm sm:grid-cols-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        ev.post('/settings/marketplace/events', { forceFormData: true, preserveScroll: true, onSuccess: () => ev.reset() });
+                    }}
+                >
+                    <VitrineField label="Titre" error={ev.errors.title}>
+                        <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={120} value={ev.data.title} onChange={(e) => ev.setData('title', e.target.value)} placeholder="Ex. : Journée beauté portes ouvertes" />
+                    </VitrineField>
+                    <VitrineField label="Date et heure" error={ev.errors.starts_at}>
+                        <input type="datetime-local" className="w-full rounded-xl border border-gray-200 p-2" value={ev.data.starts_at} onChange={(e) => ev.setData('starts_at', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Lieu" error={ev.errors.venue}>
+                        <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={160} value={ev.data.venue} onChange={(e) => ev.setData('venue', e.target.value)} placeholder="Ex. : Salon Louis, face à la pharmacie" />
+                    </VitrineField>
+                    <VitrineField label="Ville" error={ev.errors.city}>
+                        <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={80} value={ev.data.city} onChange={(e) => ev.setData('city', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Prix (FCFA, vide = gratuit)" error={ev.errors.price}>
+                        <input type="number" min={0} className="w-full rounded-xl border border-gray-200 p-2" value={ev.data.price} onChange={(e) => ev.setData('price', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Nombre de places (vide = illimité)" error={ev.errors.capacity}>
+                        <input type="number" min={1} className="w-full rounded-xl border border-gray-200 p-2" value={ev.data.capacity} onChange={(e) => ev.setData('capacity', e.target.value)} />
+                    </VitrineField>
+                    <div className="sm:col-span-2">
+                        <VitrineField label="Description" error={ev.errors.description}>
+                            <textarea rows={3} className="w-full rounded-xl border border-gray-200 p-2" value={ev.data.description} onChange={(e) => ev.setData('description', e.target.value)} />
+                        </VitrineField>
+                    </div>
+                    <VitrineField label="Affiche ou photo" error={ev.errors.image}>
+                        <input type="file" accept="image/*" className="text-xs" onChange={(e) => ev.setData('image', e.target.files?.[0] ?? null)} />
+                    </VitrineField>
+                    <div className="self-end">
+                        <button type="submit" className="mdash-btn brand" disabled={ev.processing}>
+                            Publier l’événement
+                        </button>
+                    </div>
+                </form>
+                {marketplace.events.length > 0 && (
+                    <ul className="mt-5 space-y-3 text-sm">
+                        {marketplace.events.map((e) => (
+                            <li key={e.id} className="rounded-xl border border-gray-200 p-3">
+                                <div className="flex items-start justify-between gap-3">
+                                    <span>
+                                        <b className="block">{e.title}</b>
+                                        <span className="text-xs text-gray-500">
+                                            {new Date(e.starts_at.replace(' ', 'T')).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })} · {[e.venue, e.city].filter(Boolean).join(', ')} · {e.price ? `${e.price.toLocaleString('fr-FR')} FCFA` : 'Gratuit'}
+                                        </span>
+                                    </span>
+                                    <button type="button" className="text-xs text-gray-500 underline" onClick={() => confirm('Retirer cet événement et ses inscriptions ?') && router.delete(`/settings/marketplace/events/${e.id}`, { preserveScroll: true })}>
+                                        Retirer
+                                    </button>
+                                </div>
+                                <details className="mt-2">
+                                    <summary className="cursor-pointer text-xs font-semibold">
+                                        {e.registrations.reduce((n, r) => n + r.seats, 0)} inscrit(s){e.capacity ? ` sur ${e.capacity} · ${e.places_left} place(s) restante(s)` : ''}
+                                    </summary>
+                                    <ul className="mt-2 divide-y divide-gray-100">
+                                        {e.registrations.map((r) => (
+                                            <li key={r.id} className="flex items-center justify-between py-1.5 text-xs">
+                                                <span>
+                                                    {r.name} · {r.seats} place(s)
+                                                </span>
+                                                <a href={`https://wa.me/${r.phone}`} target="_blank" rel="noreferrer" className="font-semibold text-green-700 underline">
+                                                    WhatsApp
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </Panel>
             <Panel title="Mes bons plans du jour" sub="Une offre limitée dans le temps, mise en avant sur l’accueil de ConnectlyX et sur votre vitrine. Idéal pour remplir vos heures creuses.">
                 <form

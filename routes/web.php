@@ -340,6 +340,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/settings/online-page', [OnlinePageController::class, 'saveSettings'])->name('settings.online-page.update');
         Route::post('/settings/marketplace', [OnlinePageController::class, 'saveMarketplace'])->name('settings.marketplace.update');
         Route::get('/settings/marketplace/affiche', [OnlinePageController::class, 'poster'])->name('settings.marketplace.poster');
+        Route::post('/settings/marketplace/events', [OnlinePageController::class, 'storeEvent'])->name('settings.marketplace.events.store');
+        Route::delete('/settings/marketplace/events/{event}', [OnlinePageController::class, 'destroyEvent'])->name('settings.marketplace.events.destroy');
         Route::post('/settings/marketplace/deals', [OnlinePageController::class, 'storeDeal'])->name('settings.marketplace.deals.store');
         Route::delete('/settings/marketplace/deals/{deal}', [OnlinePageController::class, 'destroyDeal'])->name('settings.marketplace.deals.destroy');
         Route::post('/settings/marketplace/items/{item}/photo', [OnlinePageController::class, 'saveItemPhoto'])->name('settings.marketplace.photo');

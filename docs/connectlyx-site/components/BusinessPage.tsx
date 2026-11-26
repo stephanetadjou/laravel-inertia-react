@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
+import { EventsRow } from '@/components/Events';
 import { rememberChat } from '@/lib/local';
 import { encodeQr, qrPath } from '@/lib/qrcode';
 import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, track, waLink } from '@/lib/api';
@@ -171,6 +172,8 @@ export function BusinessPage() {
           <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : touchez une offre pour la voir et réserver." onSelect={setDeal} />
         </div>
       )}
+
+      {(b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
 
       {/* Catalogue en évidence */}
       {featured.length > 0 && (
