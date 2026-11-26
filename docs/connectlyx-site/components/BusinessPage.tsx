@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
+import { sectorCopy } from '@/lib/sectors';
 import { type BusinessDetail, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
 /*
@@ -43,6 +44,9 @@ export function BusinessPage() {
     image_url: v.image_url,
   }));
   const catalog = [...b.services, ...fleet, ...b.products];
+  const copy = sectorCopy(b.sector);
+  // Catalogue mis en avant : la flotte d'abord pour un loueur, sinon les prestations (puis les produits).
+  const featured = fleet.length ? [...fleet, ...b.services] : b.services.length ? b.services : b.products;
   const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
@@ -67,6 +71,7 @@ export function BusinessPage() {
               </div>
             </div>
             <h1 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-5xl">{b.slogan || b.sector_label}</h1>
+            <RotatingFor phrases={copy.for} />
             {b.description && <p className="mt-4 line-clamp-3 text-lg text-white/85">{b.description}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={cta.href} className="cx-btn px-6 py-3 text-base">
@@ -125,24 +130,27 @@ export function BusinessPage() {
 
       {isMock && <p className="mx-auto mt-6 max-w-page px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 
-      {/* Prestations */}
-      {b.services.length > 0 && (
-        <section id="prestations" className="mx-auto max-w-page px-4 py-12">
+      {/* Catalogue en évidence */}
+      {featured.length > 0 && (
+        <section id="catalogue" className="mx-auto max-w-page px-4 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionTitle kicker="Nos prestations" title="Ce que nous faisons pour vous" />
-            <button type="button" onClick={() => setGallery(true)} className="cx-btn-ghost mb-6">
-              Voir le catalogue
+            <div className="max-w-2xl">
+              <SectionTitle kicker={copy.catalogKicker} title={copy.catalogTitle} />
+              <p className="-mt-3 mb-6 text-muted">{copy.catalogText}</p>
+            </div>
+            <button type="button" onClick={() => setGallery(true)} className="cx-btn mb-6">
+              Voir tout le catalogue ({catalog.length})
             </button>
           </div>
-          <ItemGrid items={b.services} sector={b.sector} bookingUrl={b.booking?.url ?? null} />
-        </section>
-      )}
-
-      {/* Flotte */}
-      {fleet.length > 0 && (
-        <section id="vehicules" className="mx-auto max-w-page px-4 py-12">
-          <SectionTitle kicker="Nos véhicules" title={`${fleet.length} véhicule${fleet.length > 1 ? 's' : ''} disponible${fleet.length > 1 ? 's' : ''}`} />
-          <ItemGrid items={fleet} sector={b.sector} bookingUrl={null} />
+          <ItemGrid items={featured.slice(0, 6)} sector={b.sector} bookingUrl={b.booking?.url ?? null} extra={
+            <li className="flex flex-col justify-center rounded-2xl border-2 border-dashed border-green/40 bg-green-soft/40 p-6">
+              <h3 className="font-display text-xl font-bold">Un besoin particulier ?</h3>
+              <p className="mt-2 text-sm text-muted">Décrivez votre demande, {b.name} vous propose la solution adaptée.</p>
+              <a href="#contact" className="cx-btn mt-4 self-start">
+                Préparer ma demande
+              </a>
+            </li>
+          } />
         </section>
       )}
 
@@ -157,7 +165,7 @@ export function BusinessPage() {
       )}
 
       {/* Produits */}
-      {b.products.length > 0 && (
+      {b.products.length > 0 && featured !== b.products && (
         <section className="mx-auto max-w-page px-4 py-12">
           <SectionTitle kicker="Nos produits" title="À découvrir sur place" />
           <ItemGrid items={b.products} sector={b.sector} bookingUrl={null} />
@@ -204,6 +212,22 @@ export function BusinessPage() {
         </section>
       )}
 
+      <section className="bg-navy text-white">
+        <div className="mx-auto max-w-page px-4 py-14">
+          <p className="text-sm font-semibold uppercase tracking-wide text-sun">Pourquoi {b.name}</p>
+          <h2 className="mt-1 max-w-2xl font-display text-3xl font-bold">Ce qui fait la différence</h2>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {copy.why.map(([title, text], i) => (
+              <li key={title} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+                <span className="font-display text-2xl font-bold text-sun">{String(i + 1).padStart(2, '0')}</span>
+                <h3 className="mt-2 font-display text-lg font-bold">{title}</h3>
+                <p className="mt-1 text-sm text-white/75">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-page px-4 py-12">
         <SectionTitle kicker="Comment ça se passe" title="Trois étapes, sans vous déplacer" />
         <ol className="grid gap-4 md:grid-cols-3">
@@ -219,6 +243,21 @@ export function BusinessPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-14">
+        <SectionTitle kicker="Questions fréquentes" title="Avant de réserver" />
+        <div className="divide-y divide-line rounded-2xl border border-line">
+          {copy.faq.map(([q, a]) => (
+            <details key={q} className="group p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                {q}
+                <span aria-hidden className="text-xl text-green transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-2 text-sm text-muted">{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       {/* Réservation + contact */}
@@ -530,6 +569,23 @@ function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }
   );
 }
 
+/* « Pour vos arrivées à l'aéroport » : la fin de phrase change toutes les 2,5 s. */
+function RotatingFor({ phrases }: { phrases: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % phrases.length), 2500);
+    return () => clearInterval(t);
+  }, [phrases.length]);
+  return (
+    <p className="mt-3 text-xl text-white/85">
+      Pour{' '}
+      <span key={i} className="inline-block animate-[cxfade_.5s_ease] border-b-2 border-sun font-semibold text-sun">
+        {phrases[i]}
+      </span>
+    </p>
+  );
+}
+
 function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div className="mb-6">
@@ -539,7 +595,7 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-function ItemGrid({ items, sector, bookingUrl }: { items: Item[]; sector: string; bookingUrl: string | null }) {
+function ItemGrid({ items, sector, bookingUrl, extra }: { items: Item[]; sector: string; bookingUrl: string | null; extra?: React.ReactNode }) {
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((i) => (
@@ -576,6 +632,7 @@ function ItemGrid({ items, sector, bookingUrl }: { items: Item[]; sector: string
           </div>
         </li>
       ))}
+      {extra}
     </ul>
   );
 }

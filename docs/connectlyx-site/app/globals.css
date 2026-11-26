@@ -41,3 +41,5 @@ h1, h2, h3 { text-wrap: balance; }
 .cx-btn-ghost {
   @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-ink transition hover:border-navy;
 }
+
+@keyframes cxfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
