@@ -43,3 +43,9 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 @keyframes cxfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Bandeau « À la une » : défilement continu de droite à gauche (deux copies, -50 %). */
+@keyframes cxmarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cx-marquee-track { animation: cxmarquee linear infinite; }
+.cx-marquee:hover .cx-marquee-track, .cx-marquee:active .cx-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .cx-marquee { overflow-x: auto; } .cx-marquee-track { animation: none !important; } }
