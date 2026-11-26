@@ -46,6 +46,7 @@ export interface Item {
 
 export interface BusinessDetail extends Business {
   problem: string | null;
+  deals?: Deal[];
   website?: string | null;
   stores: {
     id: number;
@@ -61,6 +62,27 @@ export interface BusinessDetail extends Business {
   services: Item[];
   products: Item[];
   booking: { url: string; welcome: string | null } | null;
+}
+
+export interface Deal {
+  id: number;
+  title: string;
+  description: string | null;
+  price: number | null;
+  old_price: number | null;
+  ends_on: string;
+  item: string | null;
+  image_url: string | null;
+  business?: { slug: string; name: string; sector: string; city: string | null; logo_url: string | null };
+}
+
+/** Bons plans du jour (accueil), filtrés par pays / ville / activité. */
+export async function listDeals(f: Filters): Promise<Deal[]> {
+  if (isMock) return [];
+  const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  const res = await fetch(`${BASE}/deals?${params}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Bons plans indisponibles');
+  return (await res.json()).deals;
 }
 
 export interface GroupClass {

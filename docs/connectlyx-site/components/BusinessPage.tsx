@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
+import { DealsRow } from '@/components/Deals';
 import { type BusinessDetail, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
 /*
@@ -116,6 +117,13 @@ export function BusinessPage() {
         <section className="relative z-10 mx-auto -mt-12 max-w-page px-4">
           <ExpressRequest b={b} whatsapp={whatsapp} />
         </section>
+      )}
+
+      {/* Bons plans du jour de l'entreprise */}
+      {(b.deals?.length ?? 0) > 0 && (
+        <div className={whatsapp ? 'mt-4' : 'relative z-10 -mt-10'}>
+          <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : réservez ou écrivez vite." />
+        </div>
       )}
 
       {/* Mission : le problème résolu, juste sous l'en-tête */}

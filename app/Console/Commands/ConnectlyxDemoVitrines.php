@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\CatalogItem;
+use App\Models\MarketplaceDeal;
 use App\Models\Organization;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +17,7 @@ class ConnectlyxDemoVitrines extends Command
 {
     protected $signature = 'connectlyx:demo-vitrines';
 
-    protected $description = 'Complète les vitrines ConnectlyX vides (slogan, problème résolu, présentation, image de profil) pour la démo';
+    protected $description = 'Complète les vitrines ConnectlyX vides (slogan, problème résolu, présentation, image de profil, un bon plan) pour la démo';
 
     private const TEXTS = [
         'beaute' => ['Votre beauté, notre savoir-faire', 'Fini l’attente au salon : vous réservez votre créneau en ligne et on vous rappelle la veille sur WhatsApp.', 'Coiffure, soins et mise en beauté par une équipe passionnée, dans un cadre où vous vous sentez bien.'],
@@ -52,6 +54,17 @@ class ConnectlyxDemoVitrines extends Command
 
             $o->save();
             $count++;
+
+            // Un bon plan d'exemple sur la première prestation à prix, s'il n'y en a pas déjà un en cours.
+            $item = CatalogItem::where('organization_id', $o->id)->where('active', true)->where('price', '>', 0)->orderBy('id')->first();
+            if ($item && ! MarketplaceDeal::active()->where('organization_id', $o->id)->exists()) {
+                MarketplaceDeal::create([
+                    'organization_id' => $o->id, 'catalog_item_id' => $item->id,
+                    'title' => "-20 % sur {$item->name}", 'description' => 'Offre de lancement ConnectlyX, dans la limite des places disponibles.',
+                    'price' => (int) round($item->price * 0.8, -2), 'old_price' => (int) $item->price,
+                    'starts_on' => today(), 'ends_on' => today()->addDays(7),
+                ]);
+            }
         });
 
         $this->info("{$count} vitrines complétées.");

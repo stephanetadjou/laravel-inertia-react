@@ -20,6 +20,7 @@ interface Props {
         problem: string;
         logo_url: string | null;
         items: { id: number; name: string; type: string; image_url: string | null }[];
+        deals: { id: number; title: string; price: number | null; old_price: number | null; starts_on: string; ends_on: string; item: string | null }[];
         country: string;
         countries: Record<string, string>;
         cities: string[];
@@ -38,6 +39,8 @@ function OnlinePageSettings() {
         country: marketplace.country,
         logo: null,
     });
+    const today = new Date().toISOString().slice(0, 10);
+    const deal = useForm({ title: '', description: '', catalog_item_id: '', price: '', old_price: '', starts_on: today, ends_on: today });
     const uploadPhoto = (id: number, file: File | null) => router.post(`/settings/marketplace/items/${id}/photo`, { photo: file }, { forceFormData: true, preserveScroll: true });
     const { data, setData, put, processing } = useForm({ enabled, choices: selected });
     const toggle = (key: string) => setData('choices', data.choices.includes(key) ? data.choices.filter((k) => k !== key) : [...data.choices, key]);
@@ -139,6 +142,70 @@ function OnlinePageSettings() {
                         Enregistrer ma vitrine
                     </button>
                 </form>
+            </Panel>
+            <Panel title="Mes bons plans du jour" sub="Une offre limitée dans le temps, mise en avant sur l’accueil de ConnectlyX et sur votre vitrine. Idéal pour remplir vos heures creuses.">
+                <form
+                    className="grid gap-3 text-sm sm:grid-cols-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        deal.post('/settings/marketplace/deals', { preserveScroll: true, onSuccess: () => deal.reset('title', 'description', 'price', 'old_price', 'catalog_item_id') });
+                    }}
+                >
+                    <VitrineField label="Titre du bon plan" error={deal.errors.title}>
+                        <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={120} value={deal.data.title} onChange={(e) => deal.setData('title', e.target.value)} placeholder="Ex. : -20 % sur les tresses ce week-end" />
+                    </VitrineField>
+                    <VitrineField label="Prestation ou produit (facultatif)" error={deal.errors.catalog_item_id}>
+                        <select className="w-full rounded-xl border border-gray-200 p-2" value={deal.data.catalog_item_id} onChange={(e) => deal.setData('catalog_item_id', e.target.value)}>
+                            <option value="">Aucun</option>
+                            {marketplace.items.map((i) => (
+                                <option key={i.id} value={i.id}>
+                                    {i.name}
+                                </option>
+                            ))}
+                        </select>
+                    </VitrineField>
+                    <VitrineField label="Prix du bon plan (FCFA)" error={deal.errors.price}>
+                        <input type="number" min={0} className="w-full rounded-xl border border-gray-200 p-2" value={deal.data.price} onChange={(e) => deal.setData('price', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Prix habituel (FCFA, barré)" error={deal.errors.old_price}>
+                        <input type="number" min={0} className="w-full rounded-xl border border-gray-200 p-2" value={deal.data.old_price} onChange={(e) => deal.setData('old_price', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Du" error={deal.errors.starts_on}>
+                        <input type="date" min={today} className="w-full rounded-xl border border-gray-200 p-2" value={deal.data.starts_on} onChange={(e) => deal.setData('starts_on', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Au (30 jours au plus)" error={deal.errors.ends_on}>
+                        <input type="date" min={deal.data.starts_on} className="w-full rounded-xl border border-gray-200 p-2" value={deal.data.ends_on} onChange={(e) => deal.setData('ends_on', e.target.value)} />
+                    </VitrineField>
+                    <div className="sm:col-span-2">
+                        <VitrineField label="Conditions (facultatif)" error={deal.errors.description}>
+                            <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={300} value={deal.data.description} onChange={(e) => deal.setData('description', e.target.value)} placeholder="Ex. : du lundi au jeudi, sur rendez-vous" />
+                        </VitrineField>
+                    </div>
+                    <div className="sm:col-span-2">
+                        <button type="submit" className="mdash-btn brand" disabled={deal.processing}>
+                            Publier le bon plan
+                        </button>
+                    </div>
+                </form>
+                {marketplace.deals.length > 0 && (
+                    <ul className="mt-5 divide-y divide-gray-100 rounded-xl border border-gray-200 text-sm">
+                        {marketplace.deals.map((d) => (
+                            <li key={d.id} className="flex items-center justify-between gap-3 p-3">
+                                <span>
+                                    <b className="block">{d.title}</b>
+                                    <span className="text-xs text-gray-500">
+                                        {d.item ? `${d.item} · ` : ''}
+                                        {d.price !== null ? `${d.price.toLocaleString('fr-FR')} FCFA` : ''}
+                                        {d.old_price !== null ? ` (au lieu de ${d.old_price.toLocaleString('fr-FR')})` : ''} · du {new Date(d.starts_on).toLocaleDateString('fr-FR')} au {new Date(d.ends_on).toLocaleDateString('fr-FR')}
+                                    </span>
+                                </span>
+                                <button type="button" className="text-xs text-gray-500 underline" onClick={() => router.delete(`/settings/marketplace/deals/${d.id}`, { preserveScroll: true })}>
+                                    Retirer
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </Panel>
             {marketplace.items.length > 0 && (
                 <Panel title="Photos de vos prestations et produits" sub="Affichées sur votre vitrine ConnectlyX. Une photo nette, de préférence au format paysage.">

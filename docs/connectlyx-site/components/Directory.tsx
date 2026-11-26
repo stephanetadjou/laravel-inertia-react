@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { HomeDeals } from '@/components/Deals';
 import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
 
 /*
@@ -165,6 +166,8 @@ export function Directory() {
           </div>
         </div>
       )}
+
+      {!filters.q && <HomeDeals country={filters.country} city={filters.city} sector={filters.sector} />}
 
       <section id="annuaire" className="mx-auto max-w-page scroll-mt-32 px-4 pb-20">
         {/* Villes rapides (téléphone) */}

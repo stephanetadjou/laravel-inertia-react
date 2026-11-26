@@ -111,3 +111,30 @@ it('creates a business in the SaaS from « Ajouter mon entreprise »', function 
         ->assertJsonCount(1, 'services')
         ->assertJsonCount(1, 'products');
 });
+
+it('publishes a deal of the day from settings and shows it on ConnectlyX', function () {
+    $user = User::where('organization_id', $this->organization->id)->first();
+    $item = CatalogItem::where('organization_id', $this->organization->id)->first();
+
+    $this->actingAs($user)->post('/settings/marketplace/deals', [
+        'title' => '-20 % sur les tresses', 'catalog_item_id' => $item->id, 'price' => 12000, 'old_price' => 15000,
+        'starts_on' => today()->toDateString(), 'ends_on' => today()->addDays(60)->toDateString(),
+    ])->assertSessionHasErrors('ends_on');
+
+    $this->actingAs($user)->post('/settings/marketplace/deals', [
+        'title' => '-20 % sur les tresses', 'catalog_item_id' => $item->id, 'price' => 12000, 'old_price' => 15000,
+        'starts_on' => today()->toDateString(), 'ends_on' => today()->addDays(3)->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    $this->getJson('/api/public/v1/marketplace/deals?city=Libreville')
+        ->assertOk()
+        ->assertJsonPath('deals.0.title', '-20 % sur les tresses')
+        ->assertJsonPath('deals.0.item', 'Tresses')
+        ->assertJsonPath('deals.0.business.slug', $this->organization->slug);
+    $this->getJson('/api/public/v1/marketplace/deals?city=Douala')->assertJsonCount(0, 'deals');
+    $this->getJson("/api/public/v1/marketplace/businesses/{$this->organization->slug}")->assertJsonPath('deals.0.price', 12000);
+
+    // Expiré : plus affiché.
+    $this->travelTo(today()->addDays(4));
+    $this->getJson('/api/public/v1/marketplace/deals')->assertJsonCount(0, 'deals');
+});

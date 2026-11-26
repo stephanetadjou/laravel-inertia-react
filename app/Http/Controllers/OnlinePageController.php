@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\MarketplaceController;
 use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Customer;
+use App\Models\MarketplaceDeal;
 use App\Models\Organization;
 use App\Models\Task;
 use App\Modules\CarteDigitale\Models\DigitalCard;
@@ -191,6 +192,8 @@ class OnlinePageController extends Controller
                 'country' => $organization->country ?: 'GA',
                 'countries' => Organization::COUNTRIES,
                 'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
+                'deals' => MarketplaceDeal::where('organization_id', $organization->id)->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on')->get()
+                    ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name]),
                 'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
             ],
         ]);
@@ -237,6 +240,34 @@ class OnlinePageController extends Controller
         Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', collect($data)->except('logo')->all());
 
         return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur ConnectlyX.' : 'Votre vitrine est enregistrée (non publiée).');
+    }
+
+    /** Bon plan du jour ConnectlyX : offre limitée (au plus 30 jours). */
+    public function storeDeal(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:300'],
+            'catalog_item_id' => ['nullable', 'integer', Rule::exists('catalog_items', 'id')->where('organization_id', $organization->id)],
+            'price' => ['nullable', 'integer', 'min:0'],
+            'old_price' => ['nullable', 'integer', 'min:0', 'gt:price'],
+            'starts_on' => ['required', 'date', 'after_or_equal:today'],
+            'ends_on' => ['required', 'date', 'after_or_equal:starts_on', 'before_or_equal:'.today()->addDays(30)->toDateString()],
+        ], ['title.required' => 'Donnez un titre à votre bon plan.', 'ends_on.before_or_equal' => 'Un bon plan dure 30 jours au plus.', 'old_price.gt' => 'Le prix habituel doit être plus élevé que le prix du bon plan.']);
+
+        MarketplaceDeal::create([...$data, 'organization_id' => $organization->id]);
+        Audit::record('settings.marketplace_deal', $organization, 'Bon plan ConnectlyX publié : '.$data['title'], $data);
+
+        return back()->with('success', 'Bon plan publié sur ConnectlyX.');
+    }
+
+    public function destroyDeal(Request $request, MarketplaceDeal $deal): RedirectResponse
+    {
+        abort_unless($deal->organization_id === $request->user()->organization_id, 404);
+        $deal->delete();
+
+        return back()->with('success', 'Bon plan retiré.');
     }
 
     /** Photo d'une prestation ou d'un produit (vitrine ConnectlyX) ; sans fichier = retirer la photo. */

@@ -8,6 +8,7 @@ use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Contact;
 use App\Models\GroupClass;
+use App\Models\MarketplaceDeal;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
@@ -94,6 +95,7 @@ class MarketplaceController extends Controller
         return response()->json([
             ...collect($this->summary($organization))->except('keywords')->all(),
             'problem' => $organization->marketplace_problem,
+            'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
@@ -156,6 +158,32 @@ class MarketplaceController extends Controller
                 'welcome' => $organization->bookingSettings()['welcome'] ?? null,
             ] : null,
         ]);
+    }
+
+    /** Bons plans du jour de toutes les entreprises visibles (accueil), filtrables par pays, ville, activité. */
+    public function deals(Request $request): JsonResponse
+    {
+        $data = $request->validate(['country' => ['nullable', 'string', 'size:2'], 'city' => ['nullable', 'string', 'max:80'], 'sector' => ['nullable', 'string', 'max:40']]);
+
+        $deals = MarketplaceDeal::active()
+            ->whereIn('organization_id', $this->listed()->select('id'))
+            ->with(['catalogItem:id,name,image_path', 'organization.stores:id,organization_id,city'])
+            ->orderBy('ends_on')->limit(60)->get()
+            ->filter(fn (MarketplaceDeal $d) => (empty($data['country']) || ($d->organization->country ?: 'GA') === strtoupper($data['country']))
+                && (empty($data['sector']) || ($d->organization->sector ?? 'autre') === $data['sector'])
+                && (empty($data['city']) || $d->organization->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
+            ->map(fn (MarketplaceDeal $d) => [
+                ...$d->toPublic(),
+                'business' => [
+                    'slug' => $d->organization->slug,
+                    'name' => $d->organization->name,
+                    'sector' => $d->organization->sector ?? 'autre',
+                    'city' => $d->organization->stores->pluck('city')->filter()->first(),
+                    'logo_url' => self::publicUrl($d->organization->marketplace_logo),
+                ],
+            ])->values();
+
+        return response()->json(['deals' => $deals]);
     }
 
     /** Listes du formulaire « Ajouter mon entreprise » : activités et pays. */
