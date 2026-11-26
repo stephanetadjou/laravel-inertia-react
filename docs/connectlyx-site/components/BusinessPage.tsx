@@ -17,7 +17,7 @@ export function BusinessPage() {
   const slug = useSearchParams().get('s') ?? '';
   const [b, setB] = useState<BusinessDetail | null | undefined>(undefined);
   const [error, setError] = useState(false);
-  const [gallery, setGallery] = useState(false);
+  const [gallery, setGallery] = useState<number | null | false>(false);
 
   useEffect(() => {
     if (!slug) return setB(null);
@@ -46,7 +46,9 @@ export function BusinessPage() {
   const catalog = [...b.services, ...fleet, ...b.products];
   const copy = sectorCopy(b.sector);
   // Catalogue mis en avant : la flotte d'abord pour un loueur, sinon les prestations (puis les produits).
-  const featured = fleet.length ? [...fleet, ...b.services] : b.services.length ? b.services : b.products;
+  const featured = b.services.length ? b.services : fleet.length ? [] : b.products;
+  const details = (item: Item) => setGallery(Math.max(0, catalog.findIndex((x) => x.id === item.id)));
+  const phone = whatsapp ? `+${whatsapp}` : null;
   const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
@@ -59,51 +61,51 @@ export function BusinessPage() {
           <Link href="/#annuaire" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
-          <div className="mt-10 max-w-3xl">
-          <div>
-            <div className="flex items-center gap-4">
-              <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-2xl" />
-              <div>
-                <p className="font-display text-xl font-bold">{b.name}</p>
-                <p className="text-sm text-white/75">
-                  {b.sector_label} · {place}
-                </p>
-              </div>
+          <div className="mt-8 max-w-3xl">
+            <div className="flex items-center gap-3">
+              <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-lg" />
+              <p className="font-display text-lg font-bold">{b.name}</p>
             </div>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-5xl">{b.slogan || b.sector_label}</h1>
+            <p className="mt-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
+              <span className="h-px w-8 bg-sun" />
+              {[b.cities[0], b.sector_label].filter(Boolean).join(' · ')}
+            </p>
+            <Headline text={b.slogan || b.sector_label} />
             <RotatingFor phrases={copy.for} />
-            {b.description && <p className="mt-4 line-clamp-3 text-lg text-white/85">{b.description}</p>}
+            {b.description && <p className="mt-4 line-clamp-3 max-w-2xl text-white/85">{b.description}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href={cta.href} className="cx-btn px-6 py-3 text-base">
-                {cta.label}
-              </a>
+              {wa ? (
+                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95">
+                  Réserver sur WhatsApp
+                </a>
+              ) : (
+                <a href={cta.href} className="cx-btn rounded-full px-6 py-3">
+                  {cta.label}
+                </a>
+              )}
+              {phone && (
+                <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
+                  ☎ {phone}
+                </a>
+              )}
               {catalog.length > 0 && (
-                <button type="button" onClick={() => setGallery(true)} className="inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
+                <button type="button" onClick={() => setGallery(null)} className="inline-flex items-center rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
                   Voir le catalogue
                 </button>
               )}
-              {wa ? (
-                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
-                  WhatsApp
-                </a>
-              ) : (
-                <a href="#contact" className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
-                  Écrire à l’entreprise
-                </a>
-              )}
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-              {b.services_count > 0 && <span>✓ {b.services_count} prestation{b.services_count > 1 ? 's' : ''} et produits</span>}
-              {b.price_from ? <span>✓ À partir de {formatPrice(b.price_from)}</span> : null}
-              {b.bookable && <span>✓ Réservation en ligne</span>}
-              <span>✓ Réponse sur WhatsApp</span>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+              {copy.why.slice(0, 3).map(([t]) => (
+                <li key={t}>✓ {t}</li>
+              ))}
               {b.website && (
-                <a href={b.website} target="_blank" rel="noreferrer" className="underline hover:text-sun">
-                  Site web ↗
-                </a>
+                <li>
+                  <a href={b.website} target="_blank" rel="noreferrer" className="underline hover:text-sun">
+                    Site web ↗
+                  </a>
+                </li>
               )}
-            </div>
-          </div>
+            </ul>
           </div>
         </div>
       </section>
@@ -135,22 +137,61 @@ export function BusinessPage() {
         <section id="catalogue" className="mx-auto max-w-page px-4 py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <SectionTitle kicker={copy.catalogKicker} title={copy.catalogTitle} />
-              <p className="-mt-3 mb-6 text-muted">{copy.catalogText}</p>
+              <SectionTitle kicker={fleet.length ? 'Nos services' : copy.catalogKicker} title={fleet.length ? 'Un service pour chaque occasion' : copy.catalogTitle} />
+              <p className="-mt-3 mb-6 text-muted">{fleet.length ? 'Vous choisissez le moment, nous nous occupons du reste.' : copy.catalogText}</p>
             </div>
-            <button type="button" onClick={() => setGallery(true)} className="cx-btn mb-6">
-              Voir tout le catalogue ({catalog.length})
+            <button type="button" onClick={() => setGallery(null)} className="mb-6 font-semibold text-green-text hover:underline">
+              Voir tout le catalogue ({catalog.length}) →
             </button>
           </div>
-          <ItemGrid items={featured.slice(0, 6)} sector={b.sector} bookingUrl={b.booking?.url ?? null} extra={
-            <li className="flex flex-col justify-center rounded-2xl border-2 border-dashed border-green/40 bg-green-soft/40 p-6">
-              <h3 className="font-display text-xl font-bold">Un besoin particulier ?</h3>
-              <p className="mt-2 text-sm text-muted">Décrivez votre demande, {b.name} vous propose la solution adaptée.</p>
-              <a href="#contact" className="cx-btn mt-4 self-start">
-                Préparer ma demande
-              </a>
-            </li>
-          } />
+          <ItemGrid items={featured.slice(0, 5)} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} extra={<NeedCard name={b.name} />} />
+        </section>
+      )}
+
+      {/* Flotte : bannière puis cartes compactes */}
+      {fleet.length > 0 && (
+        <section id="vehicules" className="bg-soft">
+          <div className="mx-auto max-w-page px-4 py-14">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <SectionTitle kicker={copy.catalogKicker} title={copy.catalogTitle} />
+                <p className="-mt-3 mb-6 text-muted">{copy.catalogText}</p>
+              </div>
+              <button type="button" onClick={() => setGallery(null)} className="mb-6 font-semibold text-green-text hover:underline">
+                Voir tous les véhicules disponibles →
+              </button>
+            </div>
+            <div className="relative isolate overflow-hidden rounded-3xl bg-navy p-8 text-white shadow-float sm:p-12">
+              <img src={fleet.find((v) => v.image_url)?.image_url ?? sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/70 to-transparent" />
+              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
+                <span className="h-px w-8 bg-sun" />
+                {fleet.length} véhicule{fleet.length > 1 ? 's' : ''}
+              </p>
+              <h3 className="mt-3 max-w-md font-display text-3xl font-bold">{[...new Set((b.vehicles ?? []).map((v) => v.category).filter(Boolean))].slice(0, 4).join(', ') || 'Notre flotte'}</h3>
+              <p className="mt-2 max-w-md text-white/85">{b.description || copy.catalogText}</p>
+              <button type="button" onClick={() => setGallery(null)} className="mt-6 rounded-full bg-sun px-6 py-3 font-semibold text-navy hover:brightness-95">
+                Choisir mon véhicule →
+              </button>
+            </div>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {fleet.slice(0, 9).map((v) => (
+                <li key={v.id} className="flex overflow-hidden rounded-2xl border border-line bg-white">
+                  <button type="button" onClick={() => details(v)} className="w-28 shrink-0 bg-navy sm:w-32" aria-label={`Voir ${v.name}`}>
+                    <Picture item={v} sector={b.sector} plain />
+                  </button>
+                  <div className="flex min-w-0 flex-1 flex-col p-3">
+                    <b className="line-clamp-2 font-display">{v.name}</b>
+                    <span className="text-xs text-muted">{v.category}</span>
+                    <span className="mt-1 text-sm font-semibold">
+                      {formatPrice(v.price) ?? 'Sur devis'} {formatPrice(v.price) && <span className="font-normal text-muted">{v.unit}</span>}
+                    </span>
+                    <ReserveButton item={v} b={b} whatsapp={whatsapp} className="mt-auto self-start" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
@@ -168,7 +209,7 @@ export function BusinessPage() {
       {b.products.length > 0 && featured !== b.products && (
         <section className="mx-auto max-w-page px-4 py-12">
           <SectionTitle kicker="Nos produits" title="À découvrir sur place" />
-          <ItemGrid items={b.products} sector={b.sector} bookingUrl={null} />
+          <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
         </section>
       )}
 
@@ -212,15 +253,38 @@ export function BusinessPage() {
         </section>
       )}
 
-      <section className="bg-navy text-white">
-        <div className="mx-auto max-w-page px-4 py-14">
-          <p className="text-sm font-semibold uppercase tracking-wide text-sun">Pourquoi {b.name}</p>
-          <h2 className="mt-1 max-w-2xl font-display text-3xl font-bold">Ce qui fait la différence</h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {copy.why.map(([title, text], i) => (
-              <li key={title} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-                <span className="font-display text-2xl font-bold text-sun">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="mt-2 font-display text-lg font-bold">{title}</h3>
+      <section className="mx-auto grid max-w-page gap-10 px-4 py-16 lg:grid-cols-2 lg:items-center">
+        <div>
+          <SectionTitle kicker={`Pourquoi ${b.name}`} title="Ce qui fait la différence" />
+          <p className="-mt-3 text-muted">{b.problem || copy.catalogText}</p>
+          <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.sector)} alt="" className="mt-6 aspect-[4/3] w-full rounded-3xl object-cover shadow-float" />
+        </div>
+        <ol className="grid gap-4 sm:grid-cols-2">
+          {copy.why.map(([title, text], i) => (
+            <li key={title} className="rounded-2xl border border-line bg-white p-5 shadow-card">
+              <span className="text-sm font-bold text-green-text">{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="mt-2 font-display text-lg font-bold">{title}</h3>
+              <p className="mt-1 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="cx-network text-white">
+        <div className="mx-auto max-w-page px-4 py-16 text-center">
+          <p className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
+            <span className="h-px w-8 bg-sun" /> Comment réserver
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-bold">Trois étapes, un seul message</h2>
+          <ol className="mt-10 grid gap-4 text-left md:grid-cols-3">
+            {[
+              ['Écrivez-nous', b.booking ? 'Choisissez votre prestation et un créneau libre, ou envoyez votre demande express.' : 'Indiquez ce que vous souhaitez avec la demande express ou le formulaire.'],
+              ['Recevez la confirmation', `${b.name} vous confirme la disponibilité et le tarif sur WhatsApp.`],
+              ['Profitez', 'Tout est prêt à l’heure dite. Un rappel vous est envoyé la veille.'],
+            ].map(([title, text], i) => (
+              <li key={title} className="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-sun font-display font-bold text-navy">{i + 1}</span>
+                <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
                 <p className="mt-1 text-sm text-white/75">{text}</p>
               </li>
             ))}
@@ -228,24 +292,7 @@ export function BusinessPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-page px-4 py-12">
-        <SectionTitle kicker="Comment ça se passe" title="Trois étapes, sans vous déplacer" />
-        <ol className="grid gap-4 md:grid-cols-3">
-          {[
-            ['Choisissez', b.booking ? 'Votre prestation et un créneau libre, en ligne.' : 'Votre prestation ou décrivez votre besoin.'],
-            ['Recevez la confirmation', `${b.name} vous confirme le prix et l’heure sur WhatsApp.`],
-            ['Profitez', 'On s’occupe du reste. Un rappel vous est envoyé la veille.'],
-          ].map(([title, text], i) => (
-            <li key={title} className="rounded-2xl border border-line p-5">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-sun font-display font-bold text-navy">{i + 1}</span>
-              <h3 className="mt-3 font-display text-lg font-bold">{title}</h3>
-              <p className="mt-1 text-sm text-muted">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 pb-14">
+      <section className="mx-auto mt-14 max-w-3xl px-4 pb-14">
         <SectionTitle kicker="Questions fréquentes" title="Avant de réserver" />
         <div className="divide-y divide-line rounded-2xl border border-line">
           {copy.faq.map(([q, a]) => (
@@ -278,7 +325,7 @@ export function BusinessPage() {
         </div>
       </section>
 
-      {gallery && <Gallery b={b} items={catalog} onClose={() => setGallery(false)} />}
+      {gallery !== false && <Gallery b={b} items={catalog} start={gallery} onClose={() => setGallery(false)} />}
 
       {wa && (
         <a href={wa} target="_blank" rel="noreferrer" aria-label="Écrire sur WhatsApp" className="fixed bottom-6 right-6 z-30 hidden h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-float transition hover:scale-105 sm:grid">
@@ -304,8 +351,8 @@ export function BusinessPage() {
 }
 
 /* Fenêtre « catalogue » : toutes les images du business, avec une vue agrandie. */
-function Gallery({ b, items, onClose }: { b: BusinessDetail; items: Item[]; onClose: () => void }) {
-  const [current, setCurrent] = useState<number | null>(null);
+function Gallery({ b, items, start, onClose }: { b: BusinessDetail; items: Item[]; start: number | null; onClose: () => void }) {
+  const [current, setCurrent] = useState<number | null>(start);
   const item = current === null ? null : items[current];
   const move = (step: number) => setCurrent((c) => (c === null ? c : (c + step + items.length) % items.length));
 
@@ -396,12 +443,12 @@ function Gallery({ b, items, onClose }: { b: BusinessDetail; items: Item[]; onCl
   );
 }
 
-function Picture({ item, sector, large = false }: { item: Item; sector: string; large?: boolean }) {
+function Picture({ item, sector, large = false, plain = false }: { item: Item; sector: string; large?: boolean; plain?: boolean }) {
   if (item.image_url) return <img src={item.image_url} alt={item.name} className={`h-full w-full ${large ? 'object-contain' : 'object-cover transition duration-500 group-hover:scale-105'}`} />;
   return (
     <span className="relative block h-full w-full">
       <img src={sectorCover(sector)} alt="" className="h-full w-full object-cover opacity-30 grayscale" />
-      <span className={`absolute inset-0 grid place-items-center px-3 text-center font-display font-bold text-white ${large ? 'text-3xl' : 'text-lg'}`}>{item.name}</span>
+      {!plain && <span className={`absolute inset-0 grid place-items-center px-3 text-center font-display font-bold text-white ${large ? 'text-3xl' : 'text-lg'}`}>{item.name}</span>}
     </span>
   );
 }
@@ -595,45 +642,71 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-function ItemGrid({ items, sector, bookingUrl, extra }: { items: Item[]; sector: string; bookingUrl: string | null; extra?: React.ReactNode }) {
+/* Réserver : la page de réservation si la prestation y est, sinon WhatsApp avec la demande prête. */
+function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: BusinessDetail; whatsapp: string | null; className?: string }) {
+  const href = b.booking && item.bookable ? b.booking.url : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite réserver : ${item.name}.`) ?? '#contact';
+  return (
+    <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer" className={`inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-1.5 text-sm font-semibold text-white shadow-card hover:brightness-95 ${className}`}>
+      Réserver
+    </a>
+  );
+}
+
+function NeedCard({ name }: { name: string }) {
+  return (
+    <li className="relative flex flex-col justify-center overflow-hidden rounded-2xl bg-navy p-6 text-white">
+      <span aria-hidden className="absolute -bottom-16 -right-16 h-48 w-48 rounded-full border border-sun/30" />
+      <h3 className="font-display text-xl font-bold">Un besoin particulier ?</h3>
+      <p className="mt-2 text-sm text-white/80">Décrivez votre demande, {name} vous propose la solution adaptée.</p>
+      <a href="#contact" className="mt-5 self-start rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-navy hover:brightness-95">
+        Préparer ma demande →
+      </a>
+    </li>
+  );
+}
+
+function ItemGrid({ items, sector, b, whatsapp, onDetails, extra }: { items: Item[]; sector: string; b: BusinessDetail; whatsapp: string | null; onDetails: (i: Item) => void; extra?: React.ReactNode }) {
   return (
     <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((i) => (
         <li key={i.id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="relative aspect-[4/3] overflow-hidden bg-navy">
-            {i.image_url ? (
-              <img src={i.image_url} alt={i.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            ) : (
-              <>
-                <img src={sectorCover(sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-30 grayscale" />
-                <span className="absolute inset-0 grid place-items-center px-4 text-center font-display text-xl font-bold text-white">{i.name}</span>
-              </>
-            )}
+          <button type="button" onClick={() => onDetails(i)} className="relative aspect-[16/10] overflow-hidden bg-navy" aria-label={`Voir ${i.name}`}>
+            <Picture item={i} sector={sector} />
             {i.category && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{i.category}</span>}
-          </div>
-          <div className="flex flex-1 flex-col p-4">
+          </button>
+          <div className="flex flex-1 flex-col p-5">
             <h3 className="font-display text-lg font-bold">{i.name}</h3>
-            <p className="text-sm text-muted">{i.duration_minutes ? duration(i.duration_minutes) : ' '}</p>
-            <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-              <span className="text-lg font-bold">
-                {formatPrice(i.price) ?? 'Sur devis'}
-                {i.unit && formatPrice(i.price) && <span className="ml-1 text-sm font-normal text-muted">{i.unit}</span>}
-              </span>
-              {bookingUrl && i.bookable ? (
-                <a href={bookingUrl} className="rounded-lg bg-green-soft px-3 py-1.5 text-sm font-semibold text-green-text hover:bg-green hover:text-white">
-                  Réserver
-                </a>
-              ) : (
-                <a href="#contact" className="text-sm font-semibold text-green-text hover:underline">
-                  Demander
-                </a>
-              )}
+            <p className="text-sm text-muted">
+              {[i.duration_minutes ? duration(i.duration_minutes) : null, formatPrice(i.price) ? `${formatPrice(i.price)}${i.unit ? ` ${i.unit}` : ''}` : 'Sur devis'].filter(Boolean).join(' · ')}
+            </p>
+            <div className="mt-auto flex items-center gap-4 pt-4">
+              <ReserveButton item={i} b={b} whatsapp={whatsapp} />
+              <button type="button" onClick={() => onDetails(i)} className="text-sm font-semibold text-navy hover:text-green-text">
+                En savoir plus →
+              </button>
             </div>
           </div>
         </li>
       ))}
       {extra}
     </ul>
+  );
+}
+
+/* Titre : la partie après la première virgule passe en couleur (« Location de voiture, avec chauffeur »). */
+function Headline({ text }: { text: string }) {
+  const at = text.indexOf(',');
+  return (
+    <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">
+      {at > 0 ? (
+        <>
+          {text.slice(0, at)}
+          <span className="block text-sun">{text.slice(at + 1).trim()}</span>
+        </>
+      ) : (
+        text
+      )}
+    </h1>
   );
 }
 
