@@ -16,7 +16,7 @@ export function Featured({ businesses, avatar }: { businesses: Business[]; avata
       <Link
         key={b.slug}
         href={`/entreprise/?s=${encodeURIComponent(b.slug)}`}
-        className="relative isolate flex h-28 w-64 shrink-0 flex-col justify-end overflow-hidden rounded-2xl p-3 text-white shadow-card sm:h-32 sm:w-80"
+        className="relative isolate flex h-24 w-60 shrink-0 flex-col justify-end overflow-hidden rounded-xl p-2.5 text-white shadow-card sm:h-28 sm:w-72"
       >
         <img src={sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <span className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/60 to-navy/10" />
@@ -37,7 +37,7 @@ export function Featured({ businesses, avatar }: { businesses: Business[]; avata
     <a
       key="clientlyx"
       href={`${PRO_URL}/?utm_source=connectlyx&utm_campaign=bandeau-accueil`}
-      className="cx-network flex h-28 w-72 shrink-0 flex-col justify-center rounded-2xl p-3 text-white shadow-card sm:h-32 sm:w-96"
+      className="cx-network flex h-24 w-72 shrink-0 flex-col justify-center rounded-xl p-2.5 text-white shadow-card sm:h-28 sm:w-96"
     >
       <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-sun">Mercure Solutions · Pour les entreprises</span>
       <b className="mt-1 font-display text-base leading-tight sm:text-lg">
@@ -54,7 +54,7 @@ export function Featured({ businesses, avatar }: { businesses: Business[]; avata
   const duration = base.length * 6;
 
   return (
-    <section className="border-b border-line bg-soft py-2.5 sm:py-3" aria-label="À la une, annonces sponsorisées">
+    <section className="my-3 border-y border-line bg-soft py-2 sm:my-5 sm:py-3" aria-label="À la une, annonces sponsorisées">
       <div className="mx-auto mb-1.5 flex max-w-page items-center justify-between px-4">
         <span className="text-xs font-bold sm:text-sm">⭐ À la une</span>
         <span className="text-[10px] uppercase tracking-wide text-muted">Sponsorisé</span>

@@ -92,9 +92,6 @@ export function Directory() {
 
   return (
     <>
-      {/* Espace pub tout en haut : bandeau défilant (sponsorisés + annonce ClientlyX) */}
-      <Featured businesses={(result?.businesses ?? []).filter((b) => b.featured)} avatar={(b) => <Avatar name={b.name} url={b.logo_url} size="h-9 w-9 text-xs" />} />
-
       <section className="cx-network text-white">
         <div className="mx-auto max-w-page px-4 pb-6 pt-6 sm:pb-12 sm:pt-16">
           <p className="mb-3 hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-sun sm:inline-flex">
@@ -174,6 +171,9 @@ export function Directory() {
           </button>
         </div>
       </div>
+
+      {/* Espace pub sous la recherche : bandeau défilant (sponsorisés + annonce ClientlyX) */}
+      <Featured businesses={(result?.businesses ?? []).filter((b) => b.featured)} avatar={(b) => <Avatar name={b.name} url={b.logo_url} size="h-8 w-8 text-xs" />} />
 
       {!filters.q && !filters.sector && result && result.filters.sectors.length > 1 && (
         <section className="mx-auto max-w-page px-4 py-4 sm:py-6">
