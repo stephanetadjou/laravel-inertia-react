@@ -13,11 +13,13 @@ interface Props {
     url: string;
     rideUrl: string | null;
     name: string;
+    marketplace: { listed: boolean; description: string; country: string; countries: Record<string, string>; cities: string[]; url: string };
     [key: string]: unknown;
 }
 
 function OnlinePageSettings() {
-    const { enabled, available, selected, url, rideUrl, name } = usePage<Props>().props;
+    const { enabled, available, selected, url, rideUrl, name, marketplace } = usePage<Props>().props;
+    const vitrine = useForm({ listed: marketplace.listed, description: marketplace.description, country: marketplace.country });
     const { data, setData, put, processing } = useForm({ enabled, choices: selected });
     const toggle = (key: string) => setData('choices', data.choices.includes(key) ? data.choices.filter((k) => k !== key) : [...data.choices, key]);
 
@@ -57,6 +59,57 @@ function OnlinePageSettings() {
                     <p className="text-xs text-gray-500">Chaque demande crée la fiche client (source « Lien en ligne ») et une tâche dans « À faire ». Avec une carte digitale, la demande est attribuée au collaborateur de la carte.</p>
                     <button type="submit" className="mdash-btn brand" disabled={processing}>
                         Enregistrer
+                    </button>
+                </form>
+            </Panel>
+            <div id="vitrine" />
+            <Panel title="Ma vitrine sur ConnectlyX" sub="L’annuaire public des entreprises ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
+                <form
+                    className="space-y-4 text-sm"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        vitrine.put('/settings/marketplace', { preserveScroll: true });
+                    }}
+                >
+                    <label className="block">
+                        <span className="font-medium">Présentation (600 caractères maximum)</span>
+                        <textarea
+                            className="mt-1 w-full rounded-xl border border-gray-200 p-3"
+                            rows={4}
+                            maxLength={600}
+                            value={vitrine.data.description}
+                            onChange={(e) => vitrine.setData('description', e.target.value)}
+                            placeholder="Ce que vous faites, pour qui, ce qui vous distingue."
+                        />
+                        {vitrine.errors.description && <span className="text-xs text-red-600">{vitrine.errors.description}</span>}
+                    </label>
+                    <label className="block">
+                        <span className="font-medium">Pays</span>
+                        <select className="mt-1 block rounded-xl border border-gray-200 p-2" value={vitrine.data.country} onChange={(e) => vitrine.setData('country', e.target.value)}>
+                            {Object.entries(marketplace.countries).map(([code, label]) => (
+                                <option key={code} value={code}>
+                                    {label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <p className="text-xs text-gray-500">
+                        Villes affichées : {marketplace.cities.length ? marketplace.cities.join(', ') : 'aucune (renseignez la ville de vos établissements)'}. Prestations, prix et réservation en ligne viennent de votre catalogue et de vos réglages de réservation.
+                    </p>
+                    <label className="flex items-center gap-2 font-medium">
+                        <input type="checkbox" checked={vitrine.data.listed} onChange={(e) => vitrine.setData('listed', e.target.checked)} />
+                        Publier ma vitrine sur ConnectlyX
+                    </label>
+                    {marketplace.listed && (
+                        <p className="text-xs">
+                            Votre vitrine :{' '}
+                            <a href={marketplace.url} target="_blank" rel="noreferrer" className="underline">
+                                {marketplace.url}
+                            </a>
+                        </p>
+                    )}
+                    <button type="submit" className="mdash-btn brand" disabled={vitrine.processing}>
+                        Enregistrer ma vitrine
                     </button>
                 </form>
             </Panel>

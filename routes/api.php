@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\LeadController;
+use App\Http\Controllers\Api\MarketplaceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,4 +10,11 @@ use Illuminate\Support\Facades\Route;
  */
 Route::prefix('public/v1')->group(function () {
     Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('api.leads.store');
+
+    // ConnectlyX (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
+    Route::prefix('marketplace')->middleware('throttle:120,1')->group(function () {
+        Route::get('/businesses', [MarketplaceController::class, 'index'])->name('api.marketplace.index');
+        Route::get('/businesses/{slug}', [MarketplaceController::class, 'show'])->name('api.marketplace.show');
+        Route::post('/businesses/{slug}/contact', [MarketplaceController::class, 'contact'])->middleware('throttle:leads')->name('api.marketplace.contact');
+    });
 });

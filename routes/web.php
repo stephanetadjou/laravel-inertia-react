@@ -338,6 +338,7 @@ Route::middleware('auth')->group(function () {
         // Ma page en ligne : le lien public de l'entreprise (tous secteurs).
         Route::get('/settings/online-page', [OnlinePageController::class, 'settings'])->name('settings.online-page');
         Route::put('/settings/online-page', [OnlinePageController::class, 'saveSettings'])->name('settings.online-page.update');
+        Route::put('/settings/marketplace', [OnlinePageController::class, 'saveMarketplace'])->name('settings.marketplace.update');
         Route::middleware('module:rdv,seances_groupe,ressources,vehicules')->group(function () {
             Route::get('/settings/occupation', [OccupationController::class, 'settings'])->name('settings.occupation');
             Route::put('/settings/occupation', [OccupationController::class, 'update'])->name('settings.occupation.update');

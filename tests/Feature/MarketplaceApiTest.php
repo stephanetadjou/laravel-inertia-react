@@ -1,0 +1,77 @@
+<?php
+
+use App\Models\Brand;
+use App\Models\CatalogItem;
+use App\Models\Organization;
+use App\Models\Store;
+use App\Models\Task;
+use App\Models\User;
+
+/* ConnectlyX : API publique de l'annuaire (docs/connectlyx-site). */
+
+beforeEach(function () {
+    $this->organization = Organization::factory()->create([
+        'name' => 'Salon Awa',
+        'sector' => 'beaute',
+        'country' => 'GA',
+        'marketplace_listed' => true,
+        'marketplace_description' => 'Coiffure et tresses.',
+        'whatsapp_api_enabled' => false,
+        'booking_settings' => ['enabled' => true],
+    ]);
+    $brand = Brand::factory()->create(['organization_id' => $this->organization->id]);
+    $this->store = Store::factory()->create([
+        'organization_id' => $this->organization->id, 'brand_id' => $brand->id, 'name' => 'Salon Louis', 'city' => 'Libreville',
+        'booking_hours' => [1 => ['open' => '09:00', 'close' => '12:00'], 2 => null, 3 => null, 4 => null, 5 => null, 6 => null, 7 => null],
+    ]);
+    User::factory()->create(['organization_id' => $this->organization->id]);
+    CatalogItem::factory()->create(['organization_id' => $this->organization->id, 'name' => 'Tresses', 'price' => 15000, 'duration_minutes' => 120]);
+
+    // Entreprise qui n'a pas publié sa vitrine : jamais visible.
+    $this->hidden = Organization::factory()->create(['name' => 'Garage Caché', 'marketplace_listed' => false]);
+});
+
+it('lists only published businesses with filters', function () {
+    $this->getJson('/api/public/v1/marketplace/businesses')
+        ->assertOk()
+        ->assertJsonCount(1, 'businesses')
+        ->assertJsonPath('businesses.0.slug', $this->organization->slug)
+        ->assertJsonPath('businesses.0.cities', ['Libreville'])
+        ->assertJsonPath('filters.countries.0.value', 'GA');
+
+    $this->getJson('/api/public/v1/marketplace/businesses?q=tresses')->assertJsonCount(1, 'businesses');
+    $this->getJson('/api/public/v1/marketplace/businesses?city=Douala')->assertJsonCount(0, 'businesses');
+    $this->getJson("/api/public/v1/marketplace/businesses/{$this->hidden->slug}")->assertNotFound();
+});
+
+it('shows a business with its services and booking link', function () {
+    $this->getJson("/api/public/v1/marketplace/businesses/{$this->organization->slug}")
+        ->assertOk()
+        ->assertJsonPath('services.0.name', 'Tresses')
+        ->assertJsonPath('services.0.price', 15000)
+        ->assertJsonPath('booking.url', url("/rdv/{$this->organization->slug}").'?utm_source=connectlyx');
+});
+
+it('turns a contact request into a customer and a task', function () {
+    $this->postJson("/api/public/v1/marketplace/businesses/{$this->organization->slug}/contact", [
+        'name' => 'Estelle', 'phone' => '077 12 34 56', 'message' => 'Disponible samedi ?',
+    ])->assertCreated();
+
+    $task = Task::where('organization_id', $this->organization->id)->sole();
+    expect($task->kind)->toBe('online_request')
+        ->and($task->customer->acquisition_source)->toBe('marketplace');
+
+    $this->postJson("/api/public/v1/marketplace/businesses/{$this->organization->slug}/contact", ['name' => 'Robot', 'phone' => '077123456', 'message' => 'x', 'website' => 'spam'])
+        ->assertUnprocessable();
+});
+
+it('lets the business publish its showcase from settings', function () {
+    $user = User::where('organization_id', $this->hidden->id)->first() ?? User::factory()->create(['organization_id' => $this->hidden->id]);
+
+    $this->actingAs($user)->put('/settings/marketplace', ['listed' => true, 'description' => '', 'country' => 'CM'])
+        ->assertSessionHasErrors('description');
+
+    $this->actingAs($user)->put('/settings/marketplace', ['listed' => true, 'description' => 'Garage toutes marques.', 'country' => 'CM'])
+        ->assertSessionHasNoErrors();
+    expect($this->hidden->fresh()->marketplace_listed)->toBeTrue()->and($this->hidden->fresh()->country)->toBe('CM');
+});

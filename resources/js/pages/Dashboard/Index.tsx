@@ -67,7 +67,7 @@ interface PageProps {
     today: TodayAppointment[];
     occupation: OccupationData | null;
     flash?: { success?: string; error?: string };
-    auth?: { organization?: { has_agenda?: boolean } | null };
+    auth?: { organization?: { has_agenda?: boolean; marketplace_listed?: boolean } | null };
     [key: string]: unknown;
 }
 
@@ -110,6 +110,15 @@ function DashboardIndex() {
                     </div>
                 </div>
             </header>
+
+            {auth?.organization && !auth.organization.marketplace_listed && (
+                <div className="mdash-flash">
+                    Votre espace pro sur ConnectlyX, l’annuaire des entreprises ClientlyX, n’est pas encore publié.{" "}
+                    <Link href="/settings/online-page#vitrine" className="font-semibold underline">
+                        Finaliser ma vitrine
+                    </Link>
+                </div>
+            )}
 
             {flash?.success && (
                 <div className="mdash-flash ok">{flash.success}</div>

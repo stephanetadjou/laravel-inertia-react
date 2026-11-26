@@ -24,8 +24,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * choisi d'y apparaître (organizations.marketplace_listed, Paramètres › Ma
  * page en ligne) et qui ne sont pas suspendues sont visibles.
  *
- * La prise de rendez-vous reprend les règles de la page /rdv (même verrou,
- * mêmes créneaux, BookingController::book) ; une demande de contact crée la
+ * La prise de rendez-vous se fait sur la page /rdv de l'entreprise
+ * (?utm_source=connectlyx : fiche créée avec la source « marketplace ») ; une demande de contact crée la
  * fiche client (source « ConnectlyX ») et une tâche dans « À faire ».
  */
 class MarketplaceController extends Controller
@@ -109,30 +109,12 @@ class MarketplaceController extends Controller
                 'category' => $i->category?->name,
                 'price' => (int) $i->price,
             ])->values(),
-            'booking' => $bookable ? ['welcome' => $organization->bookingSettings()['welcome'] ?? null] : null,
+            // Réservation : la page /rdv de l'entreprise (mêmes règles, même verrou), source « marketplace ».
+            'booking' => $bookable ? [
+                'url' => route('booking.show', $organization->slug).'?utm_source=connectlyx',
+                'welcome' => $organization->bookingSettings()['welcome'] ?? null,
+            ] : null,
         ]);
-    }
-
-    /** Jours ouverts et créneaux libres (mêmes règles que la page /rdv). */
-    public function slots(Request $request, string $slug): JsonResponse
-    {
-        return app(BookingController::class)->slots($request, $this->find($slug));
-    }
-
-    /** Prise de rendez-vous en ligne. */
-    public function book(Request $request, string $slug): JsonResponse
-    {
-        $organization = $this->find($slug);
-        $appointment = app(BookingController::class)->book($request, $organization, 'connectlyx');
-
-        return response()->json([
-            'status' => $appointment->status,
-            'service' => $appointment->service,
-            'starts_at' => $appointment->starts_at->format('Y-m-d\TH:i'),
-            'store' => $appointment->store->name,
-            // Page de confirmation de l'entreprise (annulation possible).
-            'confirmation_url' => route('booking.confirmation', [$organization->slug, $appointment->cancel_token]),
-        ], 201);
     }
 
     /** Demande de contact : fiche client (source ConnectlyX) et tâche « À faire ». */

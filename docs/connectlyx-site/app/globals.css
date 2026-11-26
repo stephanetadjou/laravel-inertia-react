@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: #ffffff; color: #2B1A3D; }
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: #FFD43B; color: #2B1A3D; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Marque : ConnectlyX en gras, le X en orange (comme ClientlyX). */
+.cx-brand { font-weight: 800; letter-spacing: -0.01em; }
+.cx-x { color: #E8590C; }
+
+/* Touche ConnectlyX : un réseau de points reliés (les entreprises connectées). */
+.cx-network {
+  background-color: #2B1A3D;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 212, 59, 0.35) 1.5px, transparent 0),
+    radial-gradient(ellipse at 85% 0%, rgba(232, 89, 12, 0.35), transparent 55%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+.cx-chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink transition hover:border-green;
+}
+.cx-chip[aria-pressed='true'] { @apply border-navy bg-navy text-white; }
+
+.cx-input {
+  @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink outline-none transition focus:border-green focus:ring-2 focus:ring-green/20;
+}
+
+.cx-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-green px-4 py-2.5 font-semibold text-white transition hover:bg-green-text disabled:opacity-60;
+}
+.cx-btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-ink transition hover:border-navy;
+}

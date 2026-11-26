@@ -38,6 +38,11 @@ return [
         ],
     ],
 
+    // ConnectlyX : annuaire public des entreprises (front Next.js, docs/connectlyx-site).
+    'connectlyx' => [
+        'url' => env('CONNECTLYX_URL', 'https://connect.clientlyx.com'),
+    ],
+
     // Site vitrine : retour après le formulaire de démo, et adresse qui reçoit les demandes.
     'menentia' => [
         'site_url' => env('CLIENTLYX_SITE_URL') ?: env('MENENTIA_SITE_URL', 'https://clientlyx.com'),

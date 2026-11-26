@@ -1,0 +1,196 @@
+/*
+ * Accès aux données de ConnectlyX : uniquement l'API publique du SaaS ClientlyX
+ * (Laravel, même base, app/Http/Controllers/Api/MarketplaceController.php).
+ * Le site ne touche jamais la base directement.
+ *
+ *   GET  /api/public/v1/marketplace/businesses?q=&country=&city=&sector=  → { businesses, filters }
+ *   GET  /api/public/v1/marketplace/businesses/{slug}                     → fiche
+ *   POST /api/public/v1/marketplace/businesses/{slug}/contact             → 201 (422 { errors })
+ * Seules les entreprises qui ont publié leur vitrine sont renvoyées.
+ * Le rendez-vous se prend sur la page /rdv/{slug} du SaaS (booking.url).
+ *
+ * Sans NEXT_PUBLIC_API_URL, le site tourne sur les données d'exemple ci-dessous.
+ */
+
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
+export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL ?? 'https://clientlyx.com';
+const BASE = `${API_URL}/api/public/v1/marketplace`;
+export const isMock = API_URL === '';
+
+export interface Business {
+  slug: string;
+  name: string;
+  sector: string;
+  sector_label: string;
+  country: string; // code ISO (GA, CM…)
+  country_label: string;
+  cities: string[];
+  description: string;
+  services_count: number;
+  price_from: number | null;
+  bookable: boolean;
+}
+
+export interface Item {
+  id: number;
+  name: string;
+  category: string | null;
+  price: number | null;
+  duration_minutes?: number | null;
+  bookable?: boolean;
+}
+
+export interface BusinessDetail extends Business {
+  stores: { id: number; name: string; city: string | null; whatsapp: string | null; bookable: boolean }[];
+  services: Item[];
+  products: Item[];
+  booking: { url: string; welcome: string | null } | null;
+}
+
+export type Facet = { value: string; label: string; count: number };
+export interface Facets {
+  countries: Facet[];
+  cities: Facet[];
+  sectors: Facet[];
+}
+
+export interface Filters {
+  q?: string;
+  country?: string;
+  city?: string;
+  sector?: string;
+}
+
+export async function listBusinesses(filters: Filters): Promise<{ businesses: Business[]; filters: Facets }> {
+  if (isMock) return mockList(filters);
+  const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]);
+  const res = await fetch(`${BASE}/businesses?${params}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Annuaire indisponible');
+  return res.json();
+}
+
+export async function getBusiness(slug: string): Promise<BusinessDetail | null> {
+  if (isMock) return MOCK.find((b) => b.slug === slug) ?? null;
+  const res = await fetch(`${BASE}/businesses/${encodeURIComponent(slug)}`, { headers: { Accept: 'application/json' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('Fiche indisponible');
+  return res.json();
+}
+
+export type ContactResult = { ok: true } | { ok: false; errors: Record<string, string> };
+
+export async function sendContact(
+  slug: string,
+  body: { name: string; phone: string; message: string; store_id?: number; website: string },
+): Promise<ContactResult> {
+  if (isMock) {
+    await new Promise((r) => setTimeout(r, 400));
+    return { ok: true };
+  }
+  const res = await fetch(`${BASE}/businesses/${encodeURIComponent(slug)}/contact`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (res?.ok) return { ok: true };
+  if (res?.status === 429) return { ok: false, errors: { form: 'Trop d’envois, réessayez dans une minute.' } };
+  const json = res ? await res.json().catch(() => ({})) : {};
+  const errors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Envoi impossible, vérifiez votre connexion et réessayez.' } };
+}
+
+export function formatPrice(n: number | null | undefined): string | null {
+  if (n === null || n === undefined) return null;
+  if (n === 0) return 'Offert';
+  return `${new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ')} FCFA`;
+}
+
+export function waLink(phone: string | null, text: string): string | null {
+  return phone ? `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
+}
+
+// --- Données d'exemple (entreprises fictives, affichées seulement sans API) ---
+
+let nextId = 0;
+const item = (name: string, price: number, duration: number | null = 60, category: string | null = null): Item => ({
+  id: ++nextId, name, category, price, duration_minutes: duration, bookable: duration !== null,
+});
+
+function biz(b: Omit<BusinessDetail, 'services_count' | 'price_from' | 'bookable' | 'booking'> & { bookable?: boolean }): BusinessDetail {
+  const prices = [...b.services, ...b.products].map((i) => i.price).filter((p): p is number => !!p);
+  const bookable = b.bookable ?? true;
+  return {
+    ...b,
+    services_count: b.services.length + b.products.length,
+    price_from: prices.length ? Math.min(...prices) : null,
+    bookable,
+    booking: bookable ? { url: '#rdv-exemple', welcome: null } : null,
+  };
+}
+
+const MOCK: BusinessDetail[] = [
+  biz({
+    slug: 'exemple-salon-eclat', name: 'Salon Éclat (exemple)', sector: 'beaute', sector_label: 'Beauté et salons',
+    country: 'GA', country_label: 'Gabon', cities: ['Libreville'],
+    description: 'Salon de coiffure et d’esthétique au quartier Louis. Tresses, brushing, soins du visage. Rappel la veille sur WhatsApp.',
+    stores: [{ id: 1, name: 'Salon Éclat Louis', city: 'Libreville', whatsapp: null, bookable: true }],
+    services: [item('Tresses africaines', 15000, 180, 'Coiffure'), item('Brushing', 7000, 45, 'Coiffure'), item('Soin du visage', 12000, 60, 'Esthétique')],
+    products: [item('Huile de soin capillaire', 6500, null, 'Produits')],
+  }),
+  biz({
+    slug: 'exemple-fit-club', name: 'Fit Club (exemple)', sector: 'sport', sector_label: 'Sport et fitness',
+    country: 'GA', country_label: 'Gabon', cities: ['Port-Gentil'],
+    description: 'Musculation, cardio et cours collectifs du lundi au samedi. Première séance offerte.',
+    stores: [{ id: 2, name: 'Fit Club Centre', city: 'Port-Gentil', whatsapp: null, bookable: true }],
+    services: [item('Séance d’essai', 0, 60), item('Coaching individuel', 10000, 60)],
+    products: [],
+  }),
+  biz({
+    slug: 'exemple-auto-location', name: 'Auto Location (exemple)', sector: 'location', sector_label: 'Location de véhicules',
+    country: 'CM', country_label: 'Cameroun', cities: ['Douala'], bookable: false,
+    description: 'Citadines, SUV et minibus, à la journée ou au mois, avec ou sans chauffeur.',
+    stores: [{ id: 3, name: 'Agence Akwa', city: 'Douala', whatsapp: null, bookable: false }],
+    services: [item('Citadine, la journée', 25000, null), item('SUV, la journée', 45000, null)],
+    products: [],
+  }),
+  biz({
+    slug: 'exemple-studio-pixel', name: 'Studio Pixel (exemple)', sector: 'pro', sector_label: 'Services professionnels',
+    country: 'CI', country_label: 'Côte d’Ivoire', cities: ['Abidjan'],
+    description: 'Portraits, événements et contenus pour les réseaux sociaux, au studio de Cocody ou chez vous.',
+    stores: [{ id: 4, name: 'Studio Cocody', city: 'Abidjan', whatsapp: null, bookable: true }],
+    services: [item('Séance portrait', 35000, 90), item('Reportage événement', 150000, null)],
+    products: [],
+  }),
+];
+
+export function norm(s: string): string {
+  return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+function mockList(f: Filters): { businesses: Business[]; filters: Facets } {
+  const match = (b: BusinessDetail, except = '') =>
+    (except === 'country' || !f.country || b.country === f.country) &&
+    (except === 'city' || !f.city || b.cities.includes(f.city)) &&
+    (except === 'sector' || !f.sector || b.sector === f.sector) &&
+    (!f.q || norm([b.name, b.description, b.sector_label, ...b.cities, ...b.services.map((s) => s.name)].join(' ')).includes(norm(f.q)));
+  const facet = (key: string, values: (b: BusinessDetail) => [string, string][]) => {
+    const map = new Map<string, Facet>();
+    MOCK.filter((b) => match(b, key)).forEach((b) =>
+      values(b).forEach(([value, label]) => {
+        const cur = map.get(value) ?? { value, label, count: 0 };
+        cur.count++;
+        map.set(value, cur);
+      }),
+    );
+    return [...map.values()].sort((a, b) => a.label.localeCompare(b.label));
+  };
+  return {
+    businesses: MOCK.filter((b) => match(b)),
+    filters: {
+      countries: facet('country', (b) => [[b.country, b.country_label]]),
+      cities: facet('city', (b) => b.cities.map((c) => [c, c] as [string, string])),
+      sectors: facet('sector', (b) => [[b.sector, b.sector_label]]),
+    },
+  };
+}

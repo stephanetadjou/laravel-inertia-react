@@ -178,6 +178,14 @@ class OnlinePageController extends Controller
             'url' => $organization->bookingUrl(),
             'rideUrl' => $organization->hasModule('location') ? url("/rdv/{$organization->slug}/course") : null,
             'name' => $organization->name,
+            'marketplace' => [
+                'listed' => (bool) $organization->marketplace_listed,
+                'description' => (string) $organization->marketplace_description,
+                'country' => $organization->country ?: 'GA',
+                'countries' => Organization::COUNTRIES,
+                'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
+                'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
+            ],
         ]);
     }
 
@@ -189,6 +197,21 @@ class OnlinePageController extends Controller
         Audit::record('settings.online_page', $organization, 'Ma page en ligne mise à jour', $data);
 
         return back()->with('success', 'Votre page en ligne est à jour.');
+    }
+
+    /** Ma vitrine ConnectlyX : apparaître dans l'annuaire, présentation, pays. */
+    public function saveMarketplace(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'listed' => ['boolean'],
+            'description' => [Rule::requiredIf((bool) $request->boolean('listed')), 'nullable', 'string', 'max:600'],
+            'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
+        ], ['description.required' => 'Présentez votre entreprise en quelques lignes avant de publier.']);
+        $organization->forceFill(['marketplace_listed' => (bool) ($data['listed'] ?? false), 'marketplace_description' => $data['description'] ?? null, 'country' => $data['country']])->save();
+        Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', $data);
+
+        return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur ConnectlyX.' : 'Votre vitrine est enregistrée (non publiée).');
     }
 
     public function card(Organization $organization, mixed $slug): ?DigitalCard
