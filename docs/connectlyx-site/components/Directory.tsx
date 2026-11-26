@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses } from '@/lib/api';
+import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
 
 /*
  * Annuaire : recherche rapide + filtres pays / ville / secteur, gardés dans
@@ -179,10 +179,11 @@ export function Directory() {
   );
 }
 
-export function Initials({ name, size = 'h-12 w-12 text-lg' }: { name: string; size?: string }) {
+export function Avatar({ name, url, size = 'h-12 w-12 text-lg' }: { name: string; url?: string | null; size?: string }) {
+  if (url) return <img src={url} alt="" className={`${size} shrink-0 rounded-xl bg-white object-cover ring-2 ring-white`} />;
   const letters = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return (
-    <span aria-hidden className={`${size} grid shrink-0 place-items-center rounded-xl bg-navy font-display font-bold text-sun`}>
+    <span aria-hidden className={`${size} grid shrink-0 place-items-center rounded-xl bg-navy font-display font-bold text-sun ring-2 ring-white`}>
       {letters}
     </span>
   );
@@ -193,22 +194,24 @@ function BusinessCard({ b }: { b: Business }) {
   return (
     <Link
       href={`/entreprise/?s=${encodeURIComponent(b.slug)}`}
-      className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:border-green"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:border-green"
     >
-      <div className="flex items-start gap-3">
-        <Initials name={b.name} />
-        <div className="min-w-0">
-          <h3 className="truncate font-display text-lg font-bold group-hover:text-green-text">{b.name}</h3>
-          <p className="text-sm text-muted">
-            {b.sector_label} · {[...b.cities, b.country_label].filter(Boolean).join(', ')}
-          </p>
-        </div>
+      <div className="relative h-28 overflow-hidden bg-navy">
+        <img src={sectorCover(b.sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{b.sector_label}</span>
       </div>
-      {b.description && <p className="mt-3 line-clamp-3 text-sm text-ink/80">{b.description}</p>}
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
-        {b.bookable && <span className="rounded-full bg-green-soft px-2.5 py-1 font-semibold text-green-text">Réservation en ligne</span>}
-        {b.services_count > 0 && <span className="rounded-full bg-blue-soft px-2.5 py-1 text-blue-text">{b.services_count} prestation{b.services_count > 1 ? 's' : ''}</span>}
-        {from && b.price_from! > 0 && <span className="text-muted">dès {from}</span>}
+      <div className="flex flex-1 flex-col p-5 pt-0">
+        <div className="relative z-10 -mt-7 flex items-end gap-3">
+          <Avatar name={b.name} url={b.logo_url} size="h-14 w-14 text-lg" />
+          <p className="truncate pb-1 text-sm text-muted">{[...b.cities, b.country_label].filter(Boolean).join(', ')}</p>
+        </div>
+        <h3 className="mt-3 font-display text-lg font-bold group-hover:text-green-text">{b.name}</h3>
+        {(b.slogan || b.description) && <p className="mt-1 line-clamp-2 text-sm text-ink/75">{b.slogan || b.description}</p>}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
+          {b.bookable && <span className="rounded-full bg-green-soft px-2.5 py-1 font-semibold text-green-text">Réservation en ligne</span>}
+          {b.services_count > 0 && <span className="rounded-full bg-blue-soft px-2.5 py-1 text-blue-text">{b.services_count} prestation{b.services_count > 1 ? 's' : ''}</span>}
+          {from && b.price_from! > 0 && <span className="text-muted">dès {from}</span>}
+        </div>
       </div>
     </Link>
   );

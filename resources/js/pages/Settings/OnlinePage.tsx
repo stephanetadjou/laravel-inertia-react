@@ -1,4 +1,4 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 
 import { Page, Panel } from '../../components/page/Page';
 import ShareLink from '../../components/share/ShareLink';
@@ -13,13 +13,32 @@ interface Props {
     url: string;
     rideUrl: string | null;
     name: string;
-    marketplace: { listed: boolean; description: string; country: string; countries: Record<string, string>; cities: string[]; url: string };
+    marketplace: {
+        listed: boolean;
+        slogan: string;
+        description: string;
+        problem: string;
+        logo_url: string | null;
+        items: { id: number; name: string; type: string; image_url: string | null }[];
+        country: string;
+        countries: Record<string, string>;
+        cities: string[];
+        url: string;
+    };
     [key: string]: unknown;
 }
 
 function OnlinePageSettings() {
     const { enabled, available, selected, url, rideUrl, name, marketplace } = usePage<Props>().props;
-    const vitrine = useForm({ listed: marketplace.listed, description: marketplace.description, country: marketplace.country });
+    const vitrine = useForm<{ listed: boolean; slogan: string; description: string; problem: string; country: string; logo: File | null }>({
+        listed: marketplace.listed,
+        slogan: marketplace.slogan,
+        description: marketplace.description,
+        problem: marketplace.problem,
+        country: marketplace.country,
+        logo: null,
+    });
+    const uploadPhoto = (id: number, file: File | null) => router.post(`/settings/marketplace/items/${id}/photo`, { photo: file }, { forceFormData: true, preserveScroll: true });
     const { data, setData, put, processing } = useForm({ enabled, choices: selected });
     const toggle = (key: string) => setData('choices', data.choices.includes(key) ? data.choices.filter((k) => k !== key) : [...data.choices, key]);
 
@@ -63,42 +82,50 @@ function OnlinePageSettings() {
                 </form>
             </Panel>
             <div id="vitrine" />
-            <Panel title="Ma vitrine sur ConnectlyX" sub="L’annuaire public des entreprises ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
+            <Panel title="Ma vitrine sur ConnectlyX" sub="Votre page d’entreprise dans l’annuaire public ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
                 <form
                     className="space-y-4 text-sm"
                     onSubmit={(e) => {
                         e.preventDefault();
-                        vitrine.put('/settings/marketplace', { preserveScroll: true });
+                        vitrine.post('/settings/marketplace', { forceFormData: true, preserveScroll: true, onSuccess: () => vitrine.setData('logo', null) });
                     }}
                 >
-                    <label className="block">
-                        <span className="font-medium">Présentation (600 caractères maximum)</span>
-                        <textarea
-                            className="mt-1 w-full rounded-xl border border-gray-200 p-3"
-                            rows={4}
-                            maxLength={600}
-                            value={vitrine.data.description}
-                            onChange={(e) => vitrine.setData('description', e.target.value)}
-                            placeholder="Ce que vous faites, pour qui, ce qui vous distingue."
-                        />
-                        {vitrine.errors.description && <span className="text-xs text-red-600">{vitrine.errors.description}</span>}
-                    </label>
-                    <label className="block">
-                        <span className="font-medium">Pays</span>
-                        <select className="mt-1 block rounded-xl border border-gray-200 p-2" value={vitrine.data.country} onChange={(e) => vitrine.setData('country', e.target.value)}>
+                    <div className="flex items-center gap-4">
+                        {marketplace.logo_url ? (
+                            <img src={marketplace.logo_url} alt="" className="h-20 w-20 rounded-2xl border border-gray-200 object-cover" />
+                        ) : (
+                            <span className="grid h-20 w-20 place-items-center rounded-2xl bg-gray-100 text-xs text-gray-400">Aucune image</span>
+                        )}
+                        <label className="block">
+                            <span className="font-medium">Image de profil (logo ou photo, 3 Mo maximum)</span>
+                            <input type="file" accept="image/*" className="mt-1 block text-xs" onChange={(e) => vitrine.setData('logo', e.target.files?.[0] ?? null)} />
+                            {vitrine.errors.logo && <span className="text-xs text-red-600">{vitrine.errors.logo}</span>}
+                        </label>
+                    </div>
+                    <VitrineField label="Slogan (120 caractères)" error={vitrine.errors.slogan}>
+                        <input className="w-full rounded-xl border border-gray-200 p-2" maxLength={120} value={vitrine.data.slogan} onChange={(e) => vitrine.setData('slogan', e.target.value)} placeholder="Ex. : Votre beauté, notre savoir-faire depuis 2015" />
+                    </VitrineField>
+                    <VitrineField label="Le problème que vous résolvez pour vos clients" error={vitrine.errors.problem}>
+                        <textarea className="w-full rounded-xl border border-gray-200 p-3" rows={3} maxLength={600} value={vitrine.data.problem} onChange={(e) => vitrine.setData('problem', e.target.value)} placeholder="Ex. : Plus besoin d’attendre des heures au salon : vous réservez votre créneau et on vous rappelle la veille." />
+                    </VitrineField>
+                    <VitrineField label="Présentation (qui vous êtes, ce qui vous distingue)" error={vitrine.errors.description}>
+                        <textarea className="w-full rounded-xl border border-gray-200 p-3" rows={4} maxLength={600} value={vitrine.data.description} onChange={(e) => vitrine.setData('description', e.target.value)} />
+                    </VitrineField>
+                    <VitrineField label="Pays">
+                        <select className="block rounded-xl border border-gray-200 p-2" value={vitrine.data.country} onChange={(e) => vitrine.setData('country', e.target.value)}>
                             {Object.entries(marketplace.countries).map(([code, label]) => (
                                 <option key={code} value={code}>
                                     {label}
                                 </option>
                             ))}
                         </select>
-                    </label>
+                    </VitrineField>
                     <p className="text-xs text-gray-500">
                         Villes affichées : {marketplace.cities.length ? marketplace.cities.join(', ') : 'aucune (renseignez la ville de vos établissements)'}. Prestations, prix et réservation en ligne viennent de votre catalogue et de vos réglages de réservation.
                     </p>
                     <label className="flex items-center gap-2 font-medium">
                         <input type="checkbox" checked={vitrine.data.listed} onChange={(e) => vitrine.setData('listed', e.target.checked)} />
-                        Publier ma vitrine sur ConnectlyX
+                        Afficher mon entreprise sur ConnectlyX
                     </label>
                     {marketplace.listed && (
                         <p className="text-xs">
@@ -113,7 +140,40 @@ function OnlinePageSettings() {
                     </button>
                 </form>
             </Panel>
+            {marketplace.items.length > 0 && (
+                <Panel title="Photos de vos prestations et produits" sub="Affichées sur votre vitrine ConnectlyX. Une photo nette, de préférence au format paysage.">
+                    <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                        {marketplace.items.map((i) => (
+                            <li key={i.id} className="flex items-center gap-3 rounded-xl border border-gray-200 p-2">
+                                {i.image_url ? <img src={i.image_url} alt="" className="h-14 w-14 rounded-lg object-cover" /> : <span className="h-14 w-14 rounded-lg bg-gray-100" />}
+                                <span className="min-w-0 flex-1">
+                                    <b className="block truncate">{i.name}</b>
+                                    <label className="cursor-pointer text-xs text-brand-700 underline">
+                                        {i.image_url ? 'Changer' : 'Ajouter une photo'}
+                                        <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadPhoto(i.id, e.target.files[0])} />
+                                    </label>
+                                    {i.image_url && (
+                                        <button type="button" className="ml-3 text-xs text-gray-500 underline" onClick={() => uploadPhoto(i.id, null)}>
+                                            Retirer
+                                        </button>
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </Panel>
+            )}
         </Page>
+    );
+}
+
+function VitrineField({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+    return (
+        <label className="block">
+            <span className="font-medium">{label}</span>
+            <div className="mt-1">{children}</div>
+            {error && <span className="text-xs text-red-600">{error}</span>}
+        </label>
     );
 }
 

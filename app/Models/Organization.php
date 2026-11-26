@@ -57,6 +57,9 @@ class Organization extends Model
         'sector_preset_applied_at',
         'marketplace_listed',
         'marketplace_description',
+        'marketplace_slogan',
+        'marketplace_problem',
+        'marketplace_logo',
         'country',
     ];
 
@@ -79,6 +82,10 @@ class Organization extends Model
     protected static function booted(): void
     {
         static::creating(function (Organization $organization) {
+            // ConnectlyX : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
+            if (! array_key_exists('marketplace_listed', $organization->getAttributes())) {
+                $organization->marketplace_listed = true;
+            }
             if (blank($organization->slug)) {
                 $organization->slug = static::uniqueSlug((string) $organization->name);
             }

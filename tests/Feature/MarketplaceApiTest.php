@@ -6,6 +6,8 @@ use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /* ConnectlyX : API publique de l'annuaire (docs/connectlyx-site). */
 
@@ -66,12 +68,14 @@ it('turns a contact request into a customer and a task', function () {
 });
 
 it('lets the business publish its showcase from settings', function () {
+    Storage::fake('public');
     $user = User::where('organization_id', $this->hidden->id)->first() ?? User::factory()->create(['organization_id' => $this->hidden->id]);
 
-    $this->actingAs($user)->put('/settings/marketplace', ['listed' => true, 'description' => '', 'country' => 'CM'])
-        ->assertSessionHasErrors('description');
+    $this->actingAs($user)->post('/settings/marketplace', ['listed' => true, 'slogan' => str_repeat('x', 200), 'country' => 'CM'])
+        ->assertSessionHasErrors('slogan');
 
-    $this->actingAs($user)->put('/settings/marketplace', ['listed' => true, 'description' => 'Garage toutes marques.', 'country' => 'CM'])
+    $this->actingAs($user)->post('/settings/marketplace', ['listed' => true, 'slogan' => 'Un travail bien fait', 'description' => 'Garage toutes marques.', 'country' => 'CM', 'logo' => UploadedFile::fake()->image('logo.png')])
         ->assertSessionHasNoErrors();
+    Storage::disk('public')->assertExists($this->hidden->fresh()->marketplace_logo);
     expect($this->hidden->fresh()->marketplace_listed)->toBeTrue()->and($this->hidden->fresh()->country)->toBe('CM');
 });

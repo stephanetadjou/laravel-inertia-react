@@ -73,8 +73,8 @@ class HandleInertiaRequests extends Middleware
                     'customer_label' => $user->organization->customerLabelKey(),
                     'sales_import_open' => $user->organization->salesImportOpen(),
                     'has_agenda' => $user->organization->hasAgenda(),
-                    // ConnectlyX : vitrine pas encore publiée = bandeau « Finaliser ma vitrine » à l'accueil.
-                    'marketplace_listed' => (bool) $user->organization->marketplace_listed,
+                    // ConnectlyX : vitrine sans slogan ni image de profil = bandeau « Finaliser ma vitrine » à l'accueil.
+                    'marketplace_incomplete' => (bool) $user->organization->marketplace_listed && (blank($user->organization->marketplace_slogan) || blank($user->organization->marketplace_logo)),
                     'sells_products' => $user->organization->sellsProducts(),
                     'pinned_apps' => $user->organization->pinnedApps(),
                     'currency' => $user->organization->currency ?? 'XAF',

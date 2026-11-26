@@ -67,7 +67,7 @@ interface PageProps {
     today: TodayAppointment[];
     occupation: OccupationData | null;
     flash?: { success?: string; error?: string };
-    auth?: { organization?: { has_agenda?: boolean; marketplace_listed?: boolean } | null };
+    auth?: { organization?: { has_agenda?: boolean; marketplace_incomplete?: boolean } | null };
     [key: string]: unknown;
 }
 
@@ -111,9 +111,9 @@ function DashboardIndex() {
                 </div>
             </header>
 
-            {auth?.organization && !auth.organization.marketplace_listed && (
+            {auth?.organization?.marketplace_incomplete && (
                 <div className="mdash-flash">
-                    Votre espace pro sur ConnectlyX, l’annuaire des entreprises ClientlyX, n’est pas encore publié.{" "}
+                    Votre entreprise est sur ConnectlyX, l’annuaire des entreprises ClientlyX : ajoutez votre image de profil, votre slogan et les photos de vos prestations.{" "}
                     <Link href="/settings/online-page#vitrine" className="font-semibold underline">
                         Finaliser ma vitrine
                     </Link>

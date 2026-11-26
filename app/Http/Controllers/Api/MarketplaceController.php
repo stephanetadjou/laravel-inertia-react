@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -87,6 +88,7 @@ class MarketplaceController extends Controller
 
         return response()->json([
             ...$this->summary($organization),
+            'problem' => $organization->marketplace_problem,
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -98,6 +100,7 @@ class MarketplaceController extends Controller
                 'id' => $i->id,
                 'name' => $i->name,
                 'category' => $i->category?->name,
+                'image_url' => self::publicUrl($i->image_path),
                 'price' => $i->price !== null ? (int) $i->price : null,
                 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null,
                 'bookable' => in_array($i->id, $bookableIds, true),
@@ -107,6 +110,7 @@ class MarketplaceController extends Controller
                 'id' => $i->id,
                 'name' => $i->name,
                 'category' => $i->category?->name,
+                'image_url' => self::publicUrl($i->image_path),
                 'price' => (int) $i->price,
             ])->values(),
             // Réservation : la page /rdv de l'entreprise (mêmes règles, même verrou), source « marketplace ».
@@ -179,6 +183,8 @@ class MarketplaceController extends Controller
             'country_label' => Organization::COUNTRIES[$organization->country ?: 'GA'] ?? $organization->country,
             'cities' => $this->cities($stores),
             'description' => (string) $organization->marketplace_description,
+            'slogan' => $organization->marketplace_slogan,
+            'logo_url' => self::publicUrl($organization->marketplace_logo),
             'services_count' => count($names),
             'price_from' => (clone $prices)->min('price') !== null ? (int) (clone $prices)->min('price') : null,
             'bookable' => $this->bookable($organization),
@@ -202,6 +208,12 @@ class MarketplaceController extends Controller
         $booking = app(BookingController::class);
 
         return $booking->services($organization)->isNotEmpty() && $booking->stores($organization)->isNotEmpty();
+    }
+
+    /** Adresse publique d'une image de la vitrine (disque « public »). */
+    public static function publicUrl(?string $path): ?string
+    {
+        return filled($path) ? Storage::disk('public')->url($path) : null;
     }
 
     private function sectorLabel(string $sector): string

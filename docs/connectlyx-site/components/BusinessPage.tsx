@@ -3,10 +3,14 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Initials } from '@/components/Directory';
-import { type BusinessDetail, type Item, formatPrice, getBusiness, isMock, sendContact, waLink } from '@/lib/api';
+import { Avatar } from '@/components/Directory';
+import { type BusinessDetail, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
 
-/* Fiche entreprise : présentation, prestations et produits, établissements, contact et rendez-vous. */
+/*
+ * Fiche entreprise = landing page de site pro : en-tête (slogan), problème
+ * résolu, présentation, prestations et produits en photos, adresses,
+ * réservation et contact.
+ */
 
 export function BusinessPage() {
   const slug = useSearchParams().get('s') ?? '';
@@ -19,132 +23,200 @@ export function BusinessPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (b) document.title = `${b.name} · ConnectlyX`;
+    if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · ConnectlyX`;
   }, [b]);
 
   if (error) return <Notice text="La fiche est momentanément indisponible. Réessayez dans un instant." />;
-  if (b === undefined) return <div className="mx-auto mt-10 h-64 max-w-page animate-pulse rounded-2xl bg-soft" />;
+  if (b === undefined) return <div className="h-[460px] animate-pulse bg-soft" />;
   if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur ConnectlyX." />;
 
   const whatsapp = b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
   const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`);
-  const groups = groupBy(b.services);
+  const place = [...b.cities, b.country_label].join(', ');
+  const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
     <>
-      <section className="cx-network text-white">
-        <div className="mx-auto max-w-page px-4 py-10">
+      {/* En-tête */}
+      <section className="relative isolate overflow-hidden bg-navy text-white">
+        <img src={sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/30" />
+        <div className="mx-auto max-w-page px-4 pb-16 pt-8 sm:pb-24">
           <Link href="/#annuaire" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
-          <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 max-w-3xl">
             <div className="flex items-center gap-4">
-              <Initials name={b.name} size="h-16 w-16 text-2xl" />
+              <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-2xl" />
               <div>
-                <h1 className="font-display text-3xl font-bold sm:text-4xl">{b.name}</h1>
-                <p className="mt-1 text-white/80">
-                  {b.sector_label} · {[...b.cities, b.country_label].join(', ')}
+                <p className="font-display text-xl font-bold">{b.name}</p>
+                <p className="text-sm text-white/75">
+                  {b.sector_label} · {place}
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {b.booking && (
-                <a href={b.booking.url} className="cx-btn px-5 py-3">
-                  Prendre rendez-vous
+            <h1 className="mt-6 font-display text-4xl font-bold leading-tight sm:text-5xl">{b.slogan || b.sector_label}</h1>
+            {b.description && <p className="mt-4 line-clamp-3 text-lg text-white/85">{b.description}</p>}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={cta.href} className="cx-btn px-6 py-3 text-base">
+                {cta.label}
+              </a>
+              {wa ? (
+                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
+                  WhatsApp
+                </a>
+              ) : (
+                <a href="#contact" className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
+                  Écrire à l’entreprise
                 </a>
               )}
-              <a href="#contact" className="inline-flex items-center rounded-xl border border-white/30 px-5 py-3 font-semibold hover:border-sun hover:text-sun">
-                Écrire à l’entreprise
-              </a>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+              {b.services_count > 0 && <span>✓ {b.services_count} prestation{b.services_count > 1 ? 's' : ''} et produits</span>}
+              {b.price_from ? <span>✓ À partir de {formatPrice(b.price_from)}</span> : null}
+              {b.bookable && <span>✓ Réservation en ligne</span>}
+              <span>✓ Réponse sur WhatsApp</span>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-page gap-8 px-4 py-10 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-8">
-          {isMock && <p className="rounded-xl bg-sun/30 p-3 text-sm">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
+      {isMock && <p className="bg-sun/40 px-4 py-2 text-center text-sm">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
+
+      {/* Problème résolu */}
+      {b.problem && (
+        <section className="mx-auto max-w-page px-4 py-16">
+          <div className="grid gap-8 rounded-3xl bg-soft p-8 sm:p-12 md:grid-cols-[1fr_2fr] md:items-center">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-green-text">Notre mission</p>
+              <h2 className="mt-2 font-display text-3xl font-bold">Ce que nous changeons pour vous</h2>
+            </div>
+            <p className="whitespace-pre-line border-l-4 border-sun pl-6 text-xl leading-relaxed text-ink/85">{b.problem}</p>
+          </div>
+        </section>
+      )}
+
+      {/* Prestations */}
+      {b.services.length > 0 && (
+        <section id="prestations" className="mx-auto max-w-page px-4 py-12">
+          <SectionTitle kicker="Nos prestations" title="Ce que nous faisons pour vous" />
+          <ItemGrid items={b.services} sector={b.sector} bookingUrl={b.booking?.url ?? null} />
+        </section>
+      )}
+
+      {/* Produits */}
+      {b.products.length > 0 && (
+        <section className="mx-auto max-w-page px-4 py-12">
+          <SectionTitle kicker="Nos produits" title="À découvrir sur place" />
+          <ItemGrid items={b.products} sector={b.sector} bookingUrl={null} />
+        </section>
+      )}
+
+      {/* À propos + adresses */}
+      {(b.description || b.stores.length > 0) && (
+        <section className="mx-auto grid max-w-page gap-8 px-4 py-12 md:grid-cols-2">
           {b.description && (
-            <section>
-              <h2 className="font-display text-xl font-bold">Présentation</h2>
-              <p className="mt-2 whitespace-pre-line text-ink/80">{b.description}</p>
-            </section>
+            <div>
+              <SectionTitle kicker="À propos" title={`Qui est ${b.name} ?`} />
+              <p className="whitespace-pre-line text-ink/80">{b.description}</p>
+            </div>
           )}
-
-          {b.services.length > 0 && (
-            <section>
-              <h2 className="font-display text-xl font-bold">Prestations</h2>
-              {groups.map(([cat, items]) => (
-                <div key={cat} className="mt-4">
-                  {groups.length > 1 && <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{cat}</h3>}
-                  <ItemList items={items} bookingUrl={b.booking?.url ?? null} />
-                </div>
-              ))}
-            </section>
-          )}
-
-          {b.products.length > 0 && (
-            <section>
-              <h2 className="font-display text-xl font-bold">Produits</h2>
-              <div className="mt-4">
-                <ItemList items={b.products} bookingUrl={null} />
-              </div>
-            </section>
-          )}
-
           {b.stores.length > 0 && (
-            <section>
-              <h2 className="font-display text-xl font-bold">{b.stores.length > 1 ? 'Nos adresses' : 'Adresse'}</h2>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <SectionTitle kicker={b.stores.length > 1 ? 'Nos adresses' : 'Notre adresse'} title="Où nous trouver" />
+              <ul className="grid gap-3">
                 {b.stores.map((s) => (
-                  <li key={s.id} className="rounded-xl border border-line p-4">
-                    <b>{s.name}</b>
-                    {s.city && <span className="block text-sm text-muted">{s.city}</span>}
+                  <li key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">
+                    <span>
+                      <b>{s.name}</b>
+                      {s.city && <span className="block text-sm text-muted">{s.city}</span>}
+                    </span>
+                    {s.whatsapp && (
+                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur ConnectlyX.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
+                        WhatsApp
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-        </div>
-
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          {b.booking && (
-            <div className="rounded-2xl bg-navy p-5 text-white">
-              <h2 className="font-display text-lg font-bold">Réserver en ligne</h2>
-              <p className="mt-1 text-sm text-white/80">{b.booking.welcome || 'Choisissez votre prestation et un créneau libre. Confirmation sur WhatsApp.'}</p>
-              <a href={b.booking.url} className="cx-btn mt-4 w-full">
-                Voir les créneaux
-              </a>
             </div>
           )}
+        </section>
+      )}
+
+      {/* Réservation + contact */}
+      <section id="contact" className="cx-network scroll-mt-16 text-white">
+        <div className="mx-auto grid max-w-page gap-10 px-4 py-16 md:grid-cols-2 md:items-start">
+          <div>
+            <h2 className="font-display text-3xl font-bold">{b.booking ? 'Réservez votre créneau' : 'Parlons de votre besoin'}</h2>
+            <p className="mt-3 text-white/80">
+              {b.booking?.welcome || (b.booking ? 'Choisissez votre prestation et un créneau libre : la confirmation arrive sur WhatsApp.' : `Écrivez à ${b.name} : la réponse arrive sur WhatsApp.`)}
+            </p>
+            {b.booking && (
+              <a href={b.booking.url} className="cx-btn mt-6 px-6 py-3 text-base">
+                Voir les créneaux libres
+              </a>
+            )}
+          </div>
           <ContactForm b={b} />
-          {wa && (
-            <a href={wa} target="_blank" rel="noreferrer" className="cx-btn-ghost w-full">
-              Écrire directement sur WhatsApp
-            </a>
-          )}
-        </aside>
+        </div>
+      </section>
+
+      {/* Barre d'action sur téléphone */}
+      <div className="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
+        <a href={cta.href} className="cx-btn flex-1">
+          {cta.label}
+        </a>
+        {wa && (
+          <a href={wa} className="cx-btn-ghost" target="_blank" rel="noreferrer">
+            WhatsApp
+          </a>
+        )}
       </div>
     </>
   );
 }
 
-function ItemList({ items, bookingUrl }: { items: Item[]; bookingUrl: string | null }) {
+function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   return (
-    <ul className="divide-y divide-line rounded-2xl border border-line">
+    <div className="mb-6">
+      <p className="text-sm font-semibold uppercase tracking-wide text-green-text">{kicker}</p>
+      <h2 className="mt-1 font-display text-3xl font-bold">{title}</h2>
+    </div>
+  );
+}
+
+function ItemGrid({ items, sector, bookingUrl }: { items: Item[]; sector: string; bookingUrl: string | null }) {
+  return (
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((i) => (
-        <li key={i.id} className="flex items-center justify-between gap-4 p-4">
-          <div>
-            <b>{i.name}</b>
-            {i.duration_minutes ? <span className="block text-sm text-muted">{duration(i.duration_minutes)}</span> : null}
-          </div>
-          <div className="flex items-center gap-3 text-right">
-            {formatPrice(i.price) && <span className="font-semibold">{formatPrice(i.price)}</span>}
-            {bookingUrl && i.bookable && (
-              <a href={bookingUrl} className="hidden rounded-lg bg-green-soft px-3 py-1.5 text-sm font-semibold text-green-text hover:bg-green hover:text-white sm:inline-block">
-                Réserver
-              </a>
+        <li key={i.id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <div className="relative aspect-[4/3] overflow-hidden bg-navy">
+            {i.image_url ? (
+              <img src={i.image_url} alt={i.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            ) : (
+              <>
+                <img src={sectorCover(sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-30 grayscale" />
+                <span className="absolute inset-0 grid place-items-center px-4 text-center font-display text-xl font-bold text-white">{i.name}</span>
+              </>
             )}
+            {i.category && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{i.category}</span>}
+          </div>
+          <div className="flex flex-1 flex-col p-4">
+            <h3 className="font-display text-lg font-bold">{i.name}</h3>
+            <p className="text-sm text-muted">{i.duration_minutes ? duration(i.duration_minutes) : ' '}</p>
+            <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+              <span className="text-lg font-bold">{formatPrice(i.price) ?? 'Sur devis'}</span>
+              {bookingUrl && i.bookable ? (
+                <a href={bookingUrl} className="rounded-lg bg-green-soft px-3 py-1.5 text-sm font-semibold text-green-text hover:bg-green hover:text-white">
+                  Réserver
+                </a>
+              ) : (
+                <a href="#contact" className="text-sm font-semibold text-green-text hover:underline">
+                  Demander
+                </a>
+              )}
+            </div>
           </div>
         </li>
       ))}
@@ -164,17 +236,16 @@ function ContactForm({ b }: { b: BusinessDetail }) {
 
   if (state === 'sent') {
     return (
-      <div id="contact" className="rounded-2xl border border-green bg-green-soft p-5">
-        <h2 className="font-display text-lg font-bold text-green-text">Message envoyé</h2>
-        <p className="mt-1 text-sm">{b.name} vous répond sur WhatsApp au numéro indiqué.</p>
+      <div className="rounded-2xl bg-white p-6 text-ink">
+        <h3 className="font-display text-xl font-bold text-green-text">Message envoyé</h3>
+        <p className="mt-1">{b.name} vous répond sur WhatsApp au numéro indiqué.</p>
       </div>
     );
   }
 
   return (
     <form
-      id="contact"
-      className="space-y-3 rounded-2xl border border-line p-5 shadow-card"
+      className="space-y-3 rounded-2xl bg-white p-6 text-ink shadow-float"
       onSubmit={async (e) => {
         e.preventDefault();
         setState('sending');
@@ -184,13 +255,15 @@ function ContactForm({ b }: { b: BusinessDetail }) {
         setState('idle');
       }}
     >
-      <h2 className="font-display text-lg font-bold">Écrire à l’entreprise</h2>
-      <Field label="Votre nom" error={errors.name}>
-        <input className="cx-input" autoComplete="name" required maxLength={120} {...field('name')} />
-      </Field>
-      <Field label="Votre numéro WhatsApp" error={errors.phone}>
-        <input className="cx-input" type="tel" autoComplete="tel" required maxLength={30} placeholder="077 12 34 56" {...field('phone')} />
-      </Field>
+      <h3 className="font-display text-xl font-bold">Écrire à {b.name}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Votre nom" error={errors.name}>
+          <input className="cx-input" autoComplete="name" required maxLength={120} {...field('name')} />
+        </Field>
+        <Field label="Votre numéro WhatsApp" error={errors.phone}>
+          <input className="cx-input" type="tel" autoComplete="tel" required maxLength={30} placeholder="077 12 34 56" {...field('phone')} />
+        </Field>
+      </div>
       {b.stores.length > 1 && (
         <Field label="Établissement">
           <select className="cx-input" value={form.store_id} onChange={(e) => setForm({ ...form, store_id: Number(e.target.value) })}>
@@ -203,7 +276,7 @@ function ContactForm({ b }: { b: BusinessDetail }) {
         </Field>
       )}
       <Field label="Votre message" error={errors.message}>
-        <textarea className="cx-input" rows={4} required maxLength={1000} placeholder="Votre question, le jour qui vous arrange…" {...field('message')} />
+        <textarea className="cx-input" rows={4} required maxLength={1000} placeholder="Votre besoin, le jour qui vous arrange…" {...field('message')} />
       </Field>
       {/* Piège à robots : invisible pour une personne. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
@@ -238,12 +311,7 @@ function Notice({ text }: { text: string }) {
 }
 
 function duration(min: number): string {
-  const h = Math.floor(min / 60), m = min % 60;
+  const h = Math.floor(min / 60),
+    m = min % 60;
   return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
-}
-
-function groupBy(items: Item[]): [string, Item[]][] {
-  const map = new Map<string, Item[]>();
-  items.forEach((i) => map.set(i.category ?? 'Prestations', [...(map.get(i.category ?? 'Prestations') ?? []), i]));
-  return [...map.entries()];
 }

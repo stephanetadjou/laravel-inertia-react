@@ -40,6 +40,7 @@ class CatalogItem extends Model
         'bookable_online',
         'properties',
         'return_after_days',
+        'image_path',
     ];
 
     protected function casts(): array

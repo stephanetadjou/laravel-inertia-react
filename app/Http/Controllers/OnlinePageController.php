@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\MarketplaceController;
 use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Customer;
@@ -22,6 +23,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -181,6 +183,11 @@ class OnlinePageController extends Controller
             'marketplace' => [
                 'listed' => (bool) $organization->marketplace_listed,
                 'description' => (string) $organization->marketplace_description,
+                'slogan' => (string) $organization->marketplace_slogan,
+                'problem' => (string) $organization->marketplace_problem,
+                'logo_url' => MarketplaceController::publicUrl($organization->marketplace_logo),
+                'items' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->orderBy('type')->orderBy('name')->limit(60)->get()
+                    ->map(fn (CatalogItem $i) => ['id' => $i->id, 'name' => $i->name, 'type' => $i->type, 'image_url' => MarketplaceController::publicUrl($i->image_path)]),
                 'country' => $organization->country ?: 'GA',
                 'countries' => Organization::COUNTRIES,
                 'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
@@ -205,13 +212,45 @@ class OnlinePageController extends Controller
         $organization = $request->user()->organization;
         $data = $request->validate([
             'listed' => ['boolean'],
-            'description' => [Rule::requiredIf((bool) $request->boolean('listed')), 'nullable', 'string', 'max:600'],
+            'slogan' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:600'],
+            'problem' => ['nullable', 'string', 'max:600'],
             'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
-        ], ['description.required' => 'Présentez votre entreprise en quelques lignes avant de publier.']);
-        $organization->forceFill(['marketplace_listed' => (bool) ($data['listed'] ?? false), 'marketplace_description' => $data['description'] ?? null, 'country' => $data['country']])->save();
-        Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', $data);
+            'logo' => ['nullable', 'image', 'max:3072'],
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $old = $organization->marketplace_logo;
+            $organization->marketplace_logo = $request->file('logo')->store("vitrines/{$organization->id}", 'public');
+            if ($old) {
+                Storage::disk('public')->delete($old);
+            }
+        }
+
+        $organization->forceFill([
+            'marketplace_listed' => (bool) ($data['listed'] ?? false),
+            'marketplace_slogan' => $data['slogan'] ?? null,
+            'marketplace_description' => $data['description'] ?? null,
+            'marketplace_problem' => $data['problem'] ?? null,
+            'country' => $data['country'],
+        ])->save();
+        Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', collect($data)->except('logo')->all());
 
         return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur ConnectlyX.' : 'Votre vitrine est enregistrée (non publiée).');
+    }
+
+    /** Photo d'une prestation ou d'un produit (vitrine ConnectlyX) ; sans fichier = retirer la photo. */
+    public function saveItemPhoto(Request $request, CatalogItem $item): RedirectResponse
+    {
+        abort_unless($item->organization_id === $request->user()->organization_id, 404);
+        $request->validate(['photo' => ['nullable', 'image', 'max:3072']]);
+
+        if ($item->image_path) {
+            Storage::disk('public')->delete($item->image_path);
+        }
+        $item->forceFill(['image_path' => $request->file('photo')?->store("vitrines/{$item->organization_id}/catalogue", 'public')])->save();
+
+        return back()->with('success', $item->image_path ? "Photo de « {$item->name} » enregistrée." : "Photo de « {$item->name} » retirée.");
     }
 
     public function card(Organization $organization, mixed $slug): ?DigitalCard

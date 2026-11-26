@@ -26,6 +26,8 @@ export interface Business {
   country_label: string;
   cities: string[];
   description: string;
+  slogan: string | null;
+  logo_url: string | null;
   services_count: number;
   price_from: number | null;
   bookable: boolean;
@@ -38,9 +40,11 @@ export interface Item {
   price: number | null;
   duration_minutes?: number | null;
   bookable?: boolean;
+  image_url?: string | null;
 }
 
 export interface BusinessDetail extends Business {
+  problem: string | null;
   stores: { id: number; name: string; city: string | null; whatsapp: string | null; bookable: boolean }[];
   services: Item[];
   products: Item[];
@@ -117,11 +121,12 @@ const item = (name: string, price: number, duration: number | null = 60, categor
   id: ++nextId, name, category, price, duration_minutes: duration, bookable: duration !== null,
 });
 
-function biz(b: Omit<BusinessDetail, 'services_count' | 'price_from' | 'bookable' | 'booking'> & { bookable?: boolean }): BusinessDetail {
+function biz(b: Omit<BusinessDetail, 'services_count' | 'price_from' | 'bookable' | 'booking' | 'logo_url' | 'slogan' | 'problem'> & { bookable?: boolean; slogan: string; problem: string }): BusinessDetail {
   const prices = [...b.services, ...b.products].map((i) => i.price).filter((p): p is number => !!p);
   const bookable = b.bookable ?? true;
   return {
     ...b,
+    logo_url: null,
     services_count: b.services.length + b.products.length,
     price_from: prices.length ? Math.min(...prices) : null,
     bookable,
@@ -133,6 +138,8 @@ const MOCK: BusinessDetail[] = [
   biz({
     slug: 'exemple-salon-eclat', name: 'Salon Éclat (exemple)', sector: 'beaute', sector_label: 'Beauté et salons',
     country: 'GA', country_label: 'Gabon', cities: ['Libreville'],
+    slogan: 'Votre beauté, notre savoir-faire',
+    problem: 'Fini les heures d’attente au salon : vous réservez votre créneau en ligne et on vous rappelle la veille sur WhatsApp.',
     description: 'Salon de coiffure et d’esthétique au quartier Louis. Tresses, brushing, soins du visage. Rappel la veille sur WhatsApp.',
     stores: [{ id: 1, name: 'Salon Éclat Louis', city: 'Libreville', whatsapp: null, bookable: true }],
     services: [item('Tresses africaines', 15000, 180, 'Coiffure'), item('Brushing', 7000, 45, 'Coiffure'), item('Soin du visage', 12000, 60, 'Esthétique')],
@@ -141,6 +148,8 @@ const MOCK: BusinessDetail[] = [
   biz({
     slug: 'exemple-fit-club', name: 'Fit Club (exemple)', sector: 'sport', sector_label: 'Sport et fitness',
     country: 'GA', country_label: 'Gabon', cities: ['Port-Gentil'],
+    slogan: 'Bougez plus, vivez mieux',
+    problem: 'Difficile de rester motivé seul : un coach vous suit et vous rappelle vos séances.',
     description: 'Musculation, cardio et cours collectifs du lundi au samedi. Première séance offerte.',
     stores: [{ id: 2, name: 'Fit Club Centre', city: 'Port-Gentil', whatsapp: null, bookable: true }],
     services: [item('Séance d’essai', 0, 60), item('Coaching individuel', 10000, 60)],
@@ -149,6 +158,8 @@ const MOCK: BusinessDetail[] = [
   biz({
     slug: 'exemple-auto-location', name: 'Auto Location (exemple)', sector: 'location', sector_label: 'Location de véhicules',
     country: 'CM', country_label: 'Cameroun', cities: ['Douala'], bookable: false,
+    slogan: 'Le bon véhicule, au bon moment',
+    problem: 'Un véhicule fiable sans immobiliser votre budget, avec ou sans chauffeur.',
     description: 'Citadines, SUV et minibus, à la journée ou au mois, avec ou sans chauffeur.',
     stores: [{ id: 3, name: 'Agence Akwa', city: 'Douala', whatsapp: null, bookable: false }],
     services: [item('Citadine, la journée', 25000, null), item('SUV, la journée', 45000, null)],
@@ -157,12 +168,20 @@ const MOCK: BusinessDetail[] = [
   biz({
     slug: 'exemple-studio-pixel', name: 'Studio Pixel (exemple)', sector: 'pro', sector_label: 'Services professionnels',
     country: 'CI', country_label: 'Côte d’Ivoire', cities: ['Abidjan'],
+    slogan: 'Vos plus beaux moments, en images',
+    problem: 'Des photos professionnelles pour vos événements et vos réseaux, livrées vite.',
     description: 'Portraits, événements et contenus pour les réseaux sociaux, au studio de Cocody ou chez vous.',
     stores: [{ id: 4, name: 'Studio Cocody', city: 'Abidjan', whatsapp: null, bookable: true }],
     services: [item('Séance portrait', 35000, 90), item('Reportage événement', 150000, null)],
     products: [],
   }),
 ];
+
+/** Photo d'ambiance du secteur (en-tête de la fiche, carte sans image). */
+export function sectorCover(sector: string): string {
+  const map: Record<string, string> = { beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
+  return `/images/secteurs/${map[sector] ?? 'pro'}.jpg`;
+}
 
 export function norm(s: string): string {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
