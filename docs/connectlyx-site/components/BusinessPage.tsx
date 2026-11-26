@@ -66,14 +66,14 @@ export function BusinessPage() {
               <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-lg" />
               <p className="font-display text-lg font-bold">{b.name}</p>
             </div>
-            <p className="mt-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
+            <p className="mt-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.15em] text-sun sm:mt-6 sm:tracking-[0.2em]">
               <span className="h-px w-8 bg-sun" />
               {[b.cities[0], b.sector_label].filter(Boolean).join(' · ')}
             </p>
             <Headline text={b.slogan || b.sector_label} />
             <RotatingFor phrases={copy.for} />
-            {b.description && <p className="mt-4 line-clamp-3 max-w-2xl text-white/85">{b.description}</p>}
-            <div className="mt-8 flex flex-wrap gap-3">
+            {b.description && <p className="mt-4 line-clamp-2 max-w-2xl text-white/85 sm:line-clamp-3">{b.description}</p>}
+            <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
               {wa ? (
                 <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95">
                   Réserver sur WhatsApp
@@ -85,7 +85,8 @@ export function BusinessPage() {
               )}
               {phone && (
                 <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
-                  ☎ {phone}
+                  ☎ <span className="sm:hidden">Appeler</span>
+                  <span className="hidden sm:inline">{phone}</span>
                 </a>
               )}
               {catalog.length > 0 && (
@@ -697,7 +698,7 @@ function ItemGrid({ items, sector, b, whatsapp, onDetails, extra }: { items: Ite
 function Headline({ text }: { text: string }) {
   const at = text.indexOf(',');
   return (
-    <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-6xl">
+    <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight sm:text-6xl">
       {at > 0 ? (
         <>
           {text.slice(0, at)}

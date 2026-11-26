@@ -6,41 +6,48 @@ import { useEffect, useState } from 'react';
 import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
 
 /*
- * Annuaire : recherche rapide + filtres pays / ville / secteur, gardés dans
- * l'adresse (?q=&country=&city=&sector=) pour pouvoir partager une recherche.
+ * Annuaire, pensé d'abord pour le téléphone : recherche toujours visible
+ * (collée en haut en défilant), activités en rangée qui défile au doigt,
+ * filtres dans un panneau qui monte du bas, filtres actifs retirables d'un
+ * geste. Tout est gardé dans l'adresse (?q=&country=&city=&sector=&rdv=1&tri=)
+ * pour partager une recherche.
  */
 
-const KEYS = ['q', 'country', 'city', 'sector'] as const;
+const KEYS = ['q', 'country', 'city', 'sector', 'rdv', 'tri'] as const;
+type F = Filters & { rdv?: string; tri?: string };
+
+const SECTOR_ICONS: Record<string, string> = {
+  beaute: '💇', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', vehicules: '🚗',
+  technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨',
+};
+
+const PER_PAGE = 12;
 
 export function Directory() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const filters: Filters = Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as Filters;
+  const filters: F = Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as F;
   const [q, setQ] = useState(filters.q ?? '');
   const [result, setResult] = useState<{ businesses: Business[]; filters: Facets } | null>(null);
   const [error, setError] = useState(false);
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
-  const pages = result ? Math.ceil(result.businesses.length / PER_PAGE) : 0;
-  const goTo = (n: number) => {
-    setPage(n);
-    document.getElementById('annuaire')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const [sheet, setSheet] = useState(false);
   const key = params.toString();
 
   useEffect(() => {
     let alive = true;
     setError(false);
     setPage(1); // nouvelle recherche : retour à la première page
-    listBusinesses(filters)
+    listBusinesses({ q: filters.q, country: filters.country, city: filters.city, sector: filters.sector })
       .then((r) => alive && setResult(r))
       .catch(() => alive && setError(true));
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [filters.q, filters.country, filters.city, filters.sector]);
 
   // Recherche rapide : mise à jour de l'adresse après une courte pause de frappe.
   useEffect(() => {
@@ -50,169 +57,380 @@ export function Directory() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
-  function set(change: Filters) {
+  function set(change: F) {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(change)) v ? next.set(k, v) : next.delete(k);
-    if ('country' in change) next.delete('city'); // une ville appartient à un pays
+    if ('country' in change && !('city' in change)) next.delete('city'); // une ville appartient à un pays
     router.replace(`${pathname}${next.size ? `?${next}` : ''}#annuaire`, { scroll: false });
   }
 
-  function pickPlace(v: string) {
-    const next = new URLSearchParams(params.toString());
-    next.delete('country');
-    next.delete('city');
-    if (v.startsWith('c:')) next.set('country', v.slice(2));
-    if (v.startsWith('v:')) next.set('city', v.slice(2));
-    router.replace(`${pathname}${next.size ? `?${next}` : ''}#annuaire`, { scroll: false });
-  }
+  // Filtres faits dans le navigateur : réservable en ligne, tri.
+  let list = result?.businesses ?? [];
+  if (filters.rdv) list = list.filter((b) => b.bookable);
+  if (filters.tri === 'prix') list = [...list].sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
+  if (filters.tri === 'nom') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  const pages = Math.ceil(list.length / PER_PAGE);
+  const shown = showAll ? list : list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const goTo = (n: number) => {
+    setPage(n);
+    document.getElementById('annuaire')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
-  const active = KEYS.some((k) => filters[k]);
-
-  const place = filters.city ? `v:${filters.city}` : filters.country ? `c:${filters.country}` : '';
+  const label = (facet: 'countries' | 'cities' | 'sectors', v?: string) => result?.filters[facet].find((f) => f.value === v)?.label ?? v;
+  const chips = [
+    filters.sector && { k: 'sector', text: label('sectors', filters.sector) },
+    filters.country && { k: 'country', text: label('countries', filters.country) },
+    filters.city && { k: 'city', text: filters.city },
+    filters.rdv && { k: 'rdv', text: 'Réservable en ligne' },
+    filters.q && { k: 'q', text: `« ${filters.q} »` },
+  ].filter(Boolean) as { k: keyof F; text: string }[];
+  const filterCount = chips.filter((c) => c.k !== 'q' && c.k !== 'sector').length;
 
   return (
     <>
-    <section className="cx-network text-white">
-      <div className="mx-auto max-w-page px-4 pb-16 pt-14 sm:pt-20">
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-sun">
-          <span className="h-1.5 w-1.5 rounded-full bg-sun" /> L’annuaire des entreprises ClientlyX
-        </p>
-        <h1 className="max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-          Trouvez la bonne adresse, <em className="font-display not-italic text-sun sm:italic">écrivez-lui</em> en un clic.
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg text-white/80">
-          Salons, salles de sport, agences, location de véhicules… Comparez les prestations et les prix, puis réservez en ligne. La réponse arrive sur WhatsApp.
-        </p>
-        <form
-          role="search"
-          className="mt-8 grid gap-2 rounded-2xl bg-white p-2 text-ink shadow-float sm:grid-cols-[1.6fr_1fr_1fr_auto] sm:rounded-full"
-          onSubmit={(e) => {
-            e.preventDefault();
-            set({ q });
-          }}
-        >
-          <label className="flex items-center gap-2 rounded-full px-4">
-            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
+      <section className="cx-network text-white">
+        <div className="mx-auto max-w-page px-4 pb-6 pt-6 sm:pb-12 sm:pt-16">
+          <p className="mb-3 hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-sun sm:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-sun" /> L’annuaire des entreprises ClientlyX
+          </p>
+          <h1 className="max-w-3xl font-display text-[1.7rem] font-bold leading-tight sm:text-5xl">
+            Trouvez la bonne adresse, <em className="not-italic text-sun sm:italic">réservez</em> en un clic.
+          </h1>
+          <p className="mt-3 hidden max-w-2xl text-lg text-white/80 sm:block">
+            Salons, salles de sport, agences, location de véhicules… Comparez les prestations et les prix, puis réservez en ligne. La réponse arrive sur WhatsApp.
+          </p>
+          <p className="mt-1 text-sm text-white/75 sm:hidden">Salons, sport, agences, véhicules… près de chez vous.</p>
+
+          {/* Ordinateur : barre de recherche complète */}
+          <form
+            role="search"
+            className="mt-8 hidden grid-cols-[1.6fr_1fr_1fr_auto] gap-2 rounded-full bg-white p-2 text-ink shadow-float sm:grid"
+            onSubmit={(e) => {
+              e.preventDefault();
+              set({ q });
+            }}
+          >
+            <SearchInput q={q} setQ={setQ} />
+            <PlaceSelect result={result} filters={filters} set={set} className="rounded-full border-l border-line px-4" />
+            <label className="flex items-center rounded-full border-l border-line px-4">
+              <span className="sr-only">Activité</span>
+              <select value={filters.sector} onChange={(e) => set({ sector: e.target.value })} className="w-full bg-transparent py-3 outline-none">
+                <option value="">Toutes les activités</option>
+                {result?.filters.sectors.map((f) => (
+                  <option key={f.value} value={f.value}>
+                    {f.label} ({f.count})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="cx-btn rounded-full px-6 py-3">
+              Rechercher
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Téléphone : recherche collée en haut + bouton Filtres */}
+      <div className="sticky top-16 z-20 border-b border-line bg-white/95 px-4 py-2 backdrop-blur sm:hidden">
+        <div className="flex gap-2">
+          <form
+            role="search"
+            className="flex flex-1 items-center rounded-full border border-line bg-soft"
+            onSubmit={(e) => {
+              e.preventDefault();
+              set({ q });
+              (document.activeElement as HTMLElement | null)?.blur();
+            }}
+          >
+            <SearchInput q={q} setQ={setQ} compact />
+          </form>
+          <button type="button" onClick={() => setSheet(true)} className="relative flex items-center gap-1.5 rounded-full border border-line px-4 text-sm font-semibold">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <path d="M4 6h16M7 12h10M10 18h4" />
             </svg>
-            <span className="sr-only">Rechercher</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Prestation, entreprise… (tresses, coaching)" className="w-full bg-transparent py-3 outline-none" />
-          </label>
-          <label className="flex items-center rounded-full px-4 sm:border-l sm:border-line">
-            <span className="sr-only">Pays ou ville</span>
-            <select value={place} onChange={(e) => pickPlace(e.target.value)} className="w-full bg-transparent py-3 outline-none">
-              <option value="">Tous les pays et villes</option>
-              {result && result.filters.countries.length > 0 && (
-                <optgroup label="Pays">
-                  {result.filters.countries.map((f) => <option key={f.value} value={`c:${f.value}`}>{f.label} ({f.count})</option>)}
-                </optgroup>
-              )}
-              {result && result.filters.cities.length > 0 && (
-                <optgroup label="Villes">
-                  {result.filters.cities.map((f) => <option key={f.value} value={`v:${f.value}`}>{f.label} ({f.count})</option>)}
-                </optgroup>
-              )}
-            </select>
-          </label>
-          <label className="flex items-center rounded-full px-4 sm:border-l sm:border-line">
-            <span className="sr-only">Activité</span>
-            <select value={filters.sector} onChange={(e) => set({ sector: e.target.value })} className="w-full bg-transparent py-3 outline-none">
-              <option value="">Toutes les activités</option>
-              {result?.filters.sectors.map((f) => <option key={f.value} value={f.value}>{f.label} ({f.count})</option>)}
-            </select>
-          </label>
-          <button type="submit" className="cx-btn rounded-full px-6 py-3">Rechercher</button>
-        </form>
-        {result && result.filters.sectors.length > 1 && (
-          <div className="mt-5 flex flex-wrap gap-2">
+            Filtres
+            {filterCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-green text-xs text-white">{filterCount}</span>}
+          </button>
+        </div>
+      </div>
+
+      {/* Activités : une rangée qui défile au doigt */}
+      {result && result.filters.sectors.length > 0 && (
+        <div className="mx-auto max-w-page">
+          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:flex-wrap sm:py-5">
+            <SectorChip icon="🔎" text="Tout" active={!filters.sector} onClick={() => set({ sector: '' })} />
             {result.filters.sectors.map((f) => (
-              <button key={f.value} type="button" aria-pressed={filters.sector === f.value} onClick={() => set({ sector: filters.sector === f.value ? '' : f.value })}
-                className={`rounded-full border px-3 py-1.5 text-sm transition ${filters.sector === f.value ? 'border-sun bg-sun text-navy' : 'border-white/25 text-white/90 hover:border-sun'}`}>
-                {f.label}
+              <SectorChip key={f.value} icon={SECTOR_ICONS[f.value] ?? '✨'} text={f.label} count={f.count} active={filters.sector === f.value} onClick={() => set({ sector: filters.sector === f.value ? '' : f.value })} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <section id="annuaire" className="mx-auto max-w-page scroll-mt-32 px-4 pb-20">
+        {/* Villes rapides (téléphone) */}
+        {result && result.filters.cities.length > 1 && (
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:hidden">
+            {result.filters.cities.slice(0, 12).map((c) => (
+              <button key={c.value} type="button" onClick={() => set({ city: filters.city === c.value ? '' : c.value })} className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${filters.city === c.value ? 'bg-navy text-white' : 'bg-soft text-ink'}`}>
+                📍 {c.label}
               </button>
             ))}
           </div>
         )}
-      </div>
-    </section>
 
-    <section id="annuaire" className="mx-auto max-w-page scroll-mt-20 px-4 pb-20 pt-10">
-      <div className="mt-8 flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-2xl font-bold">
-          {result ? `${result.businesses.length} entreprise${result.businesses.length > 1 ? 's' : ''}` : 'Entreprises'}
-        </h2>
-        {active && (
-          <button
-            type="button"
-            className="text-sm font-medium text-green-text hover:underline"
-            onClick={() => {
-              setQ('');
-              router.replace(`${pathname}#annuaire`, { scroll: false });
-            }}
-          >
-            Effacer les filtres
-          </button>
-        )}
-      </div>
-      {isMock && <p className="mt-1 text-sm text-muted">Aperçu avec des entreprises d’exemple : l’annuaire réel s’affiche une fois le site relié à ClientlyX.</p>}
-
-      {error && <p className="mt-6 rounded-xl bg-warn-soft p-4 text-warn">L’annuaire est momentanément indisponible. Réessayez dans un instant.</p>}
-
-      {!result && !error && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-48 animate-pulse rounded-2xl bg-soft" />
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold sm:text-2xl">
+            {result ? `${list.length} entreprise${list.length > 1 ? 's' : ''}` : 'Entreprises'}
+          </h2>
+          <div className="hidden items-center gap-3 text-sm sm:flex">
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={!!filters.rdv} onChange={(e) => set({ rdv: e.target.checked ? '1' : '' })} />
+              Réservable en ligne
+            </label>
+            <SortSelect filters={filters} set={set} />
+          </div>
         </div>
-      )}
 
-      {result && result.businesses.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line p-10 text-center text-muted">
-          Aucune entreprise ne correspond à cette recherche pour l’instant. Essayez un autre mot ou retirez un filtre.
-        </div>
-      )}
-
-      {result && result.businesses.length > 0 && (
-        <>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(showAll ? result.businesses : result.businesses.slice((page - 1) * PER_PAGE, page * PER_PAGE)).map((b) => (
-              <li key={b.slug}>
-                <BusinessCard b={b} />
-              </li>
-            ))}
-          </ul>
-          {pages > 1 && (
-            <div className="mt-8 flex flex-col items-center gap-4">
-              {!showAll && (
-                <nav aria-label="Pages" className="flex flex-wrap items-center justify-center gap-1">
-                  <PageButton label="‹" aria="Page précédente" disabled={page === 1} onClick={() => goTo(page - 1)} />
-                  {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                    <PageButton key={n} label={String(n)} aria={`Page ${n}`} current={n === page} onClick={() => goTo(n)} />
-                  ))}
-                  <PageButton label="›" aria="Page suivante" disabled={page === pages} onClick={() => goTo(page + 1)} />
-                </nav>
-              )}
+        {chips.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {chips.map((c) => (
               <button
+                key={c.k}
                 type="button"
-                className="cx-btn-ghost"
                 onClick={() => {
-                  setShowAll(!showAll);
-                  setPage(1);
+                  if (c.k === 'q') setQ('');
+                  set({ [c.k]: '' } as F);
                 }}
+                className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white"
               >
-                {showAll ? 'Afficher par pages' : `Voir tout (${result.businesses.length} entreprises)`}
+                {c.text} <span aria-hidden>×</span>
+                <span className="sr-only">Retirer ce filtre</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className="text-xs font-semibold text-green-text underline"
+              onClick={() => {
+                setQ('');
+                router.replace(`${pathname}#annuaire`, { scroll: false });
+              }}
+            >
+              Tout effacer
+            </button>
+          </div>
+        )}
+        {isMock && <p className="mt-2 text-sm text-muted">Aperçu avec des entreprises d’exemple : l’annuaire réel s’affiche une fois le site relié à ClientlyX.</p>}
+        {error && <p className="mt-6 rounded-xl bg-warn-soft p-4 text-warn">L’annuaire est momentanément indisponible. Réessayez dans un instant.</p>}
+
+        {!result && !error && (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-40 animate-pulse rounded-2xl bg-soft sm:h-64" />
+            ))}
+          </div>
+        )}
+
+        {result && list.length === 0 && (
+          <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center text-muted">
+            Aucune entreprise ne correspond à cette recherche pour l’instant. Essayez un autre mot ou retirez un filtre.
+          </div>
+        )}
+
+        {shown.length > 0 && (
+          <>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+              {shown.map((b) => (
+                <li key={b.slug}>
+                  <BusinessCard b={b} />
+                </li>
+              ))}
+            </ul>
+            {pages > 1 && (
+              <div className="mt-8 flex flex-col items-center gap-4">
+                {!showAll && (
+                  <nav aria-label="Pages" className="flex flex-wrap items-center justify-center gap-1">
+                    <PageButton label="‹" aria="Page précédente" disabled={page === 1} onClick={() => goTo(page - 1)} />
+                    {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                      <PageButton key={n} label={String(n)} aria={`Page ${n}`} current={n === page} onClick={() => goTo(n)} />
+                    ))}
+                    <PageButton label="›" aria="Page suivante" disabled={page === pages} onClick={() => goTo(page + 1)} />
+                  </nav>
+                )}
+                <button
+                  type="button"
+                  className="cx-btn-ghost w-full sm:w-auto"
+                  onClick={() => {
+                    setShowAll(!showAll);
+                    setPage(1);
+                  }}
+                >
+                  {showAll ? 'Afficher par pages' : `Voir tout (${list.length} entreprises)`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* Panneau des filtres (téléphone) */}
+      {sheet && (
+        <div className="fixed inset-0 z-50 sm:hidden" role="dialog" aria-modal="true" aria-label="Filtres">
+          <button type="button" aria-label="Fermer" className="absolute inset-0 bg-navy/60" onClick={() => setSheet(false)} />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-float">
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-line" />
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-xl font-bold">Filtres</h2>
+              <button type="button" className="text-sm font-semibold text-green-text" onClick={() => router.replace(`${pathname}${filters.q ? `?q=${encodeURIComponent(filters.q)}` : ''}#annuaire`, { scroll: false })}>
+                Réinitialiser
               </button>
             </div>
-          )}
-        </>
+
+            <SheetGroup title="Pays">
+              {result?.filters.countries.map((c) => (
+                <Pill key={c.value} active={filters.country === c.value} onClick={() => set({ country: filters.country === c.value ? '' : c.value })}>
+                  {c.label} <span className="opacity-60">{c.count}</span>
+                </Pill>
+              ))}
+            </SheetGroup>
+            <SheetGroup title="Ville">
+              {result?.filters.cities.map((c) => (
+                <Pill key={c.value} active={filters.city === c.value} onClick={() => set({ city: filters.city === c.value ? '' : c.value })}>
+                  {c.label} <span className="opacity-60">{c.count}</span>
+                </Pill>
+              ))}
+            </SheetGroup>
+            <SheetGroup title="Activité">
+              {result?.filters.sectors.map((c) => (
+                <Pill key={c.value} active={filters.sector === c.value} onClick={() => set({ sector: filters.sector === c.value ? '' : c.value })}>
+                  {SECTOR_ICONS[c.value] ?? '✨'} {c.label}
+                </Pill>
+              ))}
+            </SheetGroup>
+            <SheetGroup title="Options">
+              <Pill active={!!filters.rdv} onClick={() => set({ rdv: filters.rdv ? '' : '1' })}>
+                📅 Réservable en ligne
+              </Pill>
+            </SheetGroup>
+            <SheetGroup title="Trier par">
+              {[
+                ['', 'Pertinence'],
+                ['prix', 'Prix le plus bas'],
+                ['nom', 'Nom (A → Z)'],
+              ].map(([v, t]) => (
+                <Pill key={v} active={(filters.tri ?? '') === v} onClick={() => set({ tri: v })}>
+                  {t}
+                </Pill>
+              ))}
+            </SheetGroup>
+
+            <button type="button" className="cx-btn sticky bottom-0 mt-6 w-full py-3.5 text-base" onClick={() => setSheet(false)}>
+              Voir {list.length} entreprise{list.length > 1 ? 's' : ''}
+            </button>
+          </div>
+        </div>
       )}
-    </section>
     </>
   );
 }
 
-const PER_PAGE = 12;
+function SearchInput({ q, setQ, compact = false }: { q: string; setQ: (v: string) => void; compact?: boolean }) {
+  return (
+    <label className={`flex w-full items-center gap-2 ${compact ? 'px-3' : 'rounded-full px-4'}`}>
+      <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <span className="sr-only">Rechercher</span>
+      <input
+        type="search"
+        enterKeyHint="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={compact ? 'Prestation, entreprise, ville…' : 'Prestation, entreprise… (tresses, coaching)'}
+        className={`w-full bg-transparent outline-none ${compact ? 'py-2.5 text-[16px]' : 'py-3'}`}
+      />
+    </label>
+  );
+}
+
+function PlaceSelect({ result, filters, set, className }: { result: { filters: Facets } | null; filters: F; set: (c: F) => void; className: string }) {
+  const place = filters.city ? `v:${filters.city}` : filters.country ? `c:${filters.country}` : '';
+  return (
+    <label className={`flex items-center ${className}`}>
+      <span className="sr-only">Pays ou ville</span>
+      <select
+        value={place}
+        onChange={(e) => {
+          const v = e.target.value;
+          set({ country: v.startsWith('c:') ? v.slice(2) : '', city: v.startsWith('v:') ? v.slice(2) : '' });
+        }}
+        className="w-full bg-transparent py-3 outline-none"
+      >
+        <option value="">Tous les pays et villes</option>
+        {result && result.filters.countries.length > 0 && (
+          <optgroup label="Pays">
+            {result.filters.countries.map((f) => (
+              <option key={f.value} value={`c:${f.value}`}>
+                {f.label} ({f.count})
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {result && result.filters.cities.length > 0 && (
+          <optgroup label="Villes">
+            {result.filters.cities.map((f) => (
+              <option key={f.value} value={`v:${f.value}`}>
+                {f.label} ({f.count})
+              </option>
+            ))}
+          </optgroup>
+        )}
+      </select>
+    </label>
+  );
+}
+
+function SortSelect({ filters, set }: { filters: F; set: (c: F) => void }) {
+  return (
+    <select value={filters.tri ?? ''} onChange={(e) => set({ tri: e.target.value })} className="rounded-lg border border-line bg-white px-2 py-1.5" aria-label="Trier">
+      <option value="">Pertinence</option>
+      <option value="prix">Prix le plus bas</option>
+      <option value="nom">Nom (A → Z)</option>
+    </select>
+  );
+}
+
+function SectorChip({ icon, text, count, active, onClick }: { icon: string; text: string; count?: number; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition ${active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink hover:border-green'}`}
+    >
+      <span aria-hidden>{icon}</span>
+      {text}
+      {count !== undefined && <span className="text-xs opacity-60">{count}</span>}
+    </button>
+  );
+}
+
+function SheetGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-5">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{title}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+
+function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active} className={`rounded-full border px-3.5 py-2 text-sm ${active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink'}`}>
+      {children}
+    </button>
+  );
+}
 
 function PageButton({ label, aria, current = false, disabled = false, onClick }: { label: string; aria: string; current?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
@@ -239,27 +457,34 @@ export function Avatar({ name, url, size = 'h-12 w-12 text-lg' }: { name: string
   );
 }
 
+/* Carte d'entreprise : en ligne sur téléphone (image à gauche), en colonne sur ordinateur. */
 function BusinessCard({ b }: { b: Business }) {
   const from = formatPrice(b.price_from);
   return (
     <Link
       href={`/entreprise/?s=${encodeURIComponent(b.slug)}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:-translate-y-0.5 hover:border-green"
+      className="group flex h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card transition active:scale-[0.99] sm:flex-col sm:hover:-translate-y-0.5 sm:hover:border-green"
     >
-      <div className="relative h-28 overflow-hidden bg-navy">
+      <div className="relative w-28 shrink-0 overflow-hidden bg-navy sm:h-28 sm:w-auto">
         <img src={sectorCover(b.sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink">{b.sector_label}</span>
+        <span className="absolute left-2 top-2 hidden rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink sm:inline-block">{b.sector_label}</span>
+        <span className="absolute bottom-2 left-2 sm:hidden">
+          <Avatar name={b.name} url={b.logo_url} size="h-10 w-10 text-sm" />
+        </span>
       </div>
-      <div className="flex flex-1 flex-col p-5 pt-0">
-        <div className="relative z-10 -mt-7 flex items-end gap-3">
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5 sm:pt-0">
+        <div className="relative z-10 hidden items-end gap-3 sm:-mt-7 sm:flex">
           <Avatar name={b.name} url={b.logo_url} size="h-14 w-14 text-lg" />
           <p className="truncate pb-1 text-sm text-muted">{[...b.cities, b.country_label].filter(Boolean).join(', ')}</p>
         </div>
-        <h3 className="mt-3 font-display text-lg font-bold group-hover:text-green-text">{b.name}</h3>
+        <h3 className="truncate font-display text-base font-bold group-hover:text-green-text sm:mt-3 sm:text-lg">{b.name}</h3>
+        <p className="truncate text-xs text-muted sm:hidden">
+          {SECTOR_ICONS[b.sector] ?? '✨'} {b.sector_label} · {b.cities[0] ?? b.country_label}
+        </p>
         {(b.slogan || b.description) && <p className="mt-1 line-clamp-2 text-sm text-ink/75">{b.slogan || b.description}</p>}
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 text-xs">
-          {b.bookable && <span className="rounded-full bg-green-soft px-2.5 py-1 font-semibold text-green-text">Réservation en ligne</span>}
-          {b.services_count > 0 && <span className="rounded-full bg-blue-soft px-2.5 py-1 text-blue-text">{b.services_count} prestation{b.services_count > 1 ? 's' : ''}</span>}
+        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2 text-xs sm:gap-2 sm:pt-4">
+          {b.bookable && <span className="rounded-full bg-green-soft px-2 py-0.5 font-semibold text-green-text sm:px-2.5 sm:py-1">📅 Réservation en ligne</span>}
+          {b.services_count > 0 && <span className="hidden rounded-full bg-blue-soft px-2.5 py-1 text-blue-text sm:inline-block">{b.services_count} prestation{b.services_count > 1 ? 's' : ''}</span>}
           {from && b.price_from! > 0 && <span className="text-muted">dès {from}</span>}
         </div>
       </div>
