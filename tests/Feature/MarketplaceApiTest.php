@@ -39,6 +39,7 @@ it('lists only published businesses with filters', function () {
         ->assertJsonCount(1, 'businesses')
         ->assertJsonPath('businesses.0.slug', $this->organization->slug)
         ->assertJsonPath('businesses.0.cities', ['Libreville'])
+        ->assertJsonPath('businesses.0.featured', false)
         ->assertJsonPath('filters.countries.0.value', 'GA');
 
     $this->getJson('/api/public/v1/marketplace/businesses?q=tresses')->assertJsonCount(1, 'businesses');

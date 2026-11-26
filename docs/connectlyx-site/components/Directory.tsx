@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { HomeDeals } from '@/components/Deals';
-import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
+import { type Business, type Facets, type Filters, PRO_URL, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
 
 /*
  * Annuaire, pensé d'abord pour le téléphone : recherche toujours visible
@@ -167,6 +167,7 @@ export function Directory() {
         </div>
       )}
 
+      {!filters.q && <Featured businesses={(result?.businesses ?? []).filter((b) => b.featured)} />}
       {!filters.q && <HomeDeals country={filters.country} city={filters.city} sector={filters.sector} />}
 
       <section id="annuaire" className="mx-auto max-w-page scroll-mt-32 px-4 pb-20">
@@ -450,6 +451,47 @@ function PageButton({ label, aria, current = false, disabled = false, onClick }:
   );
 }
 
+/* Espace pub : entreprises « À la une » (offre payante), bannières sponsorisées + emplacement à vendre. */
+function Featured({ businesses }: { businesses: Business[] }) {
+  return (
+    <section className="mx-auto max-w-page pt-2 sm:pt-4">
+      <div className="flex items-center justify-between px-4">
+        <h2 className="font-display text-lg font-bold sm:text-2xl">⭐ À la une</h2>
+        <span className="text-[11px] uppercase tracking-wide text-muted">Sponsorisé</span>
+      </div>
+      <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        {businesses.map((b) => (
+          <Link
+            key={b.slug}
+            href={`/entreprise/?s=${encodeURIComponent(b.slug)}`}
+            className="relative isolate flex h-40 w-[85%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl bg-navy p-4 text-white shadow-card sm:h-48 sm:w-[420px]"
+          >
+            <img src={sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" />
+            <span className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/60 to-transparent" />
+            <span className="absolute right-3 top-3 rounded-full bg-sun px-2 py-0.5 text-[11px] font-bold text-navy">Sponsorisé</span>
+            <span className="flex items-center gap-3">
+              <Avatar name={b.name} url={b.logo_url} size="h-11 w-11 text-sm" />
+              <span className="min-w-0">
+                <b className="block truncate font-display text-lg">{b.name}</b>
+                <span className="block truncate text-xs text-white/80">{b.sector_label} · {b.cities[0] ?? b.country_label}</span>
+              </span>
+            </span>
+            {b.slogan && <span className="mt-2 line-clamp-1 text-sm text-white/90">{b.slogan}</span>}
+          </Link>
+        ))}
+        <a
+          href={`${PRO_URL}/?utm_source=connectlyx&utm_campaign=a-la-une`}
+          className="flex h-40 w-[70%] shrink-0 snap-start flex-col justify-center rounded-2xl border-2 border-dashed border-sun bg-sun/10 p-5 sm:h-48 sm:w-[300px]"
+        >
+          <b className="font-display text-lg">Votre entreprise ici ?</b>
+          <span className="mt-1 text-sm text-muted">Passez à la une de ConnectlyX et soyez vu en premier dans votre ville.</span>
+          <span className="mt-3 text-sm font-semibold text-green-text">Découvrir l’offre →</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function Avatar({ name, url, size = 'h-12 w-12 text-lg' }: { name: string; url?: string | null; size?: string }) {
   if (url) return <img src={url} alt="" className={`${size} shrink-0 rounded-xl bg-white object-cover ring-2 ring-white`} />;
   const letters = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -486,6 +528,7 @@ function BusinessCard({ b }: { b: Business }) {
         </p>
         {(b.slogan || b.description) && <p className="mt-1 line-clamp-2 text-sm text-ink/75">{b.slogan || b.description}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2 text-xs sm:gap-2 sm:pt-4">
+          {b.featured && <span className="rounded-full bg-sun px-2 py-0.5 font-semibold text-navy sm:px-2.5 sm:py-1">⭐ À la une</span>}
           {b.bookable && <span className="rounded-full bg-green-soft px-2 py-0.5 font-semibold text-green-text sm:px-2.5 sm:py-1">📅 Réservation en ligne</span>}
           {b.services_count > 0 && <span className="hidden rounded-full bg-blue-soft px-2.5 py-1 text-blue-text sm:inline-block">{b.services_count} prestation{b.services_count > 1 ? 's' : ''}</span>}
           {from && b.price_from! > 0 && <span className="text-muted">dès {from}</span>}

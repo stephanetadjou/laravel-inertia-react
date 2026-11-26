@@ -31,6 +31,7 @@ export interface Business {
   services_count: number;
   price_from: number | null;
   bookable: boolean;
+  featured?: boolean; // « À la une » : espace pub payant
 }
 
 export interface Item {

@@ -298,6 +298,7 @@ class Organization extends Model
             // Désactivé : le CRM fonctionne avec des relances manuelles par lien wa.me.
             'whatsapp_api_enabled' => 'boolean',
             'marketplace_listed' => 'boolean',
+            'marketplace_featured_until' => 'date',
             'action_messages' => 'array',
             'booking_settings' => 'array',
             'report_settings' => 'array',

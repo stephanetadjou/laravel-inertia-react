@@ -60,7 +60,9 @@ class MarketplaceController extends Controller
             'q' => ['nullable', 'string', 'max:80'],
         ]);
 
-        $all = $this->listed()->with(['stores' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get()->map(fn (Organization $o) => $this->summary($o));
+        $all = $this->listed()->with(['stores' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get()->map(fn (Organization $o) => $this->summary($o))
+            // Espace pub : les entreprises « À la une » passent en premier.
+            ->sortByDesc('featured')->values();
         $q = mb_strtolower(trim((string) ($data['q'] ?? '')));
         $matches = fn (array $b, array $except = []) => (in_array('country', $except, true) || empty($data['country']) || $b['country'] === strtoupper($data['country']))
             && (in_array('city', $except, true) || empty($data['city']) || in_array(mb_strtolower($data['city']), array_map('mb_strtolower', $b['cities']), true))
@@ -314,6 +316,7 @@ class MarketplaceController extends Controller
             'services_count' => count($names),
             'price_from' => (clone $prices)->min('price') !== null ? (int) (clone $prices)->min('price') : null,
             'bookable' => $this->bookable($organization),
+            'featured' => $organization->marketplace_featured_until !== null && $organization->marketplace_featured_until->gte(today()),
             'keywords' => $names,
         ];
     }
