@@ -55,7 +55,7 @@ export function BusinessPage() {
           <Link href="/#annuaire" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+          <div className="mt-10 max-w-3xl">
           <div>
             <div className="flex items-center gap-4">
               <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-2xl" />
@@ -99,14 +99,20 @@ export function BusinessPage() {
               )}
             </div>
           </div>
-          {whatsapp && <ExpressRequest b={b} whatsapp={whatsapp} />}
           </div>
         </div>
       </section>
 
+      {/* Réservation express, champs selon le domaine */}
+      {whatsapp && (
+        <section className="relative z-10 mx-auto -mt-12 max-w-page px-4">
+          <ExpressRequest b={b} whatsapp={whatsapp} />
+        </section>
+      )}
+
       {/* Mission : le problème résolu, juste sous l'en-tête */}
       {b.problem && (
-        <section className="relative z-10 mx-auto -mt-10 max-w-page px-4">
+        <section className={`relative z-10 mx-auto max-w-page px-4 ${whatsapp ? 'mt-8' : '-mt-10'}`}>
           <div className="grid gap-4 rounded-3xl border border-line bg-white p-6 shadow-float sm:p-8 md:grid-cols-[1fr_2fr] md:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-green-text">Notre mission</p>
@@ -434,40 +440,89 @@ function Schedule({ classes }: { classes: GroupClass[] }) {
   );
 }
 
-/* Demande express : prestation, date, heure, précisions → WhatsApp s'ouvre avec la demande prête. */
+/*
+ * Réservation express : une barre de champs adaptée au domaine de
+ * l'entreprise ; « Envoyer sur WhatsApp » ouvre WhatsApp avec la demande prête.
+ */
+type ExpressField = { key: string; label: string; type: 'choice' | 'date' | 'time' | 'text'; placeholder?: string; icon?: string };
+
+const CHOICE = (label: string): ExpressField => ({ key: 'choice', label, type: 'choice' });
+const DATE = (label = 'Date'): ExpressField => ({ key: 'date', label, type: 'date', icon: '📅' });
+const TIME = (label = 'Heure'): ExpressField => ({ key: 'time', label, type: 'time', icon: '🕒' });
+const TEXT = (key: string, label: string, placeholder: string, icon?: string): ExpressField => ({ key, label, type: 'text', placeholder, icon });
+
+const EXPRESS: Record<string, { title: string; fields: ExpressField[] }> = {
+  location: { title: 'Réservation express', fields: [CHOICE('Service'), DATE(), TIME(), TEXT('from', 'Prise en charge', 'Ex. : Aéroport, Bonapriso', '📍'), TEXT('to', 'Destination', 'Ex. : Akwa, Kribi', '🏁')] },
+  beaute: { title: 'Réservation express', fields: [CHOICE('Prestation'), DATE(), TIME(), TEXT('name', 'Votre prénom', 'Ex. : Awa', '👤')] },
+  sante: { title: 'Rendez-vous express', fields: [CHOICE('Soin ou consultation'), DATE(), TIME(), TEXT('reason', 'Motif', 'Ex. : première visite', '📝')] },
+  sport: { title: 'Séance d’essai express', fields: [CHOICE('Activité'), DATE('Jour'), TIME(), TEXT('level', 'Niveau ou objectif', 'Ex. : débutant, perte de poids', '🎯')] },
+  formation: { title: 'Inscription express', fields: [CHOICE('Formation'), DATE('Début souhaité'), TEXT('slot', 'Créneau préféré', 'Ex. : samedi matin', '🕒'), TEXT('name', 'Nom de l’apprenant', 'Ex. : Junior', '👤')] },
+  technique: { title: 'Intervention express', fields: [CHOICE('Service'), DATE(), TIME(), TEXT('place', 'Adresse d’intervention', 'Ex. : Louis, près de…', '📍'), TEXT('issue', 'Problème', 'Ex. : climatisation en panne', '🔧')] },
+  pro: { title: 'Demande de devis express', fields: [CHOICE('Service'), DATE('Date souhaitée'), TEXT('budget', 'Budget', 'Ex. : 200 000 FCFA', '💰'), TEXT('details', 'Votre projet', 'En quelques mots', '📝')] },
+  immobilier: { title: 'Visite express', fields: [CHOICE('Projet'), TEXT('area', 'Quartier', 'Ex. : Bastos, Akwa', '📍'), TEXT('budget', 'Budget', 'Ex. : 300 000 FCFA / mois', '💰'), DATE('Date de visite')] },
+  commerce: { title: 'Commande express', fields: [CHOICE('Produit'), TEXT('qty', 'Quantité', 'Ex. : 2', '🔢'), TEXT('place', 'Livraison ou retrait', 'Ex. : livraison à Louis', '📍')] },
+};
+EXPRESS.vehicules = EXPRESS.location;
+EXPRESS.optique = EXPRESS.sante;
+
 function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }) {
-  const [f, setF] = useState({ service: '', date: '', time: '', note: '' });
-  const options = [...b.services, ...(b.vehicles ?? []), ...b.products].map((i) => i.name);
+  const config = EXPRESS[b.sector] ?? EXPRESS.pro;
+  const [f, setF] = useState<Record<string, string>>({});
+  const options = [...b.services, ...(b.vehicles ?? []), ...(b.classes ?? []), ...b.products].map((i) => i.name);
+  const uniq = [...new Set(options)];
+  const value = (field: ExpressField) => {
+    const v = f[field.key];
+    if (!v) return null;
+    if (field.type === 'date') return new Date(v).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (field.type === 'time') return v.replace(':', 'h');
+    return v;
+  };
   const text = [
     `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`,
-    f.service && `Je souhaite : ${f.service}.`,
-    f.date && `Date : ${new Date(f.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${f.time ? ` à ${f.time.replace(':', 'h')}` : ''}.`,
-    f.note,
+    `${config.title} :`,
+    ...config.fields.map((field) => (value(field) ? `• ${field.label} : ${value(field)}` : null)),
   ].filter(Boolean).join('\n');
+  const cols = config.fields.length >= 5 ? 'lg:grid-cols-[1.3fr_1fr_0.8fr_1.1fr_1.1fr_auto]' : config.fields.length === 4 ? 'lg:grid-cols-[1.3fr_1fr_1fr_1.2fr_auto]' : 'lg:grid-cols-[1.4fr_1fr_1.4fr_auto]';
+
   return (
     <form
-      className="rounded-3xl bg-white p-6 text-ink shadow-float"
+      className="rounded-3xl bg-white p-5 text-ink shadow-float sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         window.open(waLink(whatsapp, text)!, '_blank', 'noopener');
       }}
     >
-      <p className="font-display text-xl font-bold">Demande express</p>
-      <p className="text-sm text-muted">Remplissez, WhatsApp s’ouvre avec votre demande prête.</p>
-      <div className="mt-4 space-y-3 text-sm">
-        <select className="cx-input" value={f.service} onChange={(e) => setF({ ...f, service: e.target.value })}>
-          <option value="">Que souhaitez-vous ?</option>
-          {options.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-          <option>Autre demande</option>
-        </select>
-        <div className="grid grid-cols-2 gap-3">
-          <input type="date" className="cx-input" aria-label="Date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} />
-          <input type="time" className="cx-input" aria-label="Heure" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} />
-        </div>
-        <textarea className="cx-input" rows={2} placeholder="Précisions (lieu, nombre de personnes…)" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
-        <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white hover:brightness-95">
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className="font-display text-xl font-bold text-navy">{config.title}</span>
+        <span className="text-sm text-muted">Remplissez, WhatsApp s’ouvre avec votre demande prête.</span>
+      </p>
+      <div className={`mt-4 grid gap-3 sm:grid-cols-2 lg:items-end ${cols}`}>
+        {config.fields.map((field) => (
+          <label key={field.key} className="block text-sm">
+            <span className="mb-1 block font-medium text-muted">
+              {field.icon && <span aria-hidden className="mr-1">{field.icon}</span>}
+              {field.label}
+            </span>
+            {field.type === 'choice' ? (
+              <select className="cx-input" value={f.choice ?? ''} onChange={(e) => setF({ ...f, choice: e.target.value })}>
+                <option value="">Choisir…</option>
+                {uniq.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+                <option>Autre demande</option>
+              </select>
+            ) : (
+              <input
+                type={field.type}
+                className="cx-input"
+                placeholder={field.placeholder}
+                value={f[field.key] ?? ''}
+                onChange={(e) => setF({ ...f, [field.key]: e.target.value })}
+              />
+            )}
+          </label>
+        ))}
+        <button type="submit" className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95 sm:col-span-2 lg:col-span-1">
           Envoyer sur WhatsApp
         </button>
       </div>
