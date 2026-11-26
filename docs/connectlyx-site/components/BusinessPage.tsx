@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -16,6 +16,7 @@ export function BusinessPage() {
   const slug = useSearchParams().get('s') ?? '';
   const [b, setB] = useState<BusinessDetail | null | undefined>(undefined);
   const [error, setError] = useState(false);
+  const [gallery, setGallery] = useState(false);
 
   useEffect(() => {
     if (!slug) return setB(null);
@@ -33,6 +34,7 @@ export function BusinessPage() {
   const whatsapp = b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
   const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`);
   const place = [...b.cities, b.country_label].join(', ');
+  const catalog = [...b.services, ...b.products];
   const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
@@ -61,6 +63,11 @@ export function BusinessPage() {
               <a href={cta.href} className="cx-btn px-6 py-3 text-base">
                 {cta.label}
               </a>
+              {catalog.length > 0 && (
+                <button type="button" onClick={() => setGallery(true)} className="inline-flex items-center rounded-xl bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
+                  Voir le catalogue
+                </button>
+              )}
               {wa ? (
                 <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-xl border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
                   WhatsApp
@@ -81,25 +88,30 @@ export function BusinessPage() {
         </div>
       </section>
 
-      {isMock && <p className="bg-sun/40 px-4 py-2 text-center text-sm">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
-
-      {/* Problème résolu */}
+      {/* Mission : le problème résolu, juste sous l'en-tête */}
       {b.problem && (
-        <section className="mx-auto max-w-page px-4 py-16">
-          <div className="grid gap-8 rounded-3xl bg-soft p-8 sm:p-12 md:grid-cols-[1fr_2fr] md:items-center">
+        <section className="relative z-10 mx-auto -mt-10 max-w-page px-4">
+          <div className="grid gap-4 rounded-3xl border border-line bg-white p-6 shadow-float sm:p-8 md:grid-cols-[1fr_2fr] md:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-green-text">Notre mission</p>
-              <h2 className="mt-2 font-display text-3xl font-bold">Ce que nous changeons pour vous</h2>
+              <h2 className="mt-1 font-display text-2xl font-bold">Ce que nous changeons pour vous</h2>
             </div>
-            <p className="whitespace-pre-line border-l-4 border-sun pl-6 text-xl leading-relaxed text-ink/85">{b.problem}</p>
+            <p className="whitespace-pre-line border-l-4 border-sun pl-5 text-lg leading-relaxed text-ink/85">{b.problem}</p>
           </div>
         </section>
       )}
 
+      {isMock && <p className="mx-auto mt-6 max-w-page px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
+
       {/* Prestations */}
       {b.services.length > 0 && (
         <section id="prestations" className="mx-auto max-w-page px-4 py-12">
-          <SectionTitle kicker="Nos prestations" title="Ce que nous faisons pour vous" />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionTitle kicker="Nos prestations" title="Ce que nous faisons pour vous" />
+            <button type="button" onClick={() => setGallery(true)} className="cx-btn-ghost mb-6">
+              Voir le catalogue
+            </button>
+          </div>
           <ItemGrid items={b.services} sector={b.sector} bookingUrl={b.booking?.url ?? null} />
         </section>
       )}
@@ -162,6 +174,8 @@ export function BusinessPage() {
         </div>
       </section>
 
+      {gallery && <Gallery b={b} items={catalog} onClose={() => setGallery(false)} />}
+
       {/* Barre d'action sur téléphone */}
       <div className="sticky bottom-0 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
         <a href={cta.href} className="cx-btn flex-1">
@@ -174,6 +188,109 @@ export function BusinessPage() {
         )}
       </div>
     </>
+  );
+}
+
+/* Fenêtre « catalogue » : toutes les images du business, avec une vue agrandie. */
+function Gallery({ b, items, onClose }: { b: BusinessDetail; items: Item[]; onClose: () => void }) {
+  const [current, setCurrent] = useState<number | null>(null);
+  const item = current === null ? null : items[current];
+  const move = (step: number) => setCurrent((c) => (c === null ? c : (c + step + items.length) % items.length));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') (current === null ? onClose() : setCurrent(null));
+      if (e.key === 'ArrowRight') move(1);
+      if (e.key === 'ArrowLeft') move(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  });
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Catalogue de ${b.name}`} className="fixed inset-0 z-50 flex flex-col bg-navy-deep text-white">
+      <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3">
+          <Avatar name={b.name} url={b.logo_url} size="h-10 w-10 text-sm" />
+          <div>
+            <p className="font-display font-bold">Catalogue · {b.name}</p>
+            <p className="text-xs text-white/60">
+              {items.length} prestation{items.length > 1 ? 's' : ''} et produits
+            </p>
+          </div>
+        </div>
+        <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-2xl leading-none hover:bg-white/10" aria-label="Fermer">
+          ×
+        </button>
+      </div>
+
+      {item ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-auto p-4">
+          <div className="relative w-full max-w-4xl">
+            <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-navy sm:aspect-[16/9]">
+              <Picture item={item} sector={b.sector} large />
+            </div>
+            {items.length > 1 && (
+              <>
+                <button type="button" onClick={() => move(-1)} aria-label="Précédent" className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-2xl text-ink hover:bg-sun">
+                  ‹
+                </button>
+                <button type="button" onClick={() => move(1)} aria-label="Suivant" className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-2xl text-ink hover:bg-sun">
+                  ›
+                </button>
+              </>
+            )}
+          </div>
+          <div className="flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-display text-xl font-bold">{item.name}</p>
+              <p className="text-sm text-white/70">{[item.category, item.duration_minutes ? duration(item.duration_minutes) : null].filter(Boolean).join(' · ')}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-lg font-bold text-sun">{formatPrice(item.price) ?? 'Sur devis'}</span>
+              {b.booking && item.bookable ? (
+                <a href={b.booking.url} className="cx-btn">Réserver</a>
+              ) : (
+                <a href="#contact" onClick={onClose} className="cx-btn">Demander</a>
+              )}
+            </div>
+          </div>
+          <button type="button" onClick={() => setCurrent(null)} className="text-sm text-white/70 underline hover:text-sun">
+            Retour au catalogue
+          </button>
+        </div>
+      ) : (
+        <ul className="grid flex-1 auto-rows-min grid-cols-2 gap-3 overflow-auto p-4 sm:grid-cols-3 sm:p-6 lg:grid-cols-4">
+          {items.map((i, index) => (
+            <li key={i.id}>
+              <button type="button" onClick={() => setCurrent(index)} className="group block w-full overflow-hidden rounded-2xl bg-white/5 text-left ring-1 ring-white/10 hover:ring-sun">
+                <div className="aspect-square overflow-hidden bg-navy">
+                  <Picture item={i} sector={b.sector} />
+                </div>
+                <div className="p-3">
+                  <p className="truncate font-semibold">{i.name}</p>
+                  <p className="text-sm text-sun">{formatPrice(i.price) ?? 'Sur devis'}</p>
+                </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Picture({ item, sector, large = false }: { item: Item; sector: string; large?: boolean }) {
+  if (item.image_url) return <img src={item.image_url} alt={item.name} className={`h-full w-full ${large ? 'object-contain' : 'object-cover transition duration-500 group-hover:scale-105'}`} />;
+  return (
+    <span className="relative block h-full w-full">
+      <img src={sectorCover(sector)} alt="" className="h-full w-full object-cover opacity-30 grayscale" />
+      <span className={`absolute inset-0 grid place-items-center px-3 text-center font-display font-bold text-white ${large ? 'text-3xl' : 'text-lg'}`}>{item.name}</span>
+    </span>
   );
 }
 
