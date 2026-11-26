@@ -10,6 +10,8 @@ use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * « Ajouter mon entreprise » sur ConnectlyX : crée l'entreprise dans le SaaS
@@ -92,5 +94,34 @@ class MarketplaceSignup
         }
 
         return $organization;
+    }
+
+    /** Email de bienvenue (après la réponse) : lien de la vitrine, connexion, premiers pas. */
+    public function welcome(Organization $organization, string $email, string $name): void
+    {
+        $vitrine = rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug;
+        $lines = [
+            "Bonjour {$name},",
+            '',
+            "Bienvenue sur ConnectlyX ! L'annonce de {$organization->name} est en ligne :",
+            $vitrine,
+            '',
+            'Votre espace ClientlyX (offre Gratuit) est prêt : '.route('login'),
+            '',
+            'Pour être trouvé plus souvent :',
+            '1. Ajoutez une photo à chaque prestation (Ma page en ligne › Photos).',
+            '2. Publiez un bon plan du jour pour remplir vos heures creuses.',
+            '3. Partagez le lien de votre vitrine dans votre statut WhatsApp et imprimez votre affiche QR.',
+            '',
+            "L'équipe ClientlyX, Mercure Solutions",
+        ];
+
+        dispatch(function () use ($email, $lines, $organization) {
+            try {
+                Mail::raw(implode("\n", $lines), fn ($m) => $m->to($email)->subject("Bienvenue sur ConnectlyX, {$organization->name} est en ligne"));
+            } catch (\Throwable $e) {
+                Log::warning('Email de bienvenue ConnectlyX non envoyé', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
+            }
+        })->afterResponse();
     }
 }

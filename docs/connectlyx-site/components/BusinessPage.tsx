@@ -7,7 +7,7 @@ import { Avatar } from '@/components/Directory';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { isFavorite, rememberChat, toggleFavorite } from '@/lib/local';
-import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, waLink } from '@/lib/api';
+import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, track, waLink } from '@/lib/api';
 
 /*
  * Fiche entreprise = landing page de site pro : en-tête (slogan), problème
@@ -30,6 +30,7 @@ export function BusinessPage() {
       const a = (e.target as HTMLElement).closest('a');
       const href = a?.getAttribute('href') ?? '';
       const kind = href.startsWith('https://wa.me') ? 'whatsapp' : href.includes('/rdv/') ? 'rdv' : null;
+      if (kind) track(kind === 'rdv' ? 'booking' : 'whatsapp', b.slug);
       if (kind) rememberChat({ slug: b.slug, name: b.name, sector_label: b.sector_label, city: b.cities[0] ?? null, logo_url: b.logo_url, kind, url: href });
     };
     document.addEventListener('click', onClick, true);
@@ -48,6 +49,10 @@ export function BusinessPage() {
     const id = Number(query.get('offre'));
     if (b && id) setDeal(b.deals?.find((d) => d.id === id) ?? null);
   }, [b, query]);
+
+  useEffect(() => {
+    if (b) track('view', b.slug);
+  }, [b?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · ConnectlyX`;

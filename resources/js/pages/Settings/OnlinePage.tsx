@@ -20,6 +20,7 @@ interface Props {
         problem: string;
         logo_url: string | null;
         items: { id: number; name: string; type: string; image_url: string | null }[];
+        stats: { view: number; whatsapp: number; booking: number; contact: number };
         deals: { id: number; title: string; price: number | null; old_price: number | null; starts_on: string; ends_on: string; item: string | null }[];
         country: string;
         countries: Record<string, string>;
@@ -85,6 +86,27 @@ function OnlinePageSettings() {
                 </form>
             </Panel>
             <div id="vitrine" />
+            <Panel title="Ma vitrine : résultats des 30 derniers jours" sub="Ce que ConnectlyX vous apporte. Partagez votre lien et imprimez votre affiche pour être vu davantage.">
+                <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
+                    {[
+                        ['Fiche vue', marketplace.stats.view],
+                        ['Clics WhatsApp', marketplace.stats.whatsapp],
+                        ['Clics réservation', marketplace.stats.booking],
+                        ['Demandes reçues', marketplace.stats.contact],
+                    ].map(([label, n]) => (
+                        <div key={label} className="rounded-xl border border-gray-200 p-3">
+                            <b className="block text-2xl">{n}</b>
+                            <span className="text-xs text-gray-500">{label}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="mt-4 space-y-3">
+                    <ShareLink url={marketplace.url} label="Lien de votre vitrine ConnectlyX" message={`Retrouvez ${name} sur ConnectlyX : prestations, bons plans et réservation en ligne`} filename="vitrine-connectlyx.png" />
+                    <a href="/settings/marketplace/affiche" target="_blank" rel="noreferrer" className="mdash-btn">
+                        Imprimer mon affiche QR (A4)
+                    </a>
+                </div>
+            </Panel>
             <Panel title="Ma vitrine sur ConnectlyX" sub="Votre page d’entreprise dans l’annuaire public ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
                 <form
                     className="space-y-4 text-sm"

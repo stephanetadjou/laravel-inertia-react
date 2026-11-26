@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\MarketplaceStats;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -138,4 +139,17 @@ it('publishes a deal of the day from settings and shows it on ConnectlyX', funct
     // Expiré : plus affiché.
     $this->travelTo(today()->addDays(4));
     $this->getJson('/api/public/v1/marketplace/deals')->assertJsonCount(0, 'deals');
+});
+
+it('counts visits, views and clicks without personal data and shows them in Ma vitrine', function () {
+    $this->postJson('/api/public/v1/marketplace/track', ['type' => 'visit'])->assertOk();
+    $this->postJson('/api/public/v1/marketplace/track', ['type' => 'view', 'slug' => $this->organization->slug])->assertOk();
+    $this->postJson('/api/public/v1/marketplace/track', ['type' => 'whatsapp', 'slug' => $this->organization->slug])->assertOk();
+    $this->postJson('/api/public/v1/marketplace/track', ['type' => 'view', 'slug' => $this->hidden->slug])->assertNotFound();
+
+    $this->getJson('/api/public/v1/marketplace/businesses')->assertJsonPath('visits_today', 1);
+    expect(MarketplaceStats::forOrganization($this->organization->id))->toMatchArray(['view' => 1, 'whatsapp' => 1, 'contact' => 0]);
+
+    $user = User::where('organization_id', $this->organization->id)->first();
+    $this->actingAs($user)->get('/settings/marketplace/affiche')->assertOk();
 });

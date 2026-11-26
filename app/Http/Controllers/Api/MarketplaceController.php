@@ -13,6 +13,7 @@ use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
 use App\Services\MarketplaceSignup;
+use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -75,6 +76,8 @@ class MarketplaceController extends Controller
 
         return response()->json([
             'businesses' => $all->filter(fn ($b) => $matches($b))->map(fn ($b) => collect($b)->except('keywords')->all())->values(),
+            // Compteur de l'accueil : visites du jour.
+            'visits_today' => MarketplaceStats::visitsToday(),
             'filters' => [
                 'countries' => $count('country', fn ($b) => $b['country'])->map(fn ($c) => [...$c, 'label' => Organization::COUNTRIES[$c['value']] ?? $c['value']]),
                 'cities' => $count('city', fn ($b) => $b['cities'])->map(fn ($c) => [...$c, 'label' => $c['value']]),
@@ -189,6 +192,22 @@ class MarketplaceController extends Controller
         return response()->json(['deals' => $deals]);
     }
 
+    /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */
+    public function track(Request $request): JsonResponse
+    {
+        $data = $request->validate(['type' => ['required', Rule::in(MarketplaceStats::TYPES)], 'slug' => ['nullable', 'string', 'max:120']]);
+        $organizationId = null;
+        if ($data['type'] !== 'visit') {
+            $organizationId = filled($data['slug'] ?? null) ? $this->listed()->where('slug', $data['slug'])->value('id') : null;
+            if ($organizationId === null) {
+                return response()->json(['ok' => false], 404);
+            }
+        }
+        MarketplaceStats::hit($data['type'], $organizationId);
+
+        return response()->json(['ok' => true]);
+    }
+
     /** Listes du formulaire « Ajouter mon entreprise » : activités et pays. */
     public function options(): JsonResponse
     {
@@ -225,6 +244,7 @@ class MarketplaceController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', Password::defaults()],
             'terms' => ['accepted'],
+            'tips' => ['nullable', 'boolean'],
             'site_web' => ['nullable', 'max:0'],
         ], [
             'organization_name.required' => 'Indiquez le nom de votre entreprise.',
@@ -242,6 +262,10 @@ class MarketplaceController extends Controller
         }
 
         $organization = $signup->create($data, $request->file('logo'));
+        if (! empty($data['tips'])) {
+            $organization->forceFill(['marketplace_tips_consent_at' => now()])->save();
+        }
+        $signup->welcome($organization, $data['email'], $data['name']);
 
         return response()->json([
             'slug' => $organization->slug,
@@ -292,6 +316,8 @@ class MarketplaceController extends Controller
                 'due_on' => today(),
             ]);
         });
+
+        MarketplaceStats::hit('contact', $organization->id);
 
         return response()->json(['status' => 'sent'], 201);
     }

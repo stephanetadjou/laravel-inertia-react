@@ -18,6 +18,7 @@ use App\Modules\Location\Services\RentalDesk;
 use App\Services\ActionLists;
 use App\Services\Audit;
 use App\Services\Fleet;
+use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
 use App\Support\OnlinePage;
 use Illuminate\Http\JsonResponse;
@@ -192,6 +193,7 @@ class OnlinePageController extends Controller
                 'country' => $organization->country ?: 'GA',
                 'countries' => Organization::COUNTRIES,
                 'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
+                'stats' => MarketplaceStats::forOrganization($organization->id),
                 'deals' => MarketplaceDeal::where('organization_id', $organization->id)->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on')->get()
                     ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name]),
                 'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
@@ -240,6 +242,19 @@ class OnlinePageController extends Controller
         Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', collect($data)->except('logo')->all());
 
         return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur ConnectlyX.' : 'Votre vitrine est enregistrée (non publiée).');
+    }
+
+    /** Affiche A4 imprimable avec le QR de la vitrine ConnectlyX. */
+    public function poster(Request $request): Response
+    {
+        $organization = $request->user()->organization;
+
+        return Inertia::render('Settings/MarketplacePoster', [
+            'name' => $organization->name,
+            'slogan' => $organization->marketplace_slogan,
+            'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
+            'logo_url' => MarketplaceController::publicUrl($organization->marketplace_logo),
+        ]);
     }
 
     /** Bon plan du jour ConnectlyX : offre limitée (au plus 30 jours). */

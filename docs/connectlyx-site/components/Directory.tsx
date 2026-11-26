@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { HomeDeals } from '@/components/Deals';
 import { Featured } from '@/components/Featured';
-import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover } from '@/lib/api';
+import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover, track } from '@/lib/api';
 
 /*
  * Annuaire, pensé d'abord pour le téléphone : recherche toujours visible
@@ -32,7 +32,8 @@ export function Directory() {
   const pathname = usePathname();
   const filters: F = Object.fromEntries(KEYS.map((k) => [k, params.get(k) ?? ''])) as F;
   const [q, setQ] = useState(filters.q ?? '');
-  const [result, setResult] = useState<{ businesses: Business[]; filters: Facets } | null>(null);
+  const [result, setResult] = useState<{ businesses: Business[]; filters: Facets; visits_today?: number } | null>(null);
+  useEffect(() => track('visit'), []);
   const [error, setError] = useState(false);
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
@@ -101,6 +102,12 @@ export function Directory() {
             Que cherchez-vous <em className="not-italic text-sun sm:italic">aujourd’hui</em> ?
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/80 sm:mt-3 sm:text-lg">Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit.</p>
+          {result && (
+            <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/85">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green" />
+              {result.businesses.length} entreprises · {Math.max(1, result.visits_today ?? 0)} visite{(result.visits_today ?? 0) > 1 ? 's' : ''} aujourd’hui
+            </p>
+          )}
 
           {/* Ordinateur : barre de recherche complète */}
           <form

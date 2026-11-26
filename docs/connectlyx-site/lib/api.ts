@@ -112,7 +112,7 @@ export interface Filters {
   sector?: string;
 }
 
-export async function listBusinesses(filters: Filters): Promise<{ businesses: Business[]; filters: Facets }> {
+export async function listBusinesses(filters: Filters): Promise<{ businesses: Business[]; filters: Facets; visits_today?: number }> {
   if (isMock) return mockList(filters);
   const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]);
   const res = await fetch(`${BASE}/businesses?${params}`, { headers: { Accept: 'application/json' } });
@@ -180,6 +180,12 @@ export async function createBusiness(form: FormData): Promise<CreateResult> {
   const errors: Record<string, string> = {};
   for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
   return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Création impossible, vérifiez votre connexion et réessayez.' } };
+}
+
+/** Statistiques sans donnée personnelle (visite, fiche vue, clic WhatsApp ou réservation). */
+export function track(type: 'visit' | 'view' | 'whatsapp' | 'booking', slug?: string) {
+  if (isMock) return;
+  fetch(`${BASE}/track`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ type, slug }), keepalive: true }).catch(() => {});
 }
 
 export function formatPrice(n: number | null | undefined): string | null {

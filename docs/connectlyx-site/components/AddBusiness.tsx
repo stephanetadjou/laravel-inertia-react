@@ -155,6 +155,10 @@ export function AddBusiness() {
           <span>J’accepte que mon entreprise soit publiée sur ConnectlyX et les conditions d’utilisation de ClientlyX.</span>
         </label>
         <Err msg={errors.terms} />
+        <label className="mt-3 flex items-start gap-2 text-sm">
+          <input type="checkbox" name="tips" value="1" className="mt-1" />
+          <span>J’accepte de recevoir les conseils ClientlyX pour attirer plus de clients (facultatif, désinscription à tout moment).</span>
+        </label>
       </Card>
 
       {/* Piège à robots : invisible pour une personne. */}
