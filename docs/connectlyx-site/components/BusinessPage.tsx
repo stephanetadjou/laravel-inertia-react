@@ -136,6 +136,11 @@ export function BusinessPage() {
           {b.stores.length > 0 && (
             <div>
               <SectionTitle kicker={b.stores.length > 1 ? 'Nos adresses' : 'Notre adresse'} title="Où nous trouver" />
+              {b.website && (
+                <a href={b.website} target="_blank" rel="noreferrer" className="mb-3 inline-block font-semibold text-green-text hover:underline">
+                  {b.website.replace(/^https?:\/\//, '')} ↗
+                </a>
+              )}
               <ul className="grid gap-3">
                 {b.stores.map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4">

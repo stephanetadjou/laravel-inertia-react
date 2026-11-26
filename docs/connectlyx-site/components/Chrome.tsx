@@ -23,9 +23,12 @@ export function Header() {
           <Link href="/#annuaire" className="hidden rounded-lg px-3 py-2 font-medium text-muted hover:text-ink sm:inline-block">
             Trouver une entreprise
           </Link>
-          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="cx-btn px-3 py-2 text-sm">
+          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="hidden rounded-lg px-3 py-2 font-medium text-muted hover:text-ink md:inline-block">
             Pour les pros
           </a>
+          <Link href="/ajouter/" className="cx-btn px-3 py-2 text-sm">
+            Ajouter mon entreprise
+          </Link>
         </nav>
       </div>
     </header>

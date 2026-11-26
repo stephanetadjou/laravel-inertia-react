@@ -60,6 +60,7 @@ class Organization extends Model
         'marketplace_slogan',
         'marketplace_problem',
         'marketplace_logo',
+        'marketplace_website',
         'country',
     ];
 

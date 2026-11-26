@@ -9,6 +9,7 @@ use App\Models\Contact;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
+use App\Services\MarketplaceSignup;
 use App\Services\PhoneNormalizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -87,8 +90,9 @@ class MarketplaceController extends Controller
         $bookableIds = $bookable ? $booking->services($organization)->pluck('id')->all() : [];
 
         return response()->json([
-            ...$this->summary($organization),
+            ...collect($this->summary($organization))->except('keywords')->all(),
             'problem' => $organization->marketplace_problem,
+            'website' => $organization->marketplace_website,
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -119,6 +123,67 @@ class MarketplaceController extends Controller
                 'welcome' => $organization->bookingSettings()['welcome'] ?? null,
             ] : null,
         ]);
+    }
+
+    /** Listes du formulaire « Ajouter mon entreprise » : activités et pays. */
+    public function options(): JsonResponse
+    {
+        return response()->json([
+            'sectors' => collect(Organization::PUBLIC_SECTORS)->map(fn ($s) => ['value' => $s, 'label' => $this->sectorLabel($s)])->values(),
+            'countries' => collect(Organization::COUNTRIES)->map(fn ($label, $code) => ['value' => $code, 'label' => $label])->values(),
+        ]);
+    }
+
+    /**
+     * « Ajouter mon entreprise » : crée l'entreprise dans le SaaS (offre
+     * Gratuit, modules de base), son compte administrateur et sa vitrine.
+     */
+    public function store(Request $request, MarketplaceSignup $signup): JsonResponse
+    {
+        $data = $request->validate([
+            'organization_name' => ['required', 'string', 'max:120'],
+            'sector' => ['required', Rule::in(Organization::PUBLIC_SECTORS)],
+            'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
+            'city' => ['required', 'string', 'max:80'],
+            'slogan' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:600'],
+            'problem' => ['nullable', 'string', 'max:600'],
+            'whatsapp' => ['required', 'string', 'max:30'],
+            'website' => ['nullable', 'url:http,https', 'max:255'],
+            'logo' => ['nullable', 'image', 'max:3072'],
+            'items' => ['nullable', 'array', 'max:30'],
+            'items.*.type' => ['required', Rule::in([CatalogItem::TYPE_SERVICE, CatalogItem::TYPE_PRODUCT])],
+            'items.*.name' => ['required', 'string', 'max:120'],
+            'items.*.price' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'items.*.duration_minutes' => ['nullable', 'integer', 'min:5', 'max:1440'],
+            'items.*.image' => ['nullable', 'image', 'max:3072'],
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', Password::defaults()],
+            'terms' => ['accepted'],
+            'site_web' => ['nullable', 'max:0'],
+        ], [
+            'organization_name.required' => 'Indiquez le nom de votre entreprise.',
+            'city.required' => 'Indiquez votre ville.',
+            'whatsapp.required' => 'Indiquez le numéro WhatsApp de l’entreprise.',
+            'email.unique' => 'Un compte ClientlyX existe déjà avec cet email : connectez-vous pour compléter votre vitrine.',
+            'terms.accepted' => 'Acceptez les conditions pour créer votre entreprise.',
+            'website.url' => 'Adresse du site invalide (ex. : https://monsite.com).',
+        ]);
+
+        $data['whatsapp'] = PhoneNormalizer::normalize($data['whatsapp'])
+            ?? throw ValidationException::withMessages(['whatsapp' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
+        foreach ($data['items'] ?? [] as $i => $row) {
+            $data['items'][$i]['image'] = $request->file("items.{$i}.image");
+        }
+
+        $organization = $signup->create($data, $request->file('logo'));
+
+        return response()->json([
+            'slug' => $organization->slug,
+            'login_url' => route('login'),
+            'settings_url' => route('settings.online-page'),
+        ], 201);
     }
 
     /** Demande de contact : fiche client (source ConnectlyX) et tâche « À faire ». */
@@ -218,6 +283,10 @@ class MarketplaceController extends Controller
 
     private function sectorLabel(string $sector): string
     {
+        if ($sector === 'commerce') {
+            return 'Boutiques et commerces';
+        }
+
         return Organization::SECTORS[$sector]['label'] ?? 'Autres activités';
     }
 }

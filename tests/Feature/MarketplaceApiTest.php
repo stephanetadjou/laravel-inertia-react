@@ -79,3 +79,32 @@ it('lets the business publish its showcase from settings', function () {
     Storage::disk('public')->assertExists($this->hidden->fresh()->marketplace_logo);
     expect($this->hidden->fresh()->marketplace_listed)->toBeTrue()->and($this->hidden->fresh()->country)->toBe('CM');
 });
+
+it('creates a business in the SaaS from « Ajouter mon entreprise »', function () {
+    Storage::fake('public');
+
+    $this->post('/api/public/v1/marketplace/businesses', [
+        'organization_name' => 'Barber King', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville',
+        'slogan' => 'La coupe parfaite', 'whatsapp' => '077 11 22 33', 'website' => 'https://barberking.ga',
+        'logo' => UploadedFile::fake()->image('logo.png'),
+        'items' => [
+            ['type' => 'service', 'name' => 'Dégradé', 'price' => 5000, 'duration_minutes' => 30, 'image' => UploadedFile::fake()->image('coupe.jpg')],
+            ['type' => 'product', 'name' => 'Cire', 'price' => 3000],
+        ],
+        'name' => 'Ibrahim', 'email' => 'ibrahim@barberking.test', 'password' => 'Mot-de-passe-2026', 'terms' => '1',
+    ], ['Accept' => 'application/json'])->assertCreated()->assertJsonPath('slug', 'barber-king');
+
+    $org = Organization::where('slug', 'barber-king')->sole();
+    expect($org->plan)->toBe('gratuit')
+        ->and($org->marketplace_listed)->toBeTrue()
+        ->and($org->hasModule('catalogue'))->toBeTrue()
+        ->and($org->stores()->sole()->booking_phone)->toBe('24177112233')
+        ->and(User::where('email', 'ibrahim@barberking.test')->value('organization_id'))->toBe($org->id);
+    Storage::disk('public')->assertExists($org->marketplace_logo);
+
+    $this->getJson('/api/public/v1/marketplace/businesses/barber-king')
+        ->assertJsonPath('slogan', 'La coupe parfaite')
+        ->assertJsonPath('website', 'https://barberking.ga')
+        ->assertJsonCount(1, 'services')
+        ->assertJsonCount(1, 'products');
+});

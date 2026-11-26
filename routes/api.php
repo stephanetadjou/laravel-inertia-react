@@ -14,6 +14,8 @@ Route::prefix('public/v1')->group(function () {
     // ConnectlyX (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
     Route::prefix('marketplace')->middleware('throttle:120,1')->group(function () {
         Route::get('/businesses', [MarketplaceController::class, 'index'])->name('api.marketplace.index');
+        Route::get('/options', [MarketplaceController::class, 'options'])->name('api.marketplace.options');
+        Route::post('/businesses', [MarketplaceController::class, 'store'])->middleware('throttle:leads')->name('api.marketplace.store');
         Route::get('/businesses/{slug}', [MarketplaceController::class, 'show'])->name('api.marketplace.show');
         Route::post('/businesses/{slug}/contact', [MarketplaceController::class, 'contact'])->middleware('throttle:leads')->name('api.marketplace.contact');
     });

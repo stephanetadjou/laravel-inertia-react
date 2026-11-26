@@ -45,6 +45,7 @@ export interface Item {
 
 export interface BusinessDetail extends Business {
   problem: string | null;
+  website?: string | null;
   stores: { id: number; name: string; city: string | null; whatsapp: string | null; bookable: boolean }[];
   services: Item[];
   products: Item[];
@@ -102,6 +103,37 @@ export async function sendContact(
   const errors: Record<string, string> = {};
   for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
   return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Envoi impossible, vérifiez votre connexion et réessayez.' } };
+}
+
+export type Option = { value: string; label: string };
+
+export async function getOptions(): Promise<{ sectors: Option[]; countries: Option[] }> {
+  if (isMock) {
+    return {
+      sectors: [{ value: 'beaute', label: 'Beauté et salons' }, { value: 'sport', label: 'Sport et fitness' }, { value: 'pro', label: 'Services professionnels' }],
+      countries: [{ value: 'GA', label: 'Gabon' }, { value: 'CM', label: 'Cameroun' }],
+    };
+  }
+  const res = await fetch(`${BASE}/options`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Options indisponibles');
+  return res.json();
+}
+
+export type CreateResult = { ok: true; slug: string; login_url: string; settings_url: string } | { ok: false; errors: Record<string, string> };
+
+/** « Ajouter mon entreprise » : crée l'entreprise dans le SaaS (offre Gratuit) et sa vitrine. */
+export async function createBusiness(form: FormData): Promise<CreateResult> {
+  if (isMock) {
+    await new Promise((r) => setTimeout(r, 600));
+    return { ok: true, slug: 'exemple-salon-eclat', login_url: '#', settings_url: '#' };
+  }
+  const res = await fetch(`${BASE}/businesses`, { method: 'POST', headers: { Accept: 'application/json' }, body: form }).catch(() => null);
+  const json = res ? await res.json().catch(() => ({})) : {};
+  if (res?.ok) return { ok: true, ...json };
+  if (res?.status === 429) return { ok: false, errors: { form: 'Trop de tentatives, réessayez dans une minute.' } };
+  const errors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Création impossible, vérifiez votre connexion et réessayez.' } };
 }
 
 export function formatPrice(n: number | null | undefined): string | null {
