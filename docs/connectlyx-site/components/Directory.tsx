@@ -20,11 +20,19 @@ export function Directory() {
   const [q, setQ] = useState(filters.q ?? '');
   const [result, setResult] = useState<{ businesses: Business[]; filters: Facets } | null>(null);
   const [error, setError] = useState(false);
+  const [page, setPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const pages = result ? Math.ceil(result.businesses.length / PER_PAGE) : 0;
+  const goTo = (n: number) => {
+    setPage(n);
+    document.getElementById('annuaire')?.scrollIntoView({ behavior: 'smooth' });
+  };
   const key = params.toString();
 
   useEffect(() => {
     let alive = true;
     setError(false);
+    setPage(1); // nouvelle recherche : retour à la première page
     listBusinesses(filters)
       .then((r) => alive && setResult(r))
       .catch(() => alive && setError(true));
@@ -166,16 +174,58 @@ export function Directory() {
       )}
 
       {result && result.businesses.length > 0 && (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {result.businesses.map((b) => (
-            <li key={b.slug}>
-              <BusinessCard b={b} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(showAll ? result.businesses : result.businesses.slice((page - 1) * PER_PAGE, page * PER_PAGE)).map((b) => (
+              <li key={b.slug}>
+                <BusinessCard b={b} />
+              </li>
+            ))}
+          </ul>
+          {pages > 1 && (
+            <div className="mt-8 flex flex-col items-center gap-4">
+              {!showAll && (
+                <nav aria-label="Pages" className="flex flex-wrap items-center justify-center gap-1">
+                  <PageButton label="‹" aria="Page précédente" disabled={page === 1} onClick={() => goTo(page - 1)} />
+                  {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                    <PageButton key={n} label={String(n)} aria={`Page ${n}`} current={n === page} onClick={() => goTo(n)} />
+                  ))}
+                  <PageButton label="›" aria="Page suivante" disabled={page === pages} onClick={() => goTo(page + 1)} />
+                </nav>
+              )}
+              <button
+                type="button"
+                className="cx-btn-ghost"
+                onClick={() => {
+                  setShowAll(!showAll);
+                  setPage(1);
+                }}
+              >
+                {showAll ? 'Afficher par pages' : `Voir tout (${result.businesses.length} entreprises)`}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
     </>
+  );
+}
+
+const PER_PAGE = 12;
+
+function PageButton({ label, aria, current = false, disabled = false, onClick }: { label: string; aria: string; current?: boolean; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={aria}
+      aria-current={current ? 'page' : undefined}
+      disabled={disabled}
+      onClick={onClick}
+      className={`grid h-10 min-w-10 place-items-center rounded-xl border px-3 text-sm font-semibold transition disabled:opacity-40 ${current ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink hover:border-green'}`}
+    >
+      {label}
+    </button>
   );
 }
 
