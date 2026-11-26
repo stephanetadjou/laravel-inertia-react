@@ -30,8 +30,7 @@ export function Header() {
             </svg>
           </a>
           <Link href="/ajouter/" className="cx-btn px-3 py-2 text-sm">
-            <span className="sm:hidden">+ Ajouter</span>
-            <span className="hidden sm:inline">Ajouter mon entreprise</span>
+            + Créer une annonce
           </Link>
         </nav>
       </div>

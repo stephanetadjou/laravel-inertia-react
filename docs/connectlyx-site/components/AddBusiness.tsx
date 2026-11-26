@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { type Option, createBusiness, getOptions } from '@/lib/api';
 
 /*
- * « Ajouter mon entreprise » : l'entreprise, son catalogue en photos et le
+ * « Créer une annonce » : l'entreprise, son catalogue en photos et le
  * compte de la personne. « Créer » appelle l'API du SaaS, qui crée
  * l'entreprise sur l'offre Gratuit et publie sa vitrine.
  */
@@ -34,7 +34,7 @@ export function AddBusiness() {
       <section className="mx-auto -mt-10 max-w-2xl px-4 pb-20">
         <div className="rounded-3xl bg-white p-8 text-center shadow-float">
           <p className="text-4xl">🎉</p>
-          <h2 className="mt-2 font-display text-2xl font-bold">Votre entreprise est en ligne</h2>
+          <h2 className="mt-2 font-display text-2xl font-bold">Votre annonce est en ligne</h2>
           <p className="mt-2 text-muted">Votre vitrine est publiée sur ConnectlyX et votre espace ClientlyX est prêt. Connectez-vous avec votre email pour ajouter d’autres photos, vos horaires et la réservation en ligne.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href={`/entreprise/?s=${encodeURIComponent(done.slug)}`} className="cx-btn">
@@ -161,7 +161,7 @@ export function AddBusiness() {
       <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="hidden" />
       <Err msg={errors.form} />
       <button type="submit" className="cx-btn w-full py-4 text-base" disabled={sending || !options}>
-        {sending ? 'Création en cours…' : 'Créer mon entreprise'}
+        {sending ? 'Publication en cours…' : 'Publier mon annonce'}
       </button>
     </form>
   );
