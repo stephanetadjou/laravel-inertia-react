@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Header, Footer } from '@/components/Chrome';
 import { BottomNav } from '@/components/BottomNav';
+import { AnnonceFab } from '@/components/AnnonceFab';
 import './globals.css';
 
 const display = localFont({
@@ -38,10 +39,11 @@ export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
-      <body className="flex min-h-screen flex-col pb-16 font-sans antialiased sm:pb-0">
+      <body className="flex min-h-screen flex-col pb-16 font-sans antialiased md:pb-0">
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <AnnonceFab />
         <BottomNav />
       </body>
     </html>

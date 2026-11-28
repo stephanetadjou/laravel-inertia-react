@@ -342,3 +342,35 @@ function mockList(f: Filters): { businesses: Business[]; filters: Facets } {
     },
   };
 }
+
+// --- Fil d'accueil « Annonces de la ville » : tout est une annonce ---
+
+export type FeedKind = 'sponsored' | 'deal' | 'offer' | 'event' | 'request';
+
+export interface FeedItem {
+  kind: FeedKind;
+  id: string;
+  title: string;
+  text: string | null;
+  price: number | null;
+  old_price: number | null;
+  ends_on: string | null; // fin du bon plan, ou début de l'événement
+  image_url: string | null;
+  business: { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null };
+}
+
+/** Un seul appel pour tout l'accueil (réponse mise en cache 60 s côté API). */
+export async function getFeed(f: { city?: string; country?: string } = {}): Promise<{ items: FeedItem[]; visits_today?: number }> {
+  if (isMock) return { items: [] };
+  const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  const res = await fetch(`${BASE}/feed?${params}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Fil indisponible');
+  return res.json();
+}
+
+/** Lien de la carte du fil : fiche de l'entreprise, ou événements. */
+export function feedHref(i: FeedItem): string {
+  return i.kind === 'event' ? '/evenements/' : `/entreprise/?s=${encodeURIComponent(i.business.slug)}`;
+}
+
+export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Offre', event: 'Événement', request: 'Annonce' };

@@ -1,0 +1,181 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Avatar } from '@/components/Avatar';
+import { type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
+
+/*
+ * Accueil (maquette « Annonces de la ville ») : tout est une annonce.
+ * Un seul appel à l'API (/marketplace/feed, déjà trié : sponsorisés et bons plans
+ * d'abord), images chargées au défilement : l'accueil reste léger.
+ */
+
+const KIND_STYLE: Record<FeedItem['kind'], string> = {
+  sponsored: 'bg-sun text-navy',
+  deal: 'bg-green text-white',
+  offer: 'bg-blue-soft text-blue-text',
+  event: 'bg-navy text-white',
+  request: 'bg-emerald-50 text-emerald-700',
+};
+const GRADIENT: Record<FeedItem['kind'], string> = {
+  sponsored: 'from-[#9775FA] to-[#5B3A86]',
+  deal: 'from-[#FF922B] to-[#E8590C]',
+  offer: 'from-[#FFE066] to-[#F59F00]',
+  event: 'from-[#63E6BE] to-[#0CA678]',
+  request: 'from-[#74C0FC] to-[#1C7ED6]',
+};
+const CTA: Record<FeedItem['kind'], string> = { sponsored: 'Voir l’offre', deal: 'Voir l’offre', offer: 'Voir', event: 'S’inscrire', request: 'Je peux aider' };
+
+function daysLeft(date: string | null): string | null {
+  if (!date) return null;
+  const d = Math.ceil((new Date(date).getTime() - Date.now()) / 86_400_000);
+  return d <= 0 ? 'aujourd’hui' : `${d} j`;
+}
+
+export function FeedCard({ i }: { i: FeedItem }) {
+  const price = formatPrice(i.price);
+  const left = i.kind === 'deal' || i.kind === 'sponsored' ? daysLeft(i.ends_on) : null;
+  return (
+    <Link href={feedHref(i)} prefetch={false} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition active:scale-[0.99] md:hover:-translate-y-0.5 md:hover:border-green">
+      <div className={`relative h-40 bg-gradient-to-br ${GRADIENT[i.kind]}`}>
+        {i.image_url && <img src={i.image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+        <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold ${KIND_STYLE[i.kind]}`}>{KIND_LABEL[i.kind]}</span>
+        {left && <span className="absolute bottom-3 right-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">⏳ {left}</span>}
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
+        <div className="flex items-center gap-2">
+          <Avatar name={i.business.name} url={i.business.logo_url} size="h-7 w-7 text-[10px]" />
+          <span className="truncate text-sm font-semibold">{i.business.name}</span>
+          {i.business.city && <span className="ml-auto shrink-0 text-xs text-muted">📍 {i.business.city}</span>}
+        </div>
+        <h3 className="font-display text-base font-bold leading-snug">{i.title}</h3>
+        {i.text && <p className="line-clamp-2 text-sm text-muted">{i.text}</p>}
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <span>
+            {price ? <b className="font-display text-base">{price}</b> : <span className="text-sm text-muted">{i.business.sector_label}</span>}
+            {i.old_price ? <s className="ml-1.5 text-xs text-muted">{formatPrice(i.old_price)}</s> : null}
+          </span>
+          <span className="rounded-lg bg-green px-3 py-1.5 text-xs font-bold text-white">{CTA[i.kind]}</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function HomeFeed() {
+  const [items, setItems] = useState<FeedItem[] | null>(null);
+  const [visits, setVisits] = useState<number | undefined>();
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    track('visit');
+    getFeed({ country: 'GA' })
+      .then((r) => {
+        setItems(r.items);
+        setVisits(r.visits_today);
+      })
+      .catch(() => setError(true));
+  }, []);
+
+  const stories = (items ?? []).filter((i) => i.kind === 'deal' || i.kind === 'sponsored').slice(0, 10);
+
+  return (
+    <>
+      {/* Bandeau : téléphone compact, ordinateur avec la grande question. */}
+      <section className="cx-network text-white">
+        <div className="mx-auto max-w-page px-4 pb-5 pt-4 md:pb-12 md:pt-12">
+          <p className="hidden text-sm text-white/80 md:block">● Libreville{visits ? ` · ${visits} visites aujourd’hui` : ''}</p>
+          <h1 className="hidden font-display text-5xl font-bold leading-tight md:block">
+            Que cherchez-vous <span className="text-sun">aujourd’hui</span> ?
+          </h1>
+          <Link href="/tout/" className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/20 md:mt-6 md:max-w-2xl md:bg-white md:p-2 md:pl-4 md:text-ink">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun/20 text-sun md:hidden">✨</span>
+            <span className="flex-1">
+              <b className="block text-sm md:hidden">Que cherchez-vous aujourd’hui ?</b>
+              <span className="text-xs text-white/75 md:text-base md:text-muted">Coiffure, traiteur, voiture avec chauffeur, prof…</span>
+            </span>
+            <span className="hidden rounded-xl bg-green px-5 py-3 font-semibold text-white md:inline-block">Rechercher</span>
+            <span className="text-xl md:hidden">›</span>
+          </Link>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-page px-4">
+        {/* Stories des bons plans */}
+        {stories.length > 0 && (
+          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 py-4 [scrollbar-width:none]">
+            {stories.map((s) => (
+              <Link key={s.id} href={feedHref(s)} prefetch={false} className="w-[72px] shrink-0 text-center">
+                <span className="inline-block rounded-full bg-gradient-to-tr from-green via-sun to-green p-[3px]">
+                  <span className="block rounded-full border-[3px] border-white">
+                    <Avatar name={s.business.name} url={s.business.logo_url} size="h-14 w-14 text-base !rounded-full" />
+                  </span>
+                </span>
+                <span className="mt-1 block truncate text-[11px] leading-tight">{s.title}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mt-6">
+          {[
+            ['/', 'Pour vous', true],
+            ['/bons-plans/', 'Bons plans', false],
+            ['/evenements/', 'Événements', false],
+            ['/explorer/', 'Entreprises', false],
+            ['/tout/', 'Voir tout 🗺️', false],
+          ].map(([href, label, on]) => (
+            <Link key={label as string} href={href as string} className="cx-chip shrink-0" aria-pressed={on as boolean}>
+              {label as string}
+            </Link>
+          ))}
+        </div>
+
+        <div className="mb-3 mt-4 flex items-end justify-between">
+          <div>
+            <h2 className="font-display text-xl font-bold md:text-2xl">📣 Annonces de la ville</h2>
+            <p className="text-xs text-muted md:text-sm">Offres sponsorisées et bons plans d’abord, puis les offres et événements.</p>
+          </div>
+          <Link href="/tout/" className="shrink-0 text-sm font-semibold text-green-text">
+            Voir tout →
+          </Link>
+        </div>
+
+        {error && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Le fil est momentanément indisponible. Réessayez dans un instant.</p>}
+        {items === null && !error && (
+          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((n) => (
+              <div key={n} className="h-72 animate-pulse rounded-2xl bg-soft" />
+            ))}
+          </div>
+        )}
+        {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore d’annonce dans votre ville. Revenez bientôt !</p>}
+        {items && items.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {items.slice(0, 24).map((i) => (
+              <FeedCard key={i.id} i={i} />
+            ))}
+          </div>
+        )}
+
+        <div className="my-8 grid gap-4 md:grid-cols-2">
+          <Link href="/annonce/" className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-green p-5">
+            <span className="text-4xl">📣</span>
+            <span className="flex-1">
+              <b className="font-display text-lg">Besoin de quelque chose ?</b>
+              <span className="block text-sm text-muted">Une nounou, un prof, une chambre… publiez une demande, les pros proches vous répondent.</span>
+            </span>
+          </Link>
+          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">
+            <span className="text-4xl">🏪</span>
+            <span className="flex-1">
+              <b className="font-display text-lg">Vous êtes un pro ?</b>
+              <span className="block text-sm">Votre vitrine en ligne en 5 minutes, gratuite : réservations, assistant IA, carte d’identité.</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </>
+  );
+}

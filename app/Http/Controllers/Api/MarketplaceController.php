@@ -21,8 +21,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -195,6 +197,84 @@ class MarketplaceController extends Controller
             ])->values();
 
         return response()->json(['deals' => $deals]);
+    }
+
+    /**
+     * Fil d'accueil « Annonces de la ville » : tout est une annonce.
+     * Sponsorisés et bons plans d'abord (un sponsorisé en 2e place puis un sur
+     * cinq), ensuite les offres (prestations en photo), les événements et les
+     * nouvelles entreprises. Réponse mise en cache 60 s : l'accueil est la page
+     * la plus vue.
+     */
+    public function feed(Request $request): JsonResponse
+    {
+        $data = $request->validate(['country' => ['nullable', 'string', 'size:2'], 'city' => ['nullable', 'string', 'max:80']]);
+        $key = 'marketplace.feed.'.md5(json_encode([$data['country'] ?? '', mb_strtolower($data['city'] ?? '')]));
+
+        $items = Cache::remember($key, 60, function () use ($data) {
+            $orgs = $this->listed()->with('stores:id,organization_id,city')->get()
+                ->filter(fn (Organization $o) => (empty($data['country']) || ($o->country ?: 'GA') === strtoupper($data['country']))
+                    && (empty($data['city']) || $o->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
+                ->keyBy('id');
+            $who = fn (Organization $o) => [
+                'slug' => $o->slug, 'name' => $o->name, 'sector_label' => $this->sectorLabel($o->sector ?? 'autre'),
+                'city' => $o->stores->pluck('city')->filter()->first(), 'logo_url' => self::publicUrl($o->marketplace_logo),
+            ];
+            $featured = fn (Organization $o) => $o->marketplace_featured_until !== null && $o->marketplace_featured_until->gte(today());
+
+            $deals = MarketplaceDeal::active()->whereIn('organization_id', $orgs->keys())->with('catalogItem:id,name,image_path')
+                ->orderBy('ends_on')->limit(40)->get();
+            $sponsored = collect();
+            $plans = collect();
+            foreach ($deals as $d) {
+                $o = $orgs[$d->organization_id];
+                $item = ['kind' => $featured($o) ? 'sponsored' : 'deal', 'id' => 'd'.$d->id, 'title' => $d->title, 'text' => $d->description,
+                    'price' => $d->price, 'old_price' => $d->old_price, 'ends_on' => $d->ends_on->toDateString(),
+                    'image_url' => self::publicUrl($d->catalogItem?->image_path), 'business' => $who($o)];
+                $featured($o) ? $sponsored->push($item) : $plans->push($item);
+            }
+            // Entreprise à la une sans bon plan : sa vitrine est sponsorisée.
+            foreach ($orgs->filter($featured)->reject(fn ($o) => $sponsored->contains(fn ($i) => $i['business']['slug'] === $o->slug)) as $o) {
+                $sponsored->push(['kind' => 'sponsored', 'id' => 'o'.$o->id, 'title' => $o->marketplace_slogan ?: $o->name, 'text' => Str::limit((string) $o->marketplace_description, 140),
+                    'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => self::publicUrl($o->marketplace_logo), 'business' => $who($o)]);
+            }
+
+            // Mise en avant : un sponsorisé en 2e place, puis un toutes les 5 cartes.
+            $first = collect();
+            $plans = $plans->values();
+            $sponsored = $sponsored->values();
+            while ($plans->isNotEmpty() || $sponsored->isNotEmpty()) {
+                $slot = $first->count();
+                $wantSponsor = $slot === 1 || ($slot > 1 && ($slot - 1) % 5 === 0);
+                $first->push(($wantSponsor && $sponsored->isNotEmpty()) || $plans->isEmpty() ? $sponsored->shift() : $plans->shift());
+            }
+
+            $offers = CatalogItem::whereIn('organization_id', $orgs->keys())->where('active', true)->whereNotNull('image_path')
+                ->latest('id')->limit(12)->get()
+                ->map(fn (CatalogItem $c) => ['kind' => 'offer', 'id' => 'c'.$c->id, 'title' => $c->name, 'text' => null,
+                    'price' => $c->price !== null ? (int) $c->price : null, 'old_price' => null, 'ends_on' => null,
+                    'image_url' => self::publicUrl($c->image_path), 'business' => $who($orgs[$c->organization_id])]);
+            $events = MarketplaceEvent::upcoming()->whereIn('organization_id', $orgs->keys())->orderBy('starts_at')->limit(6)->get()
+                ->map(fn (MarketplaceEvent $e) => ['kind' => 'event', 'id' => 'e'.$e->id, 'title' => $e->title, 'text' => $e->venue,
+                    'price' => $e->price, 'old_price' => null, 'ends_on' => $e->starts_at->format('Y-m-d\TH:i'),
+                    'image_url' => self::publicUrl($e->image_path), 'business' => $who($orgs[$e->organization_id])]);
+
+            // Ensuite : offres et événements en alternance.
+            $rest = collect();
+            for ($i = 0; $i < max($offers->count(), $events->count()); $i++) {
+                foreach ([$offers->get($i), $i % 2 === 0 ? $events->get(intdiv($i, 2)) : null] as $x) {
+                    if ($x) {
+                        $rest->push($x);
+                    }
+                }
+            }
+            $rest = $rest->merge($events->slice(intdiv($offers->count() + 1, 2)))->unique('id');
+
+            return $first->merge($rest)->values()->all();
+        });
+
+        return response()->json(['items' => $items, 'visits_today' => MarketplaceStats::visitsToday()])
+            ->header('Cache-Control', 'public, max-age=60');
     }
 
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */

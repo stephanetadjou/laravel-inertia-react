@@ -2,6 +2,7 @@
 
 use App\Models\Brand;
 use App\Models\CatalogItem;
+use App\Models\MarketplaceDeal;
 use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Store;
@@ -168,4 +169,24 @@ it('publishes an event and lets the public register on Fahber', function () {
     $this->postJson("/api/public/v1/marketplace/events/{$event->id}/register", ['name' => 'Awa', 'phone' => '077 12 34 56', 'seats' => 2])->assertCreated()->assertJsonPath('places_left', 0);
     $this->postJson("/api/public/v1/marketplace/events/{$event->id}/register", ['name' => 'Léa', 'phone' => '066 11 22 33'])->assertUnprocessable()->assertJsonValidationErrors('seats');
     expect(Task::where('organization_id', $this->organization->id)->where('title', 'like', '%Journée tresses%')->count())->toBe(1);
+});
+
+it('builds the home feed with sponsored offers and deals first', function () {
+    $sponsor = Organization::factory()->create([
+        'name' => 'Studio Lumière', 'sector' => 'pro', 'marketplace_listed' => true, 'marketplace_featured_until' => today()->addDays(5),
+        'marketplace_slogan' => 'Vos souvenirs en lumière',
+    ]);
+    Store::factory()->create(['organization_id' => $sponsor->id, 'city' => 'Libreville']);
+    foreach (['Tresses -20 %', 'Nattes -10 %'] as $i => $title) {
+        MarketplaceDeal::create(['organization_id' => $this->organization->id, 'title' => $title, 'price' => 12000, 'old_price' => 15000, 'starts_on' => today(), 'ends_on' => today()->addDays($i + 1)]);
+    }
+    MarketplaceEvent::create(['organization_id' => $this->organization->id, 'title' => 'Portes ouvertes', 'starts_at' => now()->addDays(2), 'city' => 'Libreville']);
+
+    $items = $this->getJson('/api/public/v1/marketplace/feed?city=Libreville')->assertOk()
+        ->assertHeader('Cache-Control')->json('items');
+
+    expect(collect($items)->pluck('kind')->all())->toBe(['deal', 'sponsored', 'deal', 'event'])
+        ->and($items[1]['business']['name'])->toBe('Studio Lumière')
+        ->and($items[0]['old_price'])->toBe(15000)
+        ->and(collect($items)->pluck('business.name'))->not->toContain('Garage Caché');
 });

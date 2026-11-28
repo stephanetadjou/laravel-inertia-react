@@ -90,7 +90,7 @@ export function BusinessPage() {
         <img src={sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/30" />
         <div className="mx-auto max-w-page px-4 pb-16 pt-8 sm:pb-24">
-          <Link href="/#annuaire" className="text-sm text-white/70 hover:text-sun">
+          <Link href="/explorer/" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
           <div className="mt-8 max-w-3xl">

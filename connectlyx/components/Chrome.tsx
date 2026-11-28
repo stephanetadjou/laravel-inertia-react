@@ -19,10 +19,31 @@ export function Header() {
         <Link href="/" aria-label="Fahber, accueil">
           <Brand />
         </Link>
-        <nav className="flex items-center gap-2 text-sm">
-          <Link href="/#annuaire" className="hidden rounded-lg px-3 py-2 font-medium text-muted hover:text-ink sm:inline-block">
-            Trouver une entreprise
-          </Link>
+        {/* Téléphone (maquette) : publier, rechercher, messages. */}
+        <div className="flex items-center gap-2 md:hidden">
+          {[
+            { href: '/ajouter/', label: 'Publier', d: 'M12 5v14M5 12h14' },
+            { href: '/tout/', label: 'Rechercher', d: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4' },
+            { href: '/messages/', label: 'Messages', d: 'M4 5h16v11H8l-4 4z' },
+          ].map((b) => (
+            <Link key={b.href} href={b.href} aria-label={b.label} className="grid h-10 w-10 place-items-center rounded-full bg-soft">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={b.d} />
+              </svg>
+            </Link>
+          ))}
+        </div>
+        <nav className="hidden items-center gap-2 text-sm md:flex">
+          {[
+            ['/bons-plans/', 'Bons plans'],
+            ['/evenements/', 'Événements'],
+            ['/explorer/', 'Entreprises'],
+            ['/tout/', 'Voir tout'],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 font-medium text-muted hover:text-ink">
+              {label}
+            </Link>
+          ))}
           <a href={`${PRO_URL}/?utm_source=connectlyx`} className="hidden items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-ink hover:text-green-text md:inline-flex">
             Pour les entreprises
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
