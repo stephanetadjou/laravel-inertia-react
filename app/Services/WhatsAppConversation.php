@@ -82,7 +82,7 @@ class WhatsAppConversation
         $id = null;
 
         try {
-            $response = $call($contact->store->whatsappClient());
+            $response = $call($contact->sendingStore()->whatsappClient());
             $id = $response['messages'][0]['id'] ?? null;
         } catch (Throwable $e) {
             $status = 'failed';

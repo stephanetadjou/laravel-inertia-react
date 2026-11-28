@@ -13,6 +13,7 @@ use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
+use App\Services\FahberRelay;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
@@ -104,6 +105,8 @@ class MarketplaceController extends Controller
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,
+            // Numéro Fahber : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
+            'assistant_number' => FahberRelay::number(),
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
                 'name' => $s->name,

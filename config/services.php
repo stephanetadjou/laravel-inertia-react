@@ -62,6 +62,15 @@ return [
         'marketing_message_cost' => (int) env('NENTIX_MARKETING_MESSAGE_COST', 50),
     ],
 
+    // Fahber : un seul numéro WhatsApp (celui d'un établissement de ClientlyX) sert
+    // d'assistant IA à toutes les entreprises de la vitrine, cf. App\Services\FahberRelay.
+    'fahber' => [
+        'whatsapp_store_id' => env('FAHBER_WHATSAPP_STORE_ID'),
+        'whatsapp_number' => env('FAHBER_WHATSAPP_NUMBER'),
+        'manager_template' => env('FAHBER_MANAGER_TEMPLATE', 'fahber_alerte_gerant'),
+        'template_language' => env('FAHBER_TEMPLATE_LANGUAGE', 'fr'),
+    ],
+
     'meta_whatsapp' => [
         'token' => env('META_WHATSAPP_TOKEN'),
         'phone_number_id' => env('META_PHONE_NUMBER_ID'),

@@ -165,6 +165,18 @@ class Contact extends Model
         return $this->belongsTo(Store::class);
     }
 
+    /** Numéro Fahber qui porte la discussion (assistant IA de la vitrine), cf. FahberRelay. */
+    public function relayStore(): BelongsTo
+    {
+        return $this->belongsTo(Store::class, 'relay_store_id');
+    }
+
+    /** Établissement dont le numéro envoie les messages : le numéro Fahber s'il porte la discussion. */
+    public function sendingStore(): Store
+    {
+        return $this->relay_store_id ? ($this->relayStore ?? $this->store) : $this->store;
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

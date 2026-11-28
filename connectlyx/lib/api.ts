@@ -50,6 +50,7 @@ export interface BusinessDetail extends Business {
   events?: CxEvent[];
   deals?: Deal[];
   website?: string | null;
+  assistant_number?: string | null;
   stores: {
     id: number;
     name: string;
@@ -227,8 +228,19 @@ export function formatPrice(n: number | null | undefined): string | null {
   return `${new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ')} FCFA`;
 }
 
+// Numéro Fahber : l'assistant IA de la vitrine répond pour l'entreprise affichée.
+// Les messages vers ce numéro portent la référence de l'entreprise (« réf. slug »).
+let assistant: { number: string; ref: string } | null = null;
+
+export function setFahberAssistant(number: string | null | undefined, slug: string): void {
+  assistant = number ? { number: number.replace(/\D/g, ''), ref: slug } : null;
+}
+
 export function waLink(phone: string | null, text: string): string | null {
-  return phone ? `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
+  if (!phone) return null;
+  const to = phone.replace(/\D/g, '');
+  const body = assistant && to === assistant.number ? `${text} (réf. ${assistant.ref})` : text;
+  return `https://wa.me/${to}?text=${encodeURIComponent(body)}`;
 }
 
 // --- Données d'exemple (entreprises fictives, affichées seulement sans API) ---

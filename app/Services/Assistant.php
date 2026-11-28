@@ -39,6 +39,11 @@ class Assistant
     {
         $organization = $contact->store->organization;
 
+        // Discussion portée par le numéro Fahber : l'assistant de la vitrine répond toujours.
+        if ($contact->relay_store_id !== null) {
+            return true;
+        }
+
         return $organization->hasModule('assistant') && $organization->assistantSettings()['enabled'];
     }
 

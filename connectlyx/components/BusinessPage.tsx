@@ -9,7 +9,7 @@ import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
 import { rememberChat } from '@/lib/local';
 import { encodeQr, qrPath } from '@/lib/qrcode';
-import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, track, waLink } from '@/lib/api';
+import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, setFahberAssistant, track, waLink } from '@/lib/api';
 
 /*
  * Fiche entreprise = landing page de site pro : en-tête (slogan), problème
@@ -62,7 +62,9 @@ export function BusinessPage() {
   if (b === undefined) return <div className="h-[460px] animate-pulse bg-soft" />;
   if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur Fahber." />;
 
-  const whatsapp = b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
+  // Assistant IA Fahber s'il est en place, sinon le WhatsApp de l'entreprise.
+  setFahberAssistant(b.assistant_number, b.slug);
+  const whatsapp = b.assistant_number ?? b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
   const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`);
   const place = [...b.cities, b.country_label].join(', ');
   const fleet: Item[] = (b.vehicles ?? []).map((v) => ({
