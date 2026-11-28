@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Appointment;
+use App\Models\CatalogItem;
 use App\Models\MarketplaceAccount;
 use App\Models\Organization;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -64,4 +66,29 @@ it('lets one account create several businesses, confirmed on WhatsApp', function
     expect(Organization::where('name', 'Carré Centre-ville')->first()->marketplace_listed)->toBeTrue();
     Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_entreprise_creee'
         && $r['to'] === '24177999888' && str_contains(json_encode($r->data()), 'Carr'));
+});
+
+it('books a slot inside Fahber, warns the manager and lists it in Mes RDV', function () {
+    require_once __DIR__.'/../Support/AssistantHelpers.php';
+    $org = asOrg();
+    $org->forceFill(['marketplace_listed' => true])->save();
+    $store = asStore($org);
+    $store->forceFill(['booking_phone' => '24166000001'])->save();
+    $service = CatalogItem::create(['organization_id' => $org->id, 'type' => 'service', 'name' => 'Shooting famille', 'price' => 20000, 'duration_minutes' => 60, 'active' => true, 'bookable_online' => true]);
+    $token = fahberLogin($this, '077111222', 'Mme Ndong');
+
+    $slots = $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}/slots?store={$store->id}&items[]={$service->id}")->assertOk()->json();
+    expect($slots['slots'])->not->toBeEmpty();
+
+    $res = $this->withHeader('Authorization', "Bearer {$token}")->postJson("/api/public/v1/marketplace/businesses/{$org->slug}/book", [
+        'store' => $store->id, 'items' => [$service->id], 'date' => $slots['date'], 'time' => $slots['slots'][0],
+    ])->assertCreated()->assertJsonPath('appointment.service', 'Shooting famille');
+
+    expect(Appointment::sole()->customer->phone_e164)->toBe('24177111222');
+    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_alerte_gerant' && $r['to'] === '24166000001');
+
+    $this->getJson('/api/public/v1/marketplace/me/appointments', ['Authorization' => "Bearer {$token}"])
+        ->assertJsonCount(1, 'appointments')->assertJsonPath('appointments.0.cancellable', true);
+    $this->postJson('/api/public/v1/marketplace/appointments/'.$res->json('appointment.cancel_token').'/cancel')->assertOk();
+    expect(Appointment::sole()->status)->toBe('cancelled');
 });

@@ -376,3 +376,56 @@ export function feedHref(i: FeedItem): string {
 }
 
 export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Offre', event: 'Événement', request: 'Annonce' };
+
+// --- Réservation dans Fahber (mêmes créneaux que la page /rdv du SaaS) ---
+
+export interface Slots { days: string[]; date: string; slots: string[]; duration: number; staff: { id: number; name: string }[] }
+export interface MyAppointment {
+  id: number; service: string; starts_at: string; duration_minutes: number; status: string; price: number | null;
+  store: { name: string | null; city: string | null }; business: { slug: string; name: string; logo_url: string | null } | null;
+  cancel_token: string; cancellable: boolean;
+}
+
+const sessionHeader = (): Record<string, string> => {
+  const t = typeof window !== 'undefined' ? localStorage.getItem('fahber.session') : null;
+  return t ? { Authorization: `Bearer ${t}` } : {};
+};
+
+export async function getSlots(slug: string, q: { store: number; items: number[]; date?: string; staff?: number | null }): Promise<Slots> {
+  const p = new URLSearchParams({ store: String(q.store) });
+  q.items.forEach((i) => p.append('items[]', String(i)));
+  if (q.date) p.set('date', q.date);
+  if (q.staff) p.set('staff', String(q.staff));
+  const res = await fetch(`${BASE}/businesses/${encodeURIComponent(slug)}/slots?${p}`, { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('Créneaux indisponibles');
+  return res.json();
+}
+
+export async function bookSlot(slug: string, body: Record<string, unknown>): Promise<{ ok: true; appointment: MyAppointment } | { ok: false; errors: Record<string, string> }> {
+  const res = await fetch(`${BASE}/businesses/${encodeURIComponent(slug)}/book`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...sessionHeader() }, body: JSON.stringify(body) }).catch(() => null);
+  const json = res ? await res.json().catch(() => ({})) : {};
+  if (res?.ok) return { ok: true, appointment: json.appointment };
+  if (res?.status === 429) return { ok: false, errors: { form: 'Trop de tentatives, réessayez dans une minute.' } };
+  const errors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return { ok: false, errors: Object.keys(errors).length ? errors : { form: json.message || 'Réservation impossible, réessayez.' } };
+}
+
+export async function myAppointments(): Promise<MyAppointment[] | null> {
+  const h = sessionHeader();
+  if (!h.Authorization) return null;
+  const res = await fetch(`${BASE}/me/appointments`, { headers: { Accept: 'application/json', ...h } }).catch(() => null);
+  return res?.ok ? (await res.json()).appointments : null;
+}
+
+export async function cancelAppointment(token: string): Promise<boolean> {
+  const res = await fetch(`${BASE}/appointments/${encodeURIComponent(token)}/cancel`, { method: 'POST', headers: { Accept: 'application/json' } }).catch(() => null);
+  return !!res?.ok;
+}
+
+/** Fichier .ics pour « Ajouter au calendrier ». */
+export function icsHref(a: MyAppointment): string {
+  const d = (s: string, add = 0) => new Date(new Date(s).getTime() + add * 60000).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `DTSTART:${d(a.starts_at)}`, `DTEND:${d(a.starts_at, a.duration_minutes || 60)}`, `SUMMARY:${a.service} · ${a.business?.name ?? ''}`, `LOCATION:${[a.store.name, a.store.city].filter(Boolean).join(', ')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+}

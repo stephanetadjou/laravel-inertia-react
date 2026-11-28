@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { SavedList } from '@/components/SavedList';
+import { MyAppointments } from '@/components/MyAppointments';
 
 export const metadata: Metadata = { title: 'Mes RDV' };
 
 export default function Page() {
-  return <SavedList kind="rdv" />;
+  return <MyAppointments />;
 }

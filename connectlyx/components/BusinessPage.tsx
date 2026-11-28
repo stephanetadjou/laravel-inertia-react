@@ -29,7 +29,7 @@ export function BusinessPage() {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a');
       const href = a?.getAttribute('href') ?? '';
-      const kind = href.startsWith('https://wa.me') ? 'whatsapp' : href.includes('/rdv/') ? 'rdv' : null;
+      const kind = href.startsWith('https://wa.me') ? 'whatsapp' : href.includes('/rdv/') || href.includes('/reserver/') ? 'rdv' : null;
       if (kind) track(kind === 'rdv' ? 'booking' : 'whatsapp', b.slug);
       if (kind) rememberChat({ slug: b.slug, name: b.name, sector_label: b.sector_label, city: b.cities[0] ?? null, logo_url: b.logo_url, kind, url: href });
     };
@@ -81,7 +81,8 @@ export function BusinessPage() {
   const featured = b.services.length ? b.services : fleet.length ? [] : b.products;
   const details = (item: Item) => setGallery(Math.max(0, catalog.findIndex((x) => x.id === item.id)));
   const phone = whatsapp ? `+${whatsapp}` : null;
-  const cta = b.booking ? { href: b.booking.url, label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
+  // Réservation dans Fahber (créneaux réels du SaaS), sans quitter le site.
+  const cta = b.booking ? { href: reserveUrl(b), label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
     <>
@@ -363,7 +364,7 @@ export function BusinessPage() {
               {b.booking?.welcome || (b.booking ? 'Choisissez votre prestation et un créneau libre : la confirmation arrive sur WhatsApp.' : `Écrivez à ${b.name} : la réponse arrive sur WhatsApp.`)}
             </p>
             {b.booking && (
-              <a href={b.booking.url} className="cx-btn mt-6 px-6 py-3 text-base">
+              <a href={reserveUrl(b)} className="cx-btn mt-6 px-6 py-3 text-base">
                 Voir les créneaux libres
               </a>
             )}
@@ -403,7 +404,7 @@ export function BusinessPage() {
 function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; whatsapp: string | null; onClose: () => void }) {
   const item = [...b.services, ...b.products].find((i) => i.name === d.item);
   const text = `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
-  const book = b.booking && item?.bookable ? b.booking.url : null;
+  const book = b.booking && item?.bookable ? reserveUrl(b, item.id) : null;
   const wa = waLink(whatsapp, text);
   const pct = d.price !== null && d.old_price ? Math.round((1 - d.price / d.old_price) * 100) : null;
   useEffect(() => {
@@ -517,7 +518,7 @@ function Gallery({ b, items, start, onClose }: { b: BusinessDetail; items: Item[
             <div className="flex items-center gap-3">
               <span className="text-lg font-bold text-sun">{formatPrice(item.price) ?? 'Sur devis'}</span>
               {b.booking && item.bookable ? (
-                <a href={b.booking.url} className="cx-btn">Réserver</a>
+                <a href={reserveUrl(b, item.id)} className="cx-btn">Réserver</a>
               ) : (
                 <a href="#contact" onClick={onClose} className="cx-btn">Demander</a>
               )}
@@ -775,7 +776,7 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
 
 /* Réserver : la page de réservation si la prestation y est, sinon WhatsApp avec la demande prête. */
 function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: BusinessDetail; whatsapp: string | null; className?: string }) {
-  const href = b.booking && item.bookable ? b.booking.url : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite réserver : ${item.name}.`) ?? '#contact';
+  const href = b.booking && item.bookable ? reserveUrl(b, item.id) : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite réserver : ${item.name}.`) ?? '#contact';
   return (
     <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer" className={`inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm text-white shadow-card hover:brightness-95 ${className}`}>
       Réserver
@@ -931,4 +932,9 @@ function duration(min: number): string {
   const h = Math.floor(min / 60),
     m = min % 60;
   return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
+}
+
+/** Page de réservation de Fahber pour cette entreprise (et la prestation choisie). */
+function reserveUrl(b: BusinessDetail, item?: number): string {
+  return `/reserver/?s=${encodeURIComponent(b.slug)}${item ? `&item=${item}` : ''}`;
 }

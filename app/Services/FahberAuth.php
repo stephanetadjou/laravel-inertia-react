@@ -107,6 +107,25 @@ class FahberAuth
         return $session?->account;
     }
 
+    /**
+     * Alerte au gérant sur son WhatsApp (numéro de réservation de l'établissement),
+     * par le modèle services.fahber.manager_template : {{1}} entreprise, {{2}} client, {{3}} motif.
+     */
+    public static function alertManager(?Store $store, string $reason, string $clientName, string $clientPhone): void
+    {
+        $to = $store?->bookingPhone();
+        if ($to === null) {
+            return;
+        }
+        $business = $store->organization?->name ?? $store->name;
+        try {
+            self::whatsapp()->sendTemplate($to, (string) config('services.fahber.manager_template'), (string) config('services.fahber.template_language'),
+                [$business, trim($clientName.($clientPhone !== '' ? ' (+'.$clientPhone.')' : '')), Str::limit($reason, 300)]);
+        } catch (\Throwable $e) {
+            Log::warning('Fahber : gérant non prévenu', ['store_id' => $store->id, 'error' => $e->getMessage()]);
+        }
+    }
+
     /** Confirmation WhatsApp de l'entreprise créée (modèle services.fahber.created_template : {{1}} nom, {{2}} lien). */
     public static function confirmCreated(MarketplaceAccount $account, Organization $organization): void
     {

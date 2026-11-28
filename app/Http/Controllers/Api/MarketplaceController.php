@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Controller;
+use App\Jobs\AlertFahberManagerJob;
+use App\Models\Appointment;
 use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Contact;
@@ -344,6 +346,72 @@ class MarketplaceController extends Controller
                 'listed' => (bool) $o->marketplace_listed,
                 'role' => $o->pivot->role,
             ])->values(),
+        ];
+    }
+
+    /** Créneaux libres d'une entreprise (mêmes règles que la page /rdv). */
+    public function slots(Request $request, string $slug): JsonResponse
+    {
+        return app(BookingController::class)->slots($request, $this->find($slug));
+    }
+
+    /**
+     * Réservation dans Fahber : même moteur et même verrou que /rdv. Compte
+     * connecté = son nom et son numéro vérifié. Le gérant est prévenu sur
+     * WhatsApp par le numéro de la plateforme.
+     */
+    public function book(Request $request, string $slug): JsonResponse
+    {
+        $organization = $this->find($slug);
+        abort_unless($this->bookable($organization), 404, 'Réservation en ligne fermée.');
+        if ($account = FahberAuth::account($request)) {
+            $request->merge(['phone' => $account->phone, 'name' => $request->input('name') ?: $account->name]);
+        }
+
+        $appointment = app(BookingController::class)->book($request, $organization, 'connectlyx');
+        $appointment->loadMissing('store:id,name,city');
+        $customer = $appointment->customer;
+        AlertFahberManagerJob::dispatch($appointment->store_id, 'Nouveau RDV via Fahber : '.$appointment->service.' le '.$appointment->starts_at->locale('fr')->isoFormat('ddd D MMM [à] HH[h]mm'), (string) ($customer?->name ?? $request->input('name')), (string) $customer?->phone_e164);
+
+        return response()->json(['appointment' => $this->appointmentPayload($appointment, $organization)], 201);
+    }
+
+    /** Mes RDV : rendez-vous à venir et passés du numéro du compte, dans toutes les entreprises. */
+    public function myAppointments(Request $request): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $appointments = Appointment::whereHas('customer', fn ($q) => $q->where('phone_e164', $account->phone))
+            ->where('starts_at', '>=', now()->subDays(60))
+            ->with(['store:id,name,city,organization_id', 'store.organization:id,name,slug,marketplace_logo'])
+            ->orderBy('starts_at')->limit(50)->get();
+
+        return response()->json(['appointments' => $appointments->map(fn (Appointment $a) => $this->appointmentPayload($a, $a->store->organization))->values()]);
+    }
+
+    /** Annulation par le client (jeton du RDV), si l'entreprise l'autorise encore. */
+    public function cancelAppointment(Request $request, string $token): JsonResponse
+    {
+        $appointment = Appointment::where('cancel_token', $token)->firstOrFail();
+        abort_unless(in_array($appointment->status, Appointment::OPEN_STATUSES, true) && $appointment->starts_at->isFuture(), 422, 'Ce rendez-vous ne peut plus être annulé.');
+        $appointment->update(['status' => 'cancelled', 'client_response' => 'cancel', 'client_response_at' => now()]);
+        AlertFahberManagerJob::dispatch($appointment->store_id, 'RDV annulé par le client : '.$appointment->service.' le '.$appointment->starts_at->locale('fr')->isoFormat('ddd D MMM [à] HH[h]mm'), (string) $appointment->customer?->name, (string) $appointment->customer?->phone_e164);
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function appointmentPayload(Appointment $a, ?Organization $o): array
+    {
+        return [
+            'id' => $a->id,
+            'service' => $a->service,
+            'starts_at' => $a->starts_at->format('Y-m-d\TH:i'),
+            'duration_minutes' => (int) $a->duration_minutes,
+            'status' => $a->status,
+            'price' => (int) $a->items()->sum('price') ?: null,
+            'store' => ['name' => $a->store?->name, 'city' => $a->store?->city],
+            'business' => $o ? ['slug' => $o->slug, 'name' => $o->name, 'logo_url' => self::publicUrl($o->marketplace_logo)] : null,
+            'cancel_token' => $a->cancel_token,
+            'cancellable' => in_array($a->status, Appointment::OPEN_STATUSES, true) && $a->starts_at->isFuture(),
         ];
     }
 
