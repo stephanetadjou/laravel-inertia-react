@@ -13,13 +13,14 @@ import { type Business, type FeedItem, getFeed, listBusinesses, norm } from '@/l
  * Deux appels en parallèle, filtrage instantané dans le navigateur.
  */
 
-type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business' | 'event';
+type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business' | 'request' | 'event';
 const TYPES: { key: Type; label: string }[] = [
   { key: 'all', label: 'Tout' },
   { key: 'sponsored', label: '⭐ Sponsorisés' },
   { key: 'deal', label: '🔥 Bons plans' },
   { key: 'offer', label: '🏷️ Offres' },
   { key: 'business', label: '🏪 Entreprises' },
+  { key: 'request', label: '📣 Annonces' },
   { key: 'event', label: '🎉 Événements' },
 ];
 

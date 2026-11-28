@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
-import { Soon } from '@/components/Soon';
+import { Suspense } from 'react';
+import { RequestForm } from '@/components/RequestForm';
 
 export const metadata: Metadata = { title: 'Publier une annonce' };
 
 export default function Page() {
-  return <Soon icon="📣" title="Publier une demande" text="Bientôt : décrivez votre besoin (nounou, prof, chambre…), Fahber prévient les profils proches qui y répondent." />;
+  return (
+    <Suspense fallback={<div className="mx-auto mt-6 h-72 max-w-xl animate-pulse rounded-2xl bg-soft" />}>
+      <RequestForm />
+    </Suspense>
+  );
 }

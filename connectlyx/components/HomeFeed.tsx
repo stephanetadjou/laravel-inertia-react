@@ -53,7 +53,7 @@ export function FeedCard({ i }: { i: FeedItem }) {
         {i.text && <p className="line-clamp-2 text-sm text-muted">{i.text}</p>}
         <div className="mt-auto flex items-center justify-between pt-2">
           <span>
-            {price ? <b className="font-display text-base">{price}</b> : <span className="text-sm text-muted">{i.business.sector_label}</span>}
+            {price ? <b className="font-display text-base">{price}</b> : i.budget ? <b className="font-display text-base">{i.budget}</b> : <span className="text-sm text-muted">{i.business.sector_label}</span>}
             {i.old_price ? <s className="ml-1.5 text-xs text-muted">{formatPrice(i.old_price)}</s> : null}
           </span>
           <span className="rounded-lg bg-green px-3 py-1.5 text-xs font-bold text-white">{CTA[i.kind]}</span>
@@ -123,6 +123,7 @@ export function HomeFeed() {
             ['/', 'Pour vous', true],
             ['/bons-plans/', 'Bons plans', false],
             ['/evenements/', 'Événements', false],
+            ['/annonces/', 'Annonces', false],
             ['/explorer/', 'Entreprises', false],
             ['/tout/', 'Voir tout 🗺️', false],
           ].map(([href, label, on]) => (
@@ -135,7 +136,7 @@ export function HomeFeed() {
         <div className="mb-3 mt-4 flex items-end justify-between">
           <div>
             <h2 className="font-display text-xl font-bold md:text-2xl">📣 Annonces de la ville</h2>
-            <p className="text-xs text-muted md:text-sm">Offres sponsorisées et bons plans d’abord, puis les offres et événements.</p>
+            <p className="text-xs text-muted md:text-sm">Offres sponsorisées et bons plans d’abord, puis les offres, événements et annonces des habitants.</p>
           </div>
           <Link href="/tout/" className="shrink-0 text-sm font-semibold text-green-text">
             Voir tout →

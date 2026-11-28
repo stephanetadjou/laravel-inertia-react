@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 /* Bouton flottant « Annonce » (mégaphone) : particulier ou entreprise. Pages principales, téléphone seulement. */
 
-const PAGES = /^\/($|explorer|tout|entreprise|messages|mes-rdv|profil|bons-plans|evenements)/;
+const PAGES = /^\/($|explorer|tout|entreprise|messages|mes-rdv|profil|bons-plans|evenements|annonces)/;
 
 export function Megaphone({ className = 'h-7 w-7' }: { className?: string }) {
   return (

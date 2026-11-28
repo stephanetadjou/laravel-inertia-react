@@ -20,6 +20,7 @@ use App\Models\Task;
 use App\Services\FahberAuth;
 use App\Services\FahberChat;
 use App\Services\FahberRelay;
+use App\Services\FahberRequests;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
@@ -276,7 +277,15 @@ class MarketplaceController extends Controller
             }
             $rest = $rest->merge($events->slice(intdiv($offers->count() + 1, 2)))->unique('id');
 
-            return $first->merge($rest)->values()->all();
+            // Annonces des habitants (demandes et propositions ouvertes), après les offres.
+            $requests = DB::table('marketplace_requests')->where('status', 'open')->where('expires_at', '>', now())
+                ->when(! empty($data['city']), fn ($q) => $q->whereRaw('lower(city) = ?', [mb_strtolower($data['city'])]))
+                ->orderByDesc('urgent')->orderByDesc('id')->limit(12)->get()
+                ->map(fn ($r) => ['kind' => 'request', 'id' => 'r'.$r->id, 'title' => $r->title, 'text' => $r->body,
+                    'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => null, 'budget' => $r->budget, 'request_id' => $r->id,
+                    'business' => ['slug' => '', 'name' => ($r->kind === 'offre' ? 'Propose · ' : 'Cherche · ').FahberRequests::label($r->category), 'sector_label' => FahberRequests::label($r->category), 'city' => $r->district ?: $r->city, 'logo_url' => null]]);
+
+            return $first->merge($rest)->merge($requests)->values()->all();
         });
 
         return response()->json(['items' => $items, 'visits_today' => MarketplaceStats::visitsToday()])
@@ -451,6 +460,101 @@ class MarketplaceController extends Controller
         $data = $request->validate(['body' => ['required', 'string', 'max:2000']], ['body.required' => 'Écrivez votre message.']);
 
         return response()->json(['messages' => $chat->send($account, $this->find($slug), trim($data['body']))], 201);
+    }
+
+    /** Annonces publiques des habitants (numéros jamais affichés). */
+    public function requests(Request $request): JsonResponse
+    {
+        $data = $request->validate(['kind' => ['nullable', Rule::in(['demande', 'offre'])], 'category' => ['nullable', 'string', 'max:30'], 'city' => ['nullable', 'string', 'max:80']]);
+        $rows = DB::table('marketplace_requests as r')->join('marketplace_accounts as a', 'a.id', '=', 'r.marketplace_account_id')
+            ->where('r.status', 'open')->where('r.expires_at', '>', now())
+            ->when($data['kind'] ?? null, fn ($q, $v) => $q->where('r.kind', $v))
+            ->when($data['category'] ?? null, fn ($q, $v) => $q->where('r.category', $v))
+            ->when($data['city'] ?? null, fn ($q, $v) => $q->whereRaw('lower(r.city) = ?', [mb_strtolower($v)]))
+            ->orderByDesc('r.urgent')->orderByDesc('r.id')->limit(60)
+            ->get(['r.*', 'a.name as author']);
+        $replies = DB::table('marketplace_request_replies')->whereIn('marketplace_request_id', $rows->pluck('id'))
+            ->selectRaw('marketplace_request_id, count(*) as n')->groupBy('marketplace_request_id')->pluck('n', 'marketplace_request_id');
+
+        return response()->json(['requests' => $rows->map(fn ($r) => $this->requestPayload($r) + ['replies_count' => (int) ($replies[$r->id] ?? 0)])->values(),
+            'categories' => collect(FahberRequests::CATEGORIES)->map(fn ($c, $k) => ['value' => $k, 'label' => $c[0]])->values()]);
+    }
+
+    /** Publier une annonce (compte connecté) : WhatsApp « annonce publiée » avec le nombre de profils. */
+    public function storeRequest(Request $request, FahberRequests $requests): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $data = $request->validate([
+            'kind' => ['nullable', Rule::in(['demande', 'offre'])],
+            'category' => ['required', Rule::in(array_keys(FahberRequests::CATEGORIES))],
+            'title' => ['required', 'string', 'min:8', 'max:160'],
+            'body' => ['nullable', 'string', 'max:1000'],
+            'city' => ['required', 'string', 'max:80'],
+            'district' => ['nullable', 'string', 'max:80'],
+            'budget' => ['nullable', 'string', 'max:60'],
+        ], ['title.required' => 'Décrivez votre besoin en une phrase.', 'title.min' => 'Décrivez votre besoin en une phrase.', 'city.required' => 'Indiquez votre ville.']);
+        if (DB::table('marketplace_requests')->where('marketplace_account_id', $account->id)->where('created_at', '>=', now()->subDay())->count() >= 5) {
+            throw ValidationException::withMessages(['title' => 'Vous avez déjà publié 5 annonces aujourd’hui.']);
+        }
+        $row = $requests->publish($account, $data);
+        $row->author = $account->name;
+
+        return response()->json(['request' => $this->requestPayload($row)], 201);
+    }
+
+    /** Suivi d'une annonce par son auteur : profils qui correspondent (floutés tant que non débloqués) et réponses. */
+    public function requestDetail(Request $request, int $id, FahberRequests $requests): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $row = DB::table('marketplace_requests')->where('id', $id)->where('marketplace_account_id', $account->id)->first() ?? abort(404);
+        $row->author = $account->name;
+        $unlocked = $requests->unlocked($id);
+        $matches = $requests->matches($row)->take(30)->map(fn ($m) => $unlocked ? [
+            'slug' => $m['org']->slug, 'name' => $m['org']->name, 'sector_label' => $this->sectorLabel($m['org']->sector ?? 'autre'),
+            'city' => $m['org']->stores->pluck('city')->filter()->first(), 'logo_url' => self::publicUrl($m['org']->marketplace_logo),
+        ] : ['sector_label' => $this->sectorLabel($m['org']->sector ?? 'autre')])->values();
+        $replies = DB::table('marketplace_request_replies as p')->join('marketplace_accounts as a', 'a.id', '=', 'p.marketplace_account_id')
+            ->where('p.marketplace_request_id', $id)->orderBy('p.id')->get(['p.body', 'p.created_at', 'a.name', 'a.phone'])
+            ->map(fn ($p) => ['name' => $p->name, 'phone' => $p->phone, 'body' => $p->body, 'at' => substr((string) $p->created_at, 0, 16)]);
+
+        return response()->json(['request' => $this->requestPayload($row), 'unlocked' => $unlocked, 'matches' => $matches, 'replies' => $replies,
+            'offers' => [['plan' => 'annonce', 'label' => 'Cette annonce · 7 jours', 'price' => 1000], ['plan' => 'plus', 'label' => 'Fahber Plus · toutes vos annonces, 1 mois', 'price' => 2500]]]);
+    }
+
+    /** « Je peux aider » : réponse à une annonce ; l'auteur voit le nom et peut écrire sur WhatsApp. */
+    public function replyRequest(Request $request, int $id): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $row = DB::table('marketplace_requests')->where('id', $id)->where('status', 'open')->where('expires_at', '>', now())->first() ?? abort(404);
+        abort_if($row->marketplace_account_id === $account->id, 422, 'C’est votre annonce.');
+        $data = $request->validate(['body' => ['required', 'string', 'min:5', 'max:600']], ['body.required' => 'Écrivez votre proposition.']);
+        DB::table('marketplace_request_replies')->updateOrInsert(
+            ['marketplace_request_id' => $id, 'marketplace_account_id' => $account->id],
+            ['body' => $data['body'], 'created_at' => now(), 'updated_at' => now()],
+        );
+
+        return response()->json(['ok' => true], 201);
+    }
+
+    /** Mes annonces. */
+    public function myRequests(Request $request): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $rows = DB::table('marketplace_requests')->where('marketplace_account_id', $account->id)->orderByDesc('id')->limit(30)->get();
+
+        return response()->json(['requests' => $rows->map(fn ($r) => $this->requestPayload(tap($r, fn ($x) => $x->author = $account->name)))->values()]);
+    }
+
+    private function requestPayload(object $r): array
+    {
+        return [
+            'id' => $r->id, 'kind' => $r->kind, 'category' => $r->category, 'category_label' => FahberRequests::label($r->category),
+            'title' => $r->title, 'body' => $r->body, 'city' => $r->city, 'district' => $r->district, 'budget' => $r->budget,
+            'urgent' => (bool) $r->urgent, 'matches_count' => (int) $r->matches_count,
+            'author' => Str::of((string) ($r->author ?? ''))->before(' ')->value(),
+            'created_at' => substr((string) $r->created_at, 0, 16), 'expires_at' => substr((string) $r->expires_at, 0, 10),
+            'open' => $r->status === 'open' && $r->expires_at > now()->toDateTimeString(),
+        ];
     }
 
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */

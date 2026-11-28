@@ -359,6 +359,8 @@ export interface FeedItem {
   ends_on: string | null; // fin du bon plan, ou début de l'événement
   image_url: string | null;
   business: { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null };
+  budget?: string | null; // annonce d'un habitant
+  request_id?: number;
 }
 
 /** Un seul appel pour tout l'accueil (réponse mise en cache 60 s côté API). */
@@ -372,6 +374,7 @@ export async function getFeed(f: { city?: string; country?: string } = {}): Prom
 
 /** Lien de la carte du fil : fiche de l'entreprise, ou événements. */
 export function feedHref(i: FeedItem): string {
+  if (i.kind === 'request') return `/annonces/?id=${i.request_id ?? ''}`;
   return i.kind === 'event' ? '/evenements/' : `/entreprise/?s=${encodeURIComponent(i.business.slug)}`;
 }
 
@@ -429,3 +432,66 @@ export function icsHref(a: MyAppointment): string {
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', `DTSTART:${d(a.starts_at)}`, `DTEND:${d(a.starts_at, a.duration_minutes || 60)}`, `SUMMARY:${a.service} · ${a.business?.name ?? ''}`, `LOCATION:${[a.store.name, a.store.city].filter(Boolean).join(', ')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
 }
+
+// --- Annonces des habitants (demandes et propositions) ---
+
+export interface PublicRequest {
+  id: number; kind: 'demande' | 'offre'; category: string; category_label: string; title: string; body: string | null;
+  city: string; district: string | null; budget: string | null; urgent: boolean; matches_count: number; author: string;
+  created_at: string; expires_at: string; open: boolean; replies_count?: number;
+}
+export interface RequestDetail {
+  request: PublicRequest; unlocked: boolean;
+  matches: { slug?: string; name?: string; sector_label: string; city?: string | null; logo_url?: string | null }[];
+  replies: { name: string; phone: string; body: string; at: string }[];
+  offers: { plan: string; label: string; price: number }[];
+}
+
+async function call(path: string, init: RequestInit = {}): Promise<{ ok: boolean; status: number; json: any }> {
+  const res = await fetch(`${BASE}${path}`, { ...init, headers: { Accept: 'application/json', ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...sessionHeader(), ...(init.headers ?? {}) } }).catch(() => null);
+  return { ok: !!res?.ok, status: res?.status ?? 0, json: res ? await res.json().catch(() => ({})) : {} };
+}
+const errs = (json: any, fallback: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) out[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return Object.keys(out).length ? out : { form: json.message || fallback };
+};
+
+export async function listRequests(f: { kind?: string; category?: string; city?: string } = {}): Promise<{ requests: PublicRequest[]; categories: Option[] }> {
+  const p = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
+  const r = await call(`/requests?${p}`);
+  if (!r.ok) throw new Error('Annonces indisponibles');
+  return r.json;
+}
+
+export async function publishRequest(body: Record<string, string>): Promise<{ ok: true; request: PublicRequest } | { ok: false; errors: Record<string, string> }> {
+  const r = await call('/requests', { method: 'POST', body: JSON.stringify(body) });
+  return r.ok ? { ok: true, request: r.json.request } : { ok: false, errors: r.status === 429 ? { form: 'Trop de tentatives, réessayez dans une minute.' } : errs(r.json, 'Publication impossible.') };
+}
+
+export async function getRequest(id: number): Promise<RequestDetail | null> {
+  const r = await call(`/requests/${id}`);
+  return r.ok ? r.json : null;
+}
+
+export async function replyRequest(id: number, body: string): Promise<{ ok: true } | { ok: false; errors: Record<string, string> }> {
+  const r = await call(`/requests/${id}/reply`, { method: 'POST', body: JSON.stringify({ body }) });
+  return r.ok ? { ok: true } : { ok: false, errors: errs(r.json, 'Réponse impossible.') };
+}
+
+export async function myRequests(): Promise<PublicRequest[]> {
+  const r = await call('/me/requests');
+  return r.ok ? r.json.requests : [];
+}
+
+export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[] = [
+  { value: 'cours', label: 'Cours particuliers', icon: '🧑‍🏫' },
+  { value: 'garde', label: 'Garde d’enfants', icon: '👶' },
+  { value: 'logement', label: 'Logement', icon: '🏠' },
+  { value: 'menage', label: 'Ménage', icon: '🧹' },
+  { value: 'depannage', label: 'Dépannage', icon: '🔧' },
+  { value: 'chauffeur', label: 'Chauffeur', icon: '🚗' },
+  { value: 'traiteur', label: 'Traiteur', icon: '🍽️' },
+  { value: 'beaute', label: 'Beauté', icon: '💇' },
+  { value: 'autre', label: 'Autre', icon: '✨' },
+];

@@ -5,9 +5,11 @@ use App\Models\CatalogItem;
 use App\Models\KnowledgeEntry;
 use App\Models\MarketplaceAccount;
 use App\Models\Organization;
+use App\Models\Store;
 use App\Models\Task;
 use App\Services\FahberChat;
 use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
 
 /*
@@ -18,6 +20,8 @@ use Illuminate\Support\Facades\Http;
 beforeEach(function () {
     Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.OUT']]])]);
     config(['services.meta_whatsapp.token' => 'tok', 'services.meta_whatsapp.phone_number_id' => '111222']);
+    // Plusieurs connexions par test : les quotas par minute sont testés ailleurs.
+    $this->withoutMiddleware(ThrottleRequests::class);
 });
 
 function fahberLogin(object $test, string $phone = '077123456', string $name = 'Awa Ndong'): string
@@ -118,4 +122,29 @@ it('lets the business assistant answer inside the app and hands unknown question
 
     $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}/messages", $auth)->assertJsonCount(4, 'messages');
     $this->getJson('/api/public/v1/marketplace/me/conversations', $auth)->assertJsonCount(1, 'conversations');
+});
+
+it('publishes a resident request, counts matching businesses and collects replies', function () {
+    $tutor = Organization::factory()->create(['name' => 'Cours Savoir+', 'sector' => 'formation', 'marketplace_listed' => true]);
+    Store::factory()->create(['organization_id' => $tutor->id, 'city' => 'Libreville']);
+    $token = fahberLogin($this, '077444555', 'Awa Ndong');
+
+    $res = $this->postJson('/api/public/v1/marketplace/requests', [
+        'category' => 'cours', 'title' => 'Prof de maths pour un élève de 3e', 'city' => 'Libreville', 'district' => 'Petro', 'budget' => '5 000 F/h',
+    ], ['Authorization' => "Bearer {$token}"])->assertCreated()->assertJsonPath('request.matches_count', 1);
+    $id = $res->json('request.id');
+    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_annonce_publiee' && $r['to'] === '24177444555');
+
+    // Liste publique : sans numéro ; fil d'accueil : l'annonce y figure.
+    $this->getJson('/api/public/v1/marketplace/requests')->assertJsonPath('requests.0.author', 'Awa')->assertJsonMissing(['phone' => '24177444555']);
+    expect(collect($this->getJson('/api/public/v1/marketplace/feed')->json('items'))->pluck('kind'))->toContain('request');
+
+    // Liste floutée tant que non débloquée.
+    $this->getJson("/api/public/v1/marketplace/requests/{$id}", ['Authorization' => "Bearer {$token}"])
+        ->assertJsonPath('unlocked', false)->assertJsonPath('matches.0.sector_label', fn ($v) => is_string($v))->assertJsonMissingPath('matches.0.name');
+
+    $helper = fahberLogin($this, '077666777', 'Marc Obame');
+    $this->postJson("/api/public/v1/marketplace/requests/{$id}/reply", ['body' => 'Professeur certifié, disponible lundi et mercredi.'], ['Authorization' => "Bearer {$helper}"])->assertCreated();
+    $this->getJson("/api/public/v1/marketplace/requests/{$id}", ['Authorization' => "Bearer {$token}"])
+        ->assertJsonPath('replies.0.name', 'Marc Obame')->assertJsonPath('replies.0.phone', '24177666777');
 });

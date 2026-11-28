@@ -72,6 +72,7 @@ return [
         // Code de connexion (modèle d'authentification) et confirmation d'entreprise créée.
         'otp_template' => env('FAHBER_OTP_TEMPLATE', 'fahber_code'),
         'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_creee'),
+        'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
     ],
 
     'meta_whatsapp' => [

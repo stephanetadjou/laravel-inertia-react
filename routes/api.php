@@ -26,6 +26,11 @@ Route::prefix('public/v1')->group(function () {
         Route::post('/auth/logout', [MarketplaceController::class, 'logout'])->name('api.marketplace.auth.logout');
         Route::get('/me/appointments', [MarketplaceController::class, 'myAppointments'])->name('api.marketplace.me.appointments');
         Route::get('/me/conversations', [MarketplaceController::class, 'conversations'])->name('api.marketplace.me.conversations');
+        Route::get('/requests', [MarketplaceController::class, 'requests'])->name('api.marketplace.requests');
+        Route::post('/requests', [MarketplaceController::class, 'storeRequest'])->middleware('throttle:10,1')->name('api.marketplace.requests.store');
+        Route::get('/requests/{id}', [MarketplaceController::class, 'requestDetail'])->whereNumber('id')->name('api.marketplace.requests.show');
+        Route::post('/requests/{id}/reply', [MarketplaceController::class, 'replyRequest'])->whereNumber('id')->middleware('throttle:10,1')->name('api.marketplace.requests.reply');
+        Route::get('/me/requests', [MarketplaceController::class, 'myRequests'])->name('api.marketplace.me.requests');
         Route::get('/businesses/{slug}/messages', [MarketplaceController::class, 'messages'])->name('api.marketplace.messages');
         Route::post('/businesses/{slug}/messages', [MarketplaceController::class, 'sendMessage'])->middleware('throttle:20,1')->name('api.marketplace.messages.send');
         Route::post('/appointments/{token}/cancel', [MarketplaceController::class, 'cancelAppointment'])->middleware('throttle:booking-submit')->name('api.marketplace.appointments.cancel');
