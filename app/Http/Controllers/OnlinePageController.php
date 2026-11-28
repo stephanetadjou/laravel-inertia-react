@@ -202,7 +202,7 @@ class OnlinePageController extends Controller
                         'registrations' => $e->registrations->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'phone' => $r->phone, 'seats' => $r->seats])->values(),
                     ]),
                 'deals' => MarketplaceDeal::where('organization_id', $organization->id)->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on')->get()
-                    ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name]),
+                    ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name, 'views' => (int) $d->views, 'skips' => (int) $d->skips, 'opens' => (int) $d->opens, 'saves' => (int) $d->saves]),
                 'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
             ],
         ]);

@@ -18,6 +18,7 @@ Route::prefix('public/v1')->group(function () {
         Route::get('/events', [MarketplaceController::class, 'events'])->name('api.marketplace.events');
         Route::post('/events/{event}/register', [MarketplaceController::class, 'registerEvent'])->middleware('throttle:leads')->name('api.marketplace.events.register');
         Route::get('/deals', [MarketplaceController::class, 'deals'])->name('api.marketplace.deals');
+        Route::post('/deals/{id}/hit', [MarketplaceController::class, 'dealHit'])->whereNumber('id')->middleware('throttle:120,1')->name('api.marketplace.deals.hit');
         Route::get('/feed', [MarketplaceController::class, 'feed'])->name('api.marketplace.feed');
         // Compte Fahber : connexion par code WhatsApp, entreprises du compte.
         Route::post('/auth/code', [MarketplaceController::class, 'sendCode'])->middleware('throttle:6,1')->name('api.marketplace.auth.code');

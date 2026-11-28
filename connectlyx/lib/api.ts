@@ -496,3 +496,36 @@ export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[
   { value: 'beaute', label: 'Beauté', icon: '💇' },
   { value: 'autre', label: 'Autre', icon: '✨' },
 ];
+
+
+// --- Bons plans : statistiques du swiper et offres gardées (dans le navigateur) ---
+
+/** Compte une action du swiper sur un bon plan (id « d12 ») ; une seule vue par bon plan et par visite. */
+export function dealHit(itemId: string, action: 'view' | 'skip' | 'open' | 'save'): void {
+  const m = /^d(\d+)$/.exec(itemId);
+  if (!m || isMock) return;
+  if (action === 'view') {
+    const seen = new Set<string>(JSON.parse(sessionStorage.getItem('fahber.seen') ?? '[]'));
+    if (seen.has(itemId)) return;
+    seen.add(itemId);
+    sessionStorage.setItem('fahber.seen', JSON.stringify([...seen]));
+  }
+  fetch(`${BASE}/deals/${m[1]}/hit`, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ action }), keepalive: true }).catch(() => {});
+}
+
+const SAVED = 'fahber.saved';
+export function savedDeals(): FeedItem[] {
+  if (typeof window === 'undefined') return [];
+  const list: FeedItem[] = JSON.parse(localStorage.getItem(SAVED) ?? '[]');
+  return list.filter((d) => !d.ends_on || new Date(d.ends_on).getTime() >= Date.now() - 86_400_000);
+}
+export function isSaved(id: string): boolean {
+  return savedDeals().some((d) => d.id === id);
+}
+/** Garde ou retire une offre ; renvoie true si elle est gardée. */
+export function toggleSaved(item: FeedItem): boolean {
+  const list = savedDeals();
+  const kept = list.some((d) => d.id === item.id);
+  localStorage.setItem(SAVED, JSON.stringify(kept ? list.filter((d) => d.id !== item.id) : [item, ...list].slice(0, 50)));
+  return !kept;
+}

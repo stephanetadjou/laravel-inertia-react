@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
-import { type FeedItem, formatPrice } from '@/lib/api';
+import { type FeedItem, dealHit, formatPrice, isSaved, toggleSaved } from '@/lib/api';
 
 /*
  * Bons plans en plein écran, à faire défiler comme sur Tinder : glisser à
@@ -21,11 +21,20 @@ function left(date: string | null): string | null {
 
 export function DealSwiper({ deals, start, onClose }: { deals: FeedItem[]; start: number; onClose: () => void }) {
   const [i, setI] = useState(start);
+  const [saved, setSaved] = useState(false);
   const [dx, setDx] = useState(0);
   const from = useRef<number | null>(null);
   const d = deals[i];
 
+  // Bon plan affiché : une vue comptée, état « gardé » à jour.
+  useEffect(() => {
+    if (!deals[i]) return;
+    dealHit(deals[i].id, 'view');
+    setSaved(isSaved(deals[i].id));
+  }, [i, deals]);
+
   const go = (step: number) => {
+    if (step > 0 && deals[i]) dealHit(deals[i].id, 'skip');
     const next = i + step;
     if (next < 0) return setDx(0);
     if (next >= deals.length) return onClose();
@@ -108,11 +117,25 @@ export function DealSwiper({ deals, start, onClose }: { deals: FeedItem[]; start
         </div>
       </div>
 
-      <div className="mx-auto mt-4 grid w-full max-w-md grid-cols-[56px_1fr_56px] items-center gap-3">
-        <button type="button" onClick={() => go(-1)} aria-label="Bon plan précédent" disabled={i === 0} className="grid h-14 w-14 place-items-center rounded-full bg-white/15 text-2xl disabled:opacity-30">‹</button>
-        <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}`} prefetch={false} className="cx-btn h-14 rounded-full text-base">Voir l’offre</Link>
-        <button type="button" onClick={() => go(1)} aria-label="Bon plan suivant" className="grid h-14 w-14 place-items-center rounded-full bg-white/15 text-2xl">›</button>
+      <div className="mx-auto mt-4 grid w-full max-w-md grid-cols-[52px_52px_1fr_52px] items-center gap-2">
+        <button type="button" onClick={() => go(-1)} aria-label="Bon plan précédent" disabled={i === 0} className="grid h-[52px] w-[52px] place-items-center rounded-full bg-white/15 text-2xl disabled:opacity-30">‹</button>
+        <button
+          type="button"
+          aria-label={saved ? 'Retirer des offres gardées' : 'Garder cette offre'}
+          aria-pressed={saved}
+          onClick={() => {
+            const kept = toggleSaved(d);
+            setSaved(kept);
+            if (kept) dealHit(d.id, 'save');
+          }}
+          className={`grid h-[52px] w-[52px] place-items-center rounded-full text-2xl ${saved ? 'bg-white text-red-500' : 'bg-white/15 text-white'}`}
+        >
+          {saved ? '♥' : '♡'}
+        </button>
+        <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}`} prefetch={false} onClick={() => dealHit(d.id, 'open')} className="cx-btn h-[52px] rounded-full text-base">Voir l’offre</Link>
+        <button type="button" onClick={() => go(1)} aria-label="Bon plan suivant" className="grid h-[52px] w-[52px] place-items-center rounded-full bg-white/15 text-2xl">›</button>
       </div>
+      {saved && <p className="mx-auto mt-2 text-center text-xs text-white/80">Offre gardée : retrouvez-la dans Profil › Bons plans gardés.</p>}
     </div>
   );
 }

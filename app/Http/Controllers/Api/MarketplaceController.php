@@ -584,6 +584,16 @@ class MarketplaceController extends Controller
         return response()->json(['ok' => true, 'store' => $store->name]);
     }
 
+    /** Swiper des bons plans : vu, passé, offre ouverte ou gardé (compteurs du bon plan, sans donnée personnelle). */
+    public function dealHit(Request $request, int $id): JsonResponse
+    {
+        $data = $request->validate(['action' => ['required', Rule::in(['view', 'skip', 'open', 'save'])]]);
+        $column = ['view' => 'views', 'skip' => 'skips', 'open' => 'opens', 'save' => 'saves'][$data['action']];
+        $updated = MarketplaceDeal::active()->whereKey($id)->whereIn('organization_id', $this->listed()->select('id'))->increment($column);
+
+        return response()->json(['ok' => $updated > 0], $updated > 0 ? 200 : 404);
+    }
+
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */
     public function track(Request $request): JsonResponse
     {

@@ -22,7 +22,7 @@ interface Props {
         items: { id: number; name: string; type: string; image_url: string | null }[];
         events: { id: number; title: string; starts_at: string; venue: string | null; city: string | null; price: number | null; capacity: number | null; places_left: number | null; registrations: { id: number; name: string; phone: string; seats: number }[] }[];
         stats: { view: number; whatsapp: number; booking: number; contact: number };
-        deals: { id: number; title: string; price: number | null; old_price: number | null; starts_on: string; ends_on: string; item: string | null }[];
+        deals: { id: number; title: string; price: number | null; old_price: number | null; starts_on: string; ends_on: string; item: string | null; views: number; skips: number; opens: number; saves: number }[];
         country: string;
         countries: Record<string, string>;
         cities: string[];
@@ -298,6 +298,9 @@ function OnlinePageSettings() {
                                         {d.item ? `${d.item} · ` : ''}
                                         {d.price !== null ? `${d.price.toLocaleString('fr-FR')} FCFA` : ''}
                                         {d.old_price !== null ? ` (au lieu de ${d.old_price.toLocaleString('fr-FR')})` : ''} · du {new Date(d.starts_on).toLocaleDateString('fr-FR')} au {new Date(d.ends_on).toLocaleDateString('fr-FR')}
+                                    </span>
+                                    <span className="mt-1 block text-xs text-gray-600" title="Résultats dans le swiper des bons plans de Fahber">
+                                        👁 {d.views} vue{d.views > 1 ? 's' : ''} · 👆 {d.opens} offre{d.opens > 1 ? 's' : ''} ouverte{d.opens > 1 ? 's' : ''} · ❤ {d.saves} gardé{d.saves > 1 ? 's' : ''} · {d.skips} passé{d.skips > 1 ? 's' : ''}
                                     </span>
                                 </span>
                                 <button type="button" className="text-xs text-gray-500 underline" onClick={() => router.delete(`/settings/marketplace/deals/${d.id}`, { preserveScroll: true })}>

@@ -190,3 +190,14 @@ it('builds the home feed with sponsored offers and deals first', function () {
         ->and($items[0]['old_price'])->toBe(15000)
         ->and(collect($items)->pluck('business.name'))->not->toContain('Garage Caché');
 });
+
+it('counts deal views, skips, opens and saves from the swiper', function () {
+    $deal = MarketplaceDeal::create(['organization_id' => $this->organization->id, 'title' => 'Tresses -20 %', 'price' => 12000, 'old_price' => 15000, 'starts_on' => today(), 'ends_on' => today()->addDays(3)]);
+
+    foreach (['view', 'view', 'open', 'save', 'skip'] as $action) {
+        $this->postJson("/api/public/v1/marketplace/deals/{$deal->id}/hit", ['action' => $action])->assertOk();
+    }
+    $this->postJson("/api/public/v1/marketplace/deals/{$deal->id}/hit", ['action' => 'hack'])->assertStatus(422);
+
+    expect($deal->fresh()->only(['views', 'skips', 'opens', 'saves']))->toBe(['views' => 2, 'skips' => 1, 'opens' => 1, 'saves' => 1]);
+});
