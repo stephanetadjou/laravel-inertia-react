@@ -376,7 +376,12 @@ export async function getFeed(f: { city?: string; country?: string } = {}): Prom
 /** Lien de la carte du fil : fiche de l'entreprise, ou événements. */
 export function feedHref(i: FeedItem): string {
   if (i.kind === 'request') return `/annonces/?id=${i.request_id ?? ''}`;
-  return i.kind === 'event' ? '/evenements/' : `/entreprise/?s=${encodeURIComponent(i.business.slug)}`;
+  if (i.kind === 'event') return '/evenements/';
+  // Bon plan ou offre : la fiche s'ouvre directement sur l'offre, avec son action.
+  const deal = /^d(\d+)$/.exec(i.id);
+  const item = /^c(\d+)$/.exec(i.id);
+  const extra = deal ? `&offre=${deal[1]}` : item ? `&item=${item[1]}` : '';
+  return `/entreprise/?s=${encodeURIComponent(i.business.slug)}${extra}`;
 }
 
 export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Offre', event: 'Événement', request: 'Annonce' };

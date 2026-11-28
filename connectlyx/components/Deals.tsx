@@ -33,7 +33,7 @@ export function DealCard({ d, onClick }: { d: Deal; onClick?: () => void }) {
       </div>
     </>
   );
-  const cls = 'block w-60 shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white text-left shadow-card transition hover:border-green sm:w-64';
+  const cls = 'block w-60 shrink-0 snap-start overflow-hidden rounded-2xl border border-line bg-white text-left shadow-card transition hover:border-green sm:w-64 md:w-auto';
   if (d.business) return <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}&offre=${d.id}`} className={cls}>{body}</Link>;
   return <button type="button" onClick={onClick} className={cls}>{body}</button>;
 }
@@ -49,7 +49,7 @@ export function DealsRow({ deals, title, sub, onSelect }: { deals: Deal[]; title
         </div>
         <span className="shrink-0 text-xs text-muted">{deals.length} offre{deals.length > 1 ? 's' : ''}</span>
       </div>
-      <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+      <div className="mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-4">
         {deals.map((d) => (
           <DealCard key={d.id} d={d} onClick={onSelect ? () => onSelect(d) : undefined} />
         ))}

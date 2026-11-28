@@ -148,7 +148,7 @@ function SavedDeals() {
         {list.map((d) => (
           <div key={d.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
             <Avatar name={d.business.name} url={d.business.logo_url} size="h-11 w-11 text-sm" />
-            <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}`} prefetch={false} className="min-w-0 flex-1">
+            <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}${/^d\d+$/.test(d.id) ? `&offre=${d.id.slice(1)}` : ''}`} prefetch={false} className="min-w-0 flex-1">
               <b className="block truncate">{d.title}</b>
               <span className="block truncate text-xs text-muted">{d.business.name}{d.price !== null ? ` · ${formatPrice(d.price)}` : ''}</span>
             </Link>

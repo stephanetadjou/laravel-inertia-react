@@ -48,6 +48,13 @@ export function BusinessPage() {
   useEffect(() => {
     const id = Number(query.get('offre'));
     if (b && id) setDeal(b.deals?.find((d) => d.id === id) ?? null);
+    // Arrivée depuis une offre du fil (?item=) : la prestation ou le produit s'ouvre avec son action.
+    const item = Number(query.get('item'));
+    if (b && item) {
+      const all = [...b.services, ...(b.vehicles ?? []).map((v) => ({ id: -v.id })), ...b.products];
+      const at = all.findIndex((x) => x.id === item);
+      if (at >= 0) setGallery(at);
+    }
   }, [b, query]);
 
   useEffect(() => {
@@ -738,12 +745,18 @@ function RotatingFor({ phrases }: { phrases: string[] }) {
     return () => clearInterval(t);
   }, [phrases.length]);
   return (
-    <p className="mt-3 text-xl text-white/85">
-      Pour{' '}
-      <span key={i} className="inline-block animate-[cxfade_.5s_ease] border-b-2 border-sun font-semibold text-sun">
-        {phrases[i]}
-      </span>
-    </p>
+    <>
+      <p className="mt-3 text-xl text-white/85 md:hidden">
+        Pour{' '}
+        <span key={i} className="inline-block animate-[cxfade_.5s_ease] border-b-2 border-sun font-semibold text-sun">
+          {phrases[i]}
+        </span>
+      </p>
+      {/* Ordinateur : tout est lisible d'un coup, sans texte qui défile. */}
+      <p className="mt-3 hidden text-lg text-white/85 md:block">
+        Pour <span className="font-semibold text-sun">{phrases.slice(0, 3).join(', ')}</span>
+      </p>
+    </>
   );
 }
 

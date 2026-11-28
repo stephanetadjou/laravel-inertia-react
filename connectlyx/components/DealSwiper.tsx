@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
-import { type FeedItem, dealHit, formatPrice, isSaved, toggleSaved } from '@/lib/api';
+import { type FeedItem, dealHit, feedHref, formatPrice, isSaved, toggleSaved } from '@/lib/api';
 
 /*
  * Bons plans en plein écran, à faire défiler comme sur Tinder : glisser à
@@ -132,7 +132,7 @@ export function DealSwiper({ deals, start, onClose }: { deals: FeedItem[]; start
         >
           {saved ? '♥' : '♡'}
         </button>
-        <Link href={`/entreprise/?s=${encodeURIComponent(d.business.slug)}`} prefetch={false} onClick={() => dealHit(d.id, 'open')} className="cx-btn h-[52px] rounded-full text-base">Voir l’offre</Link>
+        <Link href={feedHref(d)} prefetch={false} onClick={() => dealHit(d.id, 'open')} className="cx-btn h-[52px] rounded-full text-base">Voir l’offre</Link>
         <button type="button" onClick={() => go(1)} aria-label="Bon plan suivant" className="grid h-[52px] w-[52px] place-items-center rounded-full bg-white/15 text-2xl">›</button>
       </div>
       {saved && <p className="mx-auto mt-2 text-center text-xs text-white/80">Offre gardée : retrouvez-la dans Profil › Bons plans gardés.</p>}
