@@ -20,7 +20,7 @@ export function SavedList({ kind }: { kind: 'favoris' | 'rdv' }) {
   const empty =
     kind === 'favoris'
       ? 'Touchez le ♡ sur la fiche d’une entreprise pour la retrouver ici.'
-      : 'Vos réservations et vos demandes WhatsApp faites depuis ConnectlyX apparaîtront ici.';
+      : 'Vos réservations et vos demandes WhatsApp faites depuis Fahber apparaîtront ici.';
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-6 sm:py-10">

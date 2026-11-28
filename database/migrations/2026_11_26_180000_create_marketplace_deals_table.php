@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX, bons plans du jour (26/11/2026) : offres limitées dans le temps
+ * Fahber, bons plans du jour (26/11/2026) : offres limitées dans le temps
  * publiées par l'entreprise depuis Ma vitrine, affichées sur l'accueil de la
  * marketplace et sur sa fiche tant qu'elles sont valables.
  */

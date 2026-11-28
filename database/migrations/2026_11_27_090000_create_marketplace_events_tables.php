@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX, événements V1 (27/11/2026) : une entreprise publie un événement
+ * Fahber, événements V1 (27/11/2026) : une entreprise publie un événement
  * (date, lieu, prix, places) depuis Ma page en ligne ; le public s'inscrit sur
  * la marketplace (nom + WhatsApp), l'entreprise suit ses inscrits.
  */

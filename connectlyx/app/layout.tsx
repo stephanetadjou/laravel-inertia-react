@@ -28,9 +28,9 @@ const description = 'Trouvez une entreprise près de chez vous, écrivez-lui et 
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'ConnectlyX · Les entreprises près de chez vous', template: '%s · ConnectlyX' },
+  title: { default: 'Fahber · Les entreprises près de chez vous', template: '%s · Fahber' },
   description,
-  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ConnectlyX', description },
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Fahber', description },
 };
 
 export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width', initialScale: 1 };

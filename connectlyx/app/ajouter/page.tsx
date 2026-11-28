@@ -12,7 +12,7 @@ export default function Page() {
             Créez l’annonce de votre entreprise, <em className="text-sun">gratuitement</em>.
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-white/80">
-            En quelques minutes, votre vitrine est en ligne sur ConnectlyX et votre espace ClientlyX est prêt : fiches clients, catalogue, demandes reçues sur WhatsApp. Offre Gratuit, sans carte bancaire.
+            En quelques minutes, votre vitrine est en ligne sur Fahber et votre espace ClientlyX est prêt : fiches clients, catalogue, demandes reçues sur WhatsApp. Offre Gratuit, sans carte bancaire.
           </p>
         </div>
       </section>

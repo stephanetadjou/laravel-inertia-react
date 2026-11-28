@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Bon plan ConnectlyX : offre limitée dans le temps d'une entreprise. */
+/** Bon plan Fahber : offre limitée dans le temps d'une entreprise. */
 class MarketplaceDeal extends Model
 {
     protected $fillable = ['organization_id', 'catalog_item_id', 'title', 'description', 'price', 'old_price', 'starts_on', 'ends_on'];
@@ -35,7 +35,7 @@ class MarketplaceDeal extends Model
         return $this->belongsTo(CatalogItem::class);
     }
 
-    /** @return array<string, mixed> forme publique (API ConnectlyX) */
+    /** @return array<string, mixed> forme publique (API Fahber) */
     public function toPublic(): array
     {
         return [

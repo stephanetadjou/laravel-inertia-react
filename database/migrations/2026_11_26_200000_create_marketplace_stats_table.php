@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX, statistiques (26/11/2026) : compteurs par jour, sans donnée
+ * Fahber, statistiques (26/11/2026) : compteurs par jour, sans donnée
  * personnelle. organization_id null = visite de l'accueil. Types : visit,
  * view (fiche ouverte), whatsapp, booking (clic vers /rdv), contact.
  * Plus le consentement aux conseils ClientlyX donné en créant une annonce.

@@ -35,7 +35,7 @@ export function AddBusiness() {
         <div className="rounded-3xl bg-white p-8 text-center shadow-float">
           <p className="text-4xl">🎉</p>
           <h2 className="mt-2 font-display text-2xl font-bold">Votre annonce est en ligne</h2>
-          <p className="mt-2 text-muted">Votre vitrine est publiée sur ConnectlyX et votre espace ClientlyX est prêt. Connectez-vous avec votre email pour ajouter d’autres photos, vos horaires et la réservation en ligne.</p>
+          <p className="mt-2 text-muted">Votre vitrine est publiée sur Fahber et votre espace ClientlyX est prêt. Connectez-vous avec votre email pour ajouter d’autres photos, vos horaires et la réservation en ligne.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href={`/entreprise/?s=${encodeURIComponent(done.slug)}`} className="cx-btn">
               Voir ma vitrine
@@ -152,7 +152,7 @@ export function AddBusiness() {
         </div>
         <label className="mt-4 flex items-start gap-2 text-sm">
           <input type="checkbox" name="terms" value="1" className="mt-1" required />
-          <span>J’accepte que mon entreprise soit publiée sur ConnectlyX et les conditions d’utilisation de ClientlyX.</span>
+          <span>J’accepte que mon entreprise soit publiée sur Fahber et les conditions d’utilisation de ClientlyX.</span>
         </label>
         <Err msg={errors.terms} />
         <label className="mt-3 flex items-start gap-2 text-sm">

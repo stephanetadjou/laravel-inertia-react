@@ -1,4 +1,4 @@
-# ConnectlyX (connect.clientlyx.com)
+# Fahber (connect.clientlyx.com)
 
 La vitrine sociale de la ville : les habitants trouvent un professionnel, voient ses offres, réservent et lui écrivent ; les entreprises publient leur vitrine, leurs bons plans et leurs événements.
 
@@ -10,7 +10,7 @@ La vitrine sociale de la ville : les habitants trouvent un professionnel, voient
 - Écrire à une entreprise ou publier une annonce demande une connexion par code OTP envoyé sur WhatsApp (via l'API WhatsApp ClientlyX).
 
 ```
-Habitants / entreprises ──► ConnectlyX (Next.js, CDN) ──HTTPS──► API ClientlyX (Laravel) ──► base unique
+Habitants / entreprises ──► Fahber (Next.js, CDN) ──HTTPS──► API ClientlyX (Laravel) ──► base unique
                                                                      └─► WhatsApp (OTP, alertes), IA
 ```
 

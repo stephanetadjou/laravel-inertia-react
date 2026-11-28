@@ -16,7 +16,7 @@ const PERKS = [
 ];
 
 const FAQ = [
-  { q: 'ConnectlyX est-il gratuit ?', a: 'Oui, pour vous comme client. Vous cherchez, vous écrivez et vous réservez sans créer de compte.' },
+  { q: 'Fahber est-il gratuit ?', a: 'Oui, pour vous comme client. Vous cherchez, vous écrivez et vous réservez sans créer de compte.' },
   { q: 'Comment l’entreprise me répond-elle ?', a: 'Sur WhatsApp, au numéro que vous indiquez. Après une réservation, vous recevez aussi un lien pour annuler si besoin.' },
   { q: 'Que deviennent mes coordonnées ?', a: 'Elles sont transmises uniquement à l’entreprise que vous contactez, pour vous répondre. Elles ne sont ni revendues ni partagées.' },
   { q: 'Mon entreprise peut-elle apparaître ici ?', a: 'Oui : toute entreprise qui utilise ClientlyX publie sa vitrine en quelques minutes, depuis ses paramètres.' },
@@ -45,7 +45,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-page px-4 py-16">
-        <h2 className="font-display text-3xl font-bold">Pourquoi passer par ConnectlyX</h2>
+        <h2 className="font-display text-3xl font-bold">Pourquoi passer par Fahber</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {PERKS.map((p) => (
             <div key={p.title} className="rounded-2xl border-l-4 border-green bg-white p-5 shadow-card">
@@ -75,7 +75,7 @@ export default function Home() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-green p-8 text-white sm:flex-row sm:items-center sm:p-10">
           <div>
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Vous êtes un professionnel ?</h2>
-            <p className="mt-2 max-w-xl text-white/90">Gérez vos clients, vos rendez-vous et WhatsApp avec ClientlyX, et apparaissez sur ConnectlyX.</p>
+            <p className="mt-2 max-w-xl text-white/90">Gérez vos clients, vos rendez-vous et WhatsApp avec ClientlyX, et apparaissez sur Fahber.</p>
           </div>
           <a href={`${PRO_URL}/?utm_source=connectlyx`} className="rounded-xl bg-white px-5 py-3 font-semibold text-green-text hover:bg-sun hover:text-navy">
             Découvrir ClientlyX

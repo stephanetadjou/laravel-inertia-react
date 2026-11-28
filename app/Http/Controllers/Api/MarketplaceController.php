@@ -28,18 +28,18 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * API publique de ConnectlyX, la marketplace des entreprises ClientlyX
+ * API publique de Fahber, la marketplace des entreprises ClientlyX
  * (front Next.js, connectlyx). Seules les entreprises qui ont
  * choisi d'y apparaître (organizations.marketplace_listed, Paramètres › Ma
  * page en ligne) et qui ne sont pas suspendues sont visibles.
  *
  * La prise de rendez-vous se fait sur la page /rdv de l'entreprise
  * (?utm_source=connectlyx : fiche créée avec la source « marketplace ») ; une demande de contact crée la
- * fiche client (source « ConnectlyX ») et une tâche dans « À faire ».
+ * fiche client (source « Fahber ») et une tâche dans « À faire ».
  */
 class MarketplaceController extends Controller
 {
-    /** Entreprises visibles sur ConnectlyX. */
+    /** Entreprises visibles sur Fahber. */
     private function listed(): Builder
     {
         return Organization::query()
@@ -276,7 +276,7 @@ class MarketplaceController extends Controller
         ], 201);
     }
 
-    /** Demande de contact : fiche client (source ConnectlyX) et tâche « À faire ». */
+    /** Demande de contact : fiche client (source Fahber) et tâche « À faire ». */
     public function contact(Request $request, string $slug): JsonResponse
     {
         $organization = $this->find($slug);
@@ -298,7 +298,7 @@ class MarketplaceController extends Controller
         $store = $organization->stores()->whereKey($data['store_id'] ?? 0)->first() ?? $organization->stores()->orderBy('id')->first()
             ?? throw new NotFoundHttpException('Entreprise sans établissement.');
 
-        $this->intake($organization, $store, $phone, trim($data['name']), 'ConnectlyX · Demande de contact de '.trim($data['name']), trim($data['message']));
+        $this->intake($organization, $store, $phone, trim($data['name']), 'Fahber · Demande de contact de '.trim($data['name']), trim($data['message']));
 
         MarketplaceStats::hit('contact', $organization->id);
 
@@ -383,7 +383,7 @@ class MarketplaceController extends Controller
 
         $organization = $event->organization;
         $store = $organization->stores()->orderBy('id')->firstOrFail();
-        $customerId = $this->intake($organization, $store, $phone, trim($data['name']), "ConnectlyX · Inscription à « {$event->title} »", trim($data['name'])." ({$seats} place(s)) · ".$event->starts_at->format('d/m/Y H:i'));
+        $customerId = $this->intake($organization, $store, $phone, trim($data['name']), "Fahber · Inscription à « {$event->title} »", trim($data['name'])." ({$seats} place(s)) · ".$event->starts_at->format('d/m/Y H:i'));
         $event->registrations()->create(['name' => trim($data['name']), 'phone' => $phone, 'seats' => $seats, 'customer_id' => $customerId]);
 
         return response()->json(['status' => 'registered', 'places_left' => $event->placesLeft()], 201);

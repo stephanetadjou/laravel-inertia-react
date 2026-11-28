@@ -88,7 +88,7 @@ function OnlinePageSettings() {
                 </form>
             </Panel>
             <div id="vitrine" />
-            <Panel title="Ma vitrine : résultats des 30 derniers jours" sub="Ce que ConnectlyX vous apporte. Partagez votre lien et imprimez votre affiche pour être vu davantage.">
+            <Panel title="Ma vitrine : résultats des 30 derniers jours" sub="Ce que Fahber vous apporte. Partagez votre lien et imprimez votre affiche pour être vu davantage.">
                 <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
                     {[
                         ['Fiche vue', marketplace.stats.view],
@@ -103,13 +103,13 @@ function OnlinePageSettings() {
                     ))}
                 </div>
                 <div className="mt-4 space-y-3">
-                    <ShareLink url={marketplace.url} label="Lien de votre vitrine ConnectlyX" message={`Retrouvez ${name} sur ConnectlyX : prestations, bons plans et réservation en ligne`} filename="vitrine-connectlyx.png" />
+                    <ShareLink url={marketplace.url} label="Lien de votre vitrine Fahber" message={`Retrouvez ${name} sur Fahber : prestations, bons plans et réservation en ligne`} filename="vitrine-connectlyx.png" />
                     <a href="/settings/marketplace/affiche" target="_blank" rel="noreferrer" className="mdash-btn">
                         Imprimer mon affiche QR (A4)
                     </a>
                 </div>
             </Panel>
-            <Panel title="Ma vitrine sur ConnectlyX" sub="Votre page d’entreprise dans l’annuaire public ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
+            <Panel title="Ma vitrine sur Fahber" sub="Votre page d’entreprise dans l’annuaire public ClientlyX : vos clients vous trouvent par pays, ville et activité, vous écrivent et réservent en ligne">
                 <form
                     className="space-y-4 text-sm"
                     onSubmit={(e) => {
@@ -152,7 +152,7 @@ function OnlinePageSettings() {
                     </p>
                     <label className="flex items-center gap-2 font-medium">
                         <input type="checkbox" checked={vitrine.data.listed} onChange={(e) => vitrine.setData('listed', e.target.checked)} />
-                        Afficher mon entreprise sur ConnectlyX
+                        Afficher mon entreprise sur Fahber
                     </label>
                     {marketplace.listed && (
                         <p className="text-xs">
@@ -167,7 +167,7 @@ function OnlinePageSettings() {
                     </button>
                 </form>
             </Panel>
-            <Panel title="Mes événements" sub="Atelier, soirée, journée portes ouvertes, tournoi… Publiez-le sur ConnectlyX : le public s’inscrit en ligne et vous suivez vos inscrits ici.">
+            <Panel title="Mes événements" sub="Atelier, soirée, journée portes ouvertes, tournoi… Publiez-le sur Fahber : le public s’inscrit en ligne et vous suivez vos inscrits ici.">
                 <form
                     className="grid gap-3 text-sm sm:grid-cols-2"
                     onSubmit={(e) => {
@@ -244,7 +244,7 @@ function OnlinePageSettings() {
                     </ul>
                 )}
             </Panel>
-            <Panel title="Mes bons plans du jour" sub="Une offre limitée dans le temps, mise en avant sur l’accueil de ConnectlyX et sur votre vitrine. Idéal pour remplir vos heures creuses.">
+            <Panel title="Mes bons plans du jour" sub="Une offre limitée dans le temps, mise en avant sur l’accueil de Fahber et sur votre vitrine. Idéal pour remplir vos heures creuses.">
                 <form
                     className="grid gap-3 text-sm sm:grid-cols-2"
                     onSubmit={(e) => {
@@ -309,7 +309,7 @@ function OnlinePageSettings() {
                 )}
             </Panel>
             {marketplace.items.length > 0 && (
-                <Panel title="Photos de vos prestations et produits" sub="Affichées sur votre vitrine ConnectlyX. Une photo nette, de préférence au format paysage.">
+                <Panel title="Photos de vos prestations et produits" sub="Affichées sur votre vitrine Fahber. Une photo nette, de préférence au format paysage.">
                     <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                         {marketplace.items.map((i) => (
                             <li key={i.id} className="flex items-center gap-3 rounded-xl border border-gray-200 p-2">

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** ConnectlyX : site web de l'entreprise (facultatif), affiché sur sa vitrine. */
+/** Fahber : site web de l'entreprise (facultatif), affiché sur sa vitrine. */
 return new class extends Migration
 {
     public function up(): void

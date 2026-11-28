@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Inscription à un événement ConnectlyX (nom + numéro WhatsApp). */
+/** Inscription à un événement Fahber (nom + numéro WhatsApp). */
 class MarketplaceEventRegistration extends Model
 {
     protected $fillable = ['marketplace_event_id', 'customer_id', 'name', 'phone', 'seats'];

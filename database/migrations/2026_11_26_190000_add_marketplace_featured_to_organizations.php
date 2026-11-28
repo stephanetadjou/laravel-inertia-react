@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX, espace pub (26/11/2026) : une entreprise « À la une » (offre
+ * Fahber, espace pub (26/11/2026) : une entreprise « À la une » (offre
  * payante) jusqu'à cette date : bannière sponsorisée en haut de l'accueil et
  * premières places de la liste. Réglée par la plateforme (connectlyx:a-la-une).
  */

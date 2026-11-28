@@ -1,5 +1,5 @@
 /*
- * Accès aux données de ConnectlyX : uniquement l'API publique du SaaS ClientlyX
+ * Accès aux données de Fahber : uniquement l'API publique du SaaS ClientlyX
  * (Laravel, même base, app/Http/Controllers/Api/MarketplaceController.php).
  * Le site ne touche jamais la base directement.
  *

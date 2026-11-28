@@ -55,15 +55,15 @@ export function BusinessPage() {
   }, [b?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · ConnectlyX`;
+    if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · Fahber`;
   }, [b]);
 
   if (error) return <Notice text="La fiche est momentanément indisponible. Réessayez dans un instant." />;
   if (b === undefined) return <div className="h-[460px] animate-pulse bg-soft" />;
-  if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur ConnectlyX." />;
+  if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur Fahber." />;
 
   const whatsapp = b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
-  const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`);
+  const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`);
   const place = [...b.cities, b.country_label].join(', ');
   const fleet: Item[] = (b.vehicles ?? []).map((v) => ({
     id: -v.id,
@@ -282,7 +282,7 @@ export function BusinessPage() {
                       {s.city && <span className="block text-sm text-muted">{s.city}</span>}
                     </span>
                     {s.whatsapp && (
-                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur ConnectlyX.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
+                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur Fahber.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
                         WhatsApp
                       </a>
                     )}
@@ -400,7 +400,7 @@ export function BusinessPage() {
 /* Fenêtre d'un bon plan : détails, puis réserver (page de réservation ou WhatsApp avec la demande prête). */
 function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; whatsapp: string | null; onClose: () => void }) {
   const item = [...b.services, ...b.products].find((i) => i.name === d.item);
-  const text = `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
+  const text = `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
   const book = b.booking && item?.bookable ? b.booking.url : null;
   const wa = waLink(whatsapp, text);
   const pct = d.price !== null && d.old_price ? Math.round((1 - d.price / d.old_price) * 100) : null;
@@ -668,7 +668,7 @@ function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }
     return v;
   };
   const text = [
-    `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`,
+    `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`,
     `${config.title} :`,
     ...config.fields.map((field) => (value(field) ? `• ${field.label} : ${value(field)}` : null)),
   ].filter(Boolean).join('\n');
@@ -744,7 +744,7 @@ function RotatingFor({ phrases }: { phrases: string[] }) {
 
 /* QR code de la fiche : ouvre WhatsApp avec l'entreprise (ou la fiche si pas de WhatsApp). */
 function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp: string | null; compact?: boolean }) {
-  const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
+  const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
   if (!target) return null;
   const qr = encodeQr(target, 'M');
   const box = qr.size + 8;
@@ -773,7 +773,7 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
 
 /* Réserver : la page de réservation si la prestation y est, sinon WhatsApp avec la demande prête. */
 function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: BusinessDetail; whatsapp: string | null; className?: string }) {
-  const href = b.booking && item.bookable ? b.booking.url : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite réserver : ${item.name}.`) ?? '#contact';
+  const href = b.booking && item.bookable ? b.booking.url : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite réserver : ${item.name}.`) ?? '#contact';
   return (
     <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer" className={`inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm text-white shadow-card hover:brightness-95 ${className}`}>
       Réserver

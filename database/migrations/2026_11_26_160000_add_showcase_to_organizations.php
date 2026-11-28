@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX, vitrine complète (26/11/2026) : slogan, problème résolu, image
+ * Fahber, vitrine complète (26/11/2026) : slogan, problème résolu, image
  * de profil de l'entreprise et photo de chaque prestation ou produit. Toutes
  * les entreprises apparaissent par défaut (elles peuvent se retirer).
  */

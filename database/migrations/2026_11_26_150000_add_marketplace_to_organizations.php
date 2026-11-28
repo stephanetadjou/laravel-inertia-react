@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * ConnectlyX (marketplace) : l'entreprise choisit d'y apparaître, avec une
+ * Fahber (marketplace) : l'entreprise choisit d'y apparaître, avec une
  * présentation courte et son pays (les villes viennent des établissements).
  */
 return new class extends Migration

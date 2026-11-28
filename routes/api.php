@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('public/v1')->group(function () {
     Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('api.leads.store');
 
-    // ConnectlyX (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
+    // Fahber (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
     Route::prefix('marketplace')->middleware('throttle:120,1')->group(function () {
         Route::get('/businesses', [MarketplaceController::class, 'index'])->name('api.marketplace.index');
         Route::post('/track', [MarketplaceController::class, 'track'])->middleware('throttle:60,1')->name('api.marketplace.track');

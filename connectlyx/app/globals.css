@@ -13,11 +13,11 @@ h1, h2, h3 { text-wrap: balance; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Marque : ConnectlyX en gras, le X en orange (comme ClientlyX). */
+/* Marque : Fahber en gras, le X en orange (comme ClientlyX). */
 .cx-brand { font-weight: 800; letter-spacing: -0.01em; }
 .cx-x { color: #E8590C; }
 
-/* Touche ConnectlyX : un réseau de points reliés (les entreprises connectées). */
+/* Touche Fahber : un réseau de points reliés (les entreprises connectées). */
 .cx-network {
   background-color: #2B1A3D;
   background-image:

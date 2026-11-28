@@ -38,7 +38,7 @@ return [
         ],
     ],
 
-    // ConnectlyX : annuaire public des entreprises (front Next.js, connectlyx).
+    // Fahber : annuaire public des entreprises (front Next.js, connectlyx).
     'connectlyx' => [
         'url' => env('CONNECTLYX_URL', 'https://connect.clientlyx.com'),
     ],
