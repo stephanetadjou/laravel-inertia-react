@@ -14,44 +14,13 @@ import { useAccount } from '@/lib/auth';
  */
 
 const ICON: Record<string, string> = { beaute: '✂️', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨' };
-const SUBS: Record<string, string[]> = {
-  beaute: ['Coiffure femme', 'Barbier', 'Onglerie', 'Institut et esthétique', 'Spa et massage', 'Maquillage'],
-  sante: ['Cabinet médical', 'Kinésithérapie', 'Massage bien-être', 'Dentiste', 'Nutrition'],
-  optique: ['Lunettes de vue', 'Lentilles', 'Examen de vue'],
-  sport: ['Salle de sport', 'Coaching', 'Danse', 'Arts martiaux', 'Yoga'],
-  formation: ['Cours particuliers', 'Auto-école', 'Langues', 'Informatique', 'Soutien scolaire'],
-  location: ['Avec chauffeur', 'Sans chauffeur', 'Minibus', 'Transfert aéroport', 'Vente de véhicules'],
-  technique: ['Garage', 'Plomberie', 'Électricité', 'Climatisation', 'Réparation téléphones'],
-  pro: ['Photographe', 'Traiteur', 'Décoration', 'Événementiel', 'Conseil', 'Graphisme'],
-  immobilier: ['Agence', 'Location', 'Vente', 'Gestion locative', 'Meublés'],
-  commerce: ['Mode', 'Cosmétiques', 'Électronique', 'Alimentation', 'Maison et déco'],
-};
-type Row = { on: boolean; type: 'service' | 'product'; name: string; price: string; duration: string };
-const s = (name: string, price: number, duration: number): Row => ({ on: true, type: 'service', name, price: String(price), duration: String(duration) });
-const p = (name: string, price: number): Row => ({ on: true, type: 'product', name, price: String(price), duration: '' });
-const SUGGEST: Record<string, Row[]> = {
-  beaute: [s('Coupe femme', 8000, 45), s('Tresses', 15000, 180), s('Manucure', 6000, 40)],
-  sante: [s('Consultation', 15000, 30), s('Séance', 20000, 60)],
-  optique: [s('Examen de vue', 10000, 30), p('Monture', 35000)],
-  sport: [s('Séance d’essai', 0, 60), s('Coaching individuel', 10000, 60), p('Abonnement mensuel', 25000)],
-  formation: [s('Cours particulier', 5000, 60), s('Leçon de conduite', 10000, 60)],
-  location: [s('Location à la journée', 50000, 1440), s('Transfert aéroport', 25000, 60)],
-  technique: [s('Diagnostic', 10000, 60), s('Intervention', 20000, 120)],
-  pro: [s('Prestation (1 h)', 20000, 60), s('Devis gratuit', 0, 30)],
-  immobilier: [s('Visite d’un bien', 0, 30)],
-  commerce: [p('Article phare', 10000), p('Nouveauté', 15000)],
-};
 
 export function CreateWizard() {
   const [account] = useAccount();
   const [options, setOptions] = useState<{ sectors: Option[]; countries: Option[] } | null>(null);
   const [step, setStep] = useState(1);
   const [sector, setSector] = useState('');
-  const [subs, setSubs] = useState<string[]>([]);
   const [info, setInfo] = useState({ name: '', city: 'Libreville', district: '', whatsapp: '', email: '', slogan: '', country: 'GA' });
-  const [multi, setMulti] = useState(false);
-  const [logo, setLogo] = useState<File | null>(null);
-  const [rows, setRows] = useState<Row[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -74,7 +43,7 @@ export function CreateWizard() {
         <h1 className="mt-4 font-display text-3xl font-bold">{info.name} est en ligne !</h1>
         <p className="mt-2 text-muted">Votre vitrine est visible sur Fahber. La confirmation vous a été envoyée sur WhatsApp.</p>
         <div className="mt-5 space-y-2">
-          <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur Fahber : ${url}`)}`} target="_blank" rel="noreferrer" className="cx-btn w-full bg-[#25D366]">Partager ma vitrine sur WhatsApp</a>
+          <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur Fahber : ${url}`)}`} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">Partager ma vitrine sur WhatsApp</a>
           <Link href={`/entreprise/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Voir ma vitrine</Link>
           <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Compléter : photos, horaires, bon plan</Link>
         </div>
@@ -110,13 +79,6 @@ export function CreateWizard() {
     if (info.email) f.set('email', info.email);
     if (info.district) f.set('description', `Quartier : ${info.district}`);
     f.set('terms', '1');
-    if (logo) f.set('logo', logo);
-    rows.filter((r) => r.on && r.name.trim()).forEach((r, i) => {
-      f.set(`items[${i}][type]`, r.type);
-      f.set(`items[${i}][name]`, r.name.trim());
-      if (r.price !== '') f.set(`items[${i}][price]`, r.price);
-      if (r.type === 'service' && r.duration) f.set(`items[${i}][duration_minutes]`, r.duration);
-    });
     const r = await createBusiness(f);
     setBusy(false);
     if (r.ok) return setDone(r.slug);

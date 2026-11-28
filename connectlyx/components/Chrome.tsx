@@ -22,7 +22,7 @@ export function Header() {
         {/* Téléphone (maquette) : publier, rechercher, messages. */}
         <div className="flex items-center gap-2 md:hidden">
           {[
-            { href: '/ajouter/', label: 'Publier', d: 'M12 5v14M5 12h14' },
+            { href: '/annonce/', label: 'Publier une annonce', d: 'M12 5v14M5 12h14' },
             { href: '/tout/', label: 'Rechercher', d: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4' },
             { href: '/messages/', label: 'Messages', d: 'M4 5h16v11H8l-4 4z' },
           ].map((b) => (
@@ -51,9 +51,21 @@ export function Header() {
               <path d="M7 17 17 7M8 7h9v9" />
             </svg>
           </a>
-          <Link href="/ajouter/" className="cx-btn px-3 py-2 text-sm">
+          <Link href="/annonce/" className="cx-btn px-3 py-2 text-sm">
             + Créer une annonce
           </Link>
+          {/* Ordinateur : pas de barre du bas, on garde Messages, Mes RDV et Profil ici. */}
+          {[
+            { href: '/messages/', label: 'Messages', d: 'M4 5h16v11H8l-4 4z' },
+            { href: '/mes-rdv/', label: 'Mes RDV', d: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' },
+            { href: '/profil/', label: 'Profil', d: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
+          ].map((b) => (
+            <Link key={b.href} href={b.href} aria-label={b.label} title={b.label} className="grid h-10 w-10 place-items-center rounded-full bg-soft hover:bg-line">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={b.d} />
+              </svg>
+            </Link>
+          ))}
         </nav>
       </div>
     </header>

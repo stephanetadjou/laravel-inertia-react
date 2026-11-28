@@ -103,7 +103,7 @@ export function Directory() {
             <span className="h-1.5 w-1.5 rounded-full bg-sun" /> Les pros de votre ville, près de chez vous
           </p>
           <h1 className="max-w-3xl font-display text-[1.7rem] font-bold leading-tight sm:text-5xl">
-            Que cherchez-vous <em className="not-italic text-sun sm:italic">aujourd’hui</em> ?
+            Les pros de <em className="not-italic text-sun sm:italic">votre ville</em>
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/80 sm:mt-3 sm:text-lg">Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit.</p>
           {result && (
