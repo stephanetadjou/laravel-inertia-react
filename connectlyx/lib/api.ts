@@ -32,6 +32,7 @@ export interface Business {
   price_from: number | null;
   bookable: boolean;
   featured?: boolean; // « À la une » : espace pub payant
+  point?: { lat: number; lng: number } | null; // position sur la carte
 }
 
 export interface Item {
@@ -358,7 +359,7 @@ export interface FeedItem {
   old_price: number | null;
   ends_on: string | null; // fin du bon plan, ou début de l'événement
   image_url: string | null;
-  business: { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null };
+  business: { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null; point?: { lat: number; lng: number } | null };
   budget?: string | null; // annonce d'un habitant
   request_id?: number;
 }

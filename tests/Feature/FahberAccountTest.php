@@ -148,3 +148,19 @@ it('publishes a resident request, counts matching businesses and collects replie
     $this->getJson("/api/public/v1/marketplace/requests/{$id}", ['Authorization' => "Bearer {$token}"])
         ->assertJsonPath('replies.0.name', 'Marc Obame')->assertJsonPath('replies.0.phone', '24177666777');
 });
+
+it('lets the owner place a business on the map and exposes its position', function () {
+    $token = fahberLogin($this, '077888999', 'Grâce');
+    $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/public/v1/marketplace/businesses', [
+        'organization_name' => 'Studio Lumière', 'sector' => 'pro', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true,
+    ])->assertCreated();
+    $slug = Organization::where('name', 'Studio Lumière')->value('slug');
+
+    $this->postJson("/api/public/v1/marketplace/me/businesses/{$slug}/location", ['lat' => 0.3901, 'lng' => 9.4544], ['Authorization' => "Bearer {$token}"])->assertOk();
+    $this->getJson("/api/public/v1/marketplace/businesses/{$slug}")->assertJsonPath('stores.0.lat', 0.3901);
+    $this->getJson('/api/public/v1/marketplace/businesses')->assertJsonPath('businesses.0.point.lng', 9.4544);
+
+    // Une entreprise d'un autre compte ne peut pas être déplacée.
+    $other = fahberLogin($this, '077000111', 'Autre');
+    $this->postJson("/api/public/v1/marketplace/me/businesses/{$slug}/location", ['lat' => 1, 'lng' => 1], ['Authorization' => "Bearer {$other}"])->assertForbidden();
+});

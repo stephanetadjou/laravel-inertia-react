@@ -2,10 +2,16 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { FeedCard } from '@/components/HomeFeed';
-import { type Business, type FeedItem, getFeed, listBusinesses, norm } from '@/lib/api';
+import type { Pin } from '@/components/ResultsMap';
+import { type Business, type FeedItem, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
+
+// Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.
+const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
+const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#E8590C', offer: '#5B3A86', event: '#0CA678', request: '#1C7ED6', business: '#2B1A3D' };
 
 /*
  * « Voir tout » (maquette) : recherche unifiée sur les annonces, bons plans,
@@ -30,6 +36,16 @@ export function AllResults() {
   const [type, setType] = useState<Type>((params.get('type') as Type) || 'all');
   const [feed, setFeed] = useState<FeedItem[] | null>(null);
   const [biz, setBiz] = useState<Business[]>([]);
+  const [mapOpen, setMapOpen] = useState(false);
+  // La carte n'est montée que visible (ordinateur, ou bouton « Voir sur la carte ») : taille juste, rien de chargé sinon.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   useEffect(() => {
     Promise.all([getFeed({ country: 'GA' }), listBusinesses({ country: 'GA' })])
@@ -45,6 +61,17 @@ export function AllResults() {
   const companies = useMemo(() => biz.filter((b) => !needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle)), [biz, needle]);
   const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' ? companies.length : items.filter((i) => i.kind === t).length);
   const shown = type === 'all' ? items : type === 'business' ? [] : items.filter((i) => i.kind === type);
+  const pins: Pin[] = useMemo(() => {
+    const out: Pin[] = [];
+    for (const i of shown) {
+      const pt = i.business.point;
+      if (pt) out.push({ id: i.id, lat: pt.lat, lng: pt.lng, color: PIN_COLOR[i.kind], href: feedHref(i), title: i.title, label: formatPrice(i.price) ?? i.business.name.slice(0, 18) });
+    }
+    if (type === 'all' || type === 'business') {
+      for (const b of companies) if (b.point) out.push({ id: `b-${b.slug}`, lat: b.point.lat, lng: b.point.lng, color: PIN_COLOR.business, href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name });
+    }
+    return out.slice(0, 150);
+  }, [shown, companies, type]);
 
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-8">
@@ -58,19 +85,22 @@ export function AllResults() {
       </div>
       <p className="mb-3 mt-3 text-xs text-muted md:text-sm">Triés par mise en avant : sponsorisés et bons plans, puis offres, événements et entreprises.</p>
 
+      <button type="button" onClick={() => setMapOpen(!mapOpen)} className="cx-btn-ghost mb-3 w-full md:hidden">{mapOpen ? '☰ Voir la liste' : `🗺️ Voir sur la carte (${pins.length})`}</button>
+      <div className="md:grid md:grid-cols-[1fr_420px] md:gap-5">
+      <div className={`min-w-0 ${mapOpen ? 'hidden md:block' : ''}`}>
       {feed === null ? (
-        <div className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((n) => <div key={n} className="h-72 animate-pulse rounded-2xl bg-soft" />)}</div>
+        <div className="grid gap-4 md:grid-cols-2">{[0, 1, 2].map((n) => <div key={n} className="h-72 animate-pulse rounded-2xl bg-soft" />)}</div>
       ) : (
         <>
           {shown.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2">
               {shown.map((i) => <FeedCard key={i.id} i={i} />)}
             </div>
           )}
           {(type === 'all' || type === 'business') && companies.length > 0 && (
             <>
               <h2 className="mb-3 mt-6 font-display text-lg font-bold">Entreprises</h2>
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 md:grid-cols-2">
                 {companies.slice(0, 30).map((b) => (
                   <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card">
                     <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-sm" />
@@ -92,6 +122,12 @@ export function AllResults() {
           )}
         </>
       )}
+      </div>
+      <div className={`${mapOpen ? 'block' : 'hidden'} h-[65vh] md:sticky md:top-20 md:block md:h-[calc(100vh-7rem)]`}>
+        {(mapOpen || wide) && <ResultsMap pins={pins} className="h-full w-full" />}
+        <p className="mt-1 text-xs text-muted">{pins.length} résultat{pins.length > 1 ? 's' : ''} placé{pins.length > 1 ? 's' : ''} sur la carte.</p>
+      </div>
+      </div>
     </div>
   );
 }

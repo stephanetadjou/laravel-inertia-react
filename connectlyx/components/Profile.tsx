@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
 import { OtpLogin } from '@/components/OtpLogin';
 import { useEffect, useState } from 'react';
-import { type PublicRequest, PRO_URL, myRequests } from '@/lib/api';
-import { logout, useAccount } from '@/lib/auth';
+import { API_URL, type PublicRequest, PRO_URL, myRequests } from '@/lib/api';
+import { authHeaders, logout, useAccount } from '@/lib/auth';
 
 /*
  * Profil (maquette) : connexion par code WhatsApp, puis le compte et ses
@@ -52,6 +52,7 @@ export function Profile() {
                 {b.city ? ` · ${b.city}` : ''} · {b.listed ? <span className="text-emerald-700">en ligne</span> : 'non publiée'}
               </span>
             </div>
+            <LocateButton slug={b.slug} />
             <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn-ghost px-3 py-1.5 text-sm">
               Voir
             </Link>
@@ -90,5 +91,31 @@ export function Profile() {
         Se déconnecter
       </button>
     </div>
+  );
+}
+
+/* Placer l'établissement sur la carte avec la position du téléphone (à faire sur place). */
+function LocateButton({ slug }: { slug: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'ok' | 'error'>('idle');
+  const locate = () => {
+    if (!navigator.geolocation) return setState('error');
+    setState('busy');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const res = await fetch(`${API_URL}/api/public/v1/marketplace/me/businesses/${encodeURIComponent(slug)}/location`, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        }).catch(() => null);
+        setState(res?.ok ? 'ok' : 'error');
+      },
+      () => setState('error'),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+  return (
+    <button type="button" onClick={locate} title="Placer sur la carte (à faire depuis l’établissement)" className="cx-btn-ghost px-3 py-1.5 text-sm">
+      {state === 'busy' ? '…' : state === 'ok' ? '📍 ✓' : state === 'error' ? '📍 !' : '📍'}
+    </button>
   );
 }

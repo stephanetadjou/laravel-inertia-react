@@ -31,6 +31,7 @@ Route::prefix('public/v1')->group(function () {
         Route::get('/requests/{id}', [MarketplaceController::class, 'requestDetail'])->whereNumber('id')->name('api.marketplace.requests.show');
         Route::post('/requests/{id}/reply', [MarketplaceController::class, 'replyRequest'])->whereNumber('id')->middleware('throttle:10,1')->name('api.marketplace.requests.reply');
         Route::get('/me/requests', [MarketplaceController::class, 'myRequests'])->name('api.marketplace.me.requests');
+        Route::post('/me/businesses/{slug}/location', [MarketplaceController::class, 'locate'])->middleware('throttle:10,1')->name('api.marketplace.me.locate');
         Route::get('/businesses/{slug}/messages', [MarketplaceController::class, 'messages'])->name('api.marketplace.messages');
         Route::post('/businesses/{slug}/messages', [MarketplaceController::class, 'sendMessage'])->middleware('throttle:20,1')->name('api.marketplace.messages.send');
         Route::post('/appointments/{token}/cancel', [MarketplaceController::class, 'cancelAppointment'])->middleware('throttle:booking-submit')->name('api.marketplace.appointments.cancel');

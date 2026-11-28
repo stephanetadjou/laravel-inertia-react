@@ -120,6 +120,8 @@ class MarketplaceController extends Controller
                 'id' => $s->id,
                 'name' => $s->name,
                 'city' => $s->city,
+                'lat' => $s->latitude !== null ? (float) $s->latitude : null,
+                'lng' => $s->longitude !== null ? (float) $s->longitude : null,
                 'whatsapp' => $s->bookingPhone(),
                 'bookable' => $bookable && array_filter($s->bookingHours()) !== [],
                 // Horaires d'ouverture (lundi = 1) et pause quotidienne.
@@ -219,13 +221,14 @@ class MarketplaceController extends Controller
         $key = 'marketplace.feed.'.md5(json_encode([$data['country'] ?? '', mb_strtolower($data['city'] ?? '')]));
 
         $items = Cache::remember($key, 60, function () use ($data) {
-            $orgs = $this->listed()->with('stores:id,organization_id,city')->get()
+            $orgs = $this->listed()->with('stores:id,organization_id,city,latitude,longitude')->get()
                 ->filter(fn (Organization $o) => (empty($data['country']) || ($o->country ?: 'GA') === strtoupper($data['country']))
                     && (empty($data['city']) || $o->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
                 ->keyBy('id');
             $who = fn (Organization $o) => [
                 'slug' => $o->slug, 'name' => $o->name, 'sector_label' => $this->sectorLabel($o->sector ?? 'autre'),
                 'city' => $o->stores->pluck('city')->filter()->first(), 'logo_url' => self::publicUrl($o->marketplace_logo),
+                'point' => $this->point($o->stores),
             ];
             $featured = fn (Organization $o) => $o->marketplace_featured_until !== null && $o->marketplace_featured_until->gte(today());
 
@@ -557,6 +560,30 @@ class MarketplaceController extends Controller
         ];
     }
 
+    /** Position à afficher sur la carte : le premier établissement placé. */
+    private function point(Collection $stores): ?array
+    {
+        $s = $stores->first(fn ($s) => $s->latitude !== null && $s->longitude !== null);
+
+        return $s ? ['lat' => (float) $s->latitude, 'lng' => (float) $s->longitude] : null;
+    }
+
+    /** Le gérant place son établissement sur la carte (position du téléphone). */
+    public function locate(Request $request, string $slug): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $organization = $account->organizations()->where('slug', $slug)->first() ?? abort(403, 'Cette entreprise n’est pas dans votre profil.');
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+            'store_id' => ['nullable', 'integer'],
+        ]);
+        $store = $organization->stores()->when($data['store_id'] ?? null, fn ($q, $id) => $q->whereKey($id))->orderBy('id')->firstOrFail();
+        $store->forceFill(['latitude' => round((float) $data['lat'], 7), 'longitude' => round((float) $data['lng'], 7)])->save();
+
+        return response()->json(['ok' => true, 'store' => $store->name]);
+    }
+
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */
     public function track(Request $request): JsonResponse
     {
@@ -598,6 +625,8 @@ class MarketplaceController extends Controller
             'description' => ['nullable', 'string', 'max:600'],
             'problem' => ['nullable', 'string', 'max:600'],
             'whatsapp' => ['required', 'string', 'max:30'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
             'website' => ['nullable', 'url:http,https', 'max:255'],
             'logo' => ['nullable', 'image', 'max:3072'],
             'items' => ['nullable', 'array', 'max:30'],
@@ -637,6 +666,9 @@ class MarketplaceController extends Controller
         }
 
         $organization = $signup->create($data, $request->file('logo'));
+        if (isset($data['lat'], $data['lng'])) {
+            $organization->stores()->orderBy('id')->first()?->forceFill(['latitude' => $data['lat'], 'longitude' => $data['lng']])->save();
+        }
         if (! empty($data['tips'])) {
             $organization->forceFill(['marketplace_tips_consent_at' => now()])->save();
         }
@@ -790,6 +822,7 @@ class MarketplaceController extends Controller
             'price_from' => (clone $prices)->min('price') !== null ? (int) (clone $prices)->min('price') : null,
             'bookable' => $this->bookable($organization),
             'featured' => $organization->marketplace_featured_until !== null && $organization->marketplace_featured_until->gte(today()),
+            'point' => $this->point($stores),
             'keywords' => $names,
         ];
     }
