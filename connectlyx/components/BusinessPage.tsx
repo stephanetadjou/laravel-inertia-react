@@ -924,7 +924,7 @@ function Notice({ text }: { text: string }) {
     <div className="mx-auto max-w-page px-4 py-20 text-center">
       <p className="text-lg text-muted">{text}</p>
       <Link href="/" className="cx-btn mt-6">
-        Retour à l’annuaire
+        Retour aux entreprises
       </Link>
     </div>
   );

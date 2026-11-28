@@ -100,7 +100,7 @@ export function Directory() {
       <section className="cx-network text-white">
         <div className="mx-auto max-w-page px-4 pb-6 pt-6 sm:pb-12 sm:pt-16">
           <p className="mb-3 hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm text-sun sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-sun" /> L’annuaire des entreprises ClientlyX
+            <span className="h-1.5 w-1.5 rounded-full bg-sun" /> Les pros de votre ville, près de chez vous
           </p>
           <h1 className="max-w-3xl font-display text-[1.7rem] font-bold leading-tight sm:text-5xl">
             Que cherchez-vous <em className="not-italic text-sun sm:italic">aujourd’hui</em> ?

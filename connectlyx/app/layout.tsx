@@ -25,11 +25,11 @@ const body = localFont({
   display: 'swap',
 });
 
-const description = 'Trouvez une entreprise près de chez vous, écrivez-lui et prenez rendez-vous en ligne : salons, salles de sport, agences, location de véhicules…';
+const description = 'Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit : trouvez, discutez avec leur assistant, réservez.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'Fahber · Les entreprises près de chez vous', template: '%s · Fahber' },
+  title: { default: 'Fahber · Les pros de votre ville, leurs bons plans, réservés en ligne', template: '%s · Fahber' },
   description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Fahber', description },
 };

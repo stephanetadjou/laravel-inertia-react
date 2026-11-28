@@ -65,7 +65,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Brand light />
-          <p className="max-w-md">L’annuaire des entreprises qui gèrent leurs clients avec ClientlyX. Vos demandes arrivent directement chez elles, sur WhatsApp.</p>
+          <p className="max-w-md">Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit. Trouvez, discutez, réservez.</p>
         </div>
         <div className="space-y-2 sm:text-right">
           <a href={`${PRO_URL}/?utm_source=connectlyx`} className="font-semibold text-sun hover:underline">
