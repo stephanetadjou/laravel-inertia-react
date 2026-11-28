@@ -207,7 +207,9 @@ export async function createBusiness(form: FormData): Promise<CreateResult> {
     await new Promise((r) => setTimeout(r, 600));
     return { ok: true, slug: 'exemple-salon-eclat', login_url: '#', settings_url: '#' };
   }
-  const res = await fetch(`${BASE}/businesses`, { method: 'POST', headers: { Accept: 'application/json' }, body: form }).catch(() => null);
+  // Compte Fahber connecté (code WhatsApp) : l'entreprise est ajoutée à ses pages.
+  const token = typeof window !== 'undefined' ? localStorage.getItem('fahber.session') : null;
+  const res = await fetch(`${BASE}/businesses`, { method: 'POST', headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: form }).catch(() => null);
   const json = res ? await res.json().catch(() => ({})) : {};
   if (res?.ok) return { ok: true, ...json };
   if (res?.status === 429) return { ok: false, errors: { form: 'Trop de tentatives, réessayez dans une minute.' } };

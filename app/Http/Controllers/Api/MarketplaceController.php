@@ -8,11 +8,14 @@ use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Contact;
 use App\Models\GroupClass;
+use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceDeal;
 use App\Models\MarketplaceEvent;
+use App\Models\MarketplaceSession;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
+use App\Services\FahberAuth;
 use App\Services\FahberRelay;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
@@ -277,6 +280,73 @@ class MarketplaceController extends Controller
             ->header('Cache-Control', 'public, max-age=60');
     }
 
+    /** Connexion : envoie un code WhatsApp au numéro. */
+    public function sendCode(Request $request, FahberAuth $auth): JsonResponse
+    {
+        $data = $request->validate(['phone' => ['required', 'string', 'max:30'], 'site_web' => ['nullable', 'max:0']], ['phone.required' => 'Indiquez votre numéro WhatsApp.']);
+        $phone = PhoneNormalizer::normalize($data['phone'])
+            ?? throw ValidationException::withMessages(['phone' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
+        $code = $auth->sendCode($phone);
+
+        return response()->json(array_filter([
+            'sent' => true,
+            'phone' => $phone,
+            'known' => MarketplaceAccount::where('phone', $phone)->exists(),
+            'expires_in' => FahberAuth::CODE_MINUTES * 60,
+            // Simulation locale seulement (WHATSAPP_DRIVER=log, jamais en production).
+            'debug_code' => $code,
+        ], fn ($v) => $v !== null));
+    }
+
+    /** Connexion : vérifie le code et renvoie le jeton de session et le compte. */
+    public function verifyCode(Request $request, FahberAuth $auth): JsonResponse
+    {
+        $data = $request->validate([
+            'phone' => ['required', 'string', 'max:30'],
+            'code' => ['required', 'digits:'.FahberAuth::CODE_LENGTH],
+            'name' => ['nullable', 'string', 'max:120'],
+        ], ['code.required' => 'Entrez le code reçu.', 'code.digits' => 'Le code a '.FahberAuth::CODE_LENGTH.' chiffres.']);
+        $phone = PhoneNormalizer::normalize($data['phone'])
+            ?? throw ValidationException::withMessages(['phone' => 'Numéro invalide.']);
+        [$account, $token] = $auth->verify($phone, $data['code'], $data['name'] ?? null);
+
+        return response()->json(['token' => $token, 'account' => $this->accountPayload($account)]);
+    }
+
+    /** Mon compte : nom, numéro et entreprises (pages). */
+    public function me(Request $request): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+
+        return response()->json(['account' => $this->accountPayload($account)]);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        if ($token = $request->bearerToken()) {
+            MarketplaceSession::where('token_hash', hash('sha256', $token))->delete();
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function accountPayload(MarketplaceAccount $account): array
+    {
+        return [
+            'name' => $account->name,
+            'phone' => $account->phone,
+            'businesses' => $account->organizations()->with('stores:id,organization_id,city')->orderBy('name')->get()->map(fn (Organization $o) => [
+                'slug' => $o->slug,
+                'name' => $o->name,
+                'sector_label' => $this->sectorLabel($o->sector ?? 'autre'),
+                'city' => $o->stores->pluck('city')->filter()->first(),
+                'logo_url' => self::publicUrl($o->marketplace_logo),
+                'listed' => (bool) $o->marketplace_listed,
+                'role' => $o->pivot->role,
+            ])->values(),
+        ];
+    }
+
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */
     public function track(Request $request): JsonResponse
     {
@@ -308,6 +378,7 @@ class MarketplaceController extends Controller
      */
     public function store(Request $request, MarketplaceSignup $signup): JsonResponse
     {
+        $account = FahberAuth::account($request);
         $data = $request->validate([
             'organization_name' => ['required', 'string', 'max:120'],
             'sector' => ['required', Rule::in(Organization::PUBLIC_SECTORS)],
@@ -325,9 +396,9 @@ class MarketplaceController extends Controller
             'items.*.price' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'items.*.duration_minutes' => ['nullable', 'integer', 'min:5', 'max:1440'],
             'items.*.image' => ['nullable', 'image', 'max:3072'],
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', Password::defaults()],
+            'name' => [$account ? 'nullable' : 'required', 'string', 'max:120'],
+            'email' => [$account ? 'nullable' : 'required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'password' => [$account ? 'nullable' : 'required', Password::defaults()],
             'terms' => ['accepted'],
             'tips' => ['nullable', 'boolean'],
             'site_web' => ['nullable', 'max:0'],
@@ -346,11 +417,26 @@ class MarketplaceController extends Controller
             $data['items'][$i]['image'] = $request->file("items.{$i}.image");
         }
 
+        // Compte Fahber connecté (code WhatsApp) : l'entreprise devient une de ses pages.
+        // Sans email, aucun email n'est envoyé ; l'accès au SaaS viendra plus tard.
+        $withEmail = filled($data['email'] ?? null);
+        if ($account) {
+            $data['name'] = ($data['name'] ?? null) ?: $account->name;
+            $data['email'] = $withEmail ? $data['email'] : 'wa'.$account->phone.'.'.Str::lower(Str::random(8)).'@comptes.fahber.invalid';
+            $data['password'] = ($data['password'] ?? null) ?: Str::random(32);
+        }
+
         $organization = $signup->create($data, $request->file('logo'));
         if (! empty($data['tips'])) {
             $organization->forceFill(['marketplace_tips_consent_at' => now()])->save();
         }
-        $signup->welcome($organization, $data['email'], $data['name']);
+        if ($account) {
+            $account->organizations()->syncWithoutDetaching([$organization->id => ['role' => 'owner']]);
+            FahberAuth::confirmCreated($account, $organization);
+        }
+        if ($withEmail) {
+            $signup->welcome($organization, $data['email'], $data['name']);
+        }
 
         return response()->json([
             'slug' => $organization->slug,

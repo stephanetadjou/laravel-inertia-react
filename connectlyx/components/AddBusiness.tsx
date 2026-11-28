@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { OtpLogin } from '@/components/OtpLogin';
 import { type Option, createBusiness, getOptions } from '@/lib/api';
+import { useAccount } from '@/lib/auth';
 
 /*
  * « Créer une annonce » : l'entreprise, son catalogue en photos et le
@@ -16,6 +18,7 @@ let nextKey = 0;
 const emptyRow = (type: Row['type'] = 'service'): Row => ({ key: ++nextKey, type, name: '', price: '', duration: '', image: null });
 
 export function AddBusiness() {
+  const [account] = useAccount();
   const [options, setOptions] = useState<{ sectors: Option[]; countries: Option[] } | null>(null);
   const [rows, setRows] = useState<Row[]>([emptyRow()]);
   const [logo, setLogo] = useState<File | null>(null);
@@ -34,16 +37,34 @@ export function AddBusiness() {
       <section className="mx-auto -mt-10 max-w-2xl px-4 pb-20">
         <div className="rounded-3xl bg-white p-8 text-center shadow-float">
           <p className="text-4xl">🎉</p>
-          <h2 className="mt-2 font-display text-2xl font-bold">Votre annonce est en ligne</h2>
-          <p className="mt-2 text-muted">Votre vitrine est publiée sur Fahber et votre espace ClientlyX est prêt. Connectez-vous avec votre email pour ajouter d’autres photos, vos horaires et la réservation en ligne.</p>
+          <h2 className="mt-2 font-display text-2xl font-bold">Votre entreprise est en ligne</h2>
+          <p className="mt-2 text-muted">{account ? 'Votre vitrine est publiée sur Fahber. Une confirmation vous a été envoyée sur WhatsApp. Retrouvez vos entreprises dans votre profil.' : 'Votre vitrine est publiée sur Fahber et votre espace ClientlyX est prêt. Connectez-vous avec votre email pour ajouter d’autres photos, vos horaires et la réservation en ligne.'}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href={`/entreprise/?s=${encodeURIComponent(done.slug)}`} className="cx-btn">
               Voir ma vitrine
             </Link>
-            <a href={done.login_url} className="cx-btn-ghost">
-              Ouvrir mon espace ClientlyX
-            </a>
+            {account ? (
+              <>
+                <Link href="/profil/" className="cx-btn-ghost">Mes entreprises</Link>
+                <button type="button" className="cx-btn-ghost" onClick={() => setDone(null)}>+ Ajouter une autre entreprise</button>
+              </>
+            ) : (
+              <a href={done.login_url} className="cx-btn-ghost">
+                Ouvrir mon espace ClientlyX
+              </a>
+            )}
           </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (account === undefined) return <div className="mx-auto -mt-10 h-64 max-w-3xl animate-pulse rounded-3xl bg-soft" />;
+  if (account === null) {
+    return (
+      <section className="mx-auto -mt-10 max-w-md px-4 pb-20">
+        <div className="rounded-3xl bg-white shadow-float">
+          <OtpLogin title="D’abord, vérifiez votre numéro" />
         </div>
       </section>
     );
@@ -68,6 +89,7 @@ export function AddBusiness() {
         setSending(false);
         if (result.ok) {
           setDone(result);
+          window.scrollTo(0, 0);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
           setErrors(result.errors);
@@ -144,12 +166,17 @@ export function AddBusiness() {
         )}
       </Card>
 
-      <Card title="3. Votre compte ClientlyX" sub="Pour gérer votre vitrine, vos clients et vos demandes. Offre Gratuit, sans carte bancaire.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Votre nom" name="name" errors={errors} required autoComplete="name" />
-          <Field label="Email" name="email" type="email" errors={errors} required autoComplete="email" />
-          <Field label="Mot de passe (8 caractères minimum)" name="password" type="password" errors={errors} required autoComplete="new-password" minLength={8} />
-        </div>
+      <Card title="3. Votre compte" sub="Offre Gratuit, sans carte bancaire. Vous pourrez ajouter d’autres entreprises à votre profil.">
+        <p className="rounded-xl bg-soft p-3 text-sm">
+          👤 <b>{account.name}</b> · +{account.phone} · vérifié par WhatsApp ✓
+        </p>
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-green-text">Accès ClientlyX sur ordinateur (facultatif)</summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Field label="Email" name="email" type="email" errors={errors} autoComplete="email" />
+            <Field label="Mot de passe (8 caractères minimum)" name="password" type="password" errors={errors} autoComplete="new-password" minLength={8} />
+          </div>
+        </details>
         <label className="mt-4 flex items-start gap-2 text-sm">
           <input type="checkbox" name="terms" value="1" className="mt-1" required />
           <span>J’accepte que mon entreprise soit publiée sur Fahber et les conditions d’utilisation de ClientlyX.</span>

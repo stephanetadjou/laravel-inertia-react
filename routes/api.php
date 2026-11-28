@@ -19,6 +19,11 @@ Route::prefix('public/v1')->group(function () {
         Route::post('/events/{event}/register', [MarketplaceController::class, 'registerEvent'])->middleware('throttle:leads')->name('api.marketplace.events.register');
         Route::get('/deals', [MarketplaceController::class, 'deals'])->name('api.marketplace.deals');
         Route::get('/feed', [MarketplaceController::class, 'feed'])->name('api.marketplace.feed');
+        // Compte Fahber : connexion par code WhatsApp, entreprises du compte.
+        Route::post('/auth/code', [MarketplaceController::class, 'sendCode'])->middleware('throttle:6,1')->name('api.marketplace.auth.code');
+        Route::post('/auth/verify', [MarketplaceController::class, 'verifyCode'])->middleware('throttle:10,1')->name('api.marketplace.auth.verify');
+        Route::get('/me', [MarketplaceController::class, 'me'])->name('api.marketplace.me');
+        Route::post('/auth/logout', [MarketplaceController::class, 'logout'])->name('api.marketplace.auth.logout');
         Route::get('/options', [MarketplaceController::class, 'options'])->name('api.marketplace.options');
         Route::post('/businesses', [MarketplaceController::class, 'store'])->middleware('throttle:leads')->name('api.marketplace.store');
         Route::get('/businesses/{slug}', [MarketplaceController::class, 'show'])->name('api.marketplace.show');

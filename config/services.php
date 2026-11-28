@@ -69,6 +69,9 @@ return [
         'whatsapp_number' => env('FAHBER_WHATSAPP_NUMBER'),
         'manager_template' => env('FAHBER_MANAGER_TEMPLATE', 'fahber_alerte_gerant'),
         'template_language' => env('FAHBER_TEMPLATE_LANGUAGE', 'fr'),
+        // Code de connexion (modèle d'authentification) et confirmation d'entreprise créée.
+        'otp_template' => env('FAHBER_OTP_TEMPLATE', 'fahber_code'),
+        'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_creee'),
     ],
 
     'meta_whatsapp' => [
