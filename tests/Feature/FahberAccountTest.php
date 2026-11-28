@@ -2,8 +2,11 @@
 
 use App\Models\Appointment;
 use App\Models\CatalogItem;
+use App\Models\KnowledgeEntry;
 use App\Models\MarketplaceAccount;
 use App\Models\Organization;
+use App\Models\Task;
+use App\Services\FahberChat;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 
@@ -91,4 +94,28 @@ it('books a slot inside Fahber, warns the manager and lists it in Mes RDV', func
         ->assertJsonCount(1, 'appointments')->assertJsonPath('appointments.0.cancellable', true);
     $this->postJson('/api/public/v1/marketplace/appointments/'.$res->json('appointment.cancel_token').'/cancel')->assertOk();
     expect(Appointment::sole()->status)->toBe('cancelled');
+});
+
+it('lets the business assistant answer inside the app and hands unknown questions to the team', function () {
+    require_once __DIR__.'/../Support/AssistantHelpers.php';
+    config(['clientlyx_ai.enabled' => false]);
+    $org = asOrg();
+    $org->forceFill(['marketplace_listed' => true])->save();
+    $store = asStore($org);
+    $store->forceFill(['booking_phone' => '24166000001'])->save();
+    KnowledgeEntry::create(['organization_id' => $org->id, 'section' => 'regles', 'title' => 'Moyens de paiement', 'content' => 'Nous acceptons espèces, Airtel Money et Moov Money.']);
+    $token = fahberLogin($this, '077333444', 'Paul');
+    $auth = ['Authorization' => "Bearer {$token}"];
+
+    $this->postJson("/api/public/v1/marketplace/businesses/{$org->slug}/messages", ['body' => 'Je peux payer par Airtel Money ?'], $auth)
+        ->assertCreated()->assertJsonPath('messages.1.origin', 'assistant')
+        ->assertJsonPath('messages.1.body', 'Nous acceptons espèces, Airtel Money et Moov Money.');
+
+    $this->postJson("/api/public/v1/marketplace/businesses/{$org->slug}/messages", ['body' => 'Faites-vous des séances sous-marines en piscine ?'], $auth)
+        ->assertCreated()->assertJsonPath('messages.1.body', FahberChat::HANDOVER);
+    expect(Task::where('kind', 'learn_question')->count())->toBe(1);
+    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_alerte_gerant' && $r['to'] === '24166000001');
+
+    $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}/messages", $auth)->assertJsonCount(4, 'messages');
+    $this->getJson('/api/public/v1/marketplace/me/conversations', $auth)->assertJsonCount(1, 'conversations');
 });

@@ -107,15 +107,19 @@ export function BusinessPage() {
             <RotatingFor phrases={copy.for} />
             {b.description && <p className="mt-4 line-clamp-2 max-w-2xl text-white/85 sm:line-clamp-3">{b.description}</p>}
             <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-              {wa ? (
-                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95">
-                  Réserver sur WhatsApp
-                </a>
-              ) : (
+              {/* Maquette : réserver dans l'app, discuter avec l'assistant de l'entreprise, puis WhatsApp. */}
+              {b.booking || !wa ? (
                 <a href={cta.href} className="cx-btn rounded-full px-6 py-3">
                   {cta.label}
                 </a>
+              ) : (
+                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95">
+                  Réserver sur WhatsApp
+                </a>
               )}
+              <a href={chatUrl(b)} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
+                💬 Discuter
+              </a>
               {phone && (
                 <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
                   ☎ <span className="sm:hidden">Appeler</span>
@@ -390,11 +394,9 @@ export function BusinessPage() {
         <a href={cta.href} className="cx-btn flex-1">
           {cta.label}
         </a>
-        {wa && (
-          <a href={wa} className="cx-btn-ghost" target="_blank" rel="noreferrer">
-            WhatsApp
-          </a>
-        )}
+        <a href={chatUrl(b)} className="cx-btn-ghost">
+          💬 Discuter
+        </a>
       </div>
     </>
   );
@@ -937,4 +939,9 @@ function duration(min: number): string {
 /** Page de réservation de Fahber pour cette entreprise (et la prestation choisie). */
 function reserveUrl(b: BusinessDetail, item?: number): string {
   return `/reserver/?s=${encodeURIComponent(b.slug)}${item ? `&item=${item}` : ''}`;
+}
+
+/** Discussion dans l'app avec l'entreprise et son assistant IA. */
+function chatUrl(b: BusinessDetail): string {
+  return `/discussion/?s=${encodeURIComponent(b.slug)}`;
 }

@@ -18,6 +18,7 @@ use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
 use App\Services\FahberAuth;
+use App\Services\FahberChat;
 use App\Services\FahberRelay;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
@@ -413,6 +414,43 @@ class MarketplaceController extends Controller
             'cancel_token' => $a->cancel_token,
             'cancellable' => in_array($a->status, Appointment::OPEN_STATUSES, true) && $a->starts_at->isFuture(),
         ];
+    }
+
+    /** Mes discussions : une ligne par entreprise, dernier message en tête. */
+    public function conversations(Request $request): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $last = DB::table('marketplace_messages')->where('marketplace_account_id', $account->id)
+            ->selectRaw('organization_id, max(id) as last_id')->groupBy('organization_id');
+        $rows = DB::table('marketplace_messages as m')->joinSub($last, 'l', 'l.last_id', '=', 'm.id')
+            ->orderByDesc('m.id')->limit(50)->get(['m.organization_id', 'm.body', 'm.direction', 'm.origin', 'm.created_at']);
+        $orgs = Organization::whereIn('id', $rows->pluck('organization_id'))->get()->keyBy('id');
+
+        return response()->json(['conversations' => $rows->filter(fn ($r) => isset($orgs[$r->organization_id]))->map(fn ($r) => [
+            'business' => ['slug' => $orgs[$r->organization_id]->slug, 'name' => $orgs[$r->organization_id]->name, 'logo_url' => self::publicUrl($orgs[$r->organization_id]->marketplace_logo)],
+            'last' => ['body' => mb_substr($r->body, 0, 120), 'direction' => $r->direction, 'origin' => $r->origin, 'at' => substr((string) $r->created_at, 0, 16)],
+        ])->values()]);
+    }
+
+    /** Fil de la discussion avec une entreprise. */
+    public function messages(Request $request, string $slug): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $organization = $this->find($slug);
+        $messages = DB::table('marketplace_messages')->where('marketplace_account_id', $account->id)->where('organization_id', $organization->id)
+            ->orderByDesc('id')->limit(100)->get(['id', 'direction', 'origin', 'body', 'created_at'])->reverse()->values()
+            ->map(fn ($m) => ['id' => $m->id, 'direction' => $m->direction, 'origin' => $m->origin, 'body' => $m->body, 'at' => substr((string) $m->created_at, 0, 16)]);
+
+        return response()->json(['business' => ['slug' => $organization->slug, 'name' => $organization->name, 'logo_url' => self::publicUrl($organization->marketplace_logo), 'bookable' => $this->bookable($organization)], 'messages' => $messages]);
+    }
+
+    /** Envoi d'un message : l'assistant de l'entreprise répond aussitôt, sinon l'équipe est prévenue. */
+    public function sendMessage(Request $request, string $slug, FahberChat $chat): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $data = $request->validate(['body' => ['required', 'string', 'max:2000']], ['body.required' => 'Écrivez votre message.']);
+
+        return response()->json(['messages' => $chat->send($account, $this->find($slug), trim($data['body']))], 201);
     }
 
     /** Statistiques sans donnée personnelle : visite de l'accueil, fiche vue, clic WhatsApp ou réservation. */

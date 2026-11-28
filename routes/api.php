@@ -25,6 +25,9 @@ Route::prefix('public/v1')->group(function () {
         Route::get('/me', [MarketplaceController::class, 'me'])->name('api.marketplace.me');
         Route::post('/auth/logout', [MarketplaceController::class, 'logout'])->name('api.marketplace.auth.logout');
         Route::get('/me/appointments', [MarketplaceController::class, 'myAppointments'])->name('api.marketplace.me.appointments');
+        Route::get('/me/conversations', [MarketplaceController::class, 'conversations'])->name('api.marketplace.me.conversations');
+        Route::get('/businesses/{slug}/messages', [MarketplaceController::class, 'messages'])->name('api.marketplace.messages');
+        Route::post('/businesses/{slug}/messages', [MarketplaceController::class, 'sendMessage'])->middleware('throttle:20,1')->name('api.marketplace.messages.send');
         Route::post('/appointments/{token}/cancel', [MarketplaceController::class, 'cancelAppointment'])->middleware('throttle:booking-submit')->name('api.marketplace.appointments.cancel');
         Route::get('/businesses/{slug}/slots', [MarketplaceController::class, 'slots'])->middleware('throttle:booking-slots')->name('api.marketplace.slots');
         Route::post('/businesses/{slug}/book', [MarketplaceController::class, 'book'])->middleware('throttle:booking-submit')->name('api.marketplace.book');
