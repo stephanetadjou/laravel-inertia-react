@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
+import { DealSwiper } from '@/components/DealSwiper';
 import { type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
 
 /*
@@ -33,11 +34,11 @@ function daysLeft(date: string | null): string | null {
   return d <= 0 ? 'aujourd’hui' : `${d} j`;
 }
 
-export function FeedCard({ i }: { i: FeedItem }) {
+export function FeedCard({ i, onOpen }: { i: FeedItem; onOpen?: () => void }) {
   const price = formatPrice(i.price);
   const left = i.kind === 'deal' || i.kind === 'sponsored' ? daysLeft(i.ends_on) : null;
   return (
-    <Link href={feedHref(i)} prefetch={false} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition active:scale-[0.99] md:hover:-translate-y-0.5 md:hover:border-green">
+    <Link href={feedHref(i)} prefetch={false} onClick={onOpen ? (e) => { e.preventDefault(); onOpen(); } : undefined} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-card transition active:scale-[0.99] md:hover:-translate-y-0.5 md:hover:border-green">
       <div className={`relative h-40 bg-gradient-to-br ${GRADIENT[i.kind]}`}>
         {i.image_url && <img src={i.image_url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />}
         <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold ${KIND_STYLE[i.kind]}`}>{KIND_LABEL[i.kind]}</span>
@@ -78,7 +79,9 @@ export function HomeFeed() {
       .catch(() => setError(true));
   }, []);
 
-  const stories = (items ?? []).filter((i) => i.kind === 'deal' || i.kind === 'sponsored').slice(0, 10);
+  const deals = (items ?? []).filter((i) => i.kind === 'deal' || i.kind === 'sponsored');
+  const stories = deals.slice(0, 10);
+  const [swipe, setSwipe] = useState<number | null>(null);
 
   return (
     <>
@@ -113,7 +116,7 @@ export function HomeFeed() {
               {stories.map((s) => {
                 const pct = s.price !== null && s.old_price ? Math.round((1 - s.price / s.old_price) * 100) : null;
                 return (
-                  <Link key={s.id} href={feedHref(s)} prefetch={false} className="w-[88px] shrink-0 text-center" title={`${s.business.name} : ${s.title}`}>
+                  <Link key={s.id} href={feedHref(s)} prefetch={false} onClick={(e) => { e.preventDefault(); setSwipe(deals.indexOf(s)); }} className="w-[88px] shrink-0 text-center" title={`${s.business.name} : ${s.title}`}>
                     <span className="relative inline-block rounded-full bg-gradient-to-tr from-green via-sun to-green p-[3px]">
                       <span className="block rounded-full border-[3px] border-white">
                         <Avatar name={s.business.name} url={s.business.logo_url} size="h-16 w-16 text-base !rounded-full" />
@@ -172,7 +175,7 @@ export function HomeFeed() {
         {items && items.length > 0 && (
           <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
             {items.slice(0, 24).map((i) => (
-              <FeedCard key={i.id} i={i} />
+              <FeedCard key={i.id} i={i} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
             ))}
           </div>
         )}
@@ -194,6 +197,7 @@ export function HomeFeed() {
           </a>
         </div>
       </div>
+      {swipe !== null && <DealSwiper deals={deals} start={swipe} onClose={() => setSwipe(null)} />}
     </>
   );
 }
