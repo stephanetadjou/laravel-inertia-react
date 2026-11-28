@@ -11,7 +11,7 @@ use App\Services\MarketplaceStats;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-/* ConnectlyX : API publique de l'annuaire (docs/connectlyx-site). */
+/* ConnectlyX : API publique de l'annuaire (connectlyx). */
 
 beforeEach(function () {
     $this->organization = Organization::factory()->create([

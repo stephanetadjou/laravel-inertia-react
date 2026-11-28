@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * API publique de ConnectlyX, la marketplace des entreprises ClientlyX
- * (front Next.js, docs/connectlyx-site). Seules les entreprises qui ont
+ * (front Next.js, connectlyx). Seules les entreprises qui ont
  * choisi d'y apparaître (organizations.marketplace_listed, Paramètres › Ma
  * page en ligne) et qui ne sont pas suspendues sont visibles.
  *
