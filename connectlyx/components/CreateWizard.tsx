@@ -7,9 +7,10 @@ import { type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 
 /*
- * Créer son entreprise en 5 minutes (maquette « Créer mon entreprise ») :
- * 1 secteur · 2 activités · 3 infos · 4 prestations proposées · 5 en ligne.
- * Code WhatsApp une seule fois avant ; vitrine publiée et confirmée sur WhatsApp.
+ * Créer son entreprise en quelques minutes : 1 secteur · 2 nom, ville,
+ * quartier, WhatsApp → publiée et visible tout de suite. Tout le reste
+ * (photos, prestations, horaires, bons plans, autres sites) se fait ensuite dans Gérer.
+ * Code WhatsApp une seule fois avant ; confirmation sur WhatsApp.
  */
 
 const ICON: Record<string, string> = { beaute: '✂️', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨' };
@@ -85,14 +86,13 @@ export function CreateWizard() {
   const next = () => {
     setErrors({});
     if (step === 1 && !sector) return setErrors({ form: 'Choisissez votre secteur.' });
-    if (step === 3) {
+    if (step === 2) {
       const e: Record<string, string> = {};
       if (info.name.trim().length < 2) e.name = 'Indiquez le nom de l’entreprise.';
       if (!info.city.trim()) e.city = 'Indiquez la ville.';
       if (!info.whatsapp.trim()) e.whatsapp = 'Indiquez le WhatsApp de l’entreprise.';
       if (Object.keys(e).length) return setErrors(e);
     }
-    if (step === 2 && rows.length === 0) setRows((SUGGEST[sector] ?? [s('Prestation', 10000, 60)]).map((r) => ({ ...r })));
     setStep(step + 1);
     window.scrollTo(0, 0);
   };
@@ -108,7 +108,7 @@ export function CreateWizard() {
     f.set('whatsapp', info.whatsapp);
     if (info.slogan) f.set('slogan', info.slogan);
     if (info.email) f.set('email', info.email);
-    f.set('description', [subs.join(' · '), info.district ? `Quartier : ${info.district}` : ''].filter(Boolean).join(' — '));
+    if (info.district) f.set('description', `Quartier : ${info.district}`);
     f.set('terms', '1');
     if (logo) f.set('logo', logo);
     rows.filter((r) => r.on && r.name.trim()).forEach((r, i) => {
@@ -121,7 +121,7 @@ export function CreateWizard() {
     setBusy(false);
     if (r.ok) return setDone(r.slug);
     setErrors(r.errors);
-    if (r.errors.organization_name || r.errors.city || r.errors.whatsapp) setStep(3);
+    if (r.errors.organization_name || r.errors.city || r.errors.whatsapp) setStep(2);
   };
 
   const sectors = options?.sectors ?? [];
@@ -129,17 +129,17 @@ export function CreateWizard() {
   return (
     <div className="mx-auto max-w-xl px-4 py-6">
       <div className="flex items-center justify-between text-xs font-semibold">
-        <span className="rounded-full bg-navy px-3 py-1 text-white">Étape {step}/5</span>
-        <span className="text-muted">≈ 5 minutes · gratuit</span>
+        <span className="rounded-full bg-navy px-3 py-1 text-white">Étape {step}/2</span>
+        <span className="text-muted">moins de 5 minutes · gratuit</span>
       </div>
-      <div className="mt-2 h-1.5 rounded-full bg-line"><div className="h-full rounded-full bg-green transition-all" style={{ width: `${step * 20}%` }} /></div>
+      <div className="mt-2 h-1.5 rounded-full bg-line"><div className="h-full rounded-full bg-green transition-all" style={{ width: `${step * 50}%` }} /></div>
 
       {step === 1 && (
         <>
           <h1 className="mt-5 font-display text-2xl font-bold">Votre secteur</h1>
           <div className="mt-4 grid gap-2">
             {sectors.map((x) => (
-              <button key={x.value} type="button" onClick={() => { setSector(x.value); setSubs([]); setRows([]); }} className={`flex items-center gap-3 rounded-2xl border p-3 text-left ${sector === x.value ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
+              <button key={x.value} type="button" onClick={() => { setSector(x.value); setErrors({}); setStep(2); window.scrollTo(0, 0); }} className={`flex items-center gap-3 rounded-2xl border p-3 text-left ${sector === x.value ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
                 <span className="text-2xl">{ICON[x.value] ?? '✨'}</span>
                 <b className="flex-1">{x.label}</b>
               </button>
@@ -150,29 +150,11 @@ export function CreateWizard() {
 
       {step === 2 && (
         <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Vos activités</h1>
-          <p className="text-sm text-muted">Plusieurs choix possibles : elles aident les clients à vous trouver.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {(SUBS[sector] ?? ['Services', 'Produits']).map((x) => (
-              <button key={x} type="button" className="cx-chip" aria-pressed={subs.includes(x)} onClick={() => setSubs(subs.includes(x) ? subs.filter((y) => y !== x) : [...subs, x])}>{x}</button>
-            ))}
-          </div>
-        </>
-      )}
-
-      {step === 3 && (
-        <>
           <h1 className="mt-5 font-display text-2xl font-bold">Votre entreprise</h1>
           <div className="mt-4 space-y-3">
             <Field label="Nom de l’entreprise" error={errors.name ?? errors.organization_name}>
               <input className="cx-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} maxLength={120} placeholder="Salon Kalia" />
             </Field>
-            <p className="text-sm font-semibold">Avez-vous plusieurs sites ou boutiques ?</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" className="cx-chip justify-center" aria-pressed={!multi} onClick={() => setMulti(false)}>Un seul lieu</button>
-              <button type="button" className="cx-chip justify-center" aria-pressed={multi} onClick={() => setMulti(true)}>Plusieurs sites</button>
-            </div>
-            {multi && <p className="rounded-xl bg-soft p-3 text-xs text-muted">Créez d’abord votre site principal ci-dessous (obligatoire). Les autres sites s’ajouteront ensuite depuis Gérer.</p>}
             <div className="grid grid-cols-2 gap-3">
               <Field label="Ville" error={errors.city}><input className="cx-input" value={info.city} onChange={(e) => setInfo({ ...info, city: e.target.value })} /></Field>
               <Field label="Quartier"><input className="cx-input" value={info.district} onChange={(e) => setInfo({ ...info, district: e.target.value })} placeholder="Louis" /></Field>
@@ -180,50 +162,33 @@ export function CreateWizard() {
             <Field label="WhatsApp de l’entreprise" error={errors.whatsapp}>
               <input className="cx-input" value={info.whatsapp} onChange={(e) => setInfo({ ...info, whatsapp: e.target.value })} inputMode="tel" />
             </Field>
-            <Field label="Slogan (facultatif)"><input className="cx-input" value={info.slogan} onChange={(e) => setInfo({ ...info, slogan: e.target.value })} maxLength={120} placeholder="Vos tresses tiennent, votre style reste." /></Field>
-            <Field label="Email de l’entreprise (facultatif)" error={errors.email}><input className="cx-input" type="email" value={info.email} onChange={(e) => setInfo({ ...info, email: e.target.value })} /></Field>
-            <Field label="Logo (facultatif)"><input type="file" accept="image/*" onChange={(e) => setLogo(e.target.files?.[0] ?? null)} className="block w-full text-sm" /></Field>
+            <p className="text-xs text-muted">Photos, prestations, horaires et bons plans : vous les ajouterez juste après, depuis Gérer.</p>
           </div>
         </>
       )}
 
-      {step === 4 && (
-        <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Vos prestations</h1>
-          <p className="text-sm text-muted">Proposées selon votre secteur : ajustez les prix, décochez, ajoutez. Les photos se mettent ensuite depuis Gérer.</p>
-          <div className="mt-4 space-y-2">
-            {rows.map((r, i) => (
-              <div key={i} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-2">
-                <input type="checkbox" checked={r.on} onChange={(e) => setRows(rows.map((x, n) => (n === i ? { ...x, on: e.target.checked } : x)))} aria-label="Garder" />
-                <input className="cx-input min-w-0 flex-1 py-2" placeholder="Nom de la prestation" value={r.name} onChange={(e) => setRows(rows.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))} />
-                <input className="cx-input !w-24 shrink-0 py-2" type="number" min={0} value={r.price} onChange={(e) => setRows(rows.map((x, n) => (n === i ? { ...x, price: e.target.value } : x)))} aria-label="Prix" placeholder="Prix" />
-              </div>
-            ))}
-            <button type="button" className="cx-btn-ghost w-full py-2 text-sm" onClick={() => setRows([...rows, s('', 0, 60)])}>+ Ajouter une prestation</button>
-          </div>
-        </>
-      )}
-
-      {step === 5 && (
-        <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Prêt à publier</h1>
-          <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-sm">
-            <b className="font-display text-lg">{info.name}</b>
-            <p className="text-muted">{ICON[sector]} {subs.join(' · ') || sectors.find((x) => x.value === sector)?.label} · {[info.district, info.city].filter(Boolean).join(', ')}</p>
-            <p className="mt-2">💬 {info.whatsapp}</p>
-            <p className="mt-2">{rows.filter((r) => r.on && r.name.trim()).length} prestation(s) au catalogue</p>
-          </div>
-          <p className="mt-3 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur Fahber et les conditions d’utilisation de ClientlyX (offre Gratuit, sans carte bancaire).</p>
-        </>
-      )}
-
+      {step === 2 && <p className="mt-4 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur Fahber et les conditions de ClientlyX (offre Gratuit, sans carte bancaire).</p>}
       {errors.form && <p className="mt-3 text-sm text-warn">{errors.form}</p>}
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
         {step > 1 ? <button type="button" className="cx-btn-ghost" onClick={() => setStep(step - 1)}>Retour</button> : <span />}
-        {step < 5 ? (
+        {step < 2 ? (
           <button type="button" className="cx-btn" onClick={next}>Continuer</button>
         ) : (
-          <button type="button" className="cx-btn" onClick={publish} disabled={busy}>{busy ? 'Publication…' : 'Publier ma vitrine'}</button>
+          <button
+            type="button"
+            className="cx-btn"
+            disabled={busy}
+            onClick={() => {
+              const e: Record<string, string> = {};
+              if (info.name.trim().length < 2) e.name = 'Indiquez le nom de l’entreprise.';
+              if (!info.city.trim()) e.city = 'Indiquez la ville.';
+              if (!info.whatsapp.trim()) e.whatsapp = 'Indiquez le WhatsApp de l’entreprise.';
+              if (Object.keys(e).length) return setErrors(e);
+              publish();
+            }}
+          >
+            {busy ? 'Publication…' : 'Publier ma vitrine'}
+          </button>
         )}
       </div>
     </div>
