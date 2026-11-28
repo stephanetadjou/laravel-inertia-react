@@ -102,20 +102,37 @@ export function HomeFeed() {
       </section>
 
       <div className="mx-auto max-w-page px-4">
-        {/* Stories des bons plans */}
+        {/* Stories des bons plans : réduction en badge, entreprise et offre lisibles, « Voir tout ». */}
         {stories.length > 0 && (
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 py-4 [scrollbar-width:none]">
-            {stories.map((s) => (
-              <Link key={s.id} href={feedHref(s)} prefetch={false} className="w-[72px] shrink-0 text-center">
-                <span className="inline-block rounded-full bg-gradient-to-tr from-green via-sun to-green p-[3px]">
-                  <span className="block rounded-full border-[3px] border-white">
-                    <Avatar name={s.business.name} url={s.business.logo_url} size="h-14 w-14 text-base !rounded-full" />
-                  </span>
-                </span>
-                <span className="mt-1 block truncate text-[11px] leading-tight">{s.title}</span>
+          <>
+            <div className="mt-4 flex items-center justify-between">
+              <h2 className="font-display text-base font-bold md:text-lg">🔥 Bons plans du jour</h2>
+              <Link href="/bons-plans/" className="text-sm font-semibold text-green-text">Voir tout →</Link>
+            </div>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none]">
+              {stories.map((s) => {
+                const pct = s.price !== null && s.old_price ? Math.round((1 - s.price / s.old_price) * 100) : null;
+                return (
+                  <Link key={s.id} href={feedHref(s)} prefetch={false} className="w-[88px] shrink-0 text-center" title={`${s.business.name} : ${s.title}`}>
+                    <span className="relative inline-block rounded-full bg-gradient-to-tr from-green via-sun to-green p-[3px]">
+                      <span className="block rounded-full border-[3px] border-white">
+                        <Avatar name={s.business.name} url={s.business.logo_url} size="h-16 w-16 text-base !rounded-full" />
+                      </span>
+                      <span className={`absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${s.kind === 'sponsored' ? 'bg-sun text-navy' : 'bg-green text-white'}`}>
+                        {pct ? `-${pct} %` : s.kind === 'sponsored' ? 'Pub' : 'Offre'}
+                      </span>
+                    </span>
+                    <span className="mt-2 block truncate text-xs font-semibold">{s.business.name}</span>
+                    <span className="block truncate text-[11px] text-muted">{s.title.replace(/^-?\d+\s?%\s?(sur\s)?/i, '') || s.title}</span>
+                  </Link>
+                );
+              })}
+              <Link href="/bons-plans/" className="flex w-[88px] shrink-0 flex-col items-center text-center">
+                <span className="grid h-[76px] w-[76px] place-items-center rounded-full border-2 border-dashed border-green text-2xl text-green">→</span>
+                <span className="mt-2 text-xs font-semibold text-green-text">Voir tout</span>
               </Link>
-            ))}
-          </div>
+            </div>
+          </>
         )}
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mt-6">
