@@ -52,7 +52,7 @@ export default function MarketplacePoster() {
                     </p>
                     <p className="mt-1 text-sm opacity-80">{url.replace(/^https?:\/\//, '')}</p>
                     <p className="mt-2 text-xs opacity-60">
-                        Fahber · l’annuaire des entreprises ClientlyX
+                        <span style={{ color: '#E8590C' }}>F</span>ahber · l’annuaire des entreprises ClientlyX
                     </p>
                 </div>
             </div>

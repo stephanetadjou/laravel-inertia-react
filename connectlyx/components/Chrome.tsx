@@ -7,7 +7,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
       <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-sun align-middle ring-4 ring-sun/30" />
-      Fahber
+      <span className="cx-x">F</span>ahber
     </span>
   );
 }

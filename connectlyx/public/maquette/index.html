@@ -61,7 +61,7 @@ aside .grp{margin:14px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:
 </head>
 <body>
 <aside>
-  <h1>Fahber</h1>
+  <h1><span style="color:var(--or)">F</span>ahber</h1>
   <p>Maquette complète et cliquable, mobile first. Thème ClientlyX « Soleil et prune » : prune pour le sérieux, orange pour l’action, jaune en touche.</p>
   <div id="menu"></div>
 </aside>
@@ -74,7 +74,7 @@ const av=(i,s=40)=>`<span class="av" style="width:${s}px;height:${s}px;backgroun
 const st=`<div class="st"><span>9:41</span><span>●●● 4G ▮</span></div>`;
 const tabs=[['accueil','home','Accueil'],['explorer','search','Explorer'],['messages','msg','Messages'],['rdv','cal','Mes RDV'],['profil','user','Profil']];
 const nav=k=>`<div class="nav">${tabs.map(t=>`<a data-go="${t[0]}" class="${t[0]===k?'on':''}">${ic(t[1])}${t[2]}</a>`).join('')}</div>`;
-const head=`<div class="top"><div class="t">Fahber</div><div class="ic" data-go="publier">${ic('plus')}</div><div class="ic" data-go="recherche">${ic('search')}</div><div class="ic" data-go="messages">${ic('msg')}<span class="badge">2</span></div></div>`;
+const head=`<div class="top"><div class="t"><span style="color:var(--or)">F</span>ahber</div><div class="ic" data-go="publier">${ic('plus')}</div><div class="ic" data-go="recherche">${ic('search')}</div><div class="ic" data-go="messages">${ic('msg')}<span class="badge">2</span></div></div>`;
 const tp=(t,back,extra='')=>`<div class="top">${back?`<div class="ic" data-go="${back}">${ic('back')}</div>`:''}<div class="t" style="font-size:18px">${t}</div>${extra}</div>`;
 const ph=(h,cls='',txt='',tag='')=>`<div class="ph ${cls}" style="height:${h}px">${tag?`<span class="tag">${tag}</span>`:''}${txt}</div>`;
 const tile=(i,p,n,tag,cls,go='fiche')=>`<div data-go="${go}" style="cursor:pointer">${`<div style="border-radius:14px;overflow:hidden">${ph(118,cls,'',tag)}</div>`}<div style="margin-top:6px;font-size:13.5px"><b>${p}</b> · ${n}</div><div class="small muted">${AV[i][2]} · 1,2 km</div></div>`;
