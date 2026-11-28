@@ -62,7 +62,8 @@ export function Profile() {
               </span>
             </div>
             <LocateButton slug={b.slug} />
-            <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn-ghost px-3 py-1.5 text-sm">
+            <Link href={`/gerer/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn px-3 py-1.5 text-sm">Gérer</Link>
+            <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn-ghost hidden px-3 py-1.5 text-sm sm:inline-flex">
               Voir
             </Link>
           </div>
@@ -125,7 +126,7 @@ function LocateButton({ slug }: { slug: string }) {
     );
   };
   return (
-    <button type="button" onClick={locate} title="Placer sur la carte (à faire depuis l’établissement)" className="cx-btn-ghost px-3 py-1.5 text-sm">
+    <button type="button" onClick={locate} title="Placer sur la carte (à faire depuis l’établissement)" className="cx-btn-ghost px-2.5 py-1.5 text-sm">
       {state === 'busy' ? '…' : state === 'ok' ? '📍 ✓' : state === 'error' ? '📍 !' : '📍'}
     </button>
   );

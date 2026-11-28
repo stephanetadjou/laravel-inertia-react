@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\FahberManageController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MarketplaceController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,18 @@ Route::prefix('public/v1')->group(function () {
         Route::post('/requests/{id}/reply', [MarketplaceController::class, 'replyRequest'])->whereNumber('id')->middleware('throttle:10,1')->name('api.marketplace.requests.reply');
         Route::get('/me/requests', [MarketplaceController::class, 'myRequests'])->name('api.marketplace.me.requests');
         Route::post('/me/businesses/{slug}/location', [MarketplaceController::class, 'locate'])->middleware('throttle:10,1')->name('api.marketplace.me.locate');
+        // Espace « Gérer » : le gérant règle sa vitrine depuis l’app.
+        Route::prefix('/me/businesses/{slug}/manage')->middleware('throttle:60,1')->group(function () {
+            Route::get('/', [FahberManageController::class, 'show'])->name('api.marketplace.manage');
+            Route::post('/profile', [FahberManageController::class, 'profile'])->name('api.marketplace.manage.profile');
+            Route::post('/items', [FahberManageController::class, 'item'])->name('api.marketplace.manage.item');
+            Route::post('/hours', [FahberManageController::class, 'hours'])->name('api.marketplace.manage.hours');
+            Route::post('/deals', [FahberManageController::class, 'deal'])->name('api.marketplace.manage.deal');
+            Route::delete('/deals/{id}', [FahberManageController::class, 'deleteDeal'])->whereNumber('id')->name('api.marketplace.manage.deal.delete');
+            Route::post('/appointments/{id}', [FahberManageController::class, 'appointment'])->whereNumber('id')->name('api.marketplace.manage.appointment');
+            Route::get('/conversations/{accountId}', [FahberManageController::class, 'conversation'])->whereNumber('accountId')->name('api.marketplace.manage.conversation');
+            Route::post('/conversations/{accountId}', [FahberManageController::class, 'reply'])->whereNumber('accountId')->name('api.marketplace.manage.reply');
+        });
         Route::get('/businesses/{slug}/messages', [MarketplaceController::class, 'messages'])->name('api.marketplace.messages');
         Route::post('/businesses/{slug}/messages', [MarketplaceController::class, 'sendMessage'])->middleware('throttle:20,1')->name('api.marketplace.messages.send');
         Route::post('/appointments/{token}/cancel', [MarketplaceController::class, 'cancelAppointment'])->middleware('throttle:booking-submit')->name('api.marketplace.appointments.cancel');

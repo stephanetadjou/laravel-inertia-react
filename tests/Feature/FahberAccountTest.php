@@ -9,8 +9,10 @@ use App\Models\Store;
 use App\Models\Task;
 use App\Services\FahberChat;
 use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 /*
  * Fahber : compte par code WhatsApp (OTP) et plusieurs entreprises par compte,
@@ -163,4 +165,28 @@ it('lets the owner place a business on the map and exposes its position', functi
     // Une entreprise d'un autre compte ne peut pas être déplacée.
     $other = fahberLogin($this, '077000111', 'Autre');
     $this->postJson("/api/public/v1/marketplace/me/businesses/{$slug}/location", ['lat' => 1, 'lng' => 1], ['Authorization' => "Bearer {$other}"])->assertForbidden();
+});
+
+it('lets the owner manage the showcase from the app', function () {
+    Storage::fake('public');
+    $token = fahberLogin($this, '077121212', 'Awa');
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Awa', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077121212', 'terms' => true], $auth)->assertCreated();
+    $org = Organization::where('name', 'Salon Awa')->first();
+    $base = "/api/public/v1/marketplace/me/businesses/{$org->slug}/manage";
+
+    $this->postJson("{$base}/profile", ['slogan' => 'Vos tresses tiennent', 'problem' => 'Pas d’attente'], $auth)->assertOk();
+    $this->post("{$base}/items", ['type' => 'service', 'name' => 'Tresses', 'price' => 15000, 'duration_minutes' => 180, 'bookable' => 1, 'photo' => UploadedFile::fake()->image('t.jpg')], $auth + ['Accept' => 'application/json'])->assertCreated();
+    $this->postJson("{$base}/hours", ['hours' => ['1' => ['open' => '09:00', 'close' => '18:00'], '7' => null]], $auth)->assertOk();
+    $this->postJson("{$base}/deals", ['title' => 'Tresses -20 %', 'price' => 12000, 'old_price' => 15000, 'ends_on' => today()->addDays(5)->toDateString()], $auth)->assertCreated();
+
+    $this->getJson($base, $auth)->assertOk()
+        ->assertJsonPath('business.slogan', 'Vos tresses tiennent')
+        ->assertJsonPath('items.0.bookable', true)
+        ->assertJsonPath('deals.0.title', 'Tresses -20 %')
+        ->assertJsonPath('hours.1.open', '09:00');
+
+    // Un autre compte n'a pas accès.
+    $other = fahberLogin($this, '077343434', 'Paul');
+    $this->getJson($base, ['Authorization' => "Bearer {$other}"])->assertForbidden();
 });
