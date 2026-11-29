@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { DealSwiper } from '@/components/DealSwiper';
-import { type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
+import { type FeedItem, KIND_LABEL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
+import { useAccount } from '@/lib/auth';
 
 /*
  * Accueil (maquette « Annonces de la ville ») : tout est une annonce.
@@ -65,6 +66,10 @@ export function FeedCard({ i, onOpen }: { i: FeedItem; onOpen?: () => void }) {
 }
 
 export function HomeFeed() {
+  // « Vous êtes un pro ? » reste dans Fahber : gérer son entreprise si on en a une, sinon la créer.
+  const [account] = useAccount();
+  const firstBiz = account?.businesses[0]?.slug;
+  const proHref = firstBiz ? `/gerer/?s=${encodeURIComponent(firstBiz)}` : '/ajouter/';
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [visits, setVisits] = useState<number | undefined>();
   const [error, setError] = useState(false);
@@ -188,13 +193,13 @@ export function HomeFeed() {
               <span className="block text-sm text-muted">Une nounou, un prof, une chambre… publiez une demande, les pros proches vous répondent.</span>
             </span>
           </Link>
-          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">
+          <Link href={proHref} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">
             <span className="text-4xl">🏪</span>
             <span className="flex-1">
               <b className="font-display text-lg">Vous êtes un pro ?</b>
-              <span className="block text-sm">Votre vitrine en ligne en 5 minutes, gratuite : réservations, assistant IA, carte d’identité.</span>
+              <span className="block text-sm">{firstBiz ? 'Gérez votre vitrine : prestations, horaires, bons plans, clients.' : 'Votre vitrine en ligne en 5 minutes, gratuite : réservations, assistant IA, carte d’identité.'}</span>
             </span>
-          </a>
+          </Link>
         </div>
       </div>
       {swipe !== null && <DealSwiper deals={deals} start={swipe} onClose={() => setSwipe(null)} />}

@@ -81,9 +81,9 @@ export function Footer() {
           <p className="max-w-md">Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit. Trouvez, discutez, réservez.</p>
         </div>
         <div className="space-y-2 sm:text-right">
-          <a href={`${PRO_URL}/?utm_source=connectlyx`} className="font-semibold text-sun hover:underline">
+          <Link href="/ajouter/" className="font-semibold text-sun hover:underline">
             Vous êtes une entreprise ? Créez votre vitrine gratuitement
-          </a>
+          </Link>
           <p className="text-white/60">© {new Date().getFullYear()} Mercure Solutions · ClientlyX</p>
         </div>
       </div>
