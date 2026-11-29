@@ -129,8 +129,11 @@ export function HomeFeed() {
         {/* Stories des bons plans : réduction en badge, entreprise et offre lisibles, « Voir tout ». */}
         {stories.length > 0 && (
           <>
-            <div className="mt-4 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold md:text-lg">🔥 Bons plans du jour</h2>
+            <div className="mt-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-base font-bold md:text-lg">🔥 Bons plans du jour</h2>
+                <p className="text-xs text-muted md:text-sm">Les réductions à profiter aujourd’hui, avant qu’elles partent.</p>
+              </div>
               <Link href="/bons-plans/" className="text-sm font-semibold text-green-text">Voir tout →</Link>
             </div>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none]">

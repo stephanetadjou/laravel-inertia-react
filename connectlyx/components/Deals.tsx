@@ -64,7 +64,7 @@ export function HomeDeals({ country, city, sector }: { country?: string; city?: 
   useEffect(() => {
     listDeals({ country, city, sector }).then(setDeals).catch(() => setDeals([]));
   }, [country, city, sector]);
-  return <DealsRow deals={deals} title="Bons plans du jour" sub="Des offres limitées près de chez vous, à saisir vite." />;
+  return <DealsRow deals={deals} title="Bons plans du jour" sub="Les réductions à profiter aujourd’hui, avant qu’elles partent." />;
 }
 
 /* Onglet Bons plans : toutes les offres du jour, filtrables par activité et ville, triables. */
@@ -89,7 +89,7 @@ export function AllDeals() {
   return (
     <section className="mx-auto max-w-page px-4 py-6 sm:py-10">
       <h1 className="font-display text-2xl font-bold sm:text-3xl">🔥 Bons plans du jour</h1>
-      <p className="mt-1 text-sm text-muted">Des offres limitées près de chez vous. Touchez une offre pour la voir et réserver.</p>
+      <p className="mt-1 text-sm text-muted">Les réductions à profiter aujourd’hui près de chez vous. Touchez une offre pour la voir et réserver.</p>
 
       {all.length > 0 && (
         <div className="sticky top-16 z-10 -mx-4 mt-4 space-y-2 bg-white/95 px-4 py-2 backdrop-blur">
