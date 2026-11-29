@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Organization;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Univers de lancement de Fahber (29/11/2026) : beauté, bien-être, fitness,
+ * puis santé douce et studios photo / mise en beauté. Une seule logique (remplir
+ * l'agenda de la semaine), une clientèle proche.
+ *
+ * Un univers regroupe des métiers (organizations.activity) et pointe vers un
+ * secteur du SaaS (préréglages, modules). Une entreprise sans métier connu prend
+ * l'univers par défaut de son secteur. Les univers affichés se règlent par
+ * FAHBER_UNIVERSES (liste séparée par des virgules) ; les autres secteurs
+ * restent dans le SaaS mais n'apparaissent pas sur Fahber.
+ */
+class FahberUniverses
+{
+    /** @var array<string, array{label: string, icon: string, sector: string, metiers: list<string>}> */
+    public const ALL = [
+        'beaute' => ['label' => 'Beauté', 'icon' => '💇', 'sector' => 'beaute', 'metiers' => [
+            'Salon de coiffure', 'Barbier', 'Tresses et perruques', 'Institut de beauté', 'Manucure et pédicure', 'Maquillage et esthétique', 'Tatouage et piercing',
+        ]],
+        'bien_etre' => ['label' => 'Bien-être', 'icon' => '💆', 'sector' => 'sante', 'metiers' => [
+            'Spa et massages', 'Hammam et sauna', 'Soins du corps', 'Sophrologie et relaxation',
+        ]],
+        'fitness' => ['label' => 'Fitness', 'icon' => '🏋️', 'sector' => 'sport', 'metiers' => [
+            'Salle de sport', 'Coaching sportif', 'Yoga et Pilates', 'Danse', 'Arts martiaux', 'Club sportif', 'Piscine et centre aquatique',
+        ]],
+        'sante_douce' => ['label' => 'Santé douce et nutrition', 'icon' => '🌿', 'sector' => 'sante', 'metiers' => [
+            'Kinésithérapie', 'Ostéopathie', 'Nutrition', 'Psychologue',
+        ]],
+        'photo' => ['label' => 'Photo et mise en beauté', 'icon' => '📸', 'sector' => 'pro', 'metiers' => [
+            'Photographe et vidéaste', 'Maquillage événementiel', 'Coiffure de mariée', 'Wedding planner',
+        ]],
+    ];
+
+    /**
+     * Univers d'une entreprise sans métier renseigné, selon son secteur. Santé
+     * et services pro mélangent des métiers hors Fahber (clinique, agence web) :
+     * il leur faut un métier de la liste.
+     */
+    private const SECTOR_DEFAULT = ['beaute' => 'beaute', 'sport' => 'fitness'];
+
+    /** @return list<string> univers affichés sur Fahber */
+    public static function enabled(): array
+    {
+        $keys = array_filter(array_map('trim', explode(',', (string) config('services.fahber.universes', ''))));
+
+        return array_values(array_intersect($keys ?: array_keys(self::ALL), array_keys(self::ALL)));
+    }
+
+    /** @return array<string, array{label: string, icon: string, sector: string, metiers: list<string>}> */
+    public static function active(): array
+    {
+        return array_intersect_key(self::ALL, array_flip(self::enabled()));
+    }
+
+    /** Univers d'un métier (activité), ou null. */
+    public static function ofActivity(?string $activity): ?string
+    {
+        foreach (self::ALL as $key => $u) {
+            if ($activity !== null && in_array($activity, $u['metiers'], true)) {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    /** Univers d'une entreprise s'il est affiché sur Fahber, sinon null. */
+    public static function of(Organization $organization): ?string
+    {
+        $key = filled($organization->activity)
+            ? self::ofActivity($organization->activity)
+            : (self::SECTOR_DEFAULT[$organization->sector ?? ''] ?? null);
+
+        return $key !== null && in_array($key, self::enabled(), true) ? $key : null;
+    }
+
+    public static function label(string $key): string
+    {
+        return self::ALL[$key]['label'] ?? 'Autres activités';
+    }
+
+    /** Ne garde que les entreprises des univers affichés (même règle que of()). */
+    public static function scope(Builder $query): Builder
+    {
+        $active = self::active();
+        $metiers = array_merge(...array_values(array_map(fn ($u) => $u['metiers'], $active ?: [['metiers' => []]])));
+        $sectors = array_keys(array_filter(self::SECTOR_DEFAULT, fn ($key) => isset($active[$key])));
+
+        return $query->where(fn ($q) => $q
+            ->when($metiers !== [], fn ($q) => $q->orWhereIn('activity', $metiers))
+            ->orWhere(fn ($q) => $q->where(fn ($q) => $q->whereNull('activity')->orWhere('activity', ''))->whereIn('sector', $sectors ?: ['-'])));
+    }
+}

@@ -80,7 +80,7 @@ export function Profile() {
         <h2 className="font-display text-lg font-bold">Mes annonces</h2>
         <Link href="/annonce/" className="text-sm font-semibold text-green-text">+ Publier</Link>
       </div>
-      {requests.length === 0 && <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Besoin d’une nounou, d’un prof, d’une chambre ? Publiez une annonce : les pros proches vous répondent.</p>}
+      {requests.length === 0 && <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Besoin d’une coiffeuse, d’un coach, d’un photographe ? Publiez une annonce : les pros proches vous répondent.</p>}
       <div className="space-y-2">
         {requests.map((r) => (
           <Link key={r.id} href={`/annonce/suivi/?id=${r.id}`} prefetch={false} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">

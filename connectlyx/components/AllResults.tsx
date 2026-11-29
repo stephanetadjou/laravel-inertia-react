@@ -7,7 +7,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { FeedCard } from '@/components/HomeFeed';
 import type { Pin } from '@/components/ResultsMap';
-import { type Business, type FeedItem, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
+import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
+
+// Activités de Fahber (mêmes clés que les univers de l'API).
+const UNIVERSES = REQUEST_CATEGORIES.filter((c) => c.value !== 'autre');
 
 // Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.
 const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
@@ -34,6 +37,7 @@ export function AllResults() {
   const params = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
   const [type, setType] = useState<Type>((params.get('type') as Type) || 'all');
+  const [uni, setUni] = useState(params.get('activite') ?? '');
   const [feed, setFeed] = useState<FeedItem[] | null>(null);
   const [biz, setBiz] = useState<Business[]>([]);
   const [mapOpen, setMapOpen] = useState(false);
@@ -57,8 +61,8 @@ export function AllResults() {
   }, []);
 
   const needle = norm(q.trim());
-  const items = useMemo(() => (feed ?? []).filter((i) => !needle || norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`).includes(needle)), [feed, needle]);
-  const companies = useMemo(() => biz.filter((b) => !needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle)), [biz, needle]);
+  const items = useMemo(() => (feed ?? []).filter((i) => (!uni || i.business.univers === uni) && (!needle || norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`).includes(needle))), [feed, needle, uni]);
+  const companies = useMemo(() => biz.filter((b) => (!uni || b.univers === uni) && (!needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle))), [biz, needle, uni]);
   const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' ? companies.length : items.filter((i) => i.kind === t).length);
   const shown = type === 'all' ? items : type === 'business' ? [] : items.filter((i) => i.kind === type);
   const pins: Pin[] = useMemo(() => {
@@ -75,11 +79,19 @@ export function AllResults() {
 
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-8">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Coiffure, traiteur, prof, chambre…" className="cx-input" aria-label="Rechercher" autoFocus={!params.get('type')} />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Coiffure, massage, coach, photographe…" className="cx-input" aria-label="Rechercher" autoFocus={!params.get('type')} />
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {TYPES.map((t) => (
           <button key={t.key} type="button" className="cx-chip shrink-0" aria-pressed={type === t.key} onClick={() => setType(t.key)}>
             {t.label} <span className="text-xs opacity-70">{feed ? count(t.key) : ''}</span>
+          </button>
+        ))}
+      </div>
+      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <button type="button" className="cx-chip shrink-0" aria-pressed={!uni} onClick={() => setUni('')}>Toutes les activités</button>
+        {UNIVERSES.map((u) => (
+          <button key={u.value} type="button" className="cx-chip shrink-0" aria-pressed={uni === u.value} onClick={() => setUni(uni === u.value ? '' : u.value)}>
+            {u.icon} {u.label}
           </button>
         ))}
       </div>

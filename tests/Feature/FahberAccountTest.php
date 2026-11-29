@@ -80,7 +80,7 @@ it('lets one account create several businesses, confirmed on WhatsApp', function
 it('books a slot inside Fahber, warns the manager and lists it in Mes RDV', function () {
     require_once __DIR__.'/../Support/AssistantHelpers.php';
     $org = asOrg();
-    $org->forceFill(['marketplace_listed' => true])->save();
+    $org->forceFill(['marketplace_listed' => true, 'sector' => 'beaute'])->save();
     $store = asStore($org);
     $store->forceFill(['booking_phone' => '24166000001'])->save();
     $service = CatalogItem::create(['organization_id' => $org->id, 'type' => 'service', 'name' => 'Shooting famille', 'price' => 20000, 'duration_minutes' => 60, 'active' => true, 'bookable_online' => true]);
@@ -106,7 +106,7 @@ it('lets the business assistant answer inside the app and hands unknown question
     require_once __DIR__.'/../Support/AssistantHelpers.php';
     config(['clientlyx_ai.enabled' => false]);
     $org = asOrg();
-    $org->forceFill(['marketplace_listed' => true])->save();
+    $org->forceFill(['marketplace_listed' => true, 'sector' => 'beaute'])->save();
     $store = asStore($org);
     $store->forceFill(['booking_phone' => '24166000001'])->save();
     KnowledgeEntry::create(['organization_id' => $org->id, 'section' => 'regles', 'title' => 'Moyens de paiement', 'content' => 'Nous acceptons espèces, Airtel Money et Moov Money.']);
@@ -127,12 +127,15 @@ it('lets the business assistant answer inside the app and hands unknown question
 });
 
 it('publishes a resident request, counts matching businesses and collects replies', function () {
-    $tutor = Organization::factory()->create(['name' => 'Cours Savoir+', 'sector' => 'formation', 'marketplace_listed' => true]);
+    $tutor = Organization::factory()->create(['name' => 'Studio Éclat', 'sector' => 'pro', 'activity' => 'Photographe et vidéaste', 'marketplace_listed' => true]);
+    // Hors des univers de Fahber : jamais proposé.
+    $school = Organization::factory()->create(['name' => 'Cours Savoir+', 'sector' => 'formation', 'marketplace_listed' => true]);
+    Store::factory()->create(['organization_id' => $school->id, 'city' => 'Libreville']);
     Store::factory()->create(['organization_id' => $tutor->id, 'city' => 'Libreville']);
     $token = fahberLogin($this, '077444555', 'Awa Ndong');
 
     $res = $this->postJson('/api/public/v1/marketplace/requests', [
-        'category' => 'cours', 'title' => 'Prof de maths pour un élève de 3e', 'city' => 'Libreville', 'district' => 'Petro', 'budget' => '5 000 F/h',
+        'category' => 'photo', 'title' => 'Photographe pour un mariage le 20 décembre', 'city' => 'Libreville', 'district' => 'Petro', 'budget' => '5 000 F/h',
     ], ['Authorization' => "Bearer {$token}"])->assertCreated()->assertJsonPath('request.matches_count', 1);
     $id = $res->json('request.id');
     Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_annonce_publiee' && $r['to'] === '24177444555');
@@ -146,7 +149,7 @@ it('publishes a resident request, counts matching businesses and collects replie
         ->assertJsonPath('unlocked', false)->assertJsonPath('matches.0.sector_label', fn ($v) => is_string($v))->assertJsonMissingPath('matches.0.name');
 
     $helper = fahberLogin($this, '077666777', 'Marc Obame');
-    $this->postJson("/api/public/v1/marketplace/requests/{$id}/reply", ['body' => 'Professeur certifié, disponible lundi et mercredi.'], ['Authorization' => "Bearer {$helper}"])->assertCreated();
+    $this->postJson("/api/public/v1/marketplace/requests/{$id}/reply", ['body' => 'Photographe de mariage, disponible le 20 décembre.'], ['Authorization' => "Bearer {$helper}"])->assertCreated();
     $this->getJson("/api/public/v1/marketplace/requests/{$id}", ['Authorization' => "Bearer {$token}"])
         ->assertJsonPath('replies.0.name', 'Marc Obame')->assertJsonPath('replies.0.phone', '24177666777');
 });
@@ -154,7 +157,7 @@ it('publishes a resident request, counts matching businesses and collects replie
 it('lets the owner place a business on the map and exposes its position', function () {
     $token = fahberLogin($this, '077888999', 'Grâce');
     $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Studio Lumière', 'sector' => 'pro', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
+        'organization_name' => 'Studio Lumière', 'univers' => 'photo', 'activity' => 'Photographe et vidéaste', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
     ])->assertCreated();
     $slug = Organization::where('name', 'Studio Lumière')->value('slug');
 
@@ -216,4 +219,29 @@ it('exige au moins un service quand l’entreprise est créée depuis l’app', 
     $slug = Organization::where('name', 'Chez Lina')->value('slug');
     $this->withToken($token)->getJson("/api/public/v1/marketplace/me/businesses/{$slug}/manage")
         ->assertJsonPath('hours.1.open', '09:00')->assertJsonPath('hours.6.close', '18:00')->assertJsonPath('hours.7', null);
+});
+
+it('montre seulement les univers de Fahber, avec leur libellé, et crée par univers et métier', function () {
+    foreach ([['Salon Awa', 'beaute', null], ['Kiné Plus', 'sante', 'Kinésithérapie'], ['Clinique X', 'sante', 'Cabinet médical'], ['Auto Ecole', 'formation', null], ['Agence Web', 'pro', 'Agence web et informatique']] as [$name, $sector, $activity]) {
+        Store::factory()->create(['organization_id' => Organization::factory()->create(['name' => $name, 'sector' => $sector, 'activity' => $activity, 'marketplace_listed' => true])->id, 'city' => 'Libreville']);
+    }
+
+    $res = $this->getJson('/api/public/v1/marketplace/businesses')->assertOk();
+    expect(collect($res->json('businesses'))->pluck('name')->sort()->values()->all())->toBe(['Kiné Plus', 'Salon Awa']);
+    expect(collect($res->json('businesses'))->firstWhere('name', 'Kiné Plus')['sector_label'])->toBe('Santé douce et nutrition');
+    $this->getJson('/api/public/v1/marketplace/businesses?sector=sante_douce')->assertJsonCount(1, 'businesses');
+
+    $options = $this->getJson('/api/public/v1/marketplace/options')->json('sectors');
+    expect(collect($options)->pluck('value')->all())->toBe(['beaute', 'bien_etre', 'fitness', 'sante_douce', 'photo']);
+
+    $token = fahberLogin($this, '077565656', 'Nina');
+    $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', [
+        'organization_name' => 'Zen Spa', 'univers' => 'bien_etre', 'activity' => 'Spa et massages', 'country' => 'GA', 'city' => 'Libreville',
+        'whatsapp' => '077565656', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Massage', 'price' => 20000]],
+    ])->assertCreated();
+    $spa = Organization::where('name', 'Zen Spa')->first();
+    expect([$spa->sector, $spa->activity])->toBe(['sante', 'Spa et massages']);
+
+    config(['services.fahber.universes' => 'beaute,fitness']);
+    expect(collect($this->getJson('/api/public/v1/marketplace/businesses')->json('businesses'))->pluck('name')->all())->toBe(['Salon Awa']);
 });

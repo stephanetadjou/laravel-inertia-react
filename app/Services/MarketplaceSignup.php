@@ -36,6 +36,7 @@ class MarketplaceSignup
                 'name' => $data['organization_name'],
                 'slug' => $slug,
                 'sector' => $data['sector'],
+                'activity' => $data['activity'] ?? null,
                 'usage_mode' => $data['sector'] === 'commerce' ? 'analyse' : 'complete',
                 'whatsapp_api_enabled' => false,
                 'status' => Organization::STATUS_ACTIVE,

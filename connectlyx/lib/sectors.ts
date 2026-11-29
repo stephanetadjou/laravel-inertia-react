@@ -92,6 +92,32 @@ export const SECTOR_COPY: Record<string, SectorCopy> = {
     faq: [['Livrez-vous ?', 'Indiquez votre quartier dans la commande express : la boutique vous confirme la livraison et son coût.'], ...COMMON_FAQ],
   },
 };
+// Univers de Fahber.
+SECTOR_COPY.bien_etre = {
+  for: ['un moment de détente', 'évacuer le stress', 'vous faire plaisir', 'offrir un cadeau'],
+  catalogKicker: 'Nos soins',
+  catalogTitle: 'Choisissez votre moment de bien-être',
+  catalogText: 'Massages, spa, soins du corps : réservez votre créneau en quelques secondes.',
+  why: [['Un vrai moment pour vous', 'Un cadre calme et des mains expertes.'], ['Créneau réservé', 'On vous attend, sans attente.'], ['Rappel la veille', 'Un message WhatsApp pour ne rien oublier.'], ['Prix affichés', 'Vous savez ce que vous payez avant de venir.']],
+  faq: [['Puis-je offrir un soin ?', 'Oui : précisez-le dans votre demande, l’équipe vous propose un bon cadeau.'], ['Que prévoir ?', 'Arrivez 10 minutes avant : l’équipe s’occupe du reste.'], ...COMMON_FAQ],
+};
+SECTOR_COPY.sante_douce = {
+  for: ['soulager une douleur', 'retrouver la forme', 'mieux manger', 'un suivi régulier'],
+  catalogKicker: 'Nos séances',
+  catalogTitle: 'Séances et accompagnement',
+  catalogText: 'Kiné, ostéo, nutrition : un suivi personnalisé, séance après séance.',
+  why: [['Suivi personnalisé', 'Vos séances et vos progrès au même endroit.'], ['Rendez-vous rapide', 'Un créneau proposé sans relancer.'], ['Professionnels à l’écoute', 'Des praticiens qui prennent le temps.'], ['Rappel la veille', 'Un message pour ne pas oublier.']],
+  faq: [['Faut-il une ordonnance ?', 'Selon la séance : l’équipe vous le précise à la confirmation.'], ...COMMON_FAQ],
+};
+SECTOR_COPY.photo = {
+  for: ['votre mariage', 'vos photos de famille', 'votre portrait pro', 'vos fêtes de fin d’année'],
+  catalogKicker: 'Nos prestations',
+  catalogTitle: 'Choisissez votre séance',
+  catalogText: 'Photo, vidéo, maquillage et coiffure pour vos plus beaux moments.',
+  why: [['Des souvenirs qui durent', 'Des images soignées, livrées dans les délais.'], ['Date réservée', 'Votre créneau est bloqué pour vous.'], ['Tout en un', 'Photo, maquillage et coiffure au même endroit.'], ['Prix clairs', 'Le tarif confirmé avant le jour J.']],
+  faq: [['En combien de temps sont livrées les photos ?', 'Le délai vous est confirmé à la réservation selon la prestation.'], ['Vous déplacez-vous ?', 'Indiquez le lieu dans votre demande : le studio vous confirme le déplacement et son coût.'], ...COMMON_FAQ],
+};
+SECTOR_COPY.fitness = SECTOR_COPY.sport;
 SECTOR_COPY.vehicules = SECTOR_COPY.location;
 SECTOR_COPY.optique = SECTOR_COPY.sante;
 

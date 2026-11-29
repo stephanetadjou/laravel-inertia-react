@@ -7,7 +7,7 @@ import { type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 
 /*
- * Créer son entreprise en quelques minutes : 1 secteur · 2 nom, ville,
+ * Créer son entreprise en quelques minutes : 1 univers et métier · 2 nom, ville,
  * quartier, WhatsApp et au moins un service (nom, prix) → publiée et visible
  * tout de suite. Le reste (photos, horaires, bons plans, autres sites) se fait
  * ensuite dans Gérer, guidé par les étapes à compléter.
@@ -16,15 +16,14 @@ import { useAccount } from '@/lib/auth';
 
 type Row = { name: string; price: string };
 // Exemple de premier service selon le secteur (simple indication dans le champ).
-const EXAMPLE: Record<string, string> = { beaute: 'Tresses', sante: 'Consultation', optique: 'Examen de vue', sport: 'Séance de coaching', formation: 'Cours particulier', location: 'Location à la journée', technique: 'Vidange', pro: 'Séance photo', immobilier: 'Visite', commerce: 'Article phare', autre: 'Prestation' };
-
-const ICON: Record<string, string> = { beaute: '✂️', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨' };
+const EXAMPLE: Record<string, string> = { beaute: 'Tresses', bien_etre: 'Massage relaxant', fitness: 'Séance coaching', sante_douce: 'Séance kiné', photo: 'Séance photo' };
 
 export function CreateWizard() {
   const [account] = useAccount();
   const [options, setOptions] = useState<{ sectors: Option[]; countries: Option[] } | null>(null);
   const [step, setStep] = useState(1);
   const [sector, setSector] = useState('');
+  const [activity, setActivity] = useState('');
   const [info, setInfo] = useState({ name: '', city: 'Libreville', district: '', whatsapp: '', email: '', slogan: '', country: 'GA' });
   const [rows, setRows] = useState<Row[]>([{ name: '', price: '' }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,7 +69,7 @@ export function CreateWizard() {
 
   const next = () => {
     setErrors({});
-    if (step === 1 && !sector) return setErrors({ form: 'Choisissez votre secteur.' });
+    if (step === 1 && !sector) return setErrors({ form: 'Choisissez votre activité.' });
     if (step === 2 && !check2()) return;
     setStep(step + 1);
     window.scrollTo(0, 0);
@@ -81,16 +80,16 @@ export function CreateWizard() {
     setErrors({});
     const f = new FormData();
     f.set('organization_name', info.name.trim());
-    f.set('sector', sector);
+    f.set('univers', sector);
+    if (activity) f.set('activity', activity);
     f.set('country', info.country);
     f.set('city', info.city.trim());
     f.set('whatsapp', info.whatsapp);
     if (info.slogan) f.set('slogan', info.slogan);
     if (info.email) f.set('email', info.email);
     if (info.district) f.set('description', `Quartier : ${info.district}`);
-    const type = sector === 'commerce' ? 'product' : 'service';
     filled.forEach((r, i) => {
-      f.set(`items[${i}][type]`, type);
+      f.set(`items[${i}][type]`, 'service');
       f.set(`items[${i}][name]`, r.name.trim());
       const price = r.price.replace(/\D/g, '');
       if (price) f.set(`items[${i}][price]`, price);
@@ -117,14 +116,30 @@ export function CreateWizard() {
 
       {step === 1 && (
         <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Votre secteur</h1>
+          <h1 className="mt-5 font-display text-2xl font-bold">Votre activité</h1>
+          <p className="text-sm text-muted">Choisissez votre univers, puis votre métier.</p>
           <div className="mt-4 grid gap-2">
-            {sectors.map((x) => (
-              <button key={x.value} type="button" onClick={() => { setSector(x.value); setErrors({}); setStep(2); window.scrollTo(0, 0); }} className={`flex items-center gap-3 rounded-2xl border p-3 text-left ${sector === x.value ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
-                <span className="text-2xl">{ICON[x.value] ?? '✨'}</span>
-                <b className="flex-1">{x.label}</b>
-              </button>
-            ))}
+            {sectors.map((x) => {
+              const open = sector === x.value;
+              return (
+                <div key={x.value} className={`rounded-2xl border ${open ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
+                  <button type="button" aria-expanded={open} onClick={() => { setSector(open ? '' : x.value); setActivity(''); setErrors({}); }} className="flex w-full items-center gap-3 p-3 text-left">
+                    <span className="text-2xl">{x.icon ?? '✨'}</span>
+                    <b className="flex-1">{x.label}</b>
+                    <span className="text-muted">{open ? '▾' : '›'}</span>
+                  </button>
+                  {open && (
+                    <div className="flex flex-wrap gap-2 px-3 pb-3">
+                      {(x.metiers ?? []).map((m) => (
+                        <button key={m} type="button" className="cx-chip bg-white" onClick={() => { setActivity(m); setStep(2); window.scrollTo(0, 0); }}>
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </>
       )}
@@ -132,6 +147,11 @@ export function CreateWizard() {
       {step === 2 && (
         <>
           <h1 className="mt-5 font-display text-2xl font-bold">Votre entreprise</h1>
+          {activity && (
+            <button type="button" onClick={() => setStep(1)} className="mt-1 text-sm text-muted">
+              {sectors.find((x) => x.value === sector)?.icon} {activity} · <span className="font-semibold text-green-text">changer</span>
+            </button>
+          )}
           <div className="mt-4 space-y-3">
             <Field label="Nom de l’entreprise" error={errors.name ?? errors.organization_name}>
               <input className="cx-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} maxLength={120} placeholder="Salon Kalia" />
@@ -144,7 +164,7 @@ export function CreateWizard() {
               <input className="cx-input" value={info.whatsapp} onChange={(e) => setInfo({ ...info, whatsapp: e.target.value })} inputMode="tel" />
             </Field>
             <div>
-              <p className="text-sm font-semibold">{sector === 'commerce' ? 'Ce que vous vendez' : 'Vos services'} <span className="font-normal text-muted">· au moins un</span></p>
+              <p className="text-sm font-semibold">Vos services <span className="font-normal text-muted">· au moins un</span></p>
               <div className="mt-1 space-y-2">
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-[1fr_7.5rem_auto] items-center gap-2">

@@ -21,6 +21,7 @@ export interface Business {
   slug: string;
   name: string;
   sector: string;
+  univers?: string | null;
   sector_label: string;
   country: string; // code ISO (GA, CM…)
   country_label: string;
@@ -77,7 +78,7 @@ export interface Deal {
   ends_on: string;
   item: string | null;
   image_url: string | null;
-  business?: { slug: string; name: string; sector: string; sector_label?: string; city: string | null; logo_url: string | null };
+  business?: { slug: string; name: string; sector: string; univers?: string | null; sector_label?: string; city: string | null; logo_url: string | null };
 }
 
 /** Bons plans du jour (accueil), filtrés par pays / ville / activité. */
@@ -186,7 +187,7 @@ export async function sendContact(
   return { ok: false, errors: Object.keys(errors).length ? errors : { form: 'Envoi impossible, vérifiez votre connexion et réessayez.' } };
 }
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; icon?: string; metiers?: string[] };
 
 export async function getOptions(): Promise<{ sectors: Option[]; countries: Option[] }> {
   if (isMock) {
@@ -311,7 +312,7 @@ const MOCK: BusinessDetail[] = [
 
 /** Photo d'ambiance du secteur (en-tête de la fiche, carte sans image). */
 export function sectorCover(sector: string): string {
-  const map: Record<string, string> = { beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
+  const map: Record<string, string> = { bien_etre: 'beaute', fitness: 'sport', sante_douce: 'sante', photo: 'pro', beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
   return `/images/secteurs/${map[sector] ?? 'pro'}.jpg`;
 }
 
@@ -359,7 +360,7 @@ export interface FeedItem {
   old_price: number | null;
   ends_on: string | null; // fin du bon plan, ou début de l'événement
   image_url: string | null;
-  business: { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null; point?: { lat: number; lng: number } | null };
+  business: { slug: string; name: string; sector_label: string; univers?: string | null; city: string | null; logo_url: string | null; point?: { lat: number; lng: number } | null };
   budget?: string | null; // annonce d'un habitant
   request_id?: number;
 }
@@ -491,14 +492,11 @@ export async function myRequests(): Promise<PublicRequest[]> {
 }
 
 export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[] = [
-  { value: 'cours', label: 'Cours particuliers', icon: '🧑‍🏫' },
-  { value: 'garde', label: 'Garde d’enfants', icon: '👶' },
-  { value: 'logement', label: 'Logement', icon: '🏠' },
-  { value: 'menage', label: 'Ménage', icon: '🧹' },
-  { value: 'depannage', label: 'Dépannage', icon: '🔧' },
-  { value: 'chauffeur', label: 'Chauffeur', icon: '🚗' },
-  { value: 'traiteur', label: 'Traiteur', icon: '🍽️' },
   { value: 'beaute', label: 'Beauté', icon: '💇' },
+  { value: 'bien_etre', label: 'Bien-être', icon: '💆' },
+  { value: 'fitness', label: 'Fitness', icon: '🏋️' },
+  { value: 'sante_douce', label: 'Santé douce', icon: '🌿' },
+  { value: 'photo', label: 'Photo et événement', icon: '📸' },
   { value: 'autre', label: 'Autre', icon: '✨' },
 ];
 

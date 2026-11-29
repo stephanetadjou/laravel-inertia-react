@@ -57,7 +57,7 @@ export function AnnonceFab() {
               <span className="text-2xl">🙋</span>
               <span className="flex-1">
                 <b className="block">Je suis un particulier</b>
-                <span className="text-sm text-muted">Je cherche : nounou, prof, chambre, plombier…</span>
+                <span className="text-sm text-muted">Je cherche : coiffeuse, coach, masseuse, photographe…</span>
               </span>
               ›
             </Link>

@@ -78,10 +78,10 @@ export function AllDeals() {
   }, []);
 
   const all = deals ?? [];
-  const sectors = [...new Map(all.map((d) => [d.business?.sector ?? '', d.business?.sector_label ?? d.business?.sector ?? ''])).entries()].filter(([k]) => k);
+  const sectors = [...new Map(all.map((d) => [d.business?.univers ?? d.business?.sector ?? '', d.business?.sector_label ?? d.business?.sector ?? ''])).entries()].filter(([k]) => k);
   const cities = [...new Set(all.map((d) => d.business?.city).filter(Boolean))] as string[];
   const list = all
-    .filter((d) => (!sector || d.business?.sector === sector) && (!city || d.business?.city === city))
+    .filter((d) => (!sector || (d.business?.univers ?? d.business?.sector) === sector) && (!city || d.business?.city === city))
     .sort((a, b) => (sort === 'remise' ? (percent(b) ?? 0) - (percent(a) ?? 0) : sort === 'prix' ? (a.price ?? Infinity) - (b.price ?? Infinity) : a.ends_on.localeCompare(b.ends_on)));
 
   const chip = (active: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-sm ${active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink'}`;

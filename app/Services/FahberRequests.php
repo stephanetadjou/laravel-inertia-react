@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CatalogItem;
 use App\Models\MarketplaceAccount;
 use App\Models\Organization;
+use App\Support\FahberUniverses;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -18,16 +19,20 @@ use Illuminate\Support\Str;
 class FahberRequests
 {
     /** Catégorie d'annonce → libellé et secteurs ClientlyX qui y répondent. */
+    /** Catégories d'annonce = univers de Fahber (+ Autre) : [libellé, secteurs du SaaS]. */
     public const CATEGORIES = [
-        'cours' => ['Cours particuliers', ['formation']],
-        'garde' => ['Garde d’enfants', ['formation', 'pro']],
-        'logement' => ['Logement', ['immobilier']],
-        'menage' => ['Ménage et services à domicile', ['technique', 'pro']],
-        'depannage' => ['Plomberie et dépannage', ['technique']],
-        'chauffeur' => ['Chauffeur et transport', ['location', 'vehicules']],
-        'traiteur' => ['Traiteur et événements', ['pro']],
-        'beaute' => ['Beauté et bien-être', ['beaute', 'sante']],
+        'beaute' => ['Beauté : coiffure, ongles, maquillage', ['beaute']],
+        'bien_etre' => ['Bien-être et massage', ['sante', 'beaute']],
+        'fitness' => ['Coach sportif et fitness', ['sport']],
+        'sante_douce' => ['Santé douce et nutrition', ['sante']],
+        'photo' => ['Photo, vidéo et événement', ['pro', 'beaute']],
         'autre' => ['Autre', []],
+    ];
+
+    /** Anciennes catégories, gardées pour l'affichage des annonces déjà publiées. */
+    private const LEGACY = [
+        'cours' => 'Cours particuliers', 'garde' => 'Garde d’enfants', 'logement' => 'Logement', 'menage' => 'Ménage et services à domicile',
+        'depannage' => 'Plomberie et dépannage', 'chauffeur' => 'Chauffeur et transport', 'traiteur' => 'Traiteur et événements',
     ];
 
     public const DAYS = 7;
@@ -70,12 +75,14 @@ class FahberRequests
         $sectors = self::CATEGORIES[$request->category][1] ?? [];
         $words = array_slice(KnowledgeBase::tokens($request->title.' '.$request->body), 0, 8);
 
-        $orgs = Organization::query()->where('marketplace_listed', true)
+        $orgs = FahberUniverses::scope(Organization::query()->where('marketplace_listed', true))
             ->whereHas('stores', fn ($q) => $q->whereRaw('lower(city) = ?', [mb_strtolower($request->city)]))
             ->with('stores:id,organization_id,city')->get();
 
-        return $orgs->map(function (Organization $o) use ($sectors, $words) {
-            $score = in_array($o->sector, $sectors, true) ? 2 : 0;
+        $category = $request->category;
+
+        return $orgs->map(function (Organization $o) use ($sectors, $words, $category) {
+            $score = FahberUniverses::of($o) === $category ? 3 : (in_array($o->sector, $sectors, true) ? 1 : 0);
             if ($words !== []) {
                 $names = CatalogItem::where('organization_id', $o->id)->where('active', true)->limit(60)->pluck('name')->implode(' ').' '.$o->marketplace_description;
                 $hay = KnowledgeBase::tokens($names);
@@ -93,6 +100,6 @@ class FahberRequests
 
     public static function label(string $category): string
     {
-        return self::CATEGORIES[$category][0] ?? 'Autre';
+        return self::CATEGORIES[$category][0] ?? self::LEGACY[$category] ?? 'Autre';
     }
 }

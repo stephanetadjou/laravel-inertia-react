@@ -173,7 +173,7 @@ it('publishes an event and lets the public register on Fahber', function () {
 
 it('builds the home feed with sponsored offers and deals first', function () {
     $sponsor = Organization::factory()->create([
-        'name' => 'Studio Lumière', 'sector' => 'pro', 'marketplace_listed' => true, 'marketplace_featured_until' => today()->addDays(5),
+        'name' => 'Studio Lumière', 'sector' => 'pro', 'activity' => 'Photographe et vidéaste', 'marketplace_listed' => true, 'marketplace_featured_until' => today()->addDays(5),
         'marketplace_slogan' => 'Vos souvenirs en lumière',
     ]);
     Store::factory()->create(['organization_id' => $sponsor->id, 'city' => 'Libreville']);

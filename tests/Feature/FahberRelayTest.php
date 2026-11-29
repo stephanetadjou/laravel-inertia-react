@@ -32,7 +32,7 @@ beforeEach(function () {
 
     // Le studio n'a pas l'API WhatsApp : il est seulement sur la vitrine.
     $this->studio = asOrg();
-    $this->studio->forceFill(['slug' => 'studio-lumiere', 'marketplace_listed' => true, 'whatsapp_api_enabled' => false])->save();
+    $this->studio->forceFill(['slug' => 'studio-lumiere', 'sector' => 'pro', 'activity' => 'Photographe et vidéaste', 'marketplace_listed' => true, 'whatsapp_api_enabled' => false])->save();
     $this->studioStore = Store::factory()->create([
         'organization_id' => $this->studio->id,
         'booking_phone' => '24177000001',

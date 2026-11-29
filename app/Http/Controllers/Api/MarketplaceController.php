@@ -24,6 +24,7 @@ use App\Services\FahberRequests;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
+use App\Support\FahberUniverses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,9 +53,9 @@ class MarketplaceController extends Controller
     /** Entreprises visibles sur Fahber. */
     private function listed(): Builder
     {
-        return Organization::query()
+        return FahberUniverses::scope(Organization::query()
             ->where('marketplace_listed', true)
-            ->where(fn ($q) => $q->whereNull('status')->orWhere('status', '!=', Organization::STATUS_SUSPENDED));
+            ->where(fn ($q) => $q->whereNull('status')->orWhere('status', '!=', Organization::STATUS_SUSPENDED)));
     }
 
     private function find(string $slug): Organization
@@ -78,7 +79,7 @@ class MarketplaceController extends Controller
         $q = mb_strtolower(trim((string) ($data['q'] ?? '')));
         $matches = fn (array $b, array $except = []) => (in_array('country', $except, true) || empty($data['country']) || $b['country'] === strtoupper($data['country']))
             && (in_array('city', $except, true) || empty($data['city']) || in_array(mb_strtolower($data['city']), array_map('mb_strtolower', $b['cities']), true))
-            && (in_array('sector', $except, true) || empty($data['sector']) || $b['sector'] === $data['sector'])
+            && (in_array('sector', $except, true) || empty($data['sector']) || $b['univers'] === $data['sector'])
             && ($q === '' || str_contains(mb_strtolower($b['name'].' '.$b['description'].' '.$b['sector_label'].' '.implode(' ', $b['cities']).' '.implode(' ', $b['keywords'])), $q));
 
         $count = fn (string $facet, callable $values) => $all->filter(fn ($b) => $matches($b, [$facet]))
@@ -92,7 +93,7 @@ class MarketplaceController extends Controller
             'filters' => [
                 'countries' => $count('country', fn ($b) => $b['country'])->map(fn ($c) => [...$c, 'label' => Organization::COUNTRIES[$c['value']] ?? $c['value']]),
                 'cities' => $count('city', fn ($b) => $b['cities'])->map(fn ($c) => [...$c, 'label' => $c['value']]),
-                'sectors' => $count('sector', fn ($b) => $b['sector'])->map(fn ($c) => [...$c, 'label' => $this->sectorLabel($c['value'])]),
+                'sectors' => $count('sector', fn ($b) => $b['univers'])->map(fn ($c) => [...$c, 'label' => FahberUniverses::label($c['value']), 'icon' => FahberUniverses::ALL[$c['value']]['icon'] ?? '✨']),
             ],
         ]);
     }
@@ -191,7 +192,7 @@ class MarketplaceController extends Controller
             ->with(['catalogItem:id,name,image_path', 'organization.stores:id,organization_id,city'])
             ->orderBy('ends_on')->limit(60)->get()
             ->filter(fn (MarketplaceDeal $d) => (empty($data['country']) || ($d->organization->country ?: 'GA') === strtoupper($data['country']))
-                && (empty($data['sector']) || ($d->organization->sector ?? 'autre') === $data['sector'])
+                && (empty($data['sector']) || FahberUniverses::of($d->organization) === $data['sector'])
                 && (empty($data['city']) || $d->organization->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
             ->map(fn (MarketplaceDeal $d) => [
                 ...$d->toPublic(),
@@ -199,7 +200,8 @@ class MarketplaceController extends Controller
                     'slug' => $d->organization->slug,
                     'name' => $d->organization->name,
                     'sector' => $d->organization->sector ?? 'autre',
-                    'sector_label' => $this->sectorLabel($d->organization->sector ?? 'autre'),
+                    'univers' => FahberUniverses::of($d->organization),
+                    'sector_label' => $this->labelOf($d->organization),
                     'city' => $d->organization->stores->pluck('city')->filter()->first(),
                     'logo_url' => self::publicUrl($d->organization->marketplace_logo),
                 ],
@@ -226,7 +228,7 @@ class MarketplaceController extends Controller
                     && (empty($data['city']) || $o->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
                 ->keyBy('id');
             $who = fn (Organization $o) => [
-                'slug' => $o->slug, 'name' => $o->name, 'sector_label' => $this->sectorLabel($o->sector ?? 'autre'),
+                'slug' => $o->slug, 'name' => $o->name, 'sector_label' => $this->labelOf($o), 'univers' => FahberUniverses::of($o),
                 'city' => $o->stores->pluck('city')->filter()->first(), 'logo_url' => self::publicUrl($o->marketplace_logo),
                 'point' => $this->point($o->stores),
             ];
@@ -286,7 +288,7 @@ class MarketplaceController extends Controller
                 ->orderByDesc('urgent')->orderByDesc('id')->limit(12)->get()
                 ->map(fn ($r) => ['kind' => 'request', 'id' => 'r'.$r->id, 'title' => $r->title, 'text' => $r->body,
                     'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => null, 'budget' => $r->budget, 'request_id' => $r->id,
-                    'business' => ['slug' => '', 'name' => ($r->kind === 'offre' ? 'Propose · ' : 'Cherche · ').FahberRequests::label($r->category), 'sector_label' => FahberRequests::label($r->category), 'city' => $r->district ?: $r->city, 'logo_url' => null]]);
+                    'business' => ['slug' => '', 'name' => ($r->kind === 'offre' ? 'Propose · ' : 'Cherche · ').FahberRequests::label($r->category), 'sector_label' => FahberRequests::label($r->category), 'univers' => $r->category, 'city' => $r->district ?: $r->city, 'logo_url' => null]]);
 
             return $first->merge($rest)->merge($requests)->values()->all();
         });
@@ -361,7 +363,7 @@ class MarketplaceController extends Controller
             'businesses' => $account->organizations()->with('stores:id,organization_id,city')->orderBy('name')->get()->map(fn (Organization $o) => [
                 'slug' => $o->slug,
                 'name' => $o->name,
-                'sector_label' => $this->sectorLabel($o->sector ?? 'autre'),
+                'sector_label' => $this->labelOf($o),
                 'city' => $o->stores->pluck('city')->filter()->first(),
                 'logo_url' => self::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
@@ -521,9 +523,9 @@ class MarketplaceController extends Controller
         $row->author = $account->name;
         $unlocked = $requests->unlocked($id);
         $matches = $requests->matches($row)->take(30)->map(fn ($m) => $unlocked ? [
-            'slug' => $m['org']->slug, 'name' => $m['org']->name, 'sector_label' => $this->sectorLabel($m['org']->sector ?? 'autre'),
+            'slug' => $m['org']->slug, 'name' => $m['org']->name, 'sector_label' => $this->labelOf($m['org']),
             'city' => $m['org']->stores->pluck('city')->filter()->first(), 'logo_url' => self::publicUrl($m['org']->marketplace_logo),
-        ] : ['sector_label' => $this->sectorLabel($m['org']->sector ?? 'autre')])->values();
+        ] : ['sector_label' => $this->labelOf($m['org'])])->values();
         $replies = DB::table('marketplace_request_replies as p')->join('marketplace_accounts as a', 'a.id', '=', 'p.marketplace_account_id')
             ->where('p.marketplace_request_id', $id)->orderBy('p.id')->get(['p.body', 'p.created_at', 'a.name', 'a.phone'])
             ->map(fn ($p) => ['name' => $p->name, 'phone' => $p->phone, 'body' => $p->body, 'at' => substr((string) $p->created_at, 0, 16)]);
@@ -622,7 +624,8 @@ class MarketplaceController extends Controller
     public function options(): JsonResponse
     {
         return response()->json([
-            'sectors' => collect(Organization::PUBLIC_SECTORS)->map(fn ($s) => ['value' => $s, 'label' => $this->sectorLabel($s)])->values(),
+            // Univers de Fahber et leurs métiers (étape 1 de la création).
+            'sectors' => collect(FahberUniverses::active())->map(fn ($u, $key) => ['value' => $key, 'label' => $u['label'], 'icon' => $u['icon'], 'metiers' => $u['metiers']])->values(),
             'countries' => collect(Organization::COUNTRIES)->map(fn ($label, $code) => ['value' => $code, 'label' => $label])->values(),
         ]);
     }
@@ -636,7 +639,10 @@ class MarketplaceController extends Controller
         $account = FahberAuth::account($request);
         $data = $request->validate([
             'organization_name' => ['required', 'string', 'max:120'],
-            'sector' => ['required', Rule::in(Organization::PUBLIC_SECTORS)],
+            // Depuis Fahber : un univers et un métier ; le secteur du SaaS s'en déduit.
+            'univers' => ['nullable', Rule::in(FahberUniverses::enabled())],
+            'activity' => ['nullable', 'string', 'max:120'],
+            'sector' => ['required_without:univers', 'nullable', Rule::in(Organization::PUBLIC_SECTORS)],
             'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
             'city' => ['required', 'string', 'max:80'],
             'slogan' => ['nullable', 'string', 'max:120'],
@@ -672,6 +678,11 @@ class MarketplaceController extends Controller
             'website.url' => 'Adresse du site invalide (ex. : https://monsite.com).',
         ]);
 
+        if (filled($data['univers'] ?? null)) {
+            $universe = FahberUniverses::ALL[$data['univers']];
+            $data['activity'] = in_array($data['activity'] ?? null, $universe['metiers'], true) ? $data['activity'] : $universe['metiers'][0];
+            $data['sector'] = $universe['sector'];
+        }
         $data['whatsapp'] = PhoneNormalizer::normalize($data['whatsapp'])
             ?? throw ValidationException::withMessages(['whatsapp' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
         foreach ($data['items'] ?? [] as $i => $row) {
@@ -833,7 +844,8 @@ class MarketplaceController extends Controller
             'slug' => $organization->slug,
             'name' => $organization->name,
             'sector' => $organization->sector ?? 'autre',
-            'sector_label' => $this->sectorLabel($organization->sector ?? 'autre'),
+            'univers' => FahberUniverses::of($organization),
+            'sector_label' => $this->labelOf($organization),
             'country' => $organization->country ?: 'GA',
             'country_label' => Organization::COUNTRIES[$organization->country ?: 'GA'] ?? $organization->country,
             'cities' => $this->cities($stores),
@@ -871,6 +883,14 @@ class MarketplaceController extends Controller
     public static function publicUrl(?string $path): ?string
     {
         return filled($path) ? Storage::disk('public')->url($path) : null;
+    }
+
+    /** Libellé affiché d'une entreprise : son univers Fahber, sinon son secteur. */
+    private function labelOf(Organization $organization): string
+    {
+        $key = FahberUniverses::of($organization);
+
+        return $key !== null ? FahberUniverses::label($key) : $this->sectorLabel($organization->sector ?? 'autre');
     }
 
     private function sectorLabel(string $sector): string

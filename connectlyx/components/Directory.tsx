@@ -25,10 +25,12 @@ type F = Filters & { rdv?: string; tri?: string };
 const SECTOR_ICONS: Record<string, string> = {
   beaute: '💇', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', vehicules: '🚗',
   technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨',
+  // Univers de Fahber.
+  bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', photo: '📸',
 };
 
 const PER_PAGE = 12;
-const POPULAR = ['Coiffure', 'Tresses', 'Salle de sport', 'Voiture avec chauffeur', 'Garage', 'Photographe', 'Massage', 'Auto-école'];
+const POPULAR = ['Coiffure', 'Tresses', 'Ongles', 'Massage', 'Spa', 'Salle de sport', 'Coach', 'Kiné', 'Nutrition', 'Photographe', 'Maquillage'];
 
 export function Directory() {
   const params = useSearchParams();
@@ -546,7 +548,7 @@ function BusinessCard({ b }: { b: Business }) {
       className="group flex h-full overflow-hidden rounded-2xl border border-line bg-white shadow-card transition active:scale-[0.99] sm:flex-col sm:hover:-translate-y-0.5 sm:hover:border-green"
     >
       <div className="relative w-28 shrink-0 overflow-hidden bg-navy sm:h-28 sm:w-auto">
-        <img src={sectorCover(b.sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
+        <img src={sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
         <span className="absolute left-2 top-2 hidden rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink sm:inline-block">{b.sector_label}</span>
         <span className="absolute bottom-2 left-2 sm:hidden">
           <Avatar name={b.name} url={b.logo_url} size="h-10 w-10 text-sm" />

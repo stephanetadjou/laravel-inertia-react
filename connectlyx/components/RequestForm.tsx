@@ -12,7 +12,7 @@ export function RequestForm() {
   const router = useRouter();
   const [account] = useAccount();
   const [kind, setKind] = useState<'demande' | 'offre'>('demande');
-  const [category, setCategory] = useState('cours');
+  const [category, setCategory] = useState('beaute');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -56,7 +56,7 @@ export function RequestForm() {
 
       <label className="mt-4 block text-sm font-semibold">
         {kind === 'demande' ? 'Votre besoin, en une phrase' : 'Ce que vous proposez, en une phrase'}
-        <input name="title" className="cx-input mt-1" required minLength={8} maxLength={160} placeholder={kind === 'demande' ? 'Prof de maths pour un élève de 3e' : 'Ménage et repassage à domicile'} />
+        <input name="title" className="cx-input mt-1" required minLength={8} maxLength={160} placeholder={kind === 'demande' ? 'Coiffeuse à domicile pour des tresses samedi' : 'Coach sportif à domicile, 3 séances par semaine'} />
         {errors.title && <span className="text-warn">{errors.title}</span>}
       </label>
       <label className="mt-3 block text-sm font-semibold">

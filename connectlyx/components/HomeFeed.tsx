@@ -101,7 +101,7 @@ export function HomeFeed() {
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun/20 text-sun md:hidden">✨</span>
             <span className="flex-1">
               <b className="block text-sm md:hidden">Que cherchez-vous aujourd’hui ?</b>
-              <span className="text-xs text-white/75 md:text-base md:text-muted">Coiffure, traiteur, voiture avec chauffeur, prof…</span>
+              <span className="text-xs text-white/75 md:text-base md:text-muted">Coiffure, massage, coach, photographe…</span>
             </span>
             <span className="hidden rounded-xl bg-green px-5 py-3 font-semibold text-white md:inline-block">Rechercher</span>
             <span className="text-xl md:hidden">›</span>
@@ -190,7 +190,7 @@ export function HomeFeed() {
             <span className="text-4xl">📣</span>
             <span className="flex-1">
               <b className="font-display text-lg">Besoin de quelque chose ?</b>
-              <span className="block text-sm text-muted">Une nounou, un prof, une chambre… publiez une demande, les pros proches vous répondent.</span>
+              <span className="block text-sm text-muted">Une coiffeuse à domicile, un coach, un photographe… publiez une demande, les pros proches vous répondent.</span>
             </span>
           </Link>
           <Link href={proHref} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">

@@ -74,6 +74,8 @@ return [
         'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_cree'),
         'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
         // false = compte créé ou retrouvé avec le seul numéro, sans code WhatsApp (en attendant le modèle approuvé).
+        // Univers affichés sur Fahber (App\Support\FahberUniverses), dans l'ordre.
+        'universes' => env('FAHBER_UNIVERSES', 'beaute,bien_etre,fitness,sante_douce,photo'),
         'otp_required' => (bool) env('FAHBER_OTP_REQUIRED', true),
         // Langue de chaque modèle chez Meta (par défaut template_language).
         'otp_language' => env('FAHBER_OTP_LANGUAGE'),

@@ -83,7 +83,7 @@ export function BusinessPage() {
     image_url: v.image_url,
   }));
   const catalog = [...b.services, ...fleet, ...b.products];
-  const copy = sectorCopy(b.sector);
+  const copy = sectorCopy(b.univers ?? b.sector);
   // Catalogue mis en avant : la flotte d'abord pour un loueur, sinon les prestations (puis les produits).
   const featured = b.services.length ? b.services : fleet.length ? [] : b.products;
   const details = (item: Item) => setGallery(Math.max(0, catalog.findIndex((x) => x.id === item.id)));
@@ -95,7 +95,7 @@ export function BusinessPage() {
     <>
       {/* En-tête */}
       <section className="relative isolate overflow-hidden bg-navy text-white">
-        <img src={sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
+        <img src={sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/30" />
         <div className="mx-auto max-w-page px-4 pb-16 pt-8 sm:pb-24">
           <Link href="/explorer/" className="text-sm text-white/70 hover:text-sun">
@@ -219,7 +219,7 @@ export function BusinessPage() {
               </button>
             </div>
             <div className="relative isolate overflow-hidden rounded-2xl bg-navy p-5 text-white shadow-float sm:rounded-3xl sm:p-12">
-              <img src={fleet.find((v) => v.image_url)?.image_url ?? sectorCover(b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
+              <img src={fleet.find((v) => v.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
               <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/70 to-transparent" />
               <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
                 <span className="h-px w-8 bg-sun" />
@@ -314,7 +314,7 @@ export function BusinessPage() {
         <div>
           <SectionTitle kicker={`Pourquoi ${b.name}`} title="Ce qui fait la différence" />
           <p className="-mt-2 text-sm text-muted sm:-mt-3 sm:text-base">{b.problem || copy.catalogText}</p>
-          <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.sector)} alt="" className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover shadow-float sm:mt-6 sm:aspect-[4/3] sm:rounded-3xl" />
+          <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover shadow-float sm:mt-6 sm:aspect-[4/3] sm:rounded-3xl" />
         </div>
         <ol className="grid grid-cols-2 gap-3 sm:gap-4">
           {copy.why.map(([title, text], i) => (
@@ -426,7 +426,7 @@ function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; wh
       <button type="button" aria-label="Fermer" className="absolute inset-0 bg-navy/70" onClick={onClose} />
       <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white sm:max-w-lg sm:rounded-3xl">
         <div className="relative h-44 bg-navy sm:h-52">
-          <img src={d.image_url ?? sectorCover(b.sector)} alt="" className={`h-full w-full object-cover ${d.image_url ? '' : 'opacity-60'}`} />
+          <img src={d.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className={`h-full w-full object-cover ${d.image_url ? '' : 'opacity-60'}`} />
           {pct ? <span className="absolute left-4 top-4 rounded-full bg-green px-3 py-1 text-sm font-bold text-white">-{pct} %</span> : null}
           <button type="button" onClick={onClose} aria-label="Fermer" className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-xl text-ink">
             ×
