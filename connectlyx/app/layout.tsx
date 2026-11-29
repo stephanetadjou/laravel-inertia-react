@@ -25,11 +25,11 @@ const body = localFont({
   display: 'swap',
 });
 
-const description = 'Les pros de votre ville, leurs bons plans et la réservation en ligne, au même endroit : trouvez, discutez avec leur assistant, réservez.';
+const description = 'Réservez en ligne les salons, spas, salles de sport, kinés et studios photo près de chez vous : prestations, prix, créneaux libres et bons plans aux heures creuses.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'Fahber · Les pros de votre ville, leurs bons plans, réservés en ligne', template: '%s · Fahber' },
+  title: { default: 'Fahber · Réservez les pros près de chez vous', template: '%s · Fahber' },
   description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Fahber', description },
 };

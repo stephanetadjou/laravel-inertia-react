@@ -90,24 +90,40 @@ export function HomeFeed() {
 
   return (
     <>
-      {/* Bandeau : téléphone compact, ordinateur avec la grande question. */}
+      {/* Bandeau : le rôle du site dit en une phrase, puis la recherche ; les pros sans site web juste dessous. */}
       <section className="cx-network text-white">
-        <div className="mx-auto max-w-page px-4 pb-5 pt-4 md:pb-12 md:pt-12">
-          <p className="hidden text-sm text-white/80 md:block">● Libreville{visits ? ` · ${visits} visites aujourd’hui` : ''}</p>
-          <h1 className="hidden font-display text-5xl font-bold leading-tight md:block">
-            Que cherchez-vous <span className="text-sun">aujourd’hui</span> ?
+        <div className="mx-auto max-w-page px-4 pb-5 pt-5 md:pb-10 md:pt-12">
+          <p className="text-xs text-white/80 md:text-sm">● Libreville{visits ? ` · ${visits} visites aujourd’hui` : ''}</p>
+          <h1 className="mt-1 font-display text-[26px] font-bold leading-tight md:text-5xl">
+            Réservez les pros <span className="text-sun">près de chez vous</span>
           </h1>
-          <Link href="/tout/" className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/20 md:mt-6 md:max-w-2xl md:bg-white md:p-2 md:pl-4 md:text-ink">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun/20 text-sun md:hidden">✨</span>
-            <span className="flex-1">
-              <b className="block text-sm md:hidden">Que cherchez-vous aujourd’hui ?</b>
-              <span className="text-xs text-white/75 md:text-base md:text-muted">Coiffure, massage, coach, photographe…</span>
-            </span>
-            <span className="hidden rounded-xl bg-green px-5 py-3 font-semibold text-white md:inline-block">Rechercher</span>
-            <span className="text-xl md:hidden">›</span>
+          <p className="mt-2 max-w-2xl text-sm text-white/85 md:text-lg">
+            Salons, spas, salles de sport, kinés, studios photo : leurs prestations et leurs prix, un créneau réservé en ligne, et des bons plans aux heures creuses.
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold md:text-sm">
+            {['🔎 Comparez prestations et prix', '📅 Réservez un créneau libre', '🔥 Payez moins aux heures creuses'].map((t) => (
+              <li key={t} className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/20">{t}</li>
+            ))}
+          </ul>
+          <Link href="/tout/" className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-2 pl-4 text-ink md:max-w-2xl">
+            <span className="flex-1 text-sm text-muted md:text-base">Coiffure, massage, coach, photographe…</span>
+            <span className="rounded-xl bg-green px-4 py-2.5 text-sm font-semibold text-white md:px-5 md:py-3 md:text-base">Rechercher</span>
           </Link>
         </div>
       </section>
+      <Link href={proHref} className="block border-b border-line bg-sun/15">
+        <div className="mx-auto flex max-w-page items-center gap-3 px-4 py-2.5 text-sm">
+          <span className="text-xl">🏪</span>
+          <span className="flex-1">
+            {firstBiz ? (
+              <><b>Votre vitrine</b> : prestations, horaires, bons plans d’heures creuses.</>
+            ) : (
+              <><b>Pas de site web ?</b> Votre vitrine gratuite en 5 minutes : prestations, réservation en ligne, bons plans.</>
+            )}
+          </span>
+          <span className="shrink-0 font-semibold text-green-text">{firstBiz ? 'Gérer ›' : 'Créer ›'}</span>
+        </div>
+      </Link>
 
       <div className="mx-auto max-w-page px-4">
         {/* Stories des bons plans : réduction en badge, entreprise et offre lisibles, « Voir tout ». */}
@@ -197,7 +213,7 @@ export function HomeFeed() {
             <span className="text-4xl">🏪</span>
             <span className="flex-1">
               <b className="font-display text-lg">Vous êtes un pro ?</b>
-              <span className="block text-sm">{firstBiz ? 'Gérez votre vitrine : prestations, horaires, bons plans, clients.' : 'Votre vitrine en ligne en 5 minutes, gratuite : réservations, assistant IA, carte d’identité.'}</span>
+              <span className="block text-sm">{firstBiz ? 'Gérez votre vitrine : prestations, horaires, bons plans, clients.' : 'Pas de site web ? Votre vitrine gratuite en 5 minutes : prestations, réservation en ligne, bons plans d’heures creuses.'}</span>
             </span>
           </Link>
         </div>
