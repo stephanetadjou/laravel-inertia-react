@@ -49,8 +49,11 @@ export interface Item {
   unit?: string; // « / jour » pour un véhicule
 }
 
+export type Plan = { id: number; name: string; period: string; period_label: string; price: number; sessions_count: number | null; description: string | null; label: string };
+
 export interface BusinessDetail extends Business {
   problem: string | null;
+  plans?: Plan[];
   events?: CxEvent[];
   deals?: Deal[];
   website?: string | null;
@@ -538,3 +541,9 @@ export function toggleSaved(item: FeedItem): boolean {
 
 /* Où un indépendant (coach, praticien) suit ses clients. */
 export const MODES: Record<string, string> = { domicile: '🏠 À domicile', en_ligne: '💻 En ligne', sur_place: '📍 Dans mon espace' };
+
+/** « Choisir cette formule » : la demande part chez le pro (WhatsApp + À faire). */
+export async function requestPlan(slug: string, planId: number, message: string): Promise<boolean> {
+  const r = await call(`/businesses/${encodeURIComponent(slug)}/plans/${planId}/request`, { method: 'POST', body: JSON.stringify({ message }) });
+  return r.ok;
+}

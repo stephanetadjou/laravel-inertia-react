@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
+import { PlansSection } from '@/components/Plans';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
@@ -204,6 +205,9 @@ export function BusinessPage() {
           <ItemGrid items={featured.slice(0, 5)} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} extra={<NeedCard name={b.name} />} />
         </section>
       )}
+
+      {/* Formules : séance, pack, mois, année (abonnements ClientlyX) */}
+      <PlansSection slug={b.slug} name={b.name} plans={b.plans ?? []} sessionFrom={b.price_from} />
 
       {/* Flotte : bannière puis cartes compactes */}
       {fleet.length > 0 && (

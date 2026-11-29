@@ -277,3 +277,32 @@ it('accueille les coachs indépendants (sans structure) et les nouveaux univers'
         ->and($list['Optique Vision']['sector_label'])->toBe('Santé et soins');
     expect(Organization::where('name', 'Optique Vision')->value('sector'))->toBe('optique');
 });
+
+it('lets a coach sell by session, pack, month or year and receive plan requests', function () {
+    $token = fahberLogin($this, '077454546', 'Kevin');
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', [
+        'organization_name' => 'Kevin Coach', 'univers' => 'fitness', 'activity' => 'Coach sportif à domicile', 'profile' => 'independant', 'modes' => ['domicile'],
+        'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077454546', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Séance', 'price' => 10000]],
+    ], $auth)->assertCreated();
+    $org = Organization::where('name', 'Kevin Coach')->first();
+    expect($org->hasModule('rdv'))->toBeTrue()->and($org->hasModule('abonnements'))->toBeTrue();
+    $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->assertJsonPath('bookable', true);
+
+    $base = "/api/public/v1/marketplace/me/businesses/{$org->slug}/manage";
+    $this->postJson("{$base}/plans", ['name' => 'Pack 10 séances', 'period' => 'sessions', 'price' => 80000], $auth)->assertUnprocessable()->assertJsonValidationErrors('sessions_count');
+    $this->postJson("{$base}/plans", ['name' => 'Pack 10 séances', 'period' => 'sessions', 'sessions_count' => 10, 'price' => 80000], $auth)->assertCreated();
+    $this->postJson("{$base}/plans", ['name' => 'Suivi mensuel', 'period' => 'month', 'price' => 40000], $auth)->assertCreated();
+    $this->postJson("{$base}/plans", ['name' => 'Suivi annuel', 'period' => 'year', 'price' => 400000], $auth)->assertCreated();
+
+    $plans = $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->json('plans');
+    expect(collect($plans)->pluck('label')->all())->toBe(['10 séances : 80 000 FCFA', '40 000 FCFA / mois', '400 000 FCFA / an']);
+
+    $client = fahberLogin($this, '077565657', 'Awa');
+    $this->postJson("/api/public/v1/marketplace/businesses/{$org->slug}/plans/{$plans[1]['id']}/request", ['message' => 'Je veux perdre 5 kg'], ['Authorization' => "Bearer {$client}"])->assertCreated();
+    expect(Task::where('organization_id', $org->id)->where('title', 'like', '%Suivi mensuel%')->exists())->toBeTrue();
+    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_alerte_gerant' && $r['to'] === '24177454546');
+
+    $this->deleteJson("{$base}/plans/{$plans[0]['id']}", [], $auth)->assertOk();
+    $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->assertJsonCount(2, 'plans');
+});

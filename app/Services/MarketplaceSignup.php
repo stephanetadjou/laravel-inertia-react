@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Mail;
 class MarketplaceSignup
 {
     /** Modules de l'offre Gratuit créée depuis la marketplace (le socle est toujours actif). */
-    public const MODULES = ['catalogue'];
+    // Réservation en ligne et formules (séance, mois, année) prêtes dès la création.
+    public const MODULES = ['catalogue', 'rdv', 'abonnements'];
 
     /**
      * @param  array<string, mixed>  $data  champs validés par Api\MarketplaceController::store
@@ -47,6 +48,8 @@ class MarketplaceSignup
                 'signup_source' => 'connectlyx',
                 'country' => $data['country'],
                 'marketplace_listed' => true,
+                // Réservations « à confirmer » par le gérant (Paramètres › Réservation en ligne).
+                'booking_settings' => ['enabled' => true],
                 'marketplace_slogan' => $data['slogan'] ?? null,
                 'marketplace_description' => $data['description'] ?? null,
                 'marketplace_problem' => $data['problem'] ?? null,
@@ -79,7 +82,7 @@ class MarketplaceSignup
                     'type' => $row['type'],
                     'name' => $row['name'],
                     'price' => $row['price'] ?? null,
-                    'duration_minutes' => $row['type'] === CatalogItem::TYPE_SERVICE ? ($row['duration_minutes'] ?? null) : null,
+                    'duration_minutes' => $row['type'] === CatalogItem::TYPE_SERVICE ? ($row['duration_minutes'] ?? 60) : null,
                     'active' => true,
                     'bookable_online' => $row['type'] === CatalogItem::TYPE_SERVICE,
                 ]);

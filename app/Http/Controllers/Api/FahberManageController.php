@@ -8,6 +8,7 @@ use App\Models\CatalogItem;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceDeal;
 use App\Models\Organization;
+use App\Models\Plan;
 use App\Services\FahberAuth;
 use App\Services\MarketplaceStats;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,7 @@ class FahberManageController extends Controller
             'appointments' => Appointment::whereIn('store_id', $o->stores()->select('id'))->where('status', 'requested')->where('starts_at', '>=', now())
                 ->with('customer:id,name,phone_e164')->orderBy('starts_at')->limit(30)->get()
                 ->map(fn (Appointment $a) => ['id' => $a->id, 'service' => $a->service, 'starts_at' => $a->starts_at->format('Y-m-d\TH:i'), 'customer' => $a->customer?->name, 'phone' => $a->customer?->phone_e164])->values(),
+            'plans' => MarketplaceController::plansOf($o),
             'conversations' => $this->conversations($o),
             'stats' => MarketplaceStats::forOrganization($o->id, 30),
         ]);
@@ -131,6 +133,35 @@ class FahberManageController extends Controller
             $hours[$day] = $h && $h['open'] < $h['close'] ? ['open' => $h['open'], 'close' => $h['close']] : null;
         }
         $o->stores()->orderBy('id')->firstOrFail()->forceFill(['booking_hours' => $hours])->save();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Nouvelle formule : séance à l'unité (prix unique), pack de séances, au mois, à l'année. */
+    public function plan(Request $request, string $slug): JsonResponse
+    {
+        [, $o] = $this->own($request, $slug);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'period' => ['required', Rule::in(['once', 'sessions', 'month', 'year'])],
+            'price' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'sessions_count' => ['nullable', 'required_if:period,sessions', 'integer', 'min:1', 'max:500'],
+            'description' => ['nullable', 'string', 'max:300'],
+        ], ['name.required' => 'Donnez un nom à la formule.', 'price.required' => 'Indiquez le prix.', 'sessions_count.required_if' => 'Indiquez le nombre de séances.']);
+        if (! $o->hasModule('abonnements')) {
+            $o->setModules([...($o->modules['enabled'] ?? []), 'abonnements']);
+            $o->save();
+        }
+        Plan::create([...$data, 'organization_id' => $o->id, 'sessions_count' => $data['period'] === 'sessions' ? $data['sessions_count'] : null, 'active' => true]);
+
+        return response()->json(['ok' => true], 201);
+    }
+
+    public function deletePlan(Request $request, string $slug, int $id): JsonResponse
+    {
+        [, $o] = $this->own($request, $slug);
+        // Désactivée seulement : les abonnements en cours la gardent.
+        Plan::where('organization_id', $o->id)->findOrFail($id)->update(['active' => false]);
 
         return response()->json(['ok' => true]);
     }

@@ -15,6 +15,7 @@ use App\Models\MarketplaceDeal;
 use App\Models\MarketplaceEvent;
 use App\Models\MarketplaceSession;
 use App\Models\Organization;
+use App\Models\Plan;
 use App\Models\Store;
 use App\Models\Task;
 use App\Services\FahberAuth;
@@ -115,6 +116,8 @@ class MarketplaceController extends Controller
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,
+            // Formules (module abonnements) : séance, pack, mois, année.
+            'plans' => $organization->hasModule('abonnements') ? self::plansOf($organization) : [],
             // Numéro ConnectlyX : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
             'assistant_number' => FahberRelay::number(),
             'stores' => $organization->stores->map(fn (Store $s) => [
@@ -890,6 +893,37 @@ class MarketplaceController extends Controller
         $booking = app(BookingController::class);
 
         return $booking->services($organization)->isNotEmpty() && $booking->stores($organization)->isNotEmpty();
+    }
+
+    /** @return list<array<string, mixed>> formules actives d'une entreprise */
+    public static function plansOf(Organization $organization): array
+    {
+        $order = ['sessions' => 1, 'once' => 2, 'month' => 3, 'season' => 4, 'year' => 5];
+
+        return Plan::where('organization_id', $organization->id)->where('active', true)->get()
+            ->sortBy(fn (Plan $p) => [$order[$p->period] ?? 9, (int) $p->price])
+            ->map(fn (Plan $p) => ['id' => $p->id, 'name' => $p->name, 'period' => $p->period, 'period_label' => Plan::PERIODS[$p->period] ?? $p->period,
+                'price' => (int) $p->price, 'sessions_count' => $p->sessions_count, 'description' => $p->description, 'label' => $p->priceLabel()])
+            ->values()->all();
+    }
+
+    /**
+     * « Choisir cette formule » : la demande arrive chez le pro (fiche client, tâche
+     * « À faire », WhatsApp au gérant) ; il crée l'abonnement dans ClientlyX.
+     */
+    public function requestPlan(Request $request, string $slug, int $planId): JsonResponse
+    {
+        $account = FahberAuth::account($request) ?? abort(401, 'Connectez-vous.');
+        $organization = $this->find($slug);
+        $plan = Plan::where('organization_id', $organization->id)->where('active', true)->findOrFail($planId);
+        $data = $request->validate(['message' => ['nullable', 'string', 'max:600']]);
+        $store = $organization->stores()->orderBy('id')->firstOrFail();
+
+        $this->intake($organization, $store, $account->phone, $account->name, "ConnectlyX · Formule demandée : {$plan->name}",
+            trim($plan->priceLabel().(filled($data['message'] ?? null) ? "\n".$data['message'] : '')));
+        AlertFahberManagerJob::dispatch($store->id, "Formule demandée : {$plan->name} ({$plan->priceLabel()})", $account->name, $account->phone);
+
+        return response()->json(['ok' => true], 201);
     }
 
     /** Adresse publique d'une image de la vitrine (disque « public »). */

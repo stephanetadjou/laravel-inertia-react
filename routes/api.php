@@ -43,12 +43,15 @@ Route::prefix('public/v1')->group(function () {
             Route::post('/items', [FahberManageController::class, 'item'])->name('api.marketplace.manage.item');
             Route::post('/hours', [FahberManageController::class, 'hours'])->name('api.marketplace.manage.hours');
             Route::post('/deals', [FahberManageController::class, 'deal'])->name('api.marketplace.manage.deal');
+            Route::post('/plans', [FahberManageController::class, 'plan'])->name('api.marketplace.manage.plan');
+            Route::delete('/plans/{id}', [FahberManageController::class, 'deletePlan'])->whereNumber('id')->name('api.marketplace.manage.plan.delete');
             Route::delete('/deals/{id}', [FahberManageController::class, 'deleteDeal'])->whereNumber('id')->name('api.marketplace.manage.deal.delete');
             Route::post('/appointments/{id}', [FahberManageController::class, 'appointment'])->whereNumber('id')->name('api.marketplace.manage.appointment');
             Route::get('/conversations/{accountId}', [FahberManageController::class, 'conversation'])->whereNumber('accountId')->name('api.marketplace.manage.conversation');
             Route::post('/conversations/{accountId}', [FahberManageController::class, 'reply'])->whereNumber('accountId')->name('api.marketplace.manage.reply');
         });
         Route::get('/businesses/{slug}/messages', [MarketplaceController::class, 'messages'])->name('api.marketplace.messages');
+        Route::post('/businesses/{slug}/plans/{plan}/request', [MarketplaceController::class, 'requestPlan'])->whereNumber('plan')->middleware('throttle:10,1,fx-plan')->name('api.marketplace.plans.request');
         Route::post('/businesses/{slug}/messages', [MarketplaceController::class, 'sendMessage'])->middleware('throttle:20,1,fx-msg')->name('api.marketplace.messages.send');
         Route::post('/appointments/{token}/cancel', [MarketplaceController::class, 'cancelAppointment'])->middleware('throttle:booking-submit')->name('api.marketplace.appointments.cancel');
         Route::get('/businesses/{slug}/slots', [MarketplaceController::class, 'slots'])->middleware('throttle:booking-slots')->name('api.marketplace.slots');

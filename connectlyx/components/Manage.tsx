@@ -21,11 +21,12 @@ type Data = {
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
   appointments: { id: number; service: string; starts_at: string; customer: string | null; phone: string | null }[];
+  plans: { id: number; name: string; period: string; label: string; description: string | null }[];
   conversations: { account_id: number; name: string; last: string; from_client: boolean; at: string }[];
   stats: Record<string, number>;
 };
-type Tab = 'home' | 'profile' | 'catalog' | 'hours' | 'deals' | 'chat';
-const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['chat', '💬 Clients']];
+type Tab = 'home' | 'profile' | 'catalog' | 'plans' | 'hours' | 'deals' | 'chat';
+const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['plans', '🎫 Formules'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['chat', '💬 Clients']];
 /* Étapes pour compléter la vitrine (maquette « vitrine complète à 60 % ») : calculées depuis les données, jamais cochées à la main. */
 type Step = { key: string; label: string; hint: string; done: boolean; tab?: Tab };
 function steps(d: Data): Step[] {
@@ -109,6 +110,7 @@ export function Manage() {
         {tab === 'profile' && <Profile d={d} send={send} />}
         {tab === 'catalog' && <Catalog d={d} send={send} />}
         {tab === 'hours' && <Hours d={d} send={send} />}
+        {tab === 'plans' && <Plans d={d} send={send} />}
         {tab === 'deals' && <Deals d={d} send={send} />}
         {tab === 'chat' && <Clients d={d} base={base} send={send} />}
       </div>
@@ -324,6 +326,66 @@ function Hours({ d, send }: { d: Data; send: Send }) {
         })}
       </div>
       <button type="button" className="cx-btn mt-3 w-full" onClick={() => send('/hours', { hours })}>Enregistrer</button>
+    </>
+  );
+}
+
+/* Formules : séance à l'unité, pack de séances, au mois, à l'année (abonnements ClientlyX). */
+const PERIODS: [string, string, string][] = [
+  ['once', 'À l’unité', 'Une séance ou une prestation, payée une fois'],
+  ['sessions', 'Pack de séances', 'Ex. 10 séances à utiliser à son rythme'],
+  ['month', 'Au mois', 'Suivi mensuel, renouvelé chaque mois'],
+  ['year', 'À l’année', 'Engagement 12 mois, payable en tranches'],
+];
+
+function Plans({ d, send }: { d: Data; send: Send }) {
+  const [period, setPeriod] = useState('month');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  return (
+    <>
+      <h1 className="font-display text-xl font-bold">Mes formules</h1>
+      <p className="text-sm text-muted">Vendez à la séance, en pack, au mois ou à l’année. Vos clients choisissent sur votre vitrine ; vous démarrez le suivi dans ClientlyX (séances planifiées, rappels, paiements).</p>
+      <form
+        className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-4"
+        onSubmit={async (e: FormEvent<HTMLFormElement>) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          const body = { ...Object.fromEntries([...f.entries()].filter(([, v]) => v !== '')), period };
+          const r = await send('/plans', body);
+          setErrors(r ?? {});
+          if (!r) e.currentTarget.reset();
+        }}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          {PERIODS.map(([v, l, hint]) => (
+            <button key={v} type="button" onClick={() => setPeriod(v)} className={`rounded-xl border p-2.5 text-left ${period === v ? 'border-2 border-green bg-green-soft' : 'border-line'}`}>
+              <b className="block text-sm">{l}</b>
+              <span className="block text-xs text-muted">{hint}</span>
+            </button>
+          ))}
+        </div>
+        <label className="block text-sm font-semibold">Nom de la formule<input name="name" required maxLength={120} placeholder={period === 'year' ? 'Suivi annuel' : period === 'month' ? 'Suivi mensuel' : period === 'sessions' ? 'Pack 10 séances' : 'Séance découverte'} className="cx-input mt-1" /></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-semibold">Prix (FCFA){period === 'month' ? ' / mois' : period === 'year' ? ' / an' : ''}<input name="price" type="number" min={0} required className="cx-input mt-1" /></label>
+          {period === 'sessions' && <label className="text-sm font-semibold">Nombre de séances<input name="sessions_count" type="number" min={1} max={500} required className="cx-input mt-1" /></label>}
+        </div>
+        <label className="block text-sm font-semibold">Ce qui est inclus (facultatif)<input name="description" maxLength={300} placeholder="2 séances par semaine, programme et suivi nutrition" className="cx-input mt-1" /></label>
+        {Object.values(errors).map((m) => <p key={m} className="text-sm text-warn">{m}</p>)}
+        <button className="cx-btn w-full">Ajouter la formule</button>
+      </form>
+      <h2 className="mb-2 mt-6 font-display text-lg font-bold">Formules en ligne</h2>
+      <div className="space-y-2">
+        {d.plans.map((x) => (
+          <div key={x.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <span className="min-w-0 flex-1">
+              <b className="block truncate">{x.name}</b>
+              <span className="text-xs text-muted">{x.label}{x.description ? ` · ${x.description}` : ''}</span>
+            </span>
+            <button type="button" className="text-sm text-muted underline" onClick={() => send(`/plans/${x.id}`, {}, 'DELETE')}>Retirer</button>
+          </div>
+        ))}
+        {d.plans.length === 0 && <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Aucune formule pour le moment : vos clients ne voient que vos prix à la séance.</p>}
+      </div>
     </>
   );
 }

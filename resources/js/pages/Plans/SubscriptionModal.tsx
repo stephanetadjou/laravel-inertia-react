@@ -17,7 +17,7 @@ export interface PlanOption {
     name: string;
     catalog_item_id: number | null;
     price: number;
-    period: 'month' | 'season' | 'sessions' | 'once';
+    period: 'month' | 'season' | 'year' | 'sessions' | 'once';
     sessions_count: number | null;
     fees: { label: string; amount: number }[];
     options: { label: string; amount: number; recurring: boolean }[];
