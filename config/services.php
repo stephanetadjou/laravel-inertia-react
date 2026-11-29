@@ -73,6 +73,8 @@ return [
         'otp_template' => env('FAHBER_OTP_TEMPLATE', 'fahber_code'),
         'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_cree'),
         'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
+        // false = compte créé ou retrouvé avec le seul numéro, sans code WhatsApp (en attendant le modèle approuvé).
+        'otp_required' => (bool) env('FAHBER_OTP_REQUIRED', true),
         // Langue de chaque modèle chez Meta (par défaut template_language).
         'otp_language' => env('FAHBER_OTP_LANGUAGE'),
         'created_language' => env('FAHBER_CREATED_LANGUAGE'),

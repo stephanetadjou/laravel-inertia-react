@@ -33,7 +33,7 @@ export function CreateWizard() {
   }, [account]);
 
   if (account === undefined) return <div className="mx-auto mt-6 h-72 max-w-xl animate-pulse rounded-2xl bg-soft" />;
-  if (account === null) return <OtpLogin title="D’abord, vérifiez votre numéro" />;
+  if (account === null) return <OtpLogin title="D’abord, qui êtes-vous ?" />;
 
   if (done) {
     const url = `${window.location.origin}/entreprise/?s=${encodeURIComponent(done)}`;

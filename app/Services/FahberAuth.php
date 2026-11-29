@@ -80,6 +80,26 @@ class FahberAuth
         }
         DB::table('marketplace_otps')->where('id', $otp->id)->update(['consumed_at' => now()]);
 
+        return $this->open($phone, $name);
+    }
+
+    /** Code WhatsApp exigé (services.fahber.otp_required). */
+    public static function otpRequired(): bool
+    {
+        return (bool) config('services.fahber.otp_required', true);
+    }
+
+    /** Connexion avec le seul numéro, quand le code n'est pas exigé. Renvoie [compte, jeton]. */
+    public function signInWithoutCode(string $phone, ?string $name): array
+    {
+        abort_if(self::otpRequired(), 403, 'Code WhatsApp exigé.');
+
+        return $this->open($phone, $name);
+    }
+
+    /** Crée ou retrouve le compte et ouvre une session. Renvoie [compte, jeton]. */
+    private function open(string $phone, ?string $name): array
+    {
         $account = MarketplaceAccount::firstOrNew(['phone' => $phone]);
         if (! $account->exists && blank($name)) {
             throw ValidationException::withMessages(['name' => 'Indiquez votre nom.']);

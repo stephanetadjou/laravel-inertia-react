@@ -19,9 +19,11 @@ export function OtpLogin({ onDone, title = 'Un code sur WhatsApp' }: { onDone?: 
   const send = async () => {
     setBusy(true);
     setErrors({});
-    const r = await requestCode(phone);
+    const r = await requestCode(phone, name);
     setBusy(false);
     if (!r.ok) return setErrors(r.errors);
+    // Code non exigé : compte ouvert tout de suite.
+    if (r.account) return onDone?.(r.account);
     setPhone(r.phone);
     setKnown(r.known);
     setHint(r.debug_code ? `Mode test : code ${r.debug_code}` : null);
@@ -81,9 +83,10 @@ export function OtpLogin({ onDone, title = 'Un code sur WhatsApp' }: { onDone?: 
             Numéro WhatsApp
             <input className="cx-input mt-1" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" autoComplete="tel" placeholder="+241 77 12 34 56" required />
           </label>
+          {errors.name && <p className="text-sm text-warn">{errors.name}</p>}
           {errors.phone && <p className="text-sm text-warn">{errors.phone}</p>}
           {errors.form && <p className="text-sm text-warn">{errors.form}</p>}
-          <button className="cx-btn w-full" disabled={busy}>{busy ? 'Envoi…' : 'Recevoir le code'}</button>
+          <button className="cx-btn w-full" disabled={busy}>{busy ? 'Un instant…' : 'Continuer'}</button>
         </form>
       ) : (
         <div className="mt-5">

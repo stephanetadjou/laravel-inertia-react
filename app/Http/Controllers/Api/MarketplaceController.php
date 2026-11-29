@@ -298,9 +298,17 @@ class MarketplaceController extends Controller
     /** Connexion : envoie un code WhatsApp au numéro. */
     public function sendCode(Request $request, FahberAuth $auth): JsonResponse
     {
-        $data = $request->validate(['phone' => ['required', 'string', 'max:30'], 'site_web' => ['nullable', 'max:0']], ['phone.required' => 'Indiquez votre numéro WhatsApp.']);
+        $data = $request->validate(['phone' => ['required', 'string', 'max:30'], 'name' => ['nullable', 'string', 'max:120'], 'site_web' => ['nullable', 'max:0']], ['phone.required' => 'Indiquez votre numéro WhatsApp.']);
         $phone = PhoneNormalizer::normalize($data['phone'])
             ?? throw ValidationException::withMessages(['phone' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
+
+        // Code non exigé : compte ouvert tout de suite, sans étape de code.
+        if (! FahberAuth::otpRequired()) {
+            [$account, $token] = $auth->signInWithoutCode($phone, $data['name'] ?? null);
+
+            return response()->json(['sent' => false, 'phone' => $phone, 'token' => $token, 'account' => $this->accountPayload($account)]);
+        }
+
         $code = $auth->sendCode($phone);
 
         return response()->json(array_filter([

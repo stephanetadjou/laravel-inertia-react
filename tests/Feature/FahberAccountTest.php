@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.OUT']]])]);
-    config(['services.meta_whatsapp.token' => 'tok', 'services.meta_whatsapp.phone_number_id' => '111222']);
+    config(['services.meta_whatsapp.token' => 'tok', 'services.meta_whatsapp.phone_number_id' => '111222', 'services.fahber.otp_required' => true]);
     // Plusieurs connexions par test : les quotas par minute sont testés ailleurs.
     $this->withoutMiddleware(ThrottleRequests::class);
 });
@@ -189,4 +189,17 @@ it('lets the owner manage the showcase from the app', function () {
     // Un autre compte n'a pas accès.
     $other = fahberLogin($this, '077343434', 'Paul');
     $this->getJson($base, ['Authorization' => "Bearer {$other}"])->assertForbidden();
+});
+
+it('ouvre un compte avec le seul numéro quand le code WhatsApp n’est pas exigé', function () {
+    config(['services.fahber.otp_required' => false]);
+
+    $this->postJson('/api/public/v1/marketplace/auth/code', ['phone' => '077123456'])->assertUnprocessable()->assertJsonValidationErrors('name');
+
+    $token = $this->postJson('/api/public/v1/marketplace/auth/code', ['phone' => '077123456', 'name' => 'Awa Ndong'])
+        ->assertOk()->assertJsonPath('sent', false)->assertJsonPath('account.name', 'Awa Ndong')->json('token');
+
+    $this->withToken($token)->getJson('/api/public/v1/marketplace/me')->assertOk()->assertJsonPath('account.name', 'Awa Ndong');
+    Http::assertNotSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_code');
+    expect(MarketplaceAccount::count())->toBe(1);
 });

@@ -36,8 +36,14 @@ async function post(path: string, body: object): Promise<{ ok: boolean; status: 
   return { ok: !!res?.ok, status: res?.status ?? 0, json: res ? await res.json().catch(() => ({})) : {} };
 }
 
-export async function requestCode(phone: string): Promise<{ ok: true; phone: string; known: boolean; debug_code?: string } | { ok: false; errors: Errors }> {
-  const r = await post('/auth/code', { phone });
+/** Demande un code ; si le code n'est pas exigé, l'API ouvre directement la session (account renseigné). */
+export async function requestCode(phone: string, name = ''): Promise<{ ok: true; phone: string; known: boolean; debug_code?: string; account?: Account } | { ok: false; errors: Errors }> {
+  const r = await post('/auth/code', { phone, name });
+  if (r.ok && r.json.token) {
+    localStorage.setItem(KEY, r.json.token);
+    window.dispatchEvent(new Event('fahber-auth'));
+    return { ok: true, phone: r.json.phone, known: true, account: r.json.account };
+  }
   if (r.ok) return { ok: true, ...r.json };
   return { ok: false, errors: r.status === 429 ? { phone: 'Trop de tentatives, réessayez dans une minute.' } : errorsOf(r.json, 'Envoi impossible, vérifiez votre connexion.') };
 }
