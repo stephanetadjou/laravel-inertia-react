@@ -38,6 +38,7 @@ export function Header() {
             ['/bons-plans/', 'Bons plans'],
             ['/tout/?type=offer', 'Services'],
             ['/explorer/', 'Entreprises'],
+            ['/explorer/?type=coach', 'Coachs'],
             ['/tout/', 'Voir tout'],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 font-medium text-muted hover:text-ink">

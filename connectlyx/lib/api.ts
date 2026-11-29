@@ -22,6 +22,8 @@ export interface Business {
   name: string;
   sector: string;
   univers?: string | null;
+  profile?: 'structure' | 'independant';
+  modes?: string[]; // indépendant : domicile, en_ligne, sur_place
   sector_label: string;
   country: string; // code ISO (GA, CM…)
   country_label: string;
@@ -495,7 +497,8 @@ export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[
   { value: 'beaute', label: 'Beauté', icon: '💇' },
   { value: 'bien_etre', label: 'Bien-être', icon: '💆' },
   { value: 'fitness', label: 'Fitness', icon: '🏋️' },
-  { value: 'sante_douce', label: 'Santé douce et nutrition', icon: '🌿' },
+  { value: 'sante_douce', label: 'Santé et soins', icon: '🌿' },
+  { value: 'maman_bebe', label: 'Maman et bébé', icon: '🤱' },
   { value: 'photo', label: 'Photo et mise en beauté', icon: '📸' },
   { value: 'autre', label: 'Autre', icon: '✨' },
 ];
@@ -532,3 +535,6 @@ export function toggleSaved(item: FeedItem): boolean {
   localStorage.setItem(SAVED, JSON.stringify(kept ? list.filter((d) => d.id !== item.id) : [item, ...list].slice(0, 50)));
   return !kept;
 }
+
+/* Où un indépendant (coach, praticien) suit ses clients. */
+export const MODES: Record<string, string> = { domicile: '🏠 À domicile', en_ligne: '💻 En ligne', sur_place: '📍 Dans mon espace' };

@@ -108,7 +108,7 @@ export function BusinessPage() {
             </div>
             <p className="mt-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.15em] text-sun sm:mt-6 sm:tracking-[0.2em]">
               <span className="h-px w-8 bg-sun" />
-              {[b.cities[0], b.sector_label].filter(Boolean).join(' · ')}
+              {[b.cities[0], b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')}
             </p>
             <Headline text={b.slogan || b.sector_label} />
             <RotatingFor phrases={copy.for} />

@@ -24,7 +24,8 @@ class FahberRequests
         'beaute' => ['Beauté : coiffure, ongles, maquillage', ['beaute']],
         'bien_etre' => ['Bien-être et massage', ['sante', 'beaute']],
         'fitness' => ['Coach sportif et fitness', ['sport']],
-        'sante_douce' => ['Santé douce et nutrition', ['sante']],
+        'sante_douce' => ['Santé et soins', ['sante', 'optique']],
+        'maman_bebe' => ['Maman et bébé', ['sante']],
         'photo' => ['Photo, vidéo et événement', ['pro', 'beaute']],
         'autre' => ['Autre', []],
     ];

@@ -112,7 +112,7 @@ export function HomeFeed() {
             Réservez les pros <span className="text-sun">près de chez vous</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/85 md:text-lg">
-            Salons, spas, salles de sport, kinés, studios photo : leurs prestations et leurs prix, un créneau réservé en ligne, et des bons plans aux heures creuses.
+            Salons, spas, salles de sport, dentistes, studios photo, mais aussi des coachs indépendants pour un suivi personnalisé : prestations et prix, réservation en ligne, bons plans aux heures creuses.
           </p>
           <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold md:text-sm">
             {['🔎 Comparez prestations et prix', '📅 Réservez un créneau libre', '🔥 Payez moins aux heures creuses'].map((t) => (
@@ -212,6 +212,7 @@ export function HomeFeed() {
             ['/', 'Pour vous', true],
             ['/bons-plans/', 'Bons plans', false],
             ['/tout/?type=offer', 'Services', false],
+            ['/explorer/?type=coach', 'Coachs', false],
             ['/explorer/', 'Entreprises', false],
             ['/tout/', 'Voir tout 🗺️', false],
           ].map(([href, label, on]) => (

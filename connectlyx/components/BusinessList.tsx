@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import type { Pin } from '@/components/ResultsMap';
-import { type Business, type Facets, formatPrice, listBusinesses } from '@/lib/api';
+import { type Business, type Facets, MODES, formatPrice, listBusinesses } from '@/lib/api';
 import { formatKm, km, useGeo } from '@/lib/geo';
 
 /*
@@ -18,11 +18,12 @@ import { formatKm, km, useGeo } from '@/lib/geo';
 
 const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
 
-const ICONS: Record<string, string> = { beaute: '💇', bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', photo: '📸' };
+const ICONS: Record<string, string> = { beaute: '💇', bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', maman_bebe: '🤱', photo: '📸' };
+const TYPES: [string, string][] = [['', 'Tout'], ['lieu', '🏢 Établissements'], ['coach', '🧑‍🏫 Coachs indépendants']];
 const WHEN: [string, string][] = [['', 'Peu importe'], ['now', 'Ouvert maintenant'], ['evening', 'Ce soir (après 18 h)'], ['sat', 'Samedi'], ['sun', 'Dimanche']];
 const PRICES: [string, string][] = [['', 'Tous les prix'], ['5000', 'Dès 5 000 F ou moins'], ['10000', 'Dès 10 000 F ou moins'], ['20000', 'Dès 20 000 F ou moins'], ['50000', 'Dès 50 000 F ou moins']];
 const SORTS: [string, string][] = [['near', 'Les plus proches'], ['top', 'Mis en avant'], ['price', 'Prix croissant'], ['deal', 'Meilleures réductions']];
-const KEYS = ['q', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv', 'tri'] as const;
+const KEYS = ['q', 'type', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv', 'tri'] as const;
 type Key = (typeof KEYS)[number];
 
 type Hours = Record<string, { open: string; close: string } | null>;
@@ -106,6 +107,7 @@ export function BusinessList() {
     const quartier = f.quartier.trim().toLowerCase();
     const out = (rows ?? []).filter(
       (b) =>
+        (!f.type || (f.type === 'coach') === (b.profile === 'independant')) &&
         (!f.activite || b.univers === f.activite) &&
         (!f.ville || b.cities.some((c) => c.toLowerCase() === f.ville.toLowerCase())) &&
         (!quartier || `${b.district ?? ''} ${b.description}`.toLowerCase().includes(quartier)) &&
@@ -119,7 +121,7 @@ export function BusinessList() {
     else if (tri === 'price') out.sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
     else if (tri === 'deal') out.sort((a, b) => (b.best_discount ?? 0) - (a.best_discount ?? 0));
     return out;
-  }, [rows, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
+  }, [rows, f.type, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
 
   const pins: Pin[] = useMemo(
     () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#E8590C' : '#2B1A3D', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name })),
@@ -132,7 +134,7 @@ export function BusinessList() {
     <div className="mx-auto max-w-page px-4 py-4 md:py-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold md:text-3xl">Entreprises</h1>
+          <h1 className="font-display text-2xl font-bold md:text-3xl">{f.type === 'coach' ? 'Coachs indépendants' : 'Entreprises et coachs'}</h1>
           {!f.ville && me && <p className="text-xs text-muted md:text-sm">📍 Près de vous{geo.zone ? ` · ${geo.zone}` : ''} : les plus proches d’abord.</p>}
           {geo.status === 'asking' && <p className="text-xs text-muted">📍 Recherche de votre position…</p>}
         </div>
@@ -145,6 +147,13 @@ export function BusinessList() {
         <button type="button" onClick={() => setShowFilters(!showFilters)} className="cx-btn-ghost shrink-0 px-4" aria-expanded={showFilters}>
           ⚙️ Filtres{active ? ` (${active})` : ''}
         </button>
+      </div>
+
+      {/* Établissements ou coachs indépendants (suivi personnalisé, à domicile, en ligne) */}
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        {TYPES.map(([v, l]) => (
+          <button key={v} type="button" className="cx-chip shrink-0" aria-pressed={f.type === v} onClick={() => set({ type: v })}>{l}</button>
+        ))}
       </div>
 
       {/* Activités */}
@@ -226,11 +235,13 @@ export function BusinessList() {
                     <span className="flex items-start gap-2">
                       <b className="min-w-0 flex-1 truncate font-display text-base md:text-lg">{b.name}</b>
                       {b.featured && <span className="shrink-0 rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold text-navy">À la une</span>}
+                      {b.profile === 'independant' && <span className="shrink-0 rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[10px] font-bold text-[#5B3A86]">🧑‍🏫 Indépendant</span>}
                     </span>
                     <span className="block truncate text-xs text-muted md:text-sm">
                       {ICONS[b.univers ?? ''] ?? '✨'} {b.sector_label} · 📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}
                       {d !== null ? ` · ${formatKm(d)}` : ''}
                     </span>
+                    {b.profile === 'independant' && (b.modes?.length ?? 0) > 0 && <span className="block truncate text-xs text-muted">{b.modes!.map((m) => MODES[m]).filter(Boolean).join(' · ')}</span>}
                     {b.slogan && <span className="mt-0.5 hidden truncate text-sm md:block">{b.slogan}</span>}
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                       {b.price_from !== null && <span className="font-semibold">dès {formatPrice(b.price_from)}</span>}

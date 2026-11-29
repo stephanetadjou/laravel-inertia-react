@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { OtpLogin } from '@/components/OtpLogin';
-import { type Option, createBusiness, getOptions } from '@/lib/api';
+import { MODES, type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 
 /*
@@ -16,7 +16,7 @@ import { useAccount } from '@/lib/auth';
 
 type Row = { name: string; price: string };
 // Exemple de premier service selon le secteur (simple indication dans le champ).
-const EXAMPLE: Record<string, string> = { beaute: 'Tresses', bien_etre: 'Massage relaxant', fitness: 'Séance coaching', sante_douce: 'Séance kiné', photo: 'Séance photo' };
+const EXAMPLE: Record<string, string> = { maman_bebe: 'Massage prénatal', beaute: 'Tresses', bien_etre: 'Massage relaxant', fitness: 'Séance coaching', sante_douce: 'Séance kiné', photo: 'Séance photo' };
 
 export function CreateWizard() {
   const [account] = useAccount();
@@ -26,6 +26,10 @@ export function CreateWizard() {
   const [activity, setActivity] = useState('');
   const [info, setInfo] = useState({ name: '', city: 'Libreville', district: '', whatsapp: '', email: '', slogan: '', country: 'GA' });
   const [rows, setRows] = useState<Row[]>([{ name: '', price: '' }]);
+  // Établissement, ou indépendant (coach, praticien) sans structure : à domicile, en ligne…
+  const [profile, setProfile] = useState<'structure' | 'independant'>('structure');
+  const [modes, setModes] = useState<string[]>(['domicile']);
+  const solo = profile === 'independant';
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -82,6 +86,8 @@ export function CreateWizard() {
     const f = new FormData();
     f.set('organization_name', info.name.trim());
     f.set('univers', sector);
+    f.set('profile', profile);
+    if (solo) modes.forEach((m) => f.append('modes[]', m));
     if (activity) f.set('activity', activity);
     f.set('country', info.country);
     f.set('city', info.city.trim());
@@ -118,7 +124,17 @@ export function CreateWizard() {
 
       {step === 1 && (
         <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Votre activité</h1>
+          <h1 className="mt-5 font-display text-2xl font-bold">Vous êtes</h1>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {([['structure', '🏢', 'Un établissement', 'Salon, spa, salle, cabinet, studio…'], ['independant', '🧑‍🏫', 'Un indépendant', 'Coach, praticien : à domicile ou en ligne']] as const).map(([v, icon, t, sub]) => (
+              <button key={v} type="button" onClick={() => setProfile(v)} className={`rounded-2xl border p-3 text-left ${profile === v ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
+                <span className="text-2xl">{icon}</span>
+                <b className="mt-1 block text-sm">{t}</b>
+                <span className="block text-xs text-muted">{sub}</span>
+              </button>
+            ))}
+          </div>
+          <h2 className="mt-5 font-display text-lg font-bold">Votre activité</h2>
           <p className="text-sm text-muted">Choisissez votre univers, puis votre métier.</p>
           <div className="mt-4 grid gap-2">
             {sectors.map((x) => {
@@ -166,29 +182,39 @@ export function CreateWizard() {
 
       {step === 2 && (
         <>
-          <h1 className="mt-5 font-display text-2xl font-bold">Votre entreprise</h1>
+          <h1 className="mt-5 font-display text-2xl font-bold">{solo ? 'Votre profil' : 'Votre entreprise'}</h1>
           {activity && (
             <button type="button" onClick={() => setStep(1)} className="mt-1 text-sm text-muted">
               {sector === 'autre' ? '✨' : sectors.find((x) => x.value === sector)?.icon} {activity} · <span className="font-semibold text-green-text">changer</span>
             </button>
           )}
           <div className="mt-4 space-y-3">
-            <Field label="Nom de l’entreprise" error={errors.name ?? errors.organization_name}>
-              <input className="cx-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} maxLength={120} placeholder="Salon Kalia" />
+            <Field label={solo ? 'Votre nom ou nom de marque' : 'Nom de l’entreprise'} error={errors.name ?? errors.organization_name}>
+              <input className="cx-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} maxLength={120} placeholder={solo ? 'Coach Kevin' : 'Salon Kalia'} />
             </Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Ville" error={errors.city}><input className="cx-input" value={info.city} onChange={(e) => setInfo({ ...info, city: e.target.value })} /></Field>
-              <Field label="Quartier"><input className="cx-input" value={info.district} onChange={(e) => setInfo({ ...info, district: e.target.value })} placeholder="Louis" /></Field>
+              <Field label={solo ? 'Quartier (facultatif)' : 'Quartier'}><input className="cx-input" value={info.district} onChange={(e) => setInfo({ ...info, district: e.target.value })} placeholder="Louis" /></Field>
             </div>
-            <Field label="WhatsApp de l’entreprise" error={errors.whatsapp}>
+            {solo && (
+              <div>
+                <p className="text-sm font-semibold">Où suivez-vous vos clients ?</p>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {Object.entries(MODES).map(([k, l]) => (
+                    <button key={k} type="button" className="cx-chip" aria-pressed={modes.includes(k)} onClick={() => setModes(modes.includes(k) ? (modes.length > 1 ? modes.filter((m) => m !== k) : modes) : [...modes, k])}>{l}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Field label={solo ? 'Votre WhatsApp' : 'WhatsApp de l’entreprise'} error={errors.whatsapp}>
               <input className="cx-input" value={info.whatsapp} onChange={(e) => setInfo({ ...info, whatsapp: e.target.value })} inputMode="tel" />
             </Field>
             <div>
-              <p className="text-sm font-semibold">Vos services <span className="font-normal text-muted">· au moins un</span></p>
+              <p className="text-sm font-semibold">{solo ? 'Vos séances et suivis' : 'Vos services'} <span className="font-normal text-muted">· au moins un</span></p>
               <div className="mt-1 space-y-2">
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-[1fr_7.5rem_auto] items-center gap-2">
-                    <input className="cx-input min-w-0" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder={EXAMPLE[sector] ?? 'Votre prestation'} aria-label="Nom du service" />
+                    <input className="cx-input min-w-0" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder={solo ? 'Suivi 1 mois' : EXAMPLE[sector] ?? 'Votre prestation'} aria-label="Nom du service" />
                     <input className="cx-input min-w-0" value={r.price} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} inputMode="numeric" placeholder="Prix F" aria-label="Prix en FCFA" />
                     {rows.length > 1 ? (
                       <button type="button" className="grid h-10 w-8 place-items-center text-muted" aria-label="Retirer" onClick={() => setRows(rows.filter((_, j) => j !== i))}>✕</button>

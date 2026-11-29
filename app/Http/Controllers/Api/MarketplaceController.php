@@ -628,6 +628,9 @@ class MarketplaceController extends Controller
             // Depuis ConnectlyX : un univers et un métier ; le secteur du SaaS s'en déduit.
             'univers' => ['nullable', Rule::in([...FahberUniverses::enabled(), FahberUniverses::OTHER])],
             'activity' => ['nullable', 'string', 'max:120'],
+            'profile' => ['nullable', Rule::in(FahberUniverses::PROFILES)],
+            'modes' => ['nullable', 'array'],
+            'modes.*' => [Rule::in(array_keys(FahberUniverses::MODES))],
             'sector' => ['required_without:univers', 'nullable', Rule::in(Organization::PUBLIC_SECTORS)],
             'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
             'city' => ['required', 'string', 'max:80'],
@@ -675,7 +678,7 @@ class MarketplaceController extends Controller
             }
             $universe = FahberUniverses::ALL[$data['univers']];
             $data['activity'] = filled($data['activity'] ?? null) ? $data['activity'] : $universe['metiers'][0];
-            $data['sector'] = $universe['sector'];
+            $data['sector'] = FahberUniverses::sectorFor($data['univers'], $data['activity']);
         }
         $data['whatsapp'] = PhoneNormalizer::normalize($data['whatsapp'])
             ?? throw ValidationException::withMessages(['whatsapp' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
@@ -694,7 +697,11 @@ class MarketplaceController extends Controller
 
         $organization = $signup->create($data, $request->file('logo'));
         if (filled($data['univers'] ?? null)) {
-            $organization->forceFill(['marketplace_universe' => $data['univers']])->save();
+            $organization->forceFill([
+                'marketplace_universe' => $data['univers'],
+                'marketplace_profile' => $data['profile'] ?? 'structure',
+                'marketplace_modes' => ($data['profile'] ?? null) === 'independant' ? array_values(array_unique($data['modes'] ?? [])) ?: ['domicile'] : null,
+            ])->save();
         }
         if (isset($data['lat'], $data['lng'])) {
             $organization->stores()->orderBy('id')->first()?->forceFill(['latitude' => $data['lat'], 'longitude' => $data['lng']])->save();
@@ -856,6 +863,9 @@ class MarketplaceController extends Controller
             'featured' => $organization->marketplace_featured_until !== null && $organization->marketplace_featured_until->gte(today()),
             'point' => $this->point($stores),
             // Filtres de la liste des entreprises : quartier, horaires de la semaine, bons plans en cours.
+            // Indépendant (coach, praticien sans structure) et où il suit ses clients.
+            'profile' => $organization->marketplace_profile ?: 'structure',
+            'modes' => $organization->marketplace_modes ?? [],
             'district' => preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null,
             'hours' => $stores->first()?->bookingHours(),
             'deals_count' => $deals->count(),

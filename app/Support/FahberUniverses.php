@@ -24,18 +24,39 @@ class FahberUniverses
             'Salon de coiffure', 'Barbier', 'Tresses et perruques', 'Institut de beauté', 'Manucure et pédicure', 'Maquillage et esthétique', 'Tatouage et piercing',
         ]],
         'bien_etre' => ['label' => 'Bien-être', 'icon' => '💆', 'sector' => 'sante', 'metiers' => [
-            'Spa et massages', 'Hammam et sauna', 'Soins du corps', 'Sophrologie et relaxation',
+            'Spa et massages', 'Hammam et sauna', 'Soins du corps', 'Sophrologie et relaxation', 'Coach bien-être',
         ]],
         'fitness' => ['label' => 'Fitness', 'icon' => '🏋️', 'sector' => 'sport', 'metiers' => [
-            'Salle de sport', 'Coaching sportif', 'Yoga et Pilates', 'Danse', 'Arts martiaux', 'Club sportif', 'Piscine et centre aquatique',
+            'Salle de sport', 'Coaching sportif', 'Coach sportif à domicile', 'Yoga et Pilates', 'Danse', 'Arts martiaux', 'Club sportif', 'Piscine et centre aquatique',
         ]],
-        'sante_douce' => ['label' => 'Santé douce et nutrition', 'icon' => '🌿', 'sector' => 'sante', 'metiers' => [
-            'Kinésithérapie', 'Ostéopathie', 'Nutrition', 'Psychologue',
+        // Clé historique « sante_douce » : affiché « Santé et soins » (sourire, vision, corps).
+        'sante_douce' => ['label' => 'Santé et soins', 'icon' => '🌿', 'sector' => 'sante', 'metiers' => [
+            'Kinésithérapie', 'Ostéopathie', 'Nutrition', 'Coach nutrition', 'Psychologue', 'Cabinet dentaire', 'Orthodontiste', 'Opticien', 'Ophtalmologue',
+        ]],
+        'maman_bebe' => ['label' => 'Maman et bébé', 'icon' => '🤱', 'sector' => 'sante', 'metiers' => [
+            'Massage prénatal', 'Yoga prénatal', 'Préparation à la naissance', 'Soins post-partum', 'Massage bébé', 'Photo grossesse et naissance',
         ]],
         'photo' => ['label' => 'Photo et mise en beauté', 'icon' => '📸', 'sector' => 'pro', 'metiers' => [
             'Photographe et vidéaste', 'Maquillage événementiel', 'Coiffure de mariée', 'Wedding planner',
         ]],
     ];
+
+    /** Métiers dont le secteur du SaaS diffère de celui de leur univers (préréglages ClientlyX). */
+    private const METIER_SECTOR = [
+        'Opticien' => 'optique', 'Maquillage événementiel' => 'beaute', 'Coiffure de mariée' => 'beaute', 'Photo grossesse et naissance' => 'pro',
+    ];
+
+    /** Secteur du SaaS d'un métier choisi dans un univers. */
+    public static function sectorFor(string $universe, ?string $activity): string
+    {
+        return self::METIER_SECTOR[$activity ?? ''] ?? self::ALL[$universe]['sector'];
+    }
+
+    /** Profils sur ConnectlyX : un établissement, ou un indépendant (coach, praticien) sans structure. */
+    public const PROFILES = ['structure', 'independant'];
+
+    /** Où un indépendant reçoit ou suit ses clients. */
+    public const MODES = ['domicile' => 'À domicile', 'en_ligne' => 'En ligne', 'sur_place' => 'Dans mon espace'];
 
     /**
      * Univers d'une entreprise sans métier renseigné, selon son secteur. Santé

@@ -299,6 +299,7 @@ class Organization extends Model
             'whatsapp_api_enabled' => 'boolean',
             'marketplace_listed' => 'boolean',
             'marketplace_featured_until' => 'date',
+            'marketplace_modes' => 'array',
             'action_messages' => 'array',
             'booking_settings' => 'array',
             'report_settings' => 'array',
