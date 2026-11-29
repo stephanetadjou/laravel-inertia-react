@@ -132,7 +132,7 @@ export function HomeFeed() {
             <div className="mt-4 flex items-end justify-between gap-3 md:mt-0">
               <div>
                 <h2 className="font-display text-base font-bold md:text-3xl">🔥 Bons plans du jour</h2>
-                <p className="text-xs text-muted md:mt-1 md:text-base md:text-ink/70">Les réductions à profiter aujourd’hui, avant qu’elles partent.</p>
+                <p className="hidden md:mt-1 md:block md:text-base md:text-ink/70">Les réductions à profiter aujourd’hui, avant qu’elles partent.</p>
               </div>
               <Link href="/bons-plans/" className="shrink-0 text-sm font-semibold text-green-text md:rounded-xl md:bg-green md:px-4 md:py-2.5 md:text-white"><span className="md:hidden">Voir tout →</span><span className="hidden md:inline">Voir tous les bons plans →</span></Link>
             </div>
