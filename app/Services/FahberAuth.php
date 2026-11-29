@@ -56,7 +56,7 @@ class FahberAuth
         ]);
 
         try {
-            self::whatsapp()->sendAuthCode($phone, (string) config('services.fahber.otp_template'), (string) config('services.fahber.template_language'), $code);
+            self::whatsapp()->sendAuthCode($phone, (string) config('services.fahber.otp_template'), self::language('otp'), $code);
         } catch (WhatsAppApiException $e) {
             Log::warning('Fahber : code non envoyé', ['error' => $e->getMessage()]);
             throw ValidationException::withMessages(['phone' => 'Impossible d’envoyer le code sur ce numéro WhatsApp. Vérifiez le numéro.']);
@@ -120,11 +120,17 @@ class FahberAuth
         }
         $business = $store->organization?->name ?? $store->name;
         try {
-            self::whatsapp()->sendTemplate($to, (string) config('services.fahber.manager_template'), (string) config('services.fahber.template_language'),
+            self::whatsapp()->sendTemplate($to, (string) config('services.fahber.manager_template'), self::language('manager'),
                 self::managerParams($business, (string) $store->organization?->slug, $clientName, $clientPhone, $reason));
         } catch (\Throwable $e) {
             Log::warning('Fahber : gérant non prévenu', ['store_id' => $store->id, 'error' => $e->getMessage()]);
         }
+    }
+
+    /** Langue d'un modèle Fahber chez Meta : réglage propre au modèle, sinon la langue commune. */
+    public static function language(string $template): string
+    {
+        return (string) (config('services.fahber.'.$template.'_language') ?: config('services.fahber.template_language') ?: 'fr');
     }
 
     /**
@@ -152,7 +158,7 @@ class FahberAuth
     {
         $url = rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug;
         try {
-            self::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.created_template'), (string) config('services.fahber.template_language'), [$organization->name, $url]);
+            self::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.created_template'), self::language('created'), [$organization->name, $url]);
         } catch (\Throwable $e) {
             Log::warning('Fahber : confirmation d’entreprise non envoyée', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
         }

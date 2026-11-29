@@ -55,7 +55,7 @@ class FahberRequests
 
         $url = rtrim((string) config('services.connectlyx.url'), '/').'/annonce/suivi/?id='.$id;
         try {
-            FahberAuth::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.request_template'), (string) config('services.fahber.template_language'),
+            FahberAuth::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.request_template'), FahberAuth::language('request'),
                 [Str::limit($request->title, 60), (string) $count, $url]);
         } catch (\Throwable $e) {
             Log::warning('Fahber : annonce publiée non signalée', ['request_id' => $id, 'error' => $e->getMessage()]);

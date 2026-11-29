@@ -57,7 +57,7 @@ class NotifyFahberManagerJob implements ShouldQueue
             $whatsapp->sendTemplate(
                 $manager,
                 (string) config('services.fahber.manager_template'),
-                (string) config('services.fahber.template_language'),
+                FahberAuth::language('manager'),
                 FahberAuth::managerParams($business, (string) $contact->store->organization?->slug, (string) ($contact->name ?: 'Client'), (string) $contact->phone_e164, $this->reason),
             );
         } catch (WhatsAppApiException $e) {

@@ -73,6 +73,11 @@ return [
         'otp_template' => env('FAHBER_OTP_TEMPLATE', 'fahber_code'),
         'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_cree'),
         'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
+        // Langue de chaque modèle chez Meta (par défaut template_language).
+        'otp_language' => env('FAHBER_OTP_LANGUAGE'),
+        'created_language' => env('FAHBER_CREATED_LANGUAGE'),
+        'request_language' => env('FAHBER_REQUEST_LANGUAGE'),
+        'manager_language' => env('FAHBER_MANAGER_LANGUAGE'),
     ],
 
     'meta_whatsapp' => [
