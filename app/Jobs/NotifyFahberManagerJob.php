@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Prévient le gérant, sur son WhatsApp et depuis le numéro Fahber, qu'une
+ * Prévient le gérant, sur son WhatsApp et depuis le numéro ConnectlyX, qu'une
  * discussion de la vitrine a besoin de lui (RDV pris, question à reprendre,
  * demande de rappel…). Hors fenêtre de 24 h, seul le modèle approuvé
  * (services.fahber.manager_template : {{1}} entreprise, {{2}} client,
@@ -44,12 +44,12 @@ class NotifyFahberManagerJob implements ShouldQueue
         $whatsapp = $relay->whatsappClient();
 
         try {
-            // Le gérant a écrit au numéro Fahber depuis moins de 24 h : message libre.
+            // Le gérant a écrit au numéro ConnectlyX depuis moins de 24 h : message libre.
             $windowOpen = Contact::where('store_id', $relay->id)->where('phone_e164', $manager)
                 ->where('last_inbound_at', '>=', now()->subDay())->exists();
 
             if ($windowOpen) {
-                $whatsapp->sendText($manager, "Fahber · {$business}\n{$reason}\nClient : {$client}\nRépondez-lui dans ClientlyX › Discussions.");
+                $whatsapp->sendText($manager, "ConnectlyX · {$business}\n{$reason}\nClient : {$client}\nRépondez-lui dans ClientlyX › Discussions.");
 
                 return;
             }
@@ -61,7 +61,7 @@ class NotifyFahberManagerJob implements ShouldQueue
                 FahberAuth::managerParams($business, (string) $contact->store->organization?->slug, (string) ($contact->name ?: 'Client'), (string) $contact->phone_e164, $this->reason),
             );
         } catch (WhatsAppApiException $e) {
-            Log::warning('Fahber : gérant non prévenu', ['contact_id' => $contact->id, 'error' => $e->getMessage()]);
+            Log::warning('ConnectlyX : gérant non prévenu', ['contact_id' => $contact->id, 'error' => $e->getMessage()]);
         }
     }
 }

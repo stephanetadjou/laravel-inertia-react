@@ -4,7 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
 
-/** Compteurs quotidiens de Fahber (visites, fiches vues, clics WhatsApp et réservation, contacts). */
+/** Compteurs quotidiens de ConnectlyX (visites, fiches vues, clics WhatsApp et réservation, contacts). */
 class MarketplaceStats
 {
     public const TYPES = ['visit', 'view', 'whatsapp', 'booking', 'contact'];

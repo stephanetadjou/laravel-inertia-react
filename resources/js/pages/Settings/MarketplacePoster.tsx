@@ -2,7 +2,7 @@ import { Head, usePage } from '@inertiajs/react';
 
 import { encodeQr, qrPath } from '../../components/common/qrcode';
 
-/* Affiche A4 imprimable « Retrouvez-nous sur Fahber » avec le QR de la vitrine. */
+/* Affiche A4 imprimable « Retrouvez-nous sur ConnectlyX » avec le QR de la vitrine. */
 
 interface Props {
     name: string;
@@ -19,7 +19,7 @@ export default function MarketplacePoster() {
 
     return (
         <div className="min-h-screen bg-gray-100 py-6 print:bg-white print:py-0">
-            <Head title="Affiche Fahber" />
+            <Head title="Affiche ConnectlyX" />
             <style>{'@page { size: A4; margin: 0 } @media print { .no-print { display: none } }'}</style>
             <div className="no-print mx-auto mb-4 flex max-w-[210mm] justify-between px-4 text-sm">
                 <a href="/settings/online-page#vitrine" className="underline">

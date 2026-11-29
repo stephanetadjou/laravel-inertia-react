@@ -23,7 +23,7 @@ export function Profile() {
   if (account === null) {
     return (
       <>
-        <OtpLogin title="Connexion à Fahber" onDone={reload} />
+        <OtpLogin title="Connexion à ConnectlyX" onDone={reload} />
         <div className="mx-auto max-w-2xl px-4 pb-6">
           <SavedDeals />
         </div>
@@ -48,7 +48,7 @@ export function Profile() {
         <span className="text-xs text-muted">{account.businesses.length} page{account.businesses.length > 1 ? 's' : ''}</span>
       </div>
       {account.businesses.length === 0 && (
-        <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Vous n’avez pas encore d’entreprise. Créez votre vitrine gratuite en 5 minutes : elle sera visible tout de suite sur Fahber.</p>
+        <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Vous n’avez pas encore d’entreprise. Créez votre vitrine gratuite en 5 minutes : elle sera visible tout de suite sur ConnectlyX.</p>
       )}
       <div className="space-y-2">
         {account.businesses.map((b) => (

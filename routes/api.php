@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('public/v1')->group(function () {
     Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('api.leads.store');
 
-    // Fahber (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
+    // ConnectlyX (connect.clientlyx.com) : annuaire des entreprises qui ont publié leur vitrine.
     // Chaque quota a son propre compteur (3e paramètre) : sinon toutes les routes
     // du groupe partagent celui de l'adresse IP et la connexion se bloque vite.
     Route::prefix('marketplace')->middleware('throttle:120,1,fx-api')->group(function () {
@@ -23,7 +23,7 @@ Route::prefix('public/v1')->group(function () {
         Route::get('/deals', [MarketplaceController::class, 'deals'])->name('api.marketplace.deals');
         Route::post('/deals/{id}/hit', [MarketplaceController::class, 'dealHit'])->whereNumber('id')->middleware('throttle:120,1,fx-deal')->name('api.marketplace.deals.hit');
         Route::get('/feed', [MarketplaceController::class, 'feed'])->name('api.marketplace.feed');
-        // Compte Fahber : connexion par code WhatsApp, entreprises du compte.
+        // Compte ConnectlyX : connexion par code WhatsApp, entreprises du compte.
         Route::post('/auth/code', [MarketplaceController::class, 'sendCode'])->middleware('throttle:6,1,fx-code')->name('api.marketplace.auth.code');
         Route::post('/auth/verify', [MarketplaceController::class, 'verifyCode'])->middleware('throttle:10,1,fx-verify')->name('api.marketplace.auth.verify');
         Route::get('/me', [MarketplaceController::class, 'me'])->name('api.marketplace.me');

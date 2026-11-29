@@ -14,14 +14,14 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Connexion Fahber par code WhatsApp (OTP), sans mot de passe.
+ * Connexion ConnectlyX par code WhatsApp (OTP), sans mot de passe.
  *
  * Le code (4 chiffres, 10 minutes, 5 essais) part d'un modèle WhatsApp
  * d'authentification du numéro de la plateforme (services.fahber.otp_template :
  * {{1}} = code, bouton « copier le code »). Au plus 3 codes par numéro et par
  * 10 minutes. La session est un jeton opaque de 90 jours dont seule
  * l'empreinte est gardée. Les messages de la plateforme (code, confirmation
- * d'entreprise) partent du numéro Fahber, sinon du compte Meta partagé (.env).
+ * d'entreprise) partent du numéro ConnectlyX, sinon du compte Meta partagé (.env).
  */
 class FahberAuth
 {
@@ -58,7 +58,7 @@ class FahberAuth
         try {
             self::whatsapp()->sendAuthCode($phone, (string) config('services.fahber.otp_template'), self::language('otp'), $code);
         } catch (WhatsAppApiException $e) {
-            Log::warning('Fahber : code non envoyé', ['error' => $e->getMessage()]);
+            Log::warning('ConnectlyX : code non envoyé', ['error' => $e->getMessage()]);
             throw ValidationException::withMessages(['phone' => 'Impossible d’envoyer le code sur ce numéro WhatsApp. Vérifiez le numéro.']);
         }
 
@@ -143,11 +143,11 @@ class FahberAuth
             self::whatsapp()->sendTemplate($to, (string) config('services.fahber.manager_template'), self::language('manager'),
                 self::managerParams($business, (string) $store->organization?->slug, $clientName, $clientPhone, $reason));
         } catch (\Throwable $e) {
-            Log::warning('Fahber : gérant non prévenu', ['store_id' => $store->id, 'error' => $e->getMessage()]);
+            Log::warning('ConnectlyX : gérant non prévenu', ['store_id' => $store->id, 'error' => $e->getMessage()]);
         }
     }
 
-    /** Langue d'un modèle Fahber chez Meta : réglage propre au modèle, sinon la langue commune. */
+    /** Langue d'un modèle ConnectlyX chez Meta : réglage propre au modèle, sinon la langue commune. */
     public static function language(string $template): string
     {
         return (string) (config('services.fahber.'.$template.'_language') ?: config('services.fahber.template_language') ?: 'fr');
@@ -180,7 +180,7 @@ class FahberAuth
         try {
             self::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.created_template'), self::language('created'), [$organization->name, $url]);
         } catch (\Throwable $e) {
-            Log::warning('Fahber : confirmation d’entreprise non envoyée', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
+            Log::warning('ConnectlyX : confirmation d’entreprise non envoyée', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
         }
     }
 }

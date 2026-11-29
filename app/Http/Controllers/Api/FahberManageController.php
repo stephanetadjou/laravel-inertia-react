@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
- * Espace « Gérer » de l'app Fahber : le gérant règle sa vitrine depuis son
+ * Espace « Gérer » de l'app ConnectlyX : le gérant règle sa vitrine depuis son
  * téléphone, sans ClientlyX (profil, catalogue, horaires, bons plans, RDV à
  * confirmer, réponses aux clients, statistiques). Réservé aux comptes qui
  * possèdent l'entreprise (marketplace_account_organization).

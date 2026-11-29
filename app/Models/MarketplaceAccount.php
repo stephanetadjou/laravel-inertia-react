@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Compte Fahber d'une personne : numéro WhatsApp vérifié, ses entreprises (pages). */
+/** Compte ConnectlyX d'une personne : numéro WhatsApp vérifié, ses entreprises (pages). */
 class MarketplaceAccount extends Model
 {
     protected $fillable = ['phone', 'name', 'verified_at', 'last_login_at'];

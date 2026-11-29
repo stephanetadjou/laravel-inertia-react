@@ -92,7 +92,7 @@ export const SECTOR_COPY: Record<string, SectorCopy> = {
     faq: [['Livrez-vous ?', 'Indiquez votre quartier dans la commande express : la boutique vous confirme la livraison et son coût.'], ...COMMON_FAQ],
   },
 };
-// Univers de Fahber.
+// Univers de ConnectlyX.
 SECTOR_COPY.bien_etre = {
   for: ['un moment de détente', 'évacuer le stress', 'vous faire plaisir', 'offrir un cadeau'],
   catalogKicker: 'Nos soins',

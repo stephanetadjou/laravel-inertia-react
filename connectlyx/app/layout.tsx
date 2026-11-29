@@ -29,9 +29,9 @@ const description = 'Réservez en ligne les salons, spas, salles de sport, kiné
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'Fahber · Réservez les pros près de chez vous', template: '%s · Fahber' },
+  title: { default: 'ConnectlyX · Réservez les pros près de chez vous', template: '%s · ConnectlyX' },
   description,
-  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Fahber', description },
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ConnectlyX', description },
 };
 
 export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width', initialScale: 1 };

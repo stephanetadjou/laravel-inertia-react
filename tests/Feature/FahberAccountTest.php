@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 /*
- * Fahber : compte par code WhatsApp (OTP) et plusieurs entreprises par compte,
+ * ConnectlyX : compte par code WhatsApp (OTP) et plusieurs entreprises par compte,
  * comme des pages (ex. un groupe qui ajoute Adidas, Carré, Grand Store).
  */
 
@@ -77,7 +77,7 @@ it('lets one account create several businesses, confirmed on WhatsApp', function
         && $r['to'] === '24177999888' && str_contains(json_encode($r->data()), 'Carr'));
 });
 
-it('books a slot inside Fahber, warns the manager and lists it in Mes RDV', function () {
+it('books a slot inside ConnectlyX, warns the manager and lists it in Mes RDV', function () {
     require_once __DIR__.'/../Support/AssistantHelpers.php';
     $org = asOrg();
     $org->forceFill(['marketplace_listed' => true, 'sector' => 'beaute'])->save();
@@ -128,7 +128,7 @@ it('lets the business assistant answer inside the app and hands unknown question
 
 it('publishes a resident request, counts matching businesses and collects replies', function () {
     $tutor = Organization::factory()->create(['name' => 'Studio Éclat', 'sector' => 'pro', 'activity' => 'Photographe et vidéaste', 'marketplace_listed' => true]);
-    // Hors des univers de Fahber : jamais proposé.
+    // Hors des univers de ConnectlyX : jamais proposé.
     $school = Organization::factory()->create(['name' => 'Cours Savoir+', 'sector' => 'formation', 'marketplace_listed' => true]);
     Store::factory()->create(['organization_id' => $school->id, 'city' => 'Libreville']);
     Store::factory()->create(['organization_id' => $tutor->id, 'city' => 'Libreville']);
@@ -221,7 +221,7 @@ it('exige au moins un service quand l’entreprise est créée depuis l’app', 
         ->assertJsonPath('hours.1.open', '09:00')->assertJsonPath('hours.6.close', '18:00')->assertJsonPath('hours.7', null);
 });
 
-it('montre seulement les univers de Fahber, avec leur libellé, et crée par univers et métier', function () {
+it('montre seulement les univers de ConnectlyX, avec leur libellé, et crée par univers et métier', function () {
     foreach ([['Salon Awa', 'beaute', null], ['Kiné Plus', 'sante', 'Kinésithérapie'], ['Clinique X', 'sante', 'Cabinet médical'], ['Auto Ecole', 'formation', null], ['Agence Web', 'pro', 'Agence web et informatique']] as [$name, $sector, $activity]) {
         Store::factory()->create(['organization_id' => Organization::factory()->create(['name' => $name, 'sector' => $sector, 'activity' => $activity, 'marketplace_listed' => true])->id, 'city' => 'Libreville']);
     }

@@ -9,7 +9,7 @@ import { FeedCard } from '@/components/HomeFeed';
 import type { Pin } from '@/components/ResultsMap';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
-// Activités de Fahber (mêmes clés que les univers de l'API).
+// Activités de ConnectlyX (mêmes clés que les univers de l'API).
 const UNIVERSES = REQUEST_CATEGORIES.filter((c) => c.value !== 'autre');
 
 // Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.

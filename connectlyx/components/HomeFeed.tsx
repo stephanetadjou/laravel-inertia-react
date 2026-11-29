@@ -66,7 +66,7 @@ export function FeedCard({ i, onOpen }: { i: FeedItem; onOpen?: () => void }) {
 }
 
 export function HomeFeed() {
-  // « Vous êtes un pro ? » reste dans Fahber : gérer son entreprise si on en a une, sinon la créer.
+  // « Vous êtes un pro ? » reste dans ConnectlyX : gérer son entreprise si on en a une, sinon la créer.
   const [account] = useAccount();
   const firstBiz = account?.businesses[0]?.slug;
   const proHref = firstBiz ? `/gerer/?s=${encodeURIComponent(firstBiz)}` : '/ajouter/';

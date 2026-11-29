@@ -6,7 +6,7 @@ use App\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Univers de lancement de Fahber (29/11/2026) : beauté, bien-être, fitness,
+ * Univers de lancement de ConnectlyX (29/11/2026) : beauté, bien-être, fitness,
  * puis santé douce et studios photo / mise en beauté. Une seule logique (remplir
  * l'agenda de la semaine), une clientèle proche.
  *
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
  * secteur du SaaS (préréglages, modules). Une entreprise sans métier connu prend
  * l'univers par défaut de son secteur. Les univers affichés se règlent par
  * FAHBER_UNIVERSES (liste séparée par des virgules) ; les autres secteurs
- * restent dans le SaaS mais n'apparaissent pas sur Fahber.
+ * restent dans le SaaS mais n'apparaissent pas sur ConnectlyX.
  */
 class FahberUniverses
 {
@@ -39,12 +39,12 @@ class FahberUniverses
 
     /**
      * Univers d'une entreprise sans métier renseigné, selon son secteur. Santé
-     * et services pro mélangent des métiers hors Fahber (clinique, agence web) :
+     * et services pro mélangent des métiers hors ConnectlyX (clinique, agence web) :
      * il leur faut un métier de la liste.
      */
     private const SECTOR_DEFAULT = ['beaute' => 'beaute', 'sport' => 'fitness'];
 
-    /** @return list<string> univers affichés sur Fahber */
+    /** @return list<string> univers affichés sur ConnectlyX */
     public static function enabled(): array
     {
         $keys = array_filter(array_map('trim', explode(',', (string) config('services.fahber.universes', ''))));
@@ -70,7 +70,7 @@ class FahberUniverses
         return null;
     }
 
-    /** Univers d'une entreprise s'il est affiché sur Fahber, sinon null. */
+    /** Univers d'une entreprise s'il est affiché sur ConnectlyX, sinon null. */
     public static function of(Organization $organization): ?string
     {
         $key = filled($organization->activity)

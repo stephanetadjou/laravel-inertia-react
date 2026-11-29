@@ -12,7 +12,7 @@ use App\Services\MarketplaceStats;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-/* Fahber : API publique de l'annuaire (connectlyx). */
+/* ConnectlyX : API publique de l'annuaire (connectlyx). */
 
 beforeEach(function () {
     $this->organization = Organization::factory()->create([
@@ -116,7 +116,7 @@ it('creates a business in the SaaS from « Ajouter mon entreprise »', function 
         ->assertJsonCount(1, 'products');
 });
 
-it('publishes a deal of the day from settings and shows it on Fahber', function () {
+it('publishes a deal of the day from settings and shows it on ConnectlyX', function () {
     $user = User::where('organization_id', $this->organization->id)->first();
     $item = CatalogItem::where('organization_id', $this->organization->id)->first();
 
@@ -156,7 +156,7 @@ it('counts visits, views and clicks without personal data and shows them in Ma v
     $this->actingAs($user)->get('/settings/marketplace/affiche')->assertOk();
 });
 
-it('publishes an event and lets the public register on Fahber', function () {
+it('publishes an event and lets the public register on ConnectlyX', function () {
     $user = User::where('organization_id', $this->organization->id)->first();
     $this->actingAs($user)->post('/settings/marketplace/events', [
         'title' => 'Journée tresses', 'starts_at' => now()->addDays(2)->format('Y-m-d\TH:i'), 'city' => 'Libreville', 'capacity' => 2, 'price' => 0,

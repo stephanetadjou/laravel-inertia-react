@@ -64,7 +64,7 @@ class Organization extends Model
         'country',
     ];
 
-    /** Pays proposés sur Fahber (code ISO => nom affiché). */
+    /** Pays proposés sur ConnectlyX (code ISO => nom affiché). */
     public const COUNTRIES = [
         'GA' => 'Gabon',
         'CM' => 'Cameroun',
@@ -83,7 +83,7 @@ class Organization extends Model
     protected static function booted(): void
     {
         static::creating(function (Organization $organization) {
-            // Fahber : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
+            // ConnectlyX : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
             if (! array_key_exists('marketplace_listed', $organization->getAttributes())) {
                 $organization->marketplace_listed = true;
             }

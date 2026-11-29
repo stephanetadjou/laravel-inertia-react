@@ -25,7 +25,7 @@ type F = Filters & { rdv?: string; tri?: string };
 const SECTOR_ICONS: Record<string, string> = {
   beaute: '💇', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', vehicules: '🚗',
   technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨',
-  // Univers de Fahber.
+  // Univers de ConnectlyX.
   bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', photo: '📸',
 };
 

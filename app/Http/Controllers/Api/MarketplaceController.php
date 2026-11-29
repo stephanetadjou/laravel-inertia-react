@@ -39,18 +39,18 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * API publique de Fahber, la marketplace des entreprises ClientlyX
+ * API publique de ConnectlyX, la marketplace des entreprises ClientlyX
  * (front Next.js, connectlyx). Seules les entreprises qui ont
  * choisi d'y apparaître (organizations.marketplace_listed, Paramètres › Ma
  * page en ligne) et qui ne sont pas suspendues sont visibles.
  *
  * La prise de rendez-vous se fait sur la page /rdv de l'entreprise
  * (?utm_source=connectlyx : fiche créée avec la source « marketplace ») ; une demande de contact crée la
- * fiche client (source « Fahber ») et une tâche dans « À faire ».
+ * fiche client (source « ConnectlyX ») et une tâche dans « À faire ».
  */
 class MarketplaceController extends Controller
 {
-    /** Entreprises visibles sur Fahber. */
+    /** Entreprises visibles sur ConnectlyX. */
     private function listed(): Builder
     {
         return FahberUniverses::scope(Organization::query()
@@ -115,7 +115,7 @@ class MarketplaceController extends Controller
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,
-            // Numéro Fahber : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
+            // Numéro ConnectlyX : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
             'assistant_number' => FahberRelay::number(),
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
@@ -379,7 +379,7 @@ class MarketplaceController extends Controller
     }
 
     /**
-     * Réservation dans Fahber : même moteur et même verrou que /rdv. Compte
+     * Réservation dans ConnectlyX : même moteur et même verrou que /rdv. Compte
      * connecté = son nom et son numéro vérifié. Le gérant est prévenu sur
      * WhatsApp par le numéro de la plateforme.
      */
@@ -394,7 +394,7 @@ class MarketplaceController extends Controller
         $appointment = app(BookingController::class)->book($request, $organization, 'connectlyx');
         $appointment->loadMissing('store:id,name,city');
         $customer = $appointment->customer;
-        AlertFahberManagerJob::dispatch($appointment->store_id, 'Nouveau RDV via Fahber : '.$appointment->service.' le '.$appointment->starts_at->locale('fr')->isoFormat('ddd D MMM [à] HH[h]mm'), (string) ($customer?->name ?? $request->input('name')), (string) $customer?->phone_e164);
+        AlertFahberManagerJob::dispatch($appointment->store_id, 'Nouveau RDV via ConnectlyX : '.$appointment->service.' le '.$appointment->starts_at->locale('fr')->isoFormat('ddd D MMM [à] HH[h]mm'), (string) ($customer?->name ?? $request->input('name')), (string) $customer?->phone_e164);
 
         return response()->json(['appointment' => $this->appointmentPayload($appointment, $organization)], 201);
     }
@@ -531,7 +531,7 @@ class MarketplaceController extends Controller
             ->map(fn ($p) => ['name' => $p->name, 'phone' => $p->phone, 'body' => $p->body, 'at' => substr((string) $p->created_at, 0, 16)]);
 
         return response()->json(['request' => $this->requestPayload($row), 'unlocked' => $unlocked, 'matches' => $matches, 'replies' => $replies,
-            'offers' => [['plan' => 'annonce', 'label' => 'Cette annonce · 7 jours', 'price' => 1000], ['plan' => 'plus', 'label' => 'Fahber Plus · toutes vos annonces, 1 mois', 'price' => 2500]]]);
+            'offers' => [['plan' => 'annonce', 'label' => 'Cette annonce · 7 jours', 'price' => 1000], ['plan' => 'plus', 'label' => 'ConnectlyX Plus · toutes vos annonces, 1 mois', 'price' => 2500]]]);
     }
 
     /** « Je peux aider » : réponse à une annonce ; l'auteur voit le nom et peut écrire sur WhatsApp. */
@@ -624,7 +624,7 @@ class MarketplaceController extends Controller
     public function options(): JsonResponse
     {
         return response()->json([
-            // Univers de Fahber et leurs métiers (étape 1 de la création).
+            // Univers de ConnectlyX et leurs métiers (étape 1 de la création).
             'sectors' => collect(FahberUniverses::active())->map(fn ($u, $key) => ['value' => $key, 'label' => $u['label'], 'icon' => $u['icon'], 'metiers' => $u['metiers']])->values(),
             'countries' => collect(Organization::COUNTRIES)->map(fn ($label, $code) => ['value' => $code, 'label' => $label])->values(),
         ]);
@@ -639,7 +639,7 @@ class MarketplaceController extends Controller
         $account = FahberAuth::account($request);
         $data = $request->validate([
             'organization_name' => ['required', 'string', 'max:120'],
-            // Depuis Fahber : un univers et un métier ; le secteur du SaaS s'en déduit.
+            // Depuis ConnectlyX : un univers et un métier ; le secteur du SaaS s'en déduit.
             'univers' => ['nullable', Rule::in(FahberUniverses::enabled())],
             'activity' => ['nullable', 'string', 'max:120'],
             'sector' => ['required_without:univers', 'nullable', Rule::in(Organization::PUBLIC_SECTORS)],
@@ -653,7 +653,7 @@ class MarketplaceController extends Controller
             'lng' => ['nullable', 'numeric', 'between:-180,180'],
             'website' => ['nullable', 'url:http,https', 'max:255'],
             'logo' => ['nullable', 'image', 'max:3072'],
-            // Depuis l'app Fahber : au moins une prestation ou un produit dès la création.
+            // Depuis l'app ConnectlyX : au moins une prestation ou un produit dès la création.
             'items' => [$account ? 'required' : 'nullable', 'array', 'min:1', 'max:30'],
             'items.*.type' => ['required', Rule::in([CatalogItem::TYPE_SERVICE, CatalogItem::TYPE_PRODUCT])],
             'items.*.name' => ['required', 'string', 'max:120'],
@@ -689,7 +689,7 @@ class MarketplaceController extends Controller
             $data['items'][$i]['image'] = $request->file("items.{$i}.image");
         }
 
-        // Compte Fahber connecté (code WhatsApp) : l'entreprise devient une de ses pages.
+        // Compte ConnectlyX connecté (code WhatsApp) : l'entreprise devient une de ses pages.
         // Sans email, aucun email n'est envoyé ; l'accès au SaaS viendra plus tard.
         $withEmail = filled($data['email'] ?? null);
         if ($account) {
@@ -720,7 +720,7 @@ class MarketplaceController extends Controller
         ], 201);
     }
 
-    /** Demande de contact : fiche client (source Fahber) et tâche « À faire ». */
+    /** Demande de contact : fiche client (source ConnectlyX) et tâche « À faire ». */
     public function contact(Request $request, string $slug): JsonResponse
     {
         $organization = $this->find($slug);
@@ -742,7 +742,7 @@ class MarketplaceController extends Controller
         $store = $organization->stores()->whereKey($data['store_id'] ?? 0)->first() ?? $organization->stores()->orderBy('id')->first()
             ?? throw new NotFoundHttpException('Entreprise sans établissement.');
 
-        $this->intake($organization, $store, $phone, trim($data['name']), 'Fahber · Demande de contact de '.trim($data['name']), trim($data['message']));
+        $this->intake($organization, $store, $phone, trim($data['name']), 'ConnectlyX · Demande de contact de '.trim($data['name']), trim($data['message']));
 
         MarketplaceStats::hit('contact', $organization->id);
 
@@ -827,7 +827,7 @@ class MarketplaceController extends Controller
 
         $organization = $event->organization;
         $store = $organization->stores()->orderBy('id')->firstOrFail();
-        $customerId = $this->intake($organization, $store, $phone, trim($data['name']), "Fahber · Inscription à « {$event->title} »", trim($data['name'])." ({$seats} place(s)) · ".$event->starts_at->format('d/m/Y H:i'));
+        $customerId = $this->intake($organization, $store, $phone, trim($data['name']), "ConnectlyX · Inscription à « {$event->title} »", trim($data['name'])." ({$seats} place(s)) · ".$event->starts_at->format('d/m/Y H:i'));
         $event->registrations()->create(['name' => trim($data['name']), 'phone' => $phone, 'seats' => $seats, 'customer_id' => $customerId]);
 
         return response()->json(['status' => 'registered', 'places_left' => $event->placesLeft()], 201);
@@ -885,7 +885,7 @@ class MarketplaceController extends Controller
         return filled($path) ? Storage::disk('public')->url($path) : null;
     }
 
-    /** Libellé affiché d'une entreprise : son univers Fahber, sinon son secteur. */
+    /** Libellé affiché d'une entreprise : son univers ConnectlyX, sinon son secteur. */
     private function labelOf(Organization $organization): string
     {
         $key = FahberUniverses::of($organization);

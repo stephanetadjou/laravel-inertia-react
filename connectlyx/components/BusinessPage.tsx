@@ -62,17 +62,17 @@ export function BusinessPage() {
   }, [b?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · Fahber`;
+    if (b) document.title = `${b.name}${b.slogan ? ` · ${b.slogan}` : ''} · ConnectlyX`;
   }, [b]);
 
   if (error) return <Notice text="La fiche est momentanément indisponible. Réessayez dans un instant." />;
   if (b === undefined) return <div className="h-[460px] animate-pulse bg-soft" />;
-  if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur Fahber." />;
+  if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur ConnectlyX." />;
 
-  // Assistant IA Fahber s'il est en place, sinon le WhatsApp de l'entreprise.
+  // Assistant IA ConnectlyX s'il est en place, sinon le WhatsApp de l'entreprise.
   setFahberAssistant(b.assistant_number, b.slug);
   const whatsapp = b.assistant_number ?? b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
-  const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`);
+  const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`);
   const place = [...b.cities, b.country_label].join(', ');
   const fleet: Item[] = (b.vehicles ?? []).map((v) => ({
     id: -v.id,
@@ -88,7 +88,7 @@ export function BusinessPage() {
   const featured = b.services.length ? b.services : fleet.length ? [] : b.products;
   const details = (item: Item) => setGallery(Math.max(0, catalog.findIndex((x) => x.id === item.id)));
   const phone = whatsapp ? `+${whatsapp}` : null;
-  // Réservation dans Fahber (créneaux réels du SaaS), sans quitter le site.
+  // Réservation dans ConnectlyX (créneaux réels du SaaS), sans quitter le site.
   const cta = b.booking ? { href: reserveUrl(b), label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   return (
@@ -296,7 +296,7 @@ export function BusinessPage() {
                       {s.city && <span className="block text-sm text-muted">{s.city}</span>}
                     </span>
                     {s.whatsapp && (
-                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur Fahber.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
+                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur ConnectlyX.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
                         WhatsApp
                       </a>
                     )}
@@ -412,7 +412,7 @@ export function BusinessPage() {
 /* Fenêtre d'un bon plan : détails, puis réserver (page de réservation ou WhatsApp avec la demande prête). */
 function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; whatsapp: string | null; onClose: () => void }) {
   const item = [...b.services, ...b.products].find((i) => i.name === d.item);
-  const text = `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
+  const text = `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
   const book = b.booking && item?.bookable ? reserveUrl(b, item.id) : null;
   const wa = waLink(whatsapp, text);
   const pct = d.price !== null && d.old_price ? Math.round((1 - d.price / d.old_price) * 100) : null;
@@ -680,7 +680,7 @@ function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }
     return v;
   };
   const text = [
-    `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`,
+    `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`,
     `${config.title} :`,
     ...config.fields.map((field) => (value(field) ? `• ${field.label} : ${value(field)}` : null)),
   ].filter(Boolean).join('\n');
@@ -762,7 +762,7 @@ function RotatingFor({ phrases }: { phrases: string[] }) {
 
 /* QR code de la fiche : ouvre WhatsApp avec l'entreprise (ou la fiche si pas de WhatsApp). */
 function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp: string | null; compact?: boolean }) {
-  const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
+  const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
   if (!target) return null;
   const qr = encodeQr(target, 'M');
   const box = qr.size + 8;
@@ -791,7 +791,7 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
 
 /* Réserver : la page de réservation si la prestation y est, sinon WhatsApp avec la demande prête. */
 function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: BusinessDetail; whatsapp: string | null; className?: string }) {
-  const href = b.booking && item.bookable ? reserveUrl(b, item.id) : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Fahber. Je souhaite réserver : ${item.name}.`) ?? '#contact';
+  const href = b.booking && item.bookable ? reserveUrl(b, item.id) : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur ConnectlyX. Je souhaite réserver : ${item.name}.`) ?? '#contact';
   return (
     <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer" className={`inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm text-white shadow-card hover:brightness-95 ${className}`}>
       Réserver
@@ -949,7 +949,7 @@ function duration(min: number): string {
   return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
 }
 
-/** Page de réservation de Fahber pour cette entreprise (et la prestation choisie). */
+/** Page de réservation de ConnectlyX pour cette entreprise (et la prestation choisie). */
 function reserveUrl(b: BusinessDetail, item?: number): string {
   return `/reserver/?s=${encodeURIComponent(b.slug)}${item ? `&item=${item}` : ''}`;
 }

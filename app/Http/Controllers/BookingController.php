@@ -137,7 +137,7 @@ class BookingController extends Controller
     }
 
     /**
-     * Crée la réservation (page /rdv et marketplace Fahber) : mêmes règles,
+     * Crée la réservation (page /rdv et marketplace ConnectlyX) : mêmes règles,
      * même verrou de l'établissement. $utm = source du lien (« site_demo »,
      * « connectlyx »…), gardée sur la fiche créée.
      */
@@ -218,7 +218,7 @@ class BookingController extends Controller
             }
 
             // Source de la fiche, une seule fois : « site » si le lien vient du site vitrine,
-            // « marketplace » depuis Fahber, sinon « réservation en ligne ».
+            // « marketplace » depuis ConnectlyX, sinon « réservation en ligne ».
             $customer = $contact->fresh()->customer;
             if ($customer !== null && $customer->acquisition_source === null) {
                 $customer->forceFill([

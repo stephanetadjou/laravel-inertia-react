@@ -1,5 +1,5 @@
 /*
- * Accès aux données de Fahber : uniquement l'API publique du SaaS ClientlyX
+ * Accès aux données de ConnectlyX : uniquement l'API publique du SaaS ClientlyX
  * (Laravel, même base, app/Http/Controllers/Api/MarketplaceController.php).
  * Le site ne touche jamais la base directement.
  *
@@ -209,7 +209,7 @@ export async function createBusiness(form: FormData): Promise<CreateResult> {
     await new Promise((r) => setTimeout(r, 600));
     return { ok: true, slug: 'exemple-salon-eclat', login_url: '#', settings_url: '#' };
   }
-  // Compte Fahber connecté (code WhatsApp) : l'entreprise est ajoutée à ses pages.
+  // Compte ConnectlyX connecté (code WhatsApp) : l'entreprise est ajoutée à ses pages.
   const token = typeof window !== 'undefined' ? localStorage.getItem('fahber.session') : null;
   const res = await fetch(`${BASE}/businesses`, { method: 'POST', headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: form }).catch(() => null);
   const json = res ? await res.json().catch(() => ({})) : {};
@@ -232,7 +232,7 @@ export function formatPrice(n: number | null | undefined): string | null {
   return `${new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ')} FCFA`;
 }
 
-// Numéro Fahber : l'assistant IA de la vitrine répond pour l'entreprise affichée.
+// Numéro ConnectlyX : l'assistant IA de la vitrine répond pour l'entreprise affichée.
 // Les messages vers ce numéro portent la référence de l'entreprise (« réf. slug »).
 let assistant: { number: string; ref: string } | null = null;
 
@@ -387,7 +387,7 @@ export function feedHref(i: FeedItem): string {
 
 export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Offre', event: 'Événement', request: 'Annonce' };
 
-// --- Réservation dans Fahber (mêmes créneaux que la page /rdv du SaaS) ---
+// --- Réservation dans ConnectlyX (mêmes créneaux que la page /rdv du SaaS) ---
 
 export interface Slots { days: string[]; date: string; slots: string[]; duration: number; staff: { id: number; name: string }[] }
 export interface MyAppointment {

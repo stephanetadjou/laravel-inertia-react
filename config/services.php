@@ -38,7 +38,7 @@ return [
         ],
     ],
 
-    // Fahber : annuaire public des entreprises (front Next.js, connectlyx).
+    // ConnectlyX : annuaire public des entreprises (front Next.js, connectlyx).
     'connectlyx' => [
         'url' => env('CONNECTLYX_URL', 'https://connect.clientlyx.com'),
     ],
@@ -62,7 +62,7 @@ return [
         'marketing_message_cost' => (int) env('NENTIX_MARKETING_MESSAGE_COST', 50),
     ],
 
-    // Fahber : un seul numéro WhatsApp (celui d'un établissement de ClientlyX) sert
+    // ConnectlyX : un seul numéro WhatsApp (celui d'un établissement de ClientlyX) sert
     // d'assistant IA à toutes les entreprises de la vitrine, cf. App\Services\FahberRelay.
     'fahber' => [
         'whatsapp_store_id' => env('FAHBER_WHATSAPP_STORE_ID'),
@@ -74,7 +74,7 @@ return [
         'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_cree'),
         'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
         // false = compte créé ou retrouvé avec le seul numéro, sans code WhatsApp (en attendant le modèle approuvé).
-        // Univers affichés sur Fahber (App\Support\FahberUniverses), dans l'ordre.
+        // Univers affichés sur ConnectlyX (App\Support\FahberUniverses), dans l'ordre.
         'universes' => env('FAHBER_UNIVERSES', 'beaute,bien_etre,fitness,sante_douce,photo'),
         'otp_required' => (bool) env('FAHBER_OTP_REQUIRED', true),
         // Langue de chaque modèle chez Meta (par défaut template_language).

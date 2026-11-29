@@ -93,7 +93,7 @@ export function RequestFollow() {
           <div key={p.phone} className="rounded-2xl border border-line bg-white p-3">
             <b>{p.name}</b>
             <p className="text-sm">{p.body}</p>
-            <a href={waLink(p.phone, `Bonjour ${p.name}, je vous écris pour mon annonce Fahber « ${r.title} ».`)!} target="_blank" rel="noreferrer" className="mt-2 inline-block rounded-full bg-[#25D366] px-4 py-1.5 text-sm font-semibold text-white">
+            <a href={waLink(p.phone, `Bonjour ${p.name}, je vous écris pour mon annonce ConnectlyX « ${r.title} ».`)!} target="_blank" rel="noreferrer" className="mt-2 inline-block rounded-full bg-[#25D366] px-4 py-1.5 text-sm font-semibold text-white">
               Écrire sur WhatsApp
             </a>
           </div>

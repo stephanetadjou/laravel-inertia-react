@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Annonces des habitants sur Fahber : publication, entreprises qui
+ * Annonces des habitants sur ConnectlyX : publication, entreprises qui
  * correspondent (catégorie → secteurs, mots de l'annonce dans le catalogue,
  * même ville), WhatsApp « annonce publiée » avec le nombre de profils.
  */
 class FahberRequests
 {
     /** Catégorie d'annonce → libellé et secteurs ClientlyX qui y répondent. */
-    /** Catégories d'annonce = univers de Fahber (+ Autre) : [libellé, secteurs du SaaS]. */
+    /** Catégories d'annonce = univers de ConnectlyX (+ Autre) : [libellé, secteurs du SaaS]. */
     public const CATEGORIES = [
         'beaute' => ['Beauté : coiffure, ongles, maquillage', ['beaute']],
         'bien_etre' => ['Bien-être et massage', ['sante', 'beaute']],
@@ -63,7 +63,7 @@ class FahberRequests
             FahberAuth::whatsapp()->sendTemplate($account->phone, (string) config('services.fahber.request_template'), FahberAuth::language('request'),
                 [Str::limit($request->title, 60), (string) $count, $url]);
         } catch (\Throwable $e) {
-            Log::warning('Fahber : annonce publiée non signalée', ['request_id' => $id, 'error' => $e->getMessage()]);
+            Log::warning('ConnectlyX : annonce publiée non signalée', ['request_id' => $id, 'error' => $e->getMessage()]);
         }
 
         return $request;

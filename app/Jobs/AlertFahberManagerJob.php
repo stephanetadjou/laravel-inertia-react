@@ -7,7 +7,7 @@ use App\Services\FahberAuth;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Alerte WhatsApp au gérant (RDV pris ou annulé sur Fahber), en file pour ne pas ralentir la réponse. */
+/** Alerte WhatsApp au gérant (RDV pris ou annulé sur ConnectlyX), en file pour ne pas ralentir la réponse. */
 class AlertFahberManagerJob implements ShouldQueue
 {
     use Queueable;

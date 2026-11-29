@@ -49,7 +49,7 @@ class Customer extends Model
         'reservation' => 'Réservation en ligne',
         'lien' => 'Lien en ligne',
         'site' => 'Site web',
-        'marketplace' => 'Fahber (marketplace)',
+        'marketplace' => 'ConnectlyX (marketplace)',
         'recommandation' => 'Recommandation',
         'salon' => 'Salon / événement',
     ];

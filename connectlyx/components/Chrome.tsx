@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { PRO_URL } from '@/lib/api';
 
-/* En-tête et pied de page Fahber. « Pour les entreprises » mène au site ClientlyX. */
+/* En-tête et pied de page ConnectlyX. « Pour les entreprises » mène au site ClientlyX. */
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
       <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-sun align-middle ring-4 ring-sun/30" />
-      <span className="cx-x">F</span>ahber
+      Connect<span className="cx-x">ly</span>X
     </span>
   );
 }
@@ -16,7 +16,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="Fahber, accueil">
+        <Link href="/" aria-label="ConnectlyX, accueil">
           <Brand />
         </Link>
         {/* Téléphone (maquette) : publier, rechercher, messages. */}
