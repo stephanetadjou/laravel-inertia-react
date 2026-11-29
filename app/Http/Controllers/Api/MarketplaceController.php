@@ -825,6 +825,7 @@ class MarketplaceController extends Controller
         $stores = $organization->relationLoaded('stores') ? $organization->stores : $organization->stores()->get();
         $prices = CatalogItem::where('organization_id', $organization->id)->where('active', true)->whereNotNull('price')->where('price', '>', 0);
         $names = (clone $prices)->orderBy('name')->limit(40)->pluck('name')->all();
+        $deals = MarketplaceDeal::active()->where('organization_id', $organization->id)->get(['id', 'price', 'old_price']);
 
         return [
             'slug' => $organization->slug,
@@ -843,6 +844,11 @@ class MarketplaceController extends Controller
             'bookable' => $this->bookable($organization),
             'featured' => $organization->marketplace_featured_until !== null && $organization->marketplace_featured_until->gte(today()),
             'point' => $this->point($stores),
+            // Filtres de la liste des entreprises : quartier, horaires de la semaine, bons plans en cours.
+            'district' => preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null,
+            'hours' => $stores->first()?->bookingHours(),
+            'deals_count' => $deals->count(),
+            'best_discount' => $deals->map(fn (MarketplaceDeal $d) => $d->old_price ? (int) round((1 - $d->price / $d->old_price) * 100) : 0)->max() ?: null,
             'keywords' => $names,
         ];
     }

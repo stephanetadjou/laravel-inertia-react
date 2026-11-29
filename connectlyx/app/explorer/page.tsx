@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { Directory } from '@/components/Directory';
+import { BusinessList } from '@/components/BusinessList';
 
-export const metadata: Metadata = { title: 'Explorer les entreprises' };
+export const metadata: Metadata = { title: 'Entreprises' };
 
-/* Explorer : l'annuaire des entreprises, filtres par secteur, ville et recherche. */
+/* Entreprises : la liste des pros, la carte à côté, recherche et filtres. */
 export default function Page() {
   return (
-    <Suspense fallback={<div className="cx-network h-[420px]" />}>
-      <Directory />
+    <Suspense fallback={<div className="mx-auto mt-6 h-72 max-w-page animate-pulse rounded-2xl bg-soft" />}>
+      <BusinessList />
     </Suspense>
   );
 }

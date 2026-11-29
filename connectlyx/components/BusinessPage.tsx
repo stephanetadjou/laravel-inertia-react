@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Avatar } from '@/components/Directory';
+import { Avatar } from '@/components/Avatar';
 import { sectorCopy } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
