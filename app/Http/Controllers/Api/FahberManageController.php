@@ -45,7 +45,7 @@ class FahberManageController extends Controller
                 'listed' => (bool) $o->marketplace_listed,
                 'located' => $store?->latitude !== null && $store?->longitude !== null,
             ],
-            'hours' => $store?->booking_hours ?? [],
+            'hours' => $store?->bookingHours() ?? [],
             'items' => CatalogItem::where('organization_id', $o->id)->orderBy('name')->get()->map(fn (CatalogItem $i) => [
                 'id' => $i->id, 'type' => $i->type, 'name' => $i->name, 'price' => $i->price !== null ? (int) $i->price : null,
                 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null, 'active' => (bool) $i->active,

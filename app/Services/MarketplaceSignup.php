@@ -60,6 +60,8 @@ class MarketplaceSignup
                 'name' => $data['organization_name'],
                 'city' => $data['city'],
                 'booking_phone' => $data['whatsapp'],
+                // Horaires courants au Gabon (lundi-samedi 9 h-18 h), modifiables dans Gérer.
+                'booking_hours' => Store::DEFAULT_BOOKING_HOURS,
             ]);
 
             User::create([

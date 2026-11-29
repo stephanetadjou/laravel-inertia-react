@@ -213,4 +213,7 @@ it('exige au moins un service quand l’entreprise est créée depuis l’app', 
 
     $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload + ['items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000, 'duration_minutes' => 120]]])->assertCreated();
     expect(CatalogItem::where('name', 'Tresses')->value('price'))->toEqual(15000);
+    $slug = Organization::where('name', 'Chez Lina')->value('slug');
+    $this->withToken($token)->getJson("/api/public/v1/marketplace/me/businesses/{$slug}/manage")
+        ->assertJsonPath('hours.1.open', '09:00')->assertJsonPath('hours.6.close', '18:00')->assertJsonPath('hours.7', null);
 });
