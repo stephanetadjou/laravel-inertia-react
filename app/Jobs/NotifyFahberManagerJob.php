@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Contact;
+use App\Services\FahberAuth;
 use App\Services\WhatsAppApiException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
  * discussion de la vitrine a besoin de lui (RDV pris, question à reprendre,
  * demande de rappel…). Hors fenêtre de 24 h, seul le modèle approuvé
  * (services.fahber.manager_template : {{1}} entreprise, {{2}} client,
- * {{3}} motif) peut partir.
+ * {{3}} motif, {{4}} lien Gérer, {{5}} lien WhatsApp du client) peut partir.
  */
 class NotifyFahberManagerJob implements ShouldQueue
 {
@@ -57,7 +58,7 @@ class NotifyFahberManagerJob implements ShouldQueue
                 $manager,
                 (string) config('services.fahber.manager_template'),
                 (string) config('services.fahber.template_language'),
-                [$business, $client, $reason],
+                FahberAuth::managerParams($business, (string) $contact->store->organization?->slug, (string) ($contact->name ?: 'Client'), (string) $contact->phone_e164, $this->reason),
             );
         } catch (WhatsAppApiException $e) {
             Log::warning('Fahber : gérant non prévenu', ['contact_id' => $contact->id, 'error' => $e->getMessage()]);

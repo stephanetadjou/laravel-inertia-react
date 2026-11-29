@@ -73,7 +73,7 @@ it('lets one account create several businesses, confirmed on WhatsApp', function
         ->assertJsonCount(2, 'account.businesses')
         ->assertJsonPath('account.businesses.0.name', 'Adidas Glass');
     expect(Organization::where('name', 'Carré Centre-ville')->first()->marketplace_listed)->toBeTrue();
-    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_entreprise_creee'
+    Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_entreprise_cree'
         && $r['to'] === '24177999888' && str_contains(json_encode($r->data()), 'Carr'));
 });
 

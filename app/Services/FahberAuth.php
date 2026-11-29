@@ -109,7 +109,8 @@ class FahberAuth
 
     /**
      * Alerte au gérant sur son WhatsApp (numéro de réservation de l'établissement),
-     * par le modèle services.fahber.manager_template : {{1}} entreprise, {{2}} client, {{3}} motif.
+     * par le modèle services.fahber.manager_template : {{1}} entreprise, {{2}} client, {{3}} motif,
+     * {{4}} lien de l'espace Gérer, {{5}} lien WhatsApp du client.
      */
     public static function alertManager(?Store $store, string $reason, string $clientName, string $clientPhone): void
     {
@@ -120,10 +121,30 @@ class FahberAuth
         $business = $store->organization?->name ?? $store->name;
         try {
             self::whatsapp()->sendTemplate($to, (string) config('services.fahber.manager_template'), (string) config('services.fahber.template_language'),
-                [$business, trim($clientName.($clientPhone !== '' ? ' (+'.$clientPhone.')' : '')), Str::limit($reason, 300)]);
+                self::managerParams($business, (string) $store->organization?->slug, $clientName, $clientPhone, $reason));
         } catch (\Throwable $e) {
             Log::warning('Fahber : gérant non prévenu', ['store_id' => $store->id, 'error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Variables du modèle d'alerte au gérant : entreprise, client, motif,
+     * lien de l'espace Gérer, lien WhatsApp du client (une variable ne peut pas être vide).
+     *
+     * @return array<int, string>
+     */
+    public static function managerParams(string $business, string $slug, string $clientName, string $clientPhone, string $reason): array
+    {
+        $phone = preg_replace('/\D/', '', $clientPhone) ?? '';
+        $manage = rtrim((string) config('services.connectlyx.url'), '/').'/gerer/'.($slug !== '' ? '?s='.$slug : '');
+
+        return [
+            $business,
+            trim($clientName) !== '' ? trim($clientName) : 'Client',
+            Str::limit($reason, 300),
+            $manage,
+            $phone !== '' ? 'https://wa.me/'.$phone : 'numéro non communiqué',
+        ];
     }
 
     /** Confirmation WhatsApp de l'entreprise créée (modèle services.fahber.created_template : {{1}} nom, {{2}} lien). */
