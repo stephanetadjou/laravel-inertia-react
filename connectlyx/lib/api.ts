@@ -347,7 +347,7 @@ function mockList(f: Filters): { businesses: Business[]; filters: Facets } {
   };
 }
 
-// --- Fil d'accueil « Annonces de la ville » : tout est une annonce ---
+// --- Fil d'accueil : services sponsorisés, bons plans, services ---
 
 export type FeedKind = 'sponsored' | 'deal' | 'offer' | 'event' | 'request';
 
@@ -385,7 +385,7 @@ export function feedHref(i: FeedItem): string {
   return `/entreprise/?s=${encodeURIComponent(i.business.slug)}${extra}`;
 }
 
-export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Offre', event: 'Événement', request: 'Annonce' };
+export const KIND_LABEL: Record<FeedKind, string> = { sponsored: 'Sponsorisé', deal: 'Bon plan', offer: 'Service', event: 'Événement', request: 'Annonce' };
 
 // --- Réservation dans ConnectlyX (mêmes créneaux que la page /rdv du SaaS) ---
 
@@ -495,8 +495,8 @@ export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[
   { value: 'beaute', label: 'Beauté', icon: '💇' },
   { value: 'bien_etre', label: 'Bien-être', icon: '💆' },
   { value: 'fitness', label: 'Fitness', icon: '🏋️' },
-  { value: 'sante_douce', label: 'Santé douce', icon: '🌿' },
-  { value: 'photo', label: 'Photo et événement', icon: '📸' },
+  { value: 'sante_douce', label: 'Santé douce et nutrition', icon: '🌿' },
+  { value: 'photo', label: 'Photo et mise en beauté', icon: '📸' },
   { value: 'autre', label: 'Autre', icon: '✨' },
 ];
 

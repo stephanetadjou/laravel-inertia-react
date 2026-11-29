@@ -22,7 +22,7 @@ export function Header() {
         {/* Téléphone (maquette) : publier, rechercher, messages. */}
         <div className="flex items-center gap-2 md:hidden">
           {[
-            { href: '/annonce/', label: 'Publier une annonce', d: 'M12 5v14M5 12h14' },
+            { href: '/ajouter/', label: 'Créer ma vitrine', d: 'M12 5v14M5 12h14' },
             { href: '/tout/', label: 'Rechercher', d: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4' },
             { href: '/messages/', label: 'Messages', d: 'M4 5h16v11H8l-4 4z' },
           ].map((b) => (
@@ -36,9 +36,8 @@ export function Header() {
         <nav className="hidden items-center gap-2 text-sm md:flex">
           {[
             ['/bons-plans/', 'Bons plans'],
-            ['/evenements/', 'Événements'],
+            ['/tout/?type=offer', 'Services'],
             ['/explorer/', 'Entreprises'],
-            ['/annonces/', 'Annonces'],
             ['/tout/', 'Voir tout'],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 font-medium text-muted hover:text-ink">
@@ -51,8 +50,8 @@ export function Header() {
               <path d="M7 17 17 7M8 7h9v9" />
             </svg>
           </a>
-          <Link href="/annonce/" className="cx-btn px-3 py-2 text-sm">
-            + Créer une annonce
+          <Link href="/ajouter/" className="cx-btn whitespace-nowrap px-3 py-2 text-sm">
+            + Ma vitrine gratuite
           </Link>
           {/* Ordinateur : pas de barre du bas, on garde Messages, Mes RDV et Profil ici. */}
           {[

@@ -177,6 +177,7 @@ it('builds the home feed with sponsored offers and deals first', function () {
         'marketplace_slogan' => 'Vos souvenirs en lumière',
     ]);
     Store::factory()->create(['organization_id' => $sponsor->id, 'city' => 'Libreville']);
+    CatalogItem::factory()->create(['organization_id' => $sponsor->id, 'name' => 'Séance photo famille', 'price' => 25000, 'duration_minutes' => 60]);
     foreach (['Tresses -20 %', 'Nattes -10 %'] as $i => $title) {
         MarketplaceDeal::create(['organization_id' => $this->organization->id, 'title' => $title, 'price' => 12000, 'old_price' => 15000, 'starts_on' => today(), 'ends_on' => today()->addDays($i + 1)]);
     }
@@ -185,8 +186,11 @@ it('builds the home feed with sponsored offers and deals first', function () {
     $items = $this->getJson('/api/public/v1/marketplace/feed?city=Libreville')->assertOk()
         ->assertHeader('Cache-Control')->json('items');
 
-    expect(collect($items)->pluck('kind')->all())->toBe(['deal', 'sponsored', 'deal', 'event'])
+    // Ni annonces ni événements : services sponsorisés, bons plans, puis services.
+    expect(collect($items)->pluck('kind')->all())->toBe(['deal', 'sponsored', 'deal', 'offer'])
         ->and($items[1]['business']['name'])->toBe('Studio Lumière')
+        ->and($items[1]['title'])->toBe('Séance photo famille')
+        ->and($items[1]['price'])->toBe(25000)
         ->and($items[0]['old_price'])->toBe(15000)
         ->and(collect($items)->pluck('business.name'))->not->toContain('Garage Caché');
 });

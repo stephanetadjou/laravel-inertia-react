@@ -140,9 +140,9 @@ it('publishes a resident request, counts matching businesses and collects replie
     $id = $res->json('request.id');
     Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_annonce_publiee' && $r['to'] === '24177444555');
 
-    // Liste publique : sans numéro ; fil d'accueil : l'annonce y figure.
+    // Liste publique : sans numéro ; le fil d'accueil n'affiche plus les annonces.
     $this->getJson('/api/public/v1/marketplace/requests')->assertJsonPath('requests.0.author', 'Awa')->assertJsonMissing(['phone' => '24177444555']);
-    expect(collect($this->getJson('/api/public/v1/marketplace/feed')->json('items'))->pluck('kind'))->toContain('request');
+    expect(collect($this->getJson('/api/public/v1/marketplace/feed')->json('items'))->pluck('kind'))->not->toContain('request');
 
     // Liste floutée tant que non débloquée.
     $this->getJson("/api/public/v1/marketplace/requests/{$id}", ['Authorization' => "Bearer {$token}"])

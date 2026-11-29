@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { HomeDeals } from '@/components/Deals';
-import { HomeEvents } from '@/components/Events';
 import { Featured } from '@/components/Featured';
 import { type Business, type Facets, type Filters, formatPrice, isMock, listBusinesses, sectorCover, track } from '@/lib/api';
 
@@ -209,7 +208,6 @@ export function Directory() {
       )}
 
       {!filters.q && <HomeDeals country={filters.country} city={filters.city} sector={filters.sector} />}
-      {!filters.q && !filters.sector && <HomeEvents city={filters.city} />}
 
       {/* Réservables en ligne : accès direct à la prise de RDV */}
       {!filters.q && !filters.rdv && result && result.businesses.filter((b) => b.bookable).length > 0 && (

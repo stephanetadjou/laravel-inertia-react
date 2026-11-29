@@ -17,20 +17,18 @@ const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m
 const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#E8590C', offer: '#5B3A86', event: '#0CA678', request: '#1C7ED6', business: '#2B1A3D' };
 
 /*
- * « Voir tout » (maquette) : recherche unifiée sur les annonces, bons plans,
- * offres, événements et entreprises, filtre par type avec compteurs.
+ * « Voir tout » : recherche unifiée sur les services, bons plans, services
+ * sponsorisés et entreprises, filtre par type avec compteurs.
  * Deux appels en parallèle, filtrage instantané dans le navigateur.
  */
 
-type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business' | 'request' | 'event';
+type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business';
 const TYPES: { key: Type; label: string }[] = [
   { key: 'all', label: 'Tout' },
   { key: 'sponsored', label: '⭐ Sponsorisés' },
   { key: 'deal', label: '🔥 Bons plans' },
-  { key: 'offer', label: '🏷️ Offres' },
+  { key: 'offer', label: '🏷️ Services' },
   { key: 'business', label: '🏪 Entreprises' },
-  { key: 'request', label: '📣 Annonces' },
-  { key: 'event', label: '🎉 Événements' },
 ];
 
 export function AllResults() {
@@ -95,7 +93,7 @@ export function AllResults() {
           </button>
         ))}
       </div>
-      <p className="mb-3 mt-3 text-xs text-muted md:text-sm">Triés par mise en avant : sponsorisés et bons plans, puis offres, événements et entreprises.</p>
+      <p className="mb-3 mt-3 text-xs text-muted md:text-sm">Triés par mise en avant : services sponsorisés et bons plans, puis services et entreprises.</p>
 
       <button type="button" onClick={() => setMapOpen(!mapOpen)} className="cx-btn-ghost mb-3 w-full md:hidden">{mapOpen ? '☰ Voir la liste' : `🗺️ Voir sur la carte (${pins.length})`}</button>
       <div className="md:grid md:grid-cols-[1fr_420px] md:gap-5">
@@ -129,7 +127,7 @@ export function AllResults() {
           {count(type) === 0 && (
             <div className="rounded-2xl bg-soft p-6 text-center">
               <p className="text-muted">Aucun résultat pour cette recherche.</p>
-              <Link href="/annonce/" className="mt-2 inline-block font-semibold text-green-text">Publier une demande →</Link>
+              <Link href="/explorer/" className="mt-2 inline-block font-semibold text-green-text">Voir toutes les entreprises →</Link>
             </div>
           )}
         </>

@@ -8,7 +8,7 @@ import { type FeedItem, KIND_LABEL, feedHref, formatPrice, getFeed, track } from
 import { useAccount } from '@/lib/auth';
 
 /*
- * Accueil (maquette « Annonces de la ville ») : tout est une annonce.
+ * Accueil : services sponsorisés et bons plans d'abord, puis les services des pros.
  * Un seul appel à l'API (/marketplace/feed, déjà trié : sponsorisés et bons plans
  * d'abord), images chargées au défilement : l'accueil reste léger.
  */
@@ -27,7 +27,7 @@ const GRADIENT: Record<FeedItem['kind'], string> = {
   event: 'from-[#63E6BE] to-[#0CA678]',
   request: 'from-[#74C0FC] to-[#1C7ED6]',
 };
-const CTA: Record<FeedItem['kind'], string> = { sponsored: 'Voir l’offre', deal: 'Voir l’offre', offer: 'Voir', event: 'S’inscrire', request: 'Je peux aider' };
+const CTA: Record<FeedItem['kind'], string> = { sponsored: 'Voir', deal: 'Voir l’offre', offer: 'Réserver', event: 'S’inscrire', request: 'Je peux aider' };
 
 function daysLeft(date: string | null): string | null {
   if (!date) return null;
@@ -163,8 +163,7 @@ export function HomeFeed() {
           {[
             ['/', 'Pour vous', true],
             ['/bons-plans/', 'Bons plans', false],
-            ['/evenements/', 'Événements', false],
-            ['/annonces/', 'Annonces', false],
+            ['/tout/?type=offer', 'Services', false],
             ['/explorer/', 'Entreprises', false],
             ['/tout/', 'Voir tout 🗺️', false],
           ].map(([href, label, on]) => (
@@ -176,8 +175,8 @@ export function HomeFeed() {
 
         <div className="mb-3 mt-4 flex items-end justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold md:text-2xl">📣 Annonces de la ville</h2>
-            <p className="text-xs text-muted md:text-sm">Offres sponsorisées et bons plans d’abord, puis les offres, événements et annonces des habitants.</p>
+            <h2 className="font-display text-xl font-bold md:text-2xl">✨ Services et bons plans</h2>
+            <p className="text-xs text-muted md:text-sm">Services sponsorisés et bons plans d’abord, puis les services des pros près de chez vous.</p>
           </div>
           <Link href="/tout/" className="shrink-0 text-sm font-semibold text-green-text">
             Voir tout →
@@ -192,7 +191,7 @@ export function HomeFeed() {
             ))}
           </div>
         )}
-        {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore d’annonce dans votre ville. Revenez bientôt !</p>}
+        {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore de service dans votre ville. Revenez bientôt !</p>}
         {items && items.length > 0 && (
           <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
             {items.slice(0, 24).map((i) => (
@@ -201,14 +200,7 @@ export function HomeFeed() {
           </div>
         )}
 
-        <div className="my-8 grid gap-4 md:grid-cols-2">
-          <Link href="/annonce/" className="flex items-center gap-4 rounded-2xl border-2 border-dashed border-green p-5">
-            <span className="text-4xl">📣</span>
-            <span className="flex-1">
-              <b className="font-display text-lg">Besoin de quelque chose ?</b>
-              <span className="block text-sm text-muted">Une coiffeuse à domicile, un coach, un photographe… publiez une demande, les pros proches vous répondent.</span>
-            </span>
-          </Link>
+        <div className="my-8">
           <Link href={proHref} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">
             <span className="text-4xl">🏪</span>
             <span className="flex-1">

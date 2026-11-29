@@ -211,10 +211,8 @@ class MarketplaceController extends Controller
     }
 
     /**
-     * Fil d'accueil « Annonces de la ville » : tout est une annonce.
-     * Sponsorisés et bons plans d'abord (un sponsorisé en 2e place puis un sur
-     * cinq), ensuite les offres (prestations en photo), les événements et les
-     * nouvelles entreprises. Réponse mise en cache 60 s : l'accueil est la page
+     * Fil d'accueil : services sponsorisés et bons plans d'abord (un sponsorisé
+     * en 2e place puis un sur cinq), ensuite les services des entreprises. Réponse mise en cache 60 s : l'accueil est la page
      * la plus vue.
      */
     public function feed(Request $request): JsonResponse
@@ -245,10 +243,16 @@ class MarketplaceController extends Controller
                     'image_url' => self::publicUrl($d->catalogItem?->image_path), 'business' => $who($o)];
                 $featured($o) ? $sponsored->push($item) : $plans->push($item);
             }
-            // Entreprise à la une sans bon plan : sa vitrine est sponsorisée.
+            // Entreprise à la une sans bon plan : un de ses services est sponsorisé (photo et prix), sinon sa vitrine.
             foreach ($orgs->filter($featured)->reject(fn ($o) => $sponsored->contains(fn ($i) => $i['business']['slug'] === $o->slug)) as $o) {
-                $sponsored->push(['kind' => 'sponsored', 'id' => 'o'.$o->id, 'title' => $o->marketplace_slogan ?: $o->name, 'text' => Str::limit((string) $o->marketplace_description, 140),
-                    'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => self::publicUrl($o->marketplace_logo), 'business' => $who($o)]);
+                $service = CatalogItem::where('organization_id', $o->id)->where('active', true)
+                    ->orderByRaw('case when image_path is null then 1 else 0 end')->orderByDesc('price')->first();
+                $sponsored->push($service
+                    ? ['kind' => 'sponsored', 'id' => 's'.$service->id, 'title' => $service->name, 'text' => $o->marketplace_slogan ?: Str::limit((string) $o->marketplace_description, 140),
+                        'price' => $service->price !== null ? (int) $service->price : null, 'old_price' => null, 'ends_on' => null,
+                        'image_url' => self::publicUrl($service->image_path ?: $o->marketplace_logo), 'item_id' => $service->id, 'business' => $who($o)]
+                    : ['kind' => 'sponsored', 'id' => 'o'.$o->id, 'title' => $o->marketplace_slogan ?: $o->name, 'text' => Str::limit((string) $o->marketplace_description, 140),
+                        'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => self::publicUrl($o->marketplace_logo), 'business' => $who($o)]);
             }
 
             // Mise en avant : un sponsorisé en 2e place, puis un toutes les 5 cartes.
@@ -261,36 +265,18 @@ class MarketplaceController extends Controller
                 $first->push(($wantSponsor && $sponsored->isNotEmpty()) || $plans->isEmpty() ? $sponsored->shift() : $plans->shift());
             }
 
-            $offers = CatalogItem::whereIn('organization_id', $orgs->keys())->where('active', true)->whereNotNull('image_path')
-                ->latest('id')->limit(12)->get()
+            // Ensuite les services des entreprises (photo d'abord), trois au plus par entreprise.
+            $offers = CatalogItem::whereIn('organization_id', $orgs->keys())->where('active', true)
+                ->whereNotIn('id', $first->pluck('item_id')->filter()->all())
+                ->orderByRaw('case when image_path is null then 1 else 0 end')->latest('id')->limit(120)->get()
+                ->groupBy('organization_id')->flatMap(fn ($items) => $items->take(3))
+                ->sortBy(fn (CatalogItem $c) => $c->image_path === null ? 1 : 0)->take(24)
                 ->map(fn (CatalogItem $c) => ['kind' => 'offer', 'id' => 'c'.$c->id, 'title' => $c->name, 'text' => null,
                     'price' => $c->price !== null ? (int) $c->price : null, 'old_price' => null, 'ends_on' => null,
-                    'image_url' => self::publicUrl($c->image_path), 'business' => $who($orgs[$c->organization_id])]);
-            $events = MarketplaceEvent::upcoming()->whereIn('organization_id', $orgs->keys())->orderBy('starts_at')->limit(6)->get()
-                ->map(fn (MarketplaceEvent $e) => ['kind' => 'event', 'id' => 'e'.$e->id, 'title' => $e->title, 'text' => $e->venue,
-                    'price' => $e->price, 'old_price' => null, 'ends_on' => $e->starts_at->format('Y-m-d\TH:i'),
-                    'image_url' => self::publicUrl($e->image_path), 'business' => $who($orgs[$e->organization_id])]);
+                    'image_url' => self::publicUrl($c->image_path), 'item_id' => $c->id, 'business' => $who($orgs[$c->organization_id])])->values();
 
-            // Ensuite : offres et événements en alternance.
-            $rest = collect();
-            for ($i = 0; $i < max($offers->count(), $events->count()); $i++) {
-                foreach ([$offers->get($i), $i % 2 === 0 ? $events->get(intdiv($i, 2)) : null] as $x) {
-                    if ($x) {
-                        $rest->push($x);
-                    }
-                }
-            }
-            $rest = $rest->merge($events->slice(intdiv($offers->count() + 1, 2)))->unique('id');
-
-            // Annonces des habitants (demandes et propositions ouvertes), après les offres.
-            $requests = DB::table('marketplace_requests')->where('status', 'open')->where('expires_at', '>', now())
-                ->when(! empty($data['city']), fn ($q) => $q->whereRaw('lower(city) = ?', [mb_strtolower($data['city'])]))
-                ->orderByDesc('urgent')->orderByDesc('id')->limit(12)->get()
-                ->map(fn ($r) => ['kind' => 'request', 'id' => 'r'.$r->id, 'title' => $r->title, 'text' => $r->body,
-                    'price' => null, 'old_price' => null, 'ends_on' => null, 'image_url' => null, 'budget' => $r->budget, 'request_id' => $r->id,
-                    'business' => ['slug' => '', 'name' => ($r->kind === 'offre' ? 'Propose · ' : 'Cherche · ').FahberRequests::label($r->category), 'sector_label' => FahberRequests::label($r->category), 'univers' => $r->category, 'city' => $r->district ?: $r->city, 'logo_url' => null]]);
-
-            return $first->merge($rest)->merge($requests)->values()->all();
+            // Plus d'annonces ni d'événements dans le fil (29/11/2026) : services, bons plans et services sponsorisés.
+            return $first->merge($offers)->values()->all();
         });
 
         return response()->json(['items' => $items, 'visits_today' => MarketplaceStats::visitsToday()])
