@@ -65,7 +65,7 @@ it('lets one account create several businesses, confirmed on WhatsApp', function
     foreach (['Adidas Glass', 'Carré Centre-ville'] as $name) {
         $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/public/v1/marketplace/businesses', [
             'organization_name' => $name, 'sector' => 'commerce', 'country' => 'GA', 'city' => 'Libreville',
-            'whatsapp' => '077999888', 'terms' => true,
+            'whatsapp' => '077999888', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
         ])->assertCreated();
     }
 
@@ -154,7 +154,7 @@ it('publishes a resident request, counts matching businesses and collects replie
 it('lets the owner place a business on the map and exposes its position', function () {
     $token = fahberLogin($this, '077888999', 'Grâce');
     $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Studio Lumière', 'sector' => 'pro', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true,
+        'organization_name' => 'Studio Lumière', 'sector' => 'pro', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
     ])->assertCreated();
     $slug = Organization::where('name', 'Studio Lumière')->value('slug');
 
@@ -171,7 +171,7 @@ it('lets the owner manage the showcase from the app', function () {
     Storage::fake('public');
     $token = fahberLogin($this, '077121212', 'Awa');
     $auth = ['Authorization' => "Bearer {$token}"];
-    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Awa', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077121212', 'terms' => true], $auth)->assertCreated();
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Awa', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077121212', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]]], $auth)->assertCreated();
     $org = Organization::where('name', 'Salon Awa')->first();
     $base = "/api/public/v1/marketplace/me/businesses/{$org->slug}/manage";
 
@@ -202,4 +202,15 @@ it('ouvre un compte avec le seul numéro quand le code WhatsApp n’est pas exig
     $this->withToken($token)->getJson('/api/public/v1/marketplace/me')->assertOk()->assertJsonPath('account.name', 'Awa Ndong');
     Http::assertNotSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_code');
     expect(MarketplaceAccount::count())->toBe(1);
+});
+
+it('exige au moins un service quand l’entreprise est créée depuis l’app', function () {
+    $token = fahberLogin($this, '077454545', 'Lina');
+    $payload = ['organization_name' => 'Chez Lina', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077454545', 'terms' => true];
+
+    $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors(['items' => 'Ajoutez au moins un service ou un produit.']);
+
+    $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload + ['items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000, 'duration_minutes' => 120]]])->assertCreated();
+    expect(CatalogItem::where('name', 'Tresses')->value('price'))->toEqual(15000);
 });

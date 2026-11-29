@@ -16,7 +16,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean };
+  business: { slug: string; name: string; slogan: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
@@ -26,6 +26,25 @@ type Data = {
 };
 type Tab = 'home' | 'profile' | 'catalog' | 'hours' | 'deals' | 'chat';
 const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['chat', '💬 Clients']];
+/* Étapes pour compléter la vitrine (maquette « vitrine complète à 60 % ») : calculées depuis les données, jamais cochées à la main. */
+type Step = { key: string; label: string; hint: string; done: boolean; tab?: Tab };
+function steps(d: Data): Step[] {
+  return [
+    { key: 'base', label: 'Nom, secteur et premier service', hint: 'Fait à la création', done: true },
+    { key: 'logo', label: 'Logo ou photo de profil', hint: 'Les clients vous reconnaissent tout de suite', done: !!d.business.logo_url, tab: 'profile' },
+    { key: 'about', label: 'Slogan et présentation', hint: 'Ce que vous faites, en deux phrases', done: !!(d.business.slogan && (d.business.description || d.business.problem)), tab: 'profile' },
+    { key: 'prices', label: 'Prix de vos services', hint: 'Les clients réservent plus quand le prix est affiché', done: d.items.length > 0 && d.items.every((i) => i.price !== null), tab: 'catalog' },
+    { key: 'photos', label: 'Photo d’un service', hint: 'Montrez votre travail', done: d.items.some((i) => i.image_url), tab: 'catalog' },
+    { key: 'hours', label: 'Horaires d’ouverture', hint: 'Indispensable pour la réservation en ligne', done: Object.values(d.hours ?? {}).some(Boolean), tab: 'hours' },
+    { key: 'map', label: 'Position sur la carte', hint: 'À faire depuis votre établissement', done: d.business.located },
+    { key: 'deal', label: 'Premier bon plan', hint: 'Mis en avant dans l’accueil et le swiper', done: d.deals.length > 0, tab: 'deals' },
+  ];
+}
+const completion = (d: Data) => {
+  const all = steps(d);
+  return Math.round((all.filter((x) => x.done).length / all.length) * 100);
+};
+
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 
 export function Manage() {
@@ -70,6 +89,7 @@ export function Manage() {
           <Avatar name={d.business.name} url={d.business.logo_url} size="h-12 w-12 text-sm" />
           <div className="min-w-0">
             <b className="block truncate">{d.business.name}</b>
+            <span className="block text-xs text-muted">Vitrine complète à {completion(d)} %</span>
             <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
           </div>
         </div>
@@ -85,7 +105,7 @@ export function Manage() {
 
       <div className="mt-4 md:mt-0">
         {flash && <p className="mb-3 rounded-xl bg-emerald-50 p-2 text-center text-sm text-emerald-800">{flash}</p>}
-        {tab === 'home' && <Home d={d} send={send} go={setTab} />}
+        {tab === 'home' && <Home d={d} send={send} go={setTab} locationUrl={base.replace(/\/manage$/, '/location')} reload={load} />}
         {tab === 'profile' && <Profile d={d} send={send} />}
         {tab === 'catalog' && <Catalog d={d} send={send} />}
         {tab === 'hours' && <Hours d={d} send={send} />}
@@ -98,10 +118,11 @@ export function Manage() {
 
 type Send = (path: string, body: FormData | object, method?: string) => Promise<Record<string, string> | null>;
 
-function Home({ d, send, go }: { d: Data; send: Send; go: (t: Tab) => void }) {
+function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (t: Tab) => void; locationUrl: string; reload: () => void }) {
   const s = d.stats;
   return (
     <>
+      <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
       <h1 className="font-display text-xl font-bold">Cette semaine sur Fahber</h1>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[['👁', s.view ?? 0, 'vues de la vitrine'], ['💬', s.whatsapp ?? 0, 'clics WhatsApp'], ['📅', s.booking ?? 0, 'clics Réserver'], ['✉️', s.contact ?? 0, 'demandes reçues']].map(([i, n, l]) => (
@@ -131,6 +152,62 @@ function Home({ d, send, go }: { d: Data; send: Send; go: (t: Tab) => void }) {
         </button>
       )}
     </>
+  );
+}
+
+function Checklist({ d, go, locationUrl, reload }: { d: Data; go: (t: Tab) => void; locationUrl: string; reload: () => void }) {
+  const all = steps(d);
+  const pct = completion(d);
+  const [geo, setGeo] = useState<'idle' | 'busy' | 'error'>('idle');
+  if (pct === 100) return null;
+
+  const locate = () => {
+    if (!navigator.geolocation) return setGeo('error');
+    setGeo('busy');
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const r = await fetch(locationUrl, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        }).catch(() => null);
+        if (r?.ok) {
+          setGeo('idle');
+          reload();
+        } else setGeo('error');
+      },
+      () => setGeo('error'),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
+  };
+  const nextStep = all.find((x) => !x.done);
+
+  return (
+    <section className="mb-6 rounded-2xl border border-line bg-white p-4 shadow-card">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-lg font-bold">Complétez votre vitrine</h1>
+        <b className="font-display text-lg text-green-text">{pct} %</b>
+      </div>
+      <div className="mt-2 h-2 rounded-full bg-line"><div className="h-full rounded-full bg-green transition-all" style={{ width: `${pct}%` }} /></div>
+      <p className="mt-2 text-xs text-muted">{all.filter((x) => !x.done).length} étape(s) restante(s) · une vitrine complète inspire confiance et reçoit plus de demandes.</p>
+      <ol className="mt-3 divide-y divide-line">
+        {all.map((x, i) => {
+          const act = x.done ? undefined : x.key === 'map' ? locate : x.tab ? () => go(x.tab as Tab) : undefined;
+          return (
+            <li key={x.key}>
+              <button type="button" disabled={!act} onClick={act} className={`flex w-full items-center gap-3 py-2.5 text-left ${x.key === nextStep?.key ? 'font-semibold' : ''}`}>
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${x.done ? 'bg-green text-white' : 'border-2 border-line text-muted'}`}>{x.done ? '✓' : i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-sm ${x.done ? 'text-muted line-through' : ''}`}>{x.label}</span>
+                  {!x.done && <span className="block text-xs font-normal text-muted">{x.key === 'map' && geo === 'error' ? 'Position introuvable : autorisez la localisation et réessayez sur place.' : x.hint}</span>}
+                </span>
+                {!x.done && <span className="shrink-0 text-sm font-semibold text-green-text">{x.key === 'map' ? (geo === 'busy' ? '…' : '📍 Ici') : 'Faire ›'}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 

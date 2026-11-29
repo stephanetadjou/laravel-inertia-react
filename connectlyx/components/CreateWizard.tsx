@@ -8,10 +8,15 @@ import { useAccount } from '@/lib/auth';
 
 /*
  * Créer son entreprise en quelques minutes : 1 secteur · 2 nom, ville,
- * quartier, WhatsApp → publiée et visible tout de suite. Tout le reste
- * (photos, prestations, horaires, bons plans, autres sites) se fait ensuite dans Gérer.
+ * quartier, WhatsApp et au moins un service (nom, prix) → publiée et visible
+ * tout de suite. Le reste (photos, horaires, bons plans, autres sites) se fait
+ * ensuite dans Gérer, guidé par les étapes à compléter.
  * Code WhatsApp une seule fois avant ; confirmation sur WhatsApp.
  */
+
+type Row = { name: string; price: string };
+// Exemple de premier service selon le secteur (simple indication dans le champ).
+const EXAMPLE: Record<string, string> = { beaute: 'Tresses', sante: 'Consultation', optique: 'Examen de vue', sport: 'Séance de coaching', formation: 'Cours particulier', location: 'Location à la journée', technique: 'Vidange', pro: 'Séance photo', immobilier: 'Visite', commerce: 'Article phare', autre: 'Prestation' };
 
 const ICON: Record<string, string> = { beaute: '✂️', sante: '🩺', optique: '👓', sport: '🏋️', formation: '🎓', location: '🚗', technique: '🔧', pro: '💼', immobilier: '🏠', commerce: '🛍️', autre: '✨' };
 
@@ -21,6 +26,7 @@ export function CreateWizard() {
   const [step, setStep] = useState(1);
   const [sector, setSector] = useState('');
   const [info, setInfo] = useState({ name: '', city: 'Libreville', district: '', whatsapp: '', email: '', slogan: '', country: 'GA' });
+  const [rows, setRows] = useState<Row[]>([{ name: '', price: '' }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
@@ -45,23 +51,27 @@ export function CreateWizard() {
         <div className="mt-5 space-y-2">
           <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur Fahber : ${url}`)}`} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">Partager ma vitrine sur WhatsApp</a>
           <Link href={`/entreprise/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Voir ma vitrine</Link>
-          <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Compléter : photos, horaires, bon plan</Link>
+          <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className="cx-btn w-full">Compléter ma vitrine (étapes guidées)</Link>
         </div>
-        <p className="mt-4 text-xs text-muted">Astuce : placez votre entreprise sur la carte depuis Profil › 📍, une fois sur place.</p>
       </div>
     );
   }
 
+  const filled = rows.filter((r) => r.name.trim());
+  const check2 = (): boolean => {
+    const e: Record<string, string> = {};
+    if (info.name.trim().length < 2) e.name = 'Indiquez le nom de l’entreprise.';
+    if (!info.city.trim()) e.city = 'Indiquez la ville.';
+    if (!info.whatsapp.trim()) e.whatsapp = 'Indiquez le WhatsApp de l’entreprise.';
+    if (filled.length === 0) e.items = 'Ajoutez au moins un service, avec son prix si possible.';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
   const next = () => {
     setErrors({});
     if (step === 1 && !sector) return setErrors({ form: 'Choisissez votre secteur.' });
-    if (step === 2) {
-      const e: Record<string, string> = {};
-      if (info.name.trim().length < 2) e.name = 'Indiquez le nom de l’entreprise.';
-      if (!info.city.trim()) e.city = 'Indiquez la ville.';
-      if (!info.whatsapp.trim()) e.whatsapp = 'Indiquez le WhatsApp de l’entreprise.';
-      if (Object.keys(e).length) return setErrors(e);
-    }
+    if (step === 2 && !check2()) return;
     setStep(step + 1);
     window.scrollTo(0, 0);
   };
@@ -78,12 +88,21 @@ export function CreateWizard() {
     if (info.slogan) f.set('slogan', info.slogan);
     if (info.email) f.set('email', info.email);
     if (info.district) f.set('description', `Quartier : ${info.district}`);
+    const type = sector === 'commerce' ? 'product' : 'service';
+    filled.forEach((r, i) => {
+      f.set(`items[${i}][type]`, type);
+      f.set(`items[${i}][name]`, r.name.trim());
+      const price = r.price.replace(/\D/g, '');
+      if (price) f.set(`items[${i}][price]`, price);
+    });
     f.set('terms', '1');
     const r = await createBusiness(f);
     setBusy(false);
     if (r.ok) return setDone(r.slug);
     setErrors(r.errors);
-    if (r.errors.organization_name || r.errors.city || r.errors.whatsapp) setStep(2);
+    const itemError = Object.entries(r.errors).find(([k]) => k.startsWith('items'));
+    if (itemError) setErrors({ ...r.errors, items: itemError[1] });
+    if (r.errors.organization_name || r.errors.city || r.errors.whatsapp || itemError) setStep(2);
   };
 
   const sectors = options?.sectors ?? [];
@@ -124,7 +143,25 @@ export function CreateWizard() {
             <Field label="WhatsApp de l’entreprise" error={errors.whatsapp}>
               <input className="cx-input" value={info.whatsapp} onChange={(e) => setInfo({ ...info, whatsapp: e.target.value })} inputMode="tel" />
             </Field>
-            <p className="text-xs text-muted">Photos, prestations, horaires et bons plans : vous les ajouterez juste après, depuis Gérer.</p>
+            <div>
+              <p className="text-sm font-semibold">{sector === 'commerce' ? 'Ce que vous vendez' : 'Vos services'} <span className="font-normal text-muted">· au moins un</span></p>
+              <div className="mt-1 space-y-2">
+                {rows.map((r, i) => (
+                  <div key={i} className="grid grid-cols-[1fr_7.5rem_auto] items-center gap-2">
+                    <input className="cx-input min-w-0" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder={EXAMPLE[sector] ?? 'Prestation'} aria-label="Nom du service" />
+                    <input className="cx-input min-w-0" value={r.price} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} inputMode="numeric" placeholder="Prix F" aria-label="Prix en FCFA" />
+                    {rows.length > 1 ? (
+                      <button type="button" className="grid h-10 w-8 place-items-center text-muted" aria-label="Retirer" onClick={() => setRows(rows.filter((_, j) => j !== i))}>✕</button>
+                    ) : <span className="w-8" />}
+                  </div>
+                ))}
+              </div>
+              {rows.length < 5 && (
+                <button type="button" className="mt-2 text-sm font-semibold text-green-text" onClick={() => setRows([...rows, { name: '', price: '' }])}>+ Ajouter un autre</button>
+              )}
+              {errors.items && <p className="text-sm text-warn">{errors.items}</p>}
+            </div>
+            <p className="text-xs text-muted">Photos, horaires et bons plans : vous les ajouterez juste après, depuis Gérer.</p>
           </div>
         </>
       )}
@@ -140,14 +177,7 @@ export function CreateWizard() {
             type="button"
             className="cx-btn"
             disabled={busy}
-            onClick={() => {
-              const e: Record<string, string> = {};
-              if (info.name.trim().length < 2) e.name = 'Indiquez le nom de l’entreprise.';
-              if (!info.city.trim()) e.city = 'Indiquez la ville.';
-              if (!info.whatsapp.trim()) e.whatsapp = 'Indiquez le WhatsApp de l’entreprise.';
-              if (Object.keys(e).length) return setErrors(e);
-              publish();
-            }}
+            onClick={() => check2() && publish()}
           >
             {busy ? 'Publication…' : 'Publier ma vitrine'}
           </button>

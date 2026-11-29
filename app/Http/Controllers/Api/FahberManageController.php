@@ -43,6 +43,7 @@ class FahberManageController extends Controller
                 'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'problem' => $o->marketplace_problem,
                 'description' => $o->marketplace_description, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
+                'located' => $store?->latitude !== null && $store?->longitude !== null,
             ],
             'hours' => $store?->booking_hours ?? [],
             'items' => CatalogItem::where('organization_id', $o->id)->orderBy('name')->get()->map(fn (CatalogItem $i) => [
