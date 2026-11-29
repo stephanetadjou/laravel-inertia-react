@@ -128,15 +128,46 @@ export function HomeFeed() {
       <div className="mx-auto max-w-page px-4">
         {/* Stories des bons plans : réduction en badge, entreprise et offre lisibles, « Voir tout ». */}
         {stories.length > 0 && (
-          <>
-            <div className="mt-4 flex items-end justify-between gap-3">
+          <section className="md:-mx-4 md:mt-8 md:rounded-3xl md:bg-gradient-to-br md:from-[#FFF4E6] md:to-[#FFE8CC] md:p-6">
+            <div className="mt-4 flex items-end justify-between gap-3 md:mt-0">
               <div>
-                <h2 className="font-display text-base font-bold md:text-lg">🔥 Bons plans du jour</h2>
-                <p className="text-xs text-muted md:text-sm">Les réductions à profiter aujourd’hui, avant qu’elles partent.</p>
+                <h2 className="font-display text-base font-bold md:text-3xl">🔥 Bons plans du jour</h2>
+                <p className="text-xs text-muted md:mt-1 md:text-base md:text-ink/70">Les réductions à profiter aujourd’hui, avant qu’elles partent.</p>
               </div>
-              <Link href="/bons-plans/" className="text-sm font-semibold text-green-text">Voir tout →</Link>
+              <Link href="/bons-plans/" className="shrink-0 text-sm font-semibold text-green-text md:rounded-xl md:bg-green md:px-4 md:py-2.5 md:text-white"><span className="md:hidden">Voir tout →</span><span className="hidden md:inline">Voir tous les bons plans →</span></Link>
             </div>
-            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none]">
+            {/* Ordinateur : grandes cartes, réduction bien visible. */}
+            <div className="mt-5 hidden gap-4 md:grid md:grid-cols-3 lg:grid-cols-4">
+              {stories.slice(0, 4).map((s) => {
+                const pct = s.price !== null && s.old_price ? Math.round((1 - s.price / s.old_price) * 100) : null;
+                const left = daysLeft(s.ends_on);
+                return (
+                  <Link key={s.id} href={feedHref(s)} prefetch={false} onClick={(e) => { e.preventDefault(); setSwipe(deals.indexOf(s)); }} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition hover:-translate-y-1 hover:shadow-float">
+                    <div className={`relative h-36 bg-gradient-to-br ${GRADIENT[s.kind]}`}>
+                      {s.image_url && <img src={s.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                      {pct ? <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-1.5 font-display text-2xl font-bold text-[#E8590C] shadow">-{pct} %</span> : null}
+                      {s.kind === 'sponsored' && <span className="absolute right-3 top-3 rounded-full bg-sun px-2.5 py-1 text-xs font-bold text-navy">Sponsorisé</span>}
+                      {left && <span className="absolute bottom-3 right-3 rounded-full bg-navy/80 px-2.5 py-1 text-xs font-semibold text-white">⏳ encore {left}</span>}
+                    </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="flex items-center gap-2 text-sm">
+                        <Avatar name={s.business.name} url={s.business.logo_url} size="h-6 w-6 text-[9px]" />
+                        <span className="truncate font-semibold">{s.business.name}</span>
+                      </div>
+                      <h3 className="mt-1 font-display text-lg font-bold leading-snug">{s.title}</h3>
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+                        <span className="flex min-w-0 flex-col leading-tight">
+                          {formatPrice(s.price) && <b className="whitespace-nowrap font-display text-xl">{formatPrice(s.price)}</b>}
+                          {s.old_price ? <s className="whitespace-nowrap text-sm text-muted">{formatPrice(s.old_price)}</s> : null}
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap rounded-lg bg-green px-3 py-2 text-sm font-bold text-white group-hover:brightness-110">J’en profite</span>
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 pt-3 [scrollbar-width:none] md:hidden">
               {stories.map((s) => {
                 const pct = s.price !== null && s.old_price ? Math.round((1 - s.price / s.old_price) * 100) : null;
                 return (
@@ -159,7 +190,7 @@ export function HomeFeed() {
                 <span className="mt-2 text-xs font-semibold text-green-text">Voir tout</span>
               </Link>
             </div>
-          </>
+          </section>
         )}
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mt-6">
