@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import type { Pin } from '@/components/ResultsMap';
 import { type Business, type Facets, formatPrice, listBusinesses } from '@/lib/api';
+import { formatKm, km, useGeo } from '@/lib/geo';
 
 /*
  * Page Entreprises : la liste des pros, la carte à côté, une recherche et des
@@ -20,7 +21,7 @@ const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m
 const ICONS: Record<string, string> = { beaute: '💇', bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', photo: '📸' };
 const WHEN: [string, string][] = [['', 'Peu importe'], ['now', 'Ouvert maintenant'], ['evening', 'Ce soir (après 18 h)'], ['sat', 'Samedi'], ['sun', 'Dimanche']];
 const PRICES: [string, string][] = [['', 'Tous les prix'], ['5000', 'Dès 5 000 F ou moins'], ['10000', 'Dès 10 000 F ou moins'], ['20000', 'Dès 20 000 F ou moins'], ['50000', 'Dès 50 000 F ou moins']];
-const SORTS: [string, string][] = [['', 'Mis en avant'], ['near', 'Les plus proches'], ['price', 'Prix croissant'], ['deal', 'Meilleures réductions']];
+const SORTS: [string, string][] = [['near', 'Les plus proches'], ['top', 'Mis en avant'], ['price', 'Prix croissant'], ['deal', 'Meilleures réductions']];
 const KEYS = ['q', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv', 'tri'] as const;
 type Key = (typeof KEYS)[number];
 
@@ -41,12 +42,6 @@ function openAt(hours: Hours | null | undefined, when: string): boolean {
   return slot.open <= time && time < slot.close;
 }
 
-function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const r = (x: number) => (x * Math.PI) / 180;
-  const d = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(d), Math.sqrt(1 - d));
-}
-
 export function BusinessList() {
   const params = useSearchParams();
   const router = useRouter();
@@ -55,8 +50,10 @@ export function BusinessList() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [facets, setFacets] = useState<Facets | null>(null);
   const [error, setError] = useState(false);
-  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
-  const [geo, setGeo] = useState<'idle' | 'busy' | 'error'>('idle');
+  // Position demandée automatiquement : les plus proches d'abord, la zone reste modifiable dans les filtres.
+  const geo = useGeo();
+  const me = geo.pos;
+  const tri = f.tri || (me ? 'near' : 'top');
   const [showFilters, setShowFilters] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [wide, setWide] = useState(false);
@@ -101,17 +98,8 @@ export function BusinessList() {
   }, [f.q]);
 
   const locate = () => {
-    if (!navigator.geolocation) return setGeo('error');
-    setGeo('busy');
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setMe({ lat: p.coords.latitude, lng: p.coords.longitude });
-        setGeo('idle');
-        set({ tri: 'near' });
-      },
-      () => setGeo('error'),
-      { timeout: 10000 },
-    );
+    geo.retry();
+    set({ tri: 'near' });
   };
 
   const list = useMemo(() => {
@@ -127,11 +115,11 @@ export function BusinessList() {
         (!f.rdv || b.bookable),
     );
     const dist = (b: Row) => (me && b.point ? km(me, b.point) : Infinity);
-    if (f.tri === 'near') out.sort((a, b) => dist(a) - dist(b));
-    else if (f.tri === 'price') out.sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
-    else if (f.tri === 'deal') out.sort((a, b) => (b.best_discount ?? 0) - (a.best_discount ?? 0));
+    if (tri === 'near') out.sort((a, b) => dist(a) - dist(b));
+    else if (tri === 'price') out.sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
+    else if (tri === 'deal') out.sort((a, b) => (b.best_discount ?? 0) - (a.best_discount ?? 0));
     return out;
-  }, [rows, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, f.tri, me]);
+  }, [rows, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
 
   const pins: Pin[] = useMemo(
     () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#E8590C' : '#2B1A3D', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name })),
@@ -143,8 +131,12 @@ export function BusinessList() {
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-6">
       <div className="flex items-end justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold md:text-3xl">Entreprises</h1>
-        <span className="text-sm text-muted">{rows ? `${list.length} résultat${list.length > 1 ? 's' : ''}` : ''}</span>
+        <div>
+          <h1 className="font-display text-2xl font-bold md:text-3xl">Entreprises</h1>
+          {!f.ville && me && <p className="text-xs text-muted md:text-sm">📍 Près de vous{geo.zone ? ` · ${geo.zone}` : ''} : les plus proches d’abord.</p>}
+          {geo.status === 'asking' && <p className="text-xs text-muted">📍 Recherche de votre position…</p>}
+        </div>
+        <span className="shrink-0 whitespace-nowrap text-sm text-muted">{rows ? `${list.length} résultat${list.length > 1 ? 's' : ''}` : ''}</span>
       </div>
 
       {/* Recherche + bouton Filtres */}
@@ -194,12 +186,12 @@ export function BusinessList() {
           <div className="col-span-2 flex flex-wrap items-center gap-2">
             <button type="button" className="cx-chip" aria-pressed={!!f.bonplan} onClick={() => set({ bonplan: f.bonplan ? '' : '1' })}>🔥 Bon plan ou promo</button>
             <button type="button" className="cx-chip" aria-pressed={!!f.rdv} onClick={() => set({ rdv: f.rdv ? '' : '1' })}>📅 Réservation en ligne</button>
-            <button type="button" className="cx-chip" aria-pressed={!!me} onClick={locate}>{geo === 'busy' ? '…' : '📍 Autour de moi'}</button>
-            {geo === 'error' && <span className="text-xs text-warn">Position introuvable : autorisez la localisation.</span>}
+            <button type="button" className="cx-chip" aria-pressed={!!me && tri === 'near'} onClick={locate}>{geo.status === 'asking' ? '…' : '📍 Autour de moi'}</button>
+            {(geo.status === 'denied' || geo.status === 'unavailable') && <span className="text-xs text-warn">Position introuvable : autorisez la localisation ou choisissez une ville.</span>}
           </div>
           <label className="text-sm font-semibold">
             Trier par
-            <select className="cx-input mt-1" value={f.tri} onChange={(e) => (e.target.value === 'near' && !me ? locate() : set({ tri: e.target.value }))}>
+            <select className="cx-input mt-1" value={tri} onChange={(e) => (e.target.value === 'near' && !me ? locate() : set({ tri: e.target.value }))}>
               {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
@@ -237,7 +229,7 @@ export function BusinessList() {
                     </span>
                     <span className="block truncate text-xs text-muted md:text-sm">
                       {ICONS[b.univers ?? ''] ?? '✨'} {b.sector_label} · 📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}
-                      {d !== null && d !== Infinity ? ` · ${d < 1 ? `${Math.round(d * 1000)} m` : `${d.toFixed(1).replace('.', ',')} km`}` : ''}
+                      {d !== null ? ` · ${formatKm(d)}` : ''}
                     </span>
                     {b.slogan && <span className="mt-0.5 hidden truncate text-sm md:block">{b.slogan}</span>}
                     <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">

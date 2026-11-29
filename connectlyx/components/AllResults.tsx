@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { FeedCard } from '@/components/HomeFeed';
 import type { Pin } from '@/components/ResultsMap';
+import { km, useGeo } from '@/lib/geo';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
 // Activités de ConnectlyX (mêmes clés que les univers de l'API).
@@ -58,9 +59,12 @@ export function AllResults() {
       .catch(() => setFeed([]));
   }, []);
 
+  // Position automatique : à pertinence égale, les plus proches d'abord.
+  const geo = useGeo();
+  const dist = (p?: { lat: number; lng: number } | null) => (geo.pos && p ? km(geo.pos, p) : Infinity);
   const needle = norm(q.trim());
   const items = useMemo(() => (feed ?? []).filter((i) => (!uni || i.business.univers === uni) && (!needle || norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`).includes(needle))), [feed, needle, uni]);
-  const companies = useMemo(() => biz.filter((b) => (!uni || b.univers === uni) && (!needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle))), [biz, needle, uni]);
+  const companies = useMemo(() => biz.filter((b) => (!uni || b.univers === uni) && (!needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle))).sort((a, b) => (geo.pos ? dist(a.point) - dist(b.point) : 0)), [biz, needle, uni, geo.pos]);
   const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' ? companies.length : items.filter((i) => i.kind === t).length);
   const shown = type === 'all' ? items : type === 'business' ? [] : items.filter((i) => i.kind === type);
   const pins: Pin[] = useMemo(() => {
@@ -104,7 +108,7 @@ export function AllResults() {
         <>
           {shown.length > 0 && (
             <div className="grid gap-4 md:grid-cols-2">
-              {shown.map((i) => <FeedCard key={i.id} i={i} />)}
+              {shown.map((i) => <FeedCard key={i.id} i={i} from={geo.pos} />)}
             </div>
           )}
           {(type === 'all' || type === 'business') && companies.length > 0 && (

@@ -6,6 +6,7 @@ import { Avatar } from '@/components/Avatar';
 import { DealSwiper } from '@/components/DealSwiper';
 import { type FeedItem, KIND_LABEL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
+import { type Point, formatKm, km, useGeo } from '@/lib/geo';
 
 /*
  * Accueil : services sponsorisés et bons plans d'abord, puis les services des pros.
@@ -35,7 +36,8 @@ function daysLeft(date: string | null): string | null {
   return d <= 0 ? 'aujourd’hui' : `${d} j`;
 }
 
-export function FeedCard({ i, onOpen }: { i: FeedItem; onOpen?: () => void }) {
+export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
+  const dist = from && i.business.point ? formatKm(km(from, i.business.point)) : null;
   const price = formatPrice(i.price);
   const left = i.kind === 'deal' || i.kind === 'sponsored' ? daysLeft(i.ends_on) : null;
   return (
@@ -49,7 +51,7 @@ export function FeedCard({ i, onOpen }: { i: FeedItem; onOpen?: () => void }) {
         <div className="flex items-center gap-2">
           <Avatar name={i.business.name} url={i.business.logo_url} size="h-7 w-7 text-[10px]" />
           <span className="truncate text-sm font-semibold">{i.business.name}</span>
-          {i.business.city && <span className="ml-auto shrink-0 text-xs text-muted">📍 {i.business.city}</span>}
+          {(dist || i.business.city) && <span className="ml-auto shrink-0 text-xs text-muted">📍 {dist ?? i.business.city}</span>}
         </div>
         <h3 className="font-display text-base font-bold leading-snug">{i.title}</h3>
         {i.text && <p className="line-clamp-2 text-sm text-muted">{i.text}</p>}
@@ -84,7 +86,16 @@ export function HomeFeed() {
       .catch(() => setError(true));
   }, []);
 
-  const deals = (items ?? []).filter((i) => i.kind === 'deal' || i.kind === 'sponsored');
+  // Position automatique : bons plans et services les plus proches d'abord (les sponsorisés gardent leur place).
+  const geo = useGeo();
+  const near = (i: FeedItem) => (geo.pos && i.business.point ? km(geo.pos, i.business.point) : Infinity);
+  const sorted = (items ?? []).map((i, n) => ({ i, n })).sort((a, b) => {
+    const rank = (x: FeedItem) => (x.kind === 'offer' ? 1 : 0);
+    if (rank(a.i) !== rank(b.i)) return rank(a.i) - rank(b.i);
+    if (!geo.pos || a.i.kind === 'sponsored' || b.i.kind === 'sponsored') return a.n - b.n;
+    return near(a.i) - near(b.i) || a.n - b.n;
+  }).map((x) => x.i);
+  const deals = sorted.filter((i) => i.kind === 'deal' || i.kind === 'sponsored');
   const stories = deals.slice(0, 10);
   const [swipe, setSwipe] = useState<number | null>(null);
 
@@ -93,7 +104,10 @@ export function HomeFeed() {
       {/* Bandeau : le rôle du site dit en une phrase, puis la recherche ; les pros sans site web juste dessous. */}
       <section className="cx-network text-white">
         <div className="mx-auto max-w-page px-4 pb-5 pt-5 md:pb-10 md:pt-12">
-          <p className="text-xs text-white/80 md:text-sm">● Libreville{visits ? ` · ${visits} visites aujourd’hui` : ''}</p>
+          <p className="text-xs text-white/80 md:text-sm">
+            {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '● Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
+            {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-white/40 underline-offset-2">changer de zone</Link>}
+          </p>
           <h1 className="mt-1 font-display text-[26px] font-bold leading-tight md:text-5xl">
             Réservez les pros <span className="text-sun">près de chez vous</span>
           </h1>
@@ -228,8 +242,8 @@ export function HomeFeed() {
         {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore de service dans votre ville. Revenez bientôt !</p>}
         {items && items.length > 0 && (
           <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {items.slice(0, 24).map((i) => (
-              <FeedCard key={i.id} i={i} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
+            {sorted.slice(0, 24).map((i) => (
+              <FeedCard key={i.id} i={i} from={geo.pos} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
             ))}
           </div>
         )}
