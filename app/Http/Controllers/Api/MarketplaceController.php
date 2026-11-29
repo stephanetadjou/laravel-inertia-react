@@ -626,7 +626,7 @@ class MarketplaceController extends Controller
         $data = $request->validate([
             'organization_name' => ['required', 'string', 'max:120'],
             // Depuis ConnectlyX : un univers et un métier ; le secteur du SaaS s'en déduit.
-            'univers' => ['nullable', Rule::in(FahberUniverses::enabled())],
+            'univers' => ['nullable', Rule::in([...FahberUniverses::enabled(), FahberUniverses::OTHER])],
             'activity' => ['nullable', 'string', 'max:120'],
             'sector' => ['required_without:univers', 'nullable', Rule::in(Organization::PUBLIC_SECTORS)],
             'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
@@ -665,8 +665,16 @@ class MarketplaceController extends Controller
         ]);
 
         if (filled($data['univers'] ?? null)) {
+            // « Autre » : métier saisi librement, rangé dans le bien-être.
+            if ($data['univers'] === FahberUniverses::OTHER) {
+                if (blank($data['activity'] ?? null)) {
+                    throw ValidationException::withMessages(['activity' => 'Indiquez votre activité.']);
+                }
+                $data['univers'] = FahberUniverses::OTHER_UNIVERSE;
+                $data['activity'] = trim($data['activity']);
+            }
             $universe = FahberUniverses::ALL[$data['univers']];
-            $data['activity'] = in_array($data['activity'] ?? null, $universe['metiers'], true) ? $data['activity'] : $universe['metiers'][0];
+            $data['activity'] = filled($data['activity'] ?? null) ? $data['activity'] : $universe['metiers'][0];
             $data['sector'] = $universe['sector'];
         }
         $data['whatsapp'] = PhoneNormalizer::normalize($data['whatsapp'])
@@ -685,6 +693,9 @@ class MarketplaceController extends Controller
         }
 
         $organization = $signup->create($data, $request->file('logo'));
+        if (filled($data['univers'] ?? null)) {
+            $organization->forceFill(['marketplace_universe' => $data['univers']])->save();
+        }
         if (isset($data['lat'], $data['lng'])) {
             $organization->stores()->orderBy('id')->first()?->forceFill(['latitude' => $data['lat'], 'longitude' => $data['lng']])->save();
         }

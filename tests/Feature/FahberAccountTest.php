@@ -245,3 +245,16 @@ it('montre seulement les univers de ConnectlyX, avec leur libellé, et crée par
     config(['services.fahber.universes' => 'beaute,fitness']);
     expect(collect($this->getJson('/api/public/v1/marketplace/businesses')->json('businesses'))->pluck('name')->all())->toBe(['Salon Awa']);
 });
+
+it('crée une entreprise « Autre » avec un métier libre, rangée dans le bien-être', function () {
+    $token = fahberLogin($this, '077232323', 'Rita');
+    $payload = ['organization_name' => 'Rita Henné', 'univers' => 'autre', 'country' => 'GA', 'city' => 'Libreville',
+        'whatsapp' => '077232323', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Henné mariée', 'price' => 30000]]];
+
+    $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload)->assertUnprocessable()->assertJsonValidationErrors('activity');
+    $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload + ['activity' => 'Henné et tatouage éphémère'])->assertCreated();
+
+    $org = Organization::where('name', 'Rita Henné')->first();
+    expect([$org->activity, $org->marketplace_universe, $org->sector])->toBe(['Henné et tatouage éphémère', 'bien_etre', 'sante']);
+    expect(collect($this->getJson('/api/public/v1/marketplace/businesses?sector=bien_etre')->json('businesses'))->pluck('name')->all())->toContain('Rita Henné');
+});

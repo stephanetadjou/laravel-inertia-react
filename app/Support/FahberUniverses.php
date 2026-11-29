@@ -70,12 +70,23 @@ class FahberUniverses
         return null;
     }
 
+    /** « Autre » à la création : métier libre, rangé dans le bien-être. */
+    public const OTHER = 'autre';
+
+    public const OTHER_UNIVERSE = 'bien_etre';
+
     /** Univers d'une entreprise s'il est affiché sur ConnectlyX, sinon null. */
     public static function of(Organization $organization): ?string
     {
-        $key = filled($organization->activity)
-            ? self::ofActivity($organization->activity)
-            : (self::SECTOR_DEFAULT[$organization->sector ?? ''] ?? null);
+        // Univers choisi à la création (métier libre compris), sinon déduit du métier ou du secteur.
+        $chosen = $organization->marketplace_universe;
+        if (filled($chosen) && isset(self::ALL[$chosen])) {
+            $key = $chosen;
+        } else {
+            $key = filled($organization->activity)
+                ? self::ofActivity($organization->activity)
+                : (self::SECTOR_DEFAULT[$organization->sector ?? ''] ?? null);
+        }
 
         return $key !== null && in_array($key, self::enabled(), true) ? $key : null;
     }
@@ -92,8 +103,12 @@ class FahberUniverses
         $metiers = array_merge(...array_values(array_map(fn ($u) => $u['metiers'], $active ?: [['metiers' => []]])));
         $sectors = array_keys(array_filter(self::SECTOR_DEFAULT, fn ($key) => isset($active[$key])));
 
+        $universes = array_keys($active) ?: ['-'];
+
         return $query->where(fn ($q) => $q
-            ->when($metiers !== [], fn ($q) => $q->orWhereIn('activity', $metiers))
-            ->orWhere(fn ($q) => $q->where(fn ($q) => $q->whereNull('activity')->orWhere('activity', ''))->whereIn('sector', $sectors ?: ['-'])));
+            ->whereIn('marketplace_universe', $universes)
+            ->orWhere(fn ($q) => $q->whereNull('marketplace_universe')->where(fn ($q) => $q
+                ->whereIn('activity', $metiers ?: ['-'])
+                ->orWhere(fn ($q) => $q->where(fn ($q) => $q->whereNull('activity')->orWhere('activity', ''))->whereIn('sector', $sectors ?: ['-'])))));
     }
 }

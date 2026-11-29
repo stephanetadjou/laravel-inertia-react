@@ -70,6 +70,7 @@ export function CreateWizard() {
   const next = () => {
     setErrors({});
     if (step === 1 && !sector) return setErrors({ form: 'Choisissez votre activité.' });
+    if (step === 1 && sector === 'autre' && activity.trim().length < 3) return setErrors({ activity: 'Décrivez votre activité en quelques mots.' });
     if (step === 2 && !check2()) return;
     setStep(step + 1);
     window.scrollTo(0, 0);
@@ -101,7 +102,8 @@ export function CreateWizard() {
     setErrors(r.errors);
     const itemError = Object.entries(r.errors).find(([k]) => k.startsWith('items'));
     if (itemError) setErrors({ ...r.errors, items: itemError[1] });
-    if (r.errors.organization_name || r.errors.city || r.errors.whatsapp || itemError) setStep(2);
+    if (r.errors.activity) setStep(1);
+    else if (r.errors.organization_name || r.errors.city || r.errors.whatsapp || itemError) setStep(2);
   };
 
   const sectors = options?.sectors ?? [];
@@ -140,6 +142,24 @@ export function CreateWizard() {
                 </div>
               );
             })}
+            {/* Autre : métier saisi librement, rangé dans le bien-être. */}
+            <div className={`rounded-2xl border ${sector === 'autre' ? 'border-2 border-green bg-green-soft' : 'border-line bg-white'}`}>
+              <button type="button" aria-expanded={sector === 'autre'} onClick={() => { setSector(sector === 'autre' ? '' : 'autre'); setActivity(''); setErrors({}); }} className="flex w-full items-center gap-3 p-3 text-left">
+                <span className="text-2xl">✨</span>
+                <span className="flex-1">
+                  <b className="block">Autre activité de bien-être</b>
+                  <span className="text-xs text-muted">Vous ne vous retrouvez pas dans la liste ? Décrivez votre métier.</span>
+                </span>
+                <span className="text-muted">{sector === 'autre' ? '▾' : '›'}</span>
+              </button>
+              {sector === 'autre' && (
+                <form className="flex gap-2 px-3 pb-3" onSubmit={(e) => { e.preventDefault(); if (activity.trim().length < 3) return setErrors({ activity: 'Décrivez votre activité en quelques mots.' }); setStep(2); window.scrollTo(0, 0); }}>
+                  <input className="cx-input min-w-0 flex-1 bg-white" value={activity} onChange={(e) => setActivity(e.target.value)} maxLength={120} placeholder="Ex. henné, réflexologie, soins capillaires…" autoFocus />
+                  <button className="cx-btn shrink-0 px-4">OK</button>
+                </form>
+              )}
+              {sector === 'autre' && errors.activity && <p className="px-3 pb-3 text-sm text-warn">{errors.activity}</p>}
+            </div>
           </div>
         </>
       )}
@@ -149,7 +169,7 @@ export function CreateWizard() {
           <h1 className="mt-5 font-display text-2xl font-bold">Votre entreprise</h1>
           {activity && (
             <button type="button" onClick={() => setStep(1)} className="mt-1 text-sm text-muted">
-              {sectors.find((x) => x.value === sector)?.icon} {activity} · <span className="font-semibold text-green-text">changer</span>
+              {sector === 'autre' ? '✨' : sectors.find((x) => x.value === sector)?.icon} {activity} · <span className="font-semibold text-green-text">changer</span>
             </button>
           )}
           <div className="mt-4 space-y-3">
@@ -168,7 +188,7 @@ export function CreateWizard() {
               <div className="mt-1 space-y-2">
                 {rows.map((r, i) => (
                   <div key={i} className="grid grid-cols-[1fr_7.5rem_auto] items-center gap-2">
-                    <input className="cx-input min-w-0" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder={EXAMPLE[sector] ?? 'Prestation'} aria-label="Nom du service" />
+                    <input className="cx-input min-w-0" value={r.name} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} maxLength={120} placeholder={EXAMPLE[sector] ?? 'Votre prestation'} aria-label="Nom du service" />
                     <input className="cx-input min-w-0" value={r.price} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} inputMode="numeric" placeholder="Prix F" aria-label="Prix en FCFA" />
                     {rows.length > 1 ? (
                       <button type="button" className="grid h-10 w-8 place-items-center text-muted" aria-label="Retirer" onClick={() => setRows(rows.filter((_, j) => j !== i))}>✕</button>
