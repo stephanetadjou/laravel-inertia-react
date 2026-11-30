@@ -15,7 +15,7 @@ import { sectorTheme } from '@/lib/sectors';
  * Première carte gratuite avec « Créé avec ClientlyX » ; les suivantes, payantes, sans mention.
  */
 
-type Biz = { card_url?: string | null; slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
+type Biz = { plan?: string; card_url?: string | null; slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
 
 function Qr({ text, className, color = '#2B1A3D' }: { text: string; className: string; color?: string }) {
   const m = encodeQr(text, 'M');
@@ -38,7 +38,11 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
   const what = services.slice(0, 4);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Offre Gratuit : lien et rendu ; les fichiers se débloquent une fois ou avec Solo.
+  const locked = (b.plan ?? 'gratuit') === 'gratuit';
+  const [paywall, setPaywall] = useState(false);
   const exportAll = async () => {
+    if (locked) return setPaywall(true);
     setBusy(true);
     setFailed(false);
     try {
@@ -64,10 +68,24 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
           <a href={b.card_url || link} target="_blank" rel="noreferrer" className="block truncate font-semibold text-blue-text underline-offset-2 hover:underline">{link.replace(/^https?:\/\//, '')}</a>
         </span>
         <a href={b.card_url || link} target="_blank" rel="noreferrer" className="cx-btn-ghost shrink-0 rounded-full px-4">Voir l’aperçu</a>
-        <button type="button" onClick={exportAll} disabled={busy} className="cx-btn shrink-0 rounded-full px-4 disabled:opacity-60">{busy ? 'Préparation…' : '⬇ Télécharger tous les formats (ZIP)'}</button>
+        <button type="button" onClick={exportAll} disabled={busy} className="cx-btn shrink-0 rounded-full px-4 disabled:opacity-60">{busy ? 'Préparation…' : locked ? '🔒 Télécharger tous les formats (ZIP)' : '⬇ Télécharger tous les formats (ZIP)'}</button>
       </div>
       <p className="mt-1 text-xs text-muted">ZIP : carte de visite (1 face, recto, verso), chevalet A6, autocollants vitrine et voiture, badge, affiche A5 · en PDF pour l’imprimeur et en images PNG.</p>
       {failed && <p className="mt-1 text-sm text-warn">Le fichier n’a pas pu être préparé. Réessayez, ou essayez un autre navigateur.</p>}
+      {paywall && (
+        <div className="mt-3 rounded-2xl bg-sun/15 p-4 ring-1 ring-sun/40">
+          <b className="block">🔒 Débloquez vos fichiers à imprimer</b>
+          <p className="mt-1 text-sm text-ink/80">Avec l’offre Gratuit, vous gardez votre carte digitale et son lien à partager. Les fichiers PDF et PNG se débloquent :</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <a href={`https://wa.me/24104035763?text=${encodeURIComponent(`Bonjour, je souhaite acheter le pack fichiers de ma carte (5 000 FCFA, paiement unique) pour ${b.name}.`)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-white p-3 ring-1 ring-line hover:ring-green">
+              <b className="block">Paiement unique · 5 000 FCFA</b><span className="text-xs text-muted">Tous les formats de cette carte, à vie (Mobile Money, sur WhatsApp)</span>
+            </a>
+            <a href={`${PRO_URL}/tarifs/?utm_source=connectlyx&utm_medium=ma-carte`} className="rounded-xl bg-navy p-3 text-white hover:brightness-110">
+              <b className="block">Offre Solo · 9 900 FCFA / mois</b><span className="text-xs text-white/75">Téléchargements illimités, rappels WhatsApp, assistant IA</span>
+            </a>
+          </div>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Carte digitale : aperçu téléphone. */}

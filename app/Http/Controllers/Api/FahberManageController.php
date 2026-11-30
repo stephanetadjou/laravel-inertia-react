@@ -44,7 +44,7 @@ class FahberManageController extends Controller
 
         return response()->json([
             'business' => [
-                'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'color' => $o->marketplace_color, 'univers' => FahberUniverses::of($o), 'sector' => $o->sector, 'whatsapp' => $store?->bookingPhone(), 'city' => $store?->city, 'card_url' => DigitalCard::where('organization_id', $o->id)->where('is_active', true)->orderBy('id')->first()?->publicUrl(), 'problem' => $o->marketplace_problem,
+                'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'color' => $o->marketplace_color, 'univers' => FahberUniverses::of($o), 'sector' => $o->sector, 'plan' => $o->plan ?? 'gratuit', 'whatsapp' => $store?->bookingPhone(), 'city' => $store?->city, 'card_url' => DigitalCard::where('organization_id', $o->id)->where('is_active', true)->orderBy('id')->first()?->publicUrl(), 'problem' => $o->marketplace_problem,
                 'description' => $o->marketplace_description, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
                 'located' => $store?->latitude !== null && $store?->longitude !== null,
