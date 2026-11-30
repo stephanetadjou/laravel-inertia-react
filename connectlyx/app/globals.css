@@ -53,6 +53,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Carte digitale ouverte par le lien court : la carte seule, sans l'habillage du site. */
 body.cx-card-only header.sticky,
 body.cx-card-only footer,
-body.cx-card-only nav[aria-label="Navigation"] {
+body.cx-card-only nav[aria-label="Navigation"],
+body.cx-card-only .cx-zuri {
   display: none;
 }

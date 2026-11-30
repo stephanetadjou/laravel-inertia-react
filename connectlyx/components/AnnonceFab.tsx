@@ -7,7 +7,8 @@ import { usePathname } from 'next/navigation';
 /* Bouton flottant « Que cherchez-vous ? » (mégaphone) : le particulier publie son besoin, les pros proches répondent. Pages principales. */
 
 // Pas sur la fiche entreprise : elle a sa propre barre d’action en bas.
-const PAGES = /^\/($|explorer|messages|mes-rdv|profil|bons-plans|evenements|annonces)/;
+// Zuri est sur toutes les pages ; un peu plus haut sur la vitrine (barre de réservation en bas).
+const RAISED = /^\/(entreprise|reserver)/;
 
 /** Bonhomme en pleine forme (bras levés, jambe pliée) : prendre soin de soi. */
 export function Megaphone({ className = 'h-7 w-7' }: { className?: string }) {
@@ -26,11 +27,11 @@ export function Megaphone({ className = 'h-7 w-7' }: { className?: string }) {
 
 export function AnnonceFab() {
   const path = usePathname();
-  if (!PAGES.test(path)) return null;
+  const raised = RAISED.test(path);
 
   // Les visiteurs qui cherchent : la page générale des recherches, la barre de message prête.
   return (
-    <Link href="/tout/?focus=1" aria-label="Demandez à Zuri : que cherchez-vous ?" className="fixed bottom-20 right-4 z-40 flex flex-col items-center md:bottom-6 md:right-6">
+    <Link href="/tout/?focus=1" aria-label="Demandez à Zuri : que cherchez-vous ?" className={`cx-zuri fixed right-4 z-40 flex flex-col items-center md:right-6 ${raised ? 'bottom-36 md:bottom-28' : 'bottom-20 md:bottom-6'}`}>
       <span className="rounded-full border-[3px] border-green bg-white p-0.5 shadow-float">
         <Zuri className="h-14 w-14" />
       </span>
