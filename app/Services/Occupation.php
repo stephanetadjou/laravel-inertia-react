@@ -205,6 +205,51 @@ class Occupation
             ->values();
     }
 
+    /** Moments de la journée proposés pour un bon plan : [libellé, heure de début, heure de fin]. */
+    public const PERIODS = ['matin' => ['matin', 0, 12], 'apres-midi' => ['après-midi', 12, 17], 'soir' => ['soir', 17, 24]];
+
+    /**
+     * « Vérifier mon planning » : les demi-journées les moins réservées des
+     * prochains jours (à partir de demain), les plus vides d'abord.
+     *
+     * @return list<array{date: string, period: string, label: string, free_hours: int, rate: int}>
+     */
+    public function quietPeriods(int $days = 7, int $limit = 6, ?Carbon $today = null): array
+    {
+        if (! $this->hasModule('rdv')) {
+            return [];
+        }
+        $today = ($today ?? today())->copy()->startOfDay();
+        $from = $today->copy()->addDay();
+        $cells = [];
+
+        foreach ($this->staffDays($from, $from->copy()->addDays($days)) as $slot) {
+            $day = Carbon::parse($slot['date']);
+            foreach (self::PERIODS as $key => [, $start, $end]) {
+                $cell = [$day->copy()->setTime($start, 0), $day->copy()->startOfDay()->addHours($end)];
+                $windows = collect($slot['windows'])->map(fn ($w) => [$w[0]->max($cell[0]), $w[1]->min($cell[1])])->filter(fn ($w) => $w[0]->lt($w[1]))->values()->all();
+                $minutes = (int) collect($windows)->sum(fn ($w) => $w[0]->diffInMinutes($w[1])) * $slot['seats'];
+                if ($minutes === 0) {
+                    continue;
+                }
+                $id = $slot['date'].'|'.$key;
+                $cells[$id]['capacity'] = ($cells[$id]['capacity'] ?? 0) + $minutes;
+                $cells[$id]['booked'] = ($cells[$id]['booked'] ?? 0) + min($minutes, self::overlap($slot['busy'], $windows));
+            }
+        }
+
+        return collect($cells)
+            ->map(function ($c, $id) use ($today) {
+                [$date, $key] = explode('|', $id);
+
+                return ['date' => $date, 'period' => $key, 'label' => self::dayLabel(Carbon::parse($date), $today).' '.self::PERIODS[$key][0],
+                    'free_hours' => intdiv($c['capacity'] - $c['booked'], 60), 'rate' => (int) self::rate($c['booked'], $c['capacity'])];
+            })
+            ->filter(fn ($p) => $p['rate'] < $this->settings['low'] && $p['free_hours'] >= 1)
+            ->sortBy([['rate', 'asc'], ['date', 'asc']])
+            ->take($limit)->values()->all();
+    }
+
     /**
      * Une ligne par intervenant (ou par établissement sans intervenant) et par
      * jour ouvert : minutes de travail et minutes réservées.

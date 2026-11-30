@@ -306,3 +306,26 @@ it('lets a coach sell by session, pack, month or year and receive plan requests'
     $this->deleteJson("{$base}/plans/{$plans[0]['id']}", [], $auth)->assertOk();
     $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->assertJsonCount(2, 'plans');
 });
+
+it('propose des bons plans sur les heures creuses du planning', function () {
+    $this->travelTo(now()->startOfWeek()->setTime(8, 0)); // lundi : mardi à dimanche à venir
+    $token = fahberLogin($this, '077565656', 'Awa');
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Creux', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077565656', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000]]], $auth)->assertCreated();
+    $org = Organization::where('name', 'Salon Creux')->first();
+    $base = "/api/public/v1/marketplace/me/businesses/{$org->slug}/manage";
+    $week = collect(range(1, 7))->mapWithKeys(fn ($d) => [(string) $d => ['open' => '09:00', 'close' => '18:00']])->all();
+    $this->postJson("{$base}/hours", ['hours' => $week], $auth)->assertOk();
+
+    $r = $this->getJson("{$base}/quiet", $auth)->assertOk();
+    $first = $r->json('periods.0');
+    expect($first)->not->toBeNull()
+        ->and($first['rate'])->toBe(0)
+        ->and($first['offer']['title'])->toContain('-20 % sur Tresses')
+        ->and($first['offer']['price'])->toBe(12000)
+        ->and($first['offer']['old_price'])->toBe(15000)
+        ->and($first['date'] > today()->toDateString())->toBeTrue();
+
+    // Le bon plan proposé se publie tel quel.
+    $this->postJson("{$base}/deals", array_filter($first['offer'], fn ($v) => $v !== null), $auth)->assertCreated();
+});

@@ -111,7 +111,7 @@ export function Manage() {
         {tab === 'catalog' && <Catalog d={d} send={send} />}
         {tab === 'hours' && <Hours d={d} send={send} />}
         {tab === 'plans' && <Plans d={d} send={send} />}
-        {tab === 'deals' && <Deals d={d} send={send} />}
+        {tab === 'deals' && <Deals d={d} send={send} base={base} />}
         {tab === 'chat' && <Clients d={d} base={base} send={send} />}
       </div>
     </div>
@@ -390,12 +390,65 @@ function Plans({ d, send }: { d: Data; send: Send }) {
   );
 }
 
-function Deals({ d, send }: { d: Data; send: Send }) {
+type Offer = { title: string; description: string; catalog_item_id: number | null; price: number | null; old_price: number | null; ends_on: string };
+type Quiet = { date: string; label: string; free_hours: number; rate: number; offer: Offer };
+
+/** « Vérifier mon planning » : les demi-journées creuses, chacune avec un bon plan prêt à publier. */
+function CheckPlanning({ base, send }: { base: string; send: Send }) {
+  const [rows, setRows] = useState<Quiet[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState<string[]>([]);
+  const check = async () => {
+    setLoading(true);
+    const r = await fetch(`${base}/quiet`, { headers: { Accept: 'application/json', ...authHeaders() } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    setRows(r?.periods ?? []);
+    setLoading(false);
+  };
+  return (
+    <section className="rounded-2xl bg-gradient-to-br from-[#FFF4E6] to-[#FFE8CC] p-4">
+      <div className="flex items-center gap-3">
+        <span className="text-2xl" aria-hidden>🔎</span>
+        <p className="min-w-0 flex-1 text-sm"><b className="block">Vos heures creuses des 7 prochains jours</b>ConnectlyX lit votre agenda et propose le bon plan à publier.</p>
+      </div>
+      <button type="button" onClick={check} disabled={loading} className="cx-btn mt-3 w-full">{loading ? 'Lecture de votre planning…' : rows ? 'Revérifier mon planning' : 'Vérifier mon planning'}</button>
+      {rows && rows.length === 0 && <p className="mt-3 rounded-xl bg-white/70 p-3 text-sm">Votre agenda est bien rempli cette semaine : pas de creux à combler. Vérifiez aussi que vos horaires sont à jour.</p>}
+      {rows && rows.length > 0 && (
+        <ul className="mt-3 space-y-2">
+          {rows.map((q) => {
+            const key = `${q.date}-${q.label}`;
+            return (
+              <li key={key} className="rounded-xl bg-white p-3 shadow-card">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <b className="text-sm capitalize">{q.label}</b>
+                  <span className="rounded-full bg-green-soft px-2 py-0.5 font-semibold text-green-text">{q.rate} % réservé · {q.free_hours} h libres</span>
+                </div>
+                <p className="mt-1.5 font-semibold">{q.offer.title}</p>
+                {q.offer.price !== null && <p className="text-sm"><b>{formatPrice(q.offer.price)}</b> <s className="text-muted">{formatPrice(q.offer.old_price)}</s></p>}
+                {done.includes(key) ? (
+                  <p className="mt-2 text-sm font-semibold text-green-text">✓ Publié : il apparaît sur le site.</p>
+                ) : (
+                  <button type="button" className="mt-2 w-full rounded-lg bg-navy px-3 py-2 text-sm font-semibold text-white" onClick={async () => {
+                    const body = Object.fromEntries(Object.entries(q.offer).filter(([, v]) => v !== null));
+                    const err = await send('/deals', body);
+                    if (!err) setDone((x) => [...x, key]);
+                  }}>Publier ce bon plan</button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Deals({ d, send, base }: { d: Data; send: Send; base: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const max = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
   return (
     <>
-      <h1 className="font-display text-xl font-bold">Publier un bon plan</h1>
+      <CheckPlanning base={base} send={send} />
+      <h1 className="mt-6 font-display text-xl font-bold">Ou publiez votre propre bon plan</h1>
       <form
         className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-4"
         onSubmit={async (e: FormEvent<HTMLFormElement>) => {
