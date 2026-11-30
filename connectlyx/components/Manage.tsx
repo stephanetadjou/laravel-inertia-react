@@ -93,7 +93,10 @@ export function Manage() {
           <div className="min-w-0">
             <b className="block truncate">{d.business.name}</b>
             <span className="block text-xs text-muted">Vitrine complète à {completion(d)} %</span>
-            <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
+            <span className="flex gap-3">
+              <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
+              <button type="button" className="text-xs font-semibold text-blue-text" onClick={() => setTab('home')}>🔗 Partager</button>
+            </span>
           </div>
         </div>
         <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0">
