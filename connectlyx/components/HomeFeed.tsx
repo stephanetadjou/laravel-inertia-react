@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { DealSwiper } from '@/components/DealSwiper';
-import { type FeedItem, KIND_LABEL, feedHref, formatPrice, getFeed, track } from '@/lib/api';
+import { HomeSearch } from '@/components/HomeSearch';
+import { type Business, type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, listBusinesses, sectorCover, track } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 import { type Point, formatKm, km, useGeo } from '@/lib/geo';
 
@@ -39,10 +40,22 @@ function daysLeft(date: string | null): string | null {
 
 /** Les 4 univers de ConnectlyX, sous le slogan. */
 const UNIVERSES = [
-  { key: 'eclat', icon: '💇', label: 'Éclat', text: 'Être beau ou belle' },
-  { key: 'energie', icon: '🏋️', label: 'Énergie', text: 'Être en forme' },
-  { key: 'vitalite', icon: '🌿', label: 'Vitalité', text: 'Être en bonne santé' },
-  { key: 'image', icon: '📸', label: 'Image', text: 'Être vu dans sa ville' },
+  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Être beau ou belle', img: '/images/secteurs/beaute.jpg', tint: 'bg-[#FCE7F1]' },
+  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Être en forme', img: '/images/secteurs/sport.jpg', tint: 'bg-[#E6F0FD]' },
+  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Être en bonne santé', img: '/images/secteurs/sante.jpg', tint: 'bg-[#E3F6EC]' },
+  { key: 'image', icon: '⭐', label: 'Image', text: 'Être vu dans sa ville', img: '/images/secteurs/pro.jpg', tint: 'bg-[#FFF1DC]' },
+];
+const TRUST: [string, string, string][] = [
+  ['🛡️', 'Pros vérifiés', 'Numéro WhatsApp contrôlé'],
+  ['📅', 'Réservation en ligne', 'Un créneau libre en 2 clics'],
+  ['🏷️', 'Bons plans', 'Moins cher aux heures creuses'],
+  ['📍', 'Près de chez vous', 'Par ville et par quartier'],
+];
+const PRO_POINTS: [string, string, string][] = [
+  ['🏪', 'Vitrine gratuite', 'Prête en 5 minutes, sans site web.'],
+  ['📅', 'Réservations', 'Vos créneaux libres réservés en ligne.'],
+  ['🔥', 'Heures creuses', 'Un bon plan publié remplit votre agenda.'],
+  ['💬', 'Suivi client ClientlyX', 'Fiches, rappels WhatsApp, fidélité.'],
 ];
 
 export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
@@ -84,6 +97,12 @@ export function HomeFeed() {
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [visits, setVisits] = useState<number | undefined>();
   const [error, setError] = useState(false);
+  const [biz, setBiz] = useState<Business[]>([]);
+  useEffect(() => {
+    listBusinesses({ country: 'GA' }).then((r) => setBiz(r.businesses)).catch(() => {});
+  }, []);
+  const top = [...biz].sort((x, y) => Number(!!y.featured) - Number(!!x.featured) || y.services_count - x.services_count).slice(0, 10);
+  const cityLinks = [...new Set(biz.flatMap((b) => b.cities))].sort();
 
   useEffect(() => {
     track('visit');
@@ -110,48 +129,90 @@ export function HomeFeed() {
 
   return (
     <>
-      {/* Bandeau : le rôle du site dit en une phrase, puis la recherche ; les pros sans site web juste dessous. */}
-      <section className="cx-network text-white">
-        <div className="mx-auto max-w-page px-4 pb-5 pt-5 md:pb-10 md:pt-12">
-          <p className="text-xs text-white/80 md:text-sm">
-            {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '● Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
-            {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-white/40 underline-offset-2">changer de zone</Link>}
-          </p>
-          <h1 className="mt-1 font-display text-[26px] font-bold leading-tight md:text-5xl">
-            Votre meilleure version commence <span className="text-sun">quand vous prenez soin de vous</span>
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-white/85 md:text-lg">
-            Beauté, forme, santé, image : les pros et les coachs près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.
-          </p>
-          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs md:grid-cols-4 md:text-sm">
+      {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F6F1FB] via-white to-white">
+        <div className="mx-auto grid max-w-page items-center gap-8 px-4 pb-6 pt-6 xl:grid-cols-[1.15fr_0.85fr] md:pb-10 md:pt-14">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-blue md:text-sm">
+              {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
+              {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
+            </p>
+            <h1 className="mt-2 text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[3.6rem]">
+              Votre meilleure version <span className="text-[#E9A100]">commence quand vous prenez soin de vous</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base text-ink/80 md:text-lg">
+              <b className="font-semibold text-ink">Beauté, forme, santé, image</b> : les pros et les coachs près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.
+            </p>
+            <HomeSearch biz={biz} />
+          </div>
+          <div className="relative hidden xl:block">
+            <div className="absolute -right-12 -top-8 h-[112%] w-[112%] rounded-full border-[18px] border-sun/80 [clip-path:inset(0_0_50%_40%)]" aria-hidden />
+            <img src="/images/secteurs/beaute.jpg" alt="Une cliente après un soin" className="relative aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-float" />
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-page px-4 pb-8">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {UNIVERSES.map((u) => (
               <li key={u.key}>
-                <Link href={`/explorer/?activite=${u.key}`} className="flex h-full items-start gap-2 rounded-2xl bg-white/10 p-2.5 ring-1 ring-white/20 hover:bg-white/20">
-                  <span className="text-lg leading-none">{u.icon}</span>
-                  <span><b className="block font-semibold">{u.label}</b><span className="text-white/75">{u.text}</span></span>
+                <Link href={`/explorer/?activite=${u.key}`} className={`group flex h-full flex-col overflow-hidden rounded-3xl ${u.tint} ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float`}>
+                  <span className="relative block aspect-[16/10]">
+                    <span className="block h-full overflow-hidden"><img src={u.img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></span>
+                    <span className="absolute -bottom-5 left-4 grid h-11 w-11 place-items-center rounded-full bg-white text-xl shadow-card md:h-14 md:w-14 md:text-2xl">{u.icon}</span>
+                  </span>
+                  <span className="flex flex-1 items-end justify-between gap-2 p-4 pt-7">
+                    <span className="min-w-0">
+                      <b className="block font-display text-lg font-bold text-ink md:text-2xl">{u.label}</b>
+                      <span className="block text-xs text-ink/75 md:text-sm">{u.text}</span>
+                    </span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/80 text-ink transition group-hover:bg-navy group-hover:text-white" aria-hidden>→</span>
+                  </span>
                 </Link>
               </li>
             ))}
           </ul>
-          <Link href="/tout/" className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-2 pl-4 text-ink md:max-w-2xl">
-            <span className="flex-1 text-sm text-muted md:text-base">Coiffure, massage, coach, photographe…</span>
-            <span className="rounded-xl bg-green px-4 py-2.5 text-sm font-semibold text-white md:px-5 md:py-3 md:text-base">Rechercher</span>
-          </Link>
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5 text-xs text-ink/80 md:grid-cols-4 md:text-sm">
+            {TRUST.map(([icon, t1, t2]) => (
+              <li key={t1} className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-soft text-base">{icon}</span>
+                <span><b className="block font-semibold text-ink">{t1}</b>{t2}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-      <Link href={proHref} className="block border-b border-line bg-sun/15">
-        <div className="mx-auto flex max-w-page items-center gap-3 px-4 py-2.5 text-sm">
-          <span className="text-xl">🏪</span>
-          <span className="flex-1">
-            {firstBiz ? (
-              <><b>Votre vitrine</b> : prestations, horaires, bons plans d’heures creuses.</>
-            ) : (
-              <><b>Pas de site web ?</b> Votre vitrine gratuite en 5 minutes : prestations, réservation en ligne, bons plans.</>
-            )}
-          </span>
-          <span className="shrink-0 font-semibold text-green-text">{firstBiz ? 'Gérer ›' : 'Créer ›'}</span>
-        </div>
-      </Link>
+
+      {/* Pros à la une : vitrines mises en avant d'abord. */}
+      {top.length > 0 && (
+        <section className="mx-auto max-w-page px-4 pt-4 md:pt-8">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-xl font-bold md:text-3xl">Pros à la une</h2>
+              <p className="text-sm text-muted">Une sélection de professionnels près de chez vous.</p>
+            </div>
+            <Link href="/explorer/?tri=top" className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-blue ring-1 ring-blue/30 hover:bg-blue-soft">Voir tous les pros →</Link>
+          </div>
+          <div className="-mx-4 mt-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
+            {top.map((b) => (
+              <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5 md:w-[270px]">
+                <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
+                  <img src={sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
+                  {b.bookable && <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">Réservation en ligne</span>}
+                </span>
+                <span className="flex items-center gap-3 p-3.5">
+                  <Avatar name={b.name} url={b.logo_url} size="h-9 w-9 text-[10px]" />
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-sm font-semibold">{b.name}</b>
+                    <span className="block truncate text-xs text-muted">{b.sector_label} · {b.cities[0] ?? ''}</span>
+                  </span>
+                </span>
+                {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto max-w-page px-4">
         {/* Stories des bons plans : réduction en badge, entreprise et offre lisibles, « Voir tout ». */}
@@ -263,16 +324,52 @@ export function HomeFeed() {
           </div>
         )}
 
-        <div className="my-8">
-          <Link href={proHref} className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-sun to-[#FFA94D] p-5">
-            <span className="text-4xl">🏪</span>
-            <span className="flex-1">
-              <b className="font-display text-lg">Vous êtes un pro ?</b>
-              <span className="block text-sm">{firstBiz ? 'Gérez votre vitrine : prestations, horaires, bons plans, clients.' : 'Pas de site web ? Votre vitrine gratuite en 5 minutes : prestations, réservation en ligne, bons plans d’heures creuses.'}</span>
-            </span>
-          </Link>
-        </div>
       </div>
+
+      {/* Pour les pros : vitrine gratuite sur ConnectlyX, suivi des clients dans ClientlyX. */}
+      <section className="mt-12 bg-navy text-white">
+        <div className="mx-auto grid max-w-page items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-16">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wider text-sun">Pour les professionnels</p>
+            <h2 className="mt-2 text-balance font-display text-3xl font-bold leading-tight md:text-5xl">Faites grandir votre activité avec ConnectlyX et ClientlyX</h2>
+            <p className="mt-4 max-w-lg text-white/80 md:text-lg">
+              Votre vitrine sur ConnectlyX est gratuite : prestations, prix, réservation en ligne et bons plans pour vos heures creuses. Avec ClientlyX, vous suivez ensuite chaque client : fiche, rappels WhatsApp, fidélité et rapport du soir.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href={proHref} className="rounded-full bg-sun px-5 py-3 text-sm font-semibold text-navy transition hover:brightness-95">{firstBiz ? 'Gérer ma vitrine' : 'Créer ma vitrine gratuite'}</Link>
+              <a href={`${PRO_URL}/?utm_source=connectlyx&utm_medium=accueil`} className="rounded-full px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">Découvrir ClientlyX →</a>
+            </div>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {PRO_POINTS.map(([icon, t1, t2]) => (
+              <li key={t1} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+                <span className="text-2xl">{icon}</span>
+                <b className="mt-3 block font-display text-lg">{t1}</b>
+                <span className="mt-1 block text-sm text-white/70">{t2}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Recherche par ville et par univers. */}
+      {cityLinks.length > 0 && (
+        <section className="mx-auto max-w-page px-4 py-10">
+          <h2 className="font-display text-xl font-bold md:text-2xl">Recherchez par ville</h2>
+          <div className="mt-4 grid gap-6 sm:grid-cols-2 md:grid-cols-4">
+            {cityLinks.slice(0, 4).map((c) => (
+              <div key={c}>
+                <b className="text-sm">{c}</b>
+                <ul className="mt-2 space-y-1.5 text-sm text-muted">
+                  {UNIVERSES.map((u) => (
+                    <li key={u.key}><Link href={`/explorer/?ville=${encodeURIComponent(c)}&activite=${u.key}`} className="hover:text-blue hover:underline">{u.label} à {c}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {swipe !== null && <DealSwiper deals={deals} start={swipe} onClose={() => setSwipe(null)} />}
     </>
   );
