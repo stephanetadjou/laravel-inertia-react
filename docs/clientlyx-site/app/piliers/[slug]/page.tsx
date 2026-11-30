@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${p.tag} : ${p.title}`,
     description: p.hook,
-    alternates: { canonical: `/piliers/${p.slug}`, languages: { fr: `/piliers/${p.slug}`, en: `/en/piliers/${p.slug}` } },
+    alternates: { canonical: `/pro/piliers/${p.slug}`, languages: { fr: `/pro/piliers/${p.slug}`, en: `/pro/en/piliers/${p.slug}` } },
   };
 }
 

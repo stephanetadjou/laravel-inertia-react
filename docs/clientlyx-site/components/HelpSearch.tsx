@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Icon } from './Icon';
+import { withBase } from '@/lib/i18n';
 
 type Item = { href: string; title: string; summary: string; cat: string };
 
@@ -39,7 +40,7 @@ export function HelpSearch({ items, placeholder, empty }: { items: Item[]; place
           ) : (
             results.map((r) => (
               <li key={r.href}>
-                <a href={r.href} className="flex flex-col gap-0.5 px-5 py-3 hover:bg-soft">
+                <a href={withBase(r.href)} className="flex flex-col gap-0.5 px-5 py-3 hover:bg-soft">
                   <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-green-text">{r.cat}</span>
                   <span className="font-semibold text-navy">{r.title}</span>
                   <span className="text-[14px] text-muted">{r.summary}</span>

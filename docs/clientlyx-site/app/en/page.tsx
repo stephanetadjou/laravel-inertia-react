@@ -5,7 +5,7 @@ import { brand } from '@/lib/en/site';
 export const metadata: Metadata = {
   title: { absolute: `ClientlyX · ${brand.promise}` },
   description: brand.description,
-  alternates: { canonical: '/en', languages: { fr: '/', en: '/en' } },
+  alternates: { canonical: '/pro/en', languages: { fr: '/pro/', en: '/pro/en' } },
   openGraph: { locale: 'en_GB', description: brand.description },
 };
 

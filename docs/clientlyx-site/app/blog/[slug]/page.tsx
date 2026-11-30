@@ -5,6 +5,7 @@ import { CtaBand } from '@/components/sections';
 import { Button, Container } from '@/components/ui';
 import { formatDate, postBySlug, posts, readingMinutes, type Block } from '@/lib/blog';
 import { links } from '@/lib/site';
+import { withBase } from '@/lib/i18n';
 
 export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.title,
     description: p.excerpt,
-    alternates: { canonical: `/blog/${p.slug}` },
+    alternates: { canonical: `/pro/blog/${p.slug}` },
     openGraph: { type: 'article', title: p.title, description: p.excerpt, publishedTime: p.date },
   };
 }
@@ -46,7 +47,7 @@ export default async function Article({ params }: Props) {
       <section className="relative overflow-hidden bg-navy-deep">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_70%_at_85%_0%,rgba(232,89,12,.22),transparent),radial-gradient(45%_70%_at_5%_100%,rgba(91,58,134,.28),transparent)]" />
         <Container className="relative py-14 sm:py-16"><div className="mx-auto flex max-w-3xl flex-col gap-5">
-          <a href="/blog" className="inline-flex items-center gap-2 text-[14px] font-semibold text-green">← Tous les articles</a>
+          <a href={withBase('/blog')} className="inline-flex items-center gap-2 text-[14px] font-semibold text-green">← Tous les articles</a>
           <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#A797B8]">{post.category}</p>
           <h1 className="font-display text-[2rem] font-bold leading-[1.1] text-white sm:text-[2.6rem]">{post.title}</h1>
           <p className="text-[1.1rem] leading-relaxed text-[#E2D8EC]">{post.excerpt}</p>
@@ -72,7 +73,7 @@ export default async function Article({ params }: Props) {
           <h2 className="font-display text-[1.5rem] font-bold text-navy">À lire aussi</h2>
           <div className="grid gap-6 md:grid-cols-3">
             {others.map((p) => (
-              <a key={p.slug} href={`/blog/${p.slug}`} className="group flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 hover:shadow-float">
+              <a key={p.slug} href={withBase(`/blog/${p.slug}`)} className="group flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 hover:shadow-float">
                 <Icon name={p.icon} className="h-6 w-6 text-blue-text" />
                 <h3 className="font-display text-[1.05rem] font-bold leading-snug text-navy group-hover:text-blue-text">{p.title}</h3>
                 <p className="text-[14px] text-muted">{readingMinutes(p)} min de lecture</p>

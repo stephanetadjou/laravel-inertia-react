@@ -3,13 +3,14 @@ import { Icon } from '@/components/Icon';
 import { QuoteCreator } from '@/components/QuoteCreator';
 import { Button, Container, Eyebrow, SectionTitle } from '@/components/ui';
 import { links } from '@/lib/site';
+import { withBase } from '@/lib/i18n';
 
 // Devis express : créateur de devis côté navigateur (QuoteCreator), l'inscription reçoit ?offre=devis.
 
 export const metadata: Metadata = {
   title: 'Devis express : vos devis pro envoyés sur WhatsApp',
   description: 'Créez un devis pro sur votre téléphone en 30 secondes, envoyez le lien sur WhatsApp, votre client le signe en ligne. Montants en FCFA, gratuit pour commencer.',
-  alternates: { canonical: '/devis' },
+  alternates: { canonical: '/pro/devis' },
 };
 
 const signupQuote = links.signupPlan('devis');
@@ -121,7 +122,7 @@ export default function Devis() {
             <p className="text-[1.05rem] leading-relaxed text-ink">
               Au-delà : passez à l’offre <strong className="text-navy">Solo (9 900 FCFA/mois)</strong> pour des devis illimités, votre logo et les relances automatiques.
             </p>
-            <a href="/tarifs" className="font-semibold text-blue-text underline-offset-4 hover:underline">Voir tous les tarifs</a>
+            <a href={withBase('/tarifs')} className="font-semibold text-blue-text underline-offset-4 hover:underline">Voir tous les tarifs</a>
           </div>
           <div className="flex items-center gap-3 rounded-2xl bg-sun px-6 py-4 font-semibold text-navy">
             <Icon name="wallet" className="h-6 w-6 shrink-0" />

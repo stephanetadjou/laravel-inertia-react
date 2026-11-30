@@ -1,7 +1,7 @@
 import { Icon } from '@/components/Icon';
 import { CtaBand } from '@/components/sections';
 import { Container, SectionTitle } from '@/components/ui';
-import { href, linksFor, type Lang } from '@/lib/i18n';
+import { href, linksFor, type Lang, withBase } from '@/lib/i18n';
 
 // Page « Démo » : ce que montre la démo (captures de l'app), et trois façons de
 // voir ClientlyX : réserver un créneau, tester l'assistant sur WhatsApp, essayer seul.
@@ -101,7 +101,7 @@ export function DemoPage({ lang }: { lang: Lang }) {
           <SectionTitle eyebrow={c.waysEye} title={c.waysTitle} />
           <div className="grid gap-5 md:grid-cols-3">
             {c.ways.map(([icon, title, text, cta], i) => (
-              <a key={title} href={wayHref[i]} className="group flex flex-col gap-3 rounded-3xl border border-line p-7 hover:border-navy/30 hover:shadow-card">
+              <a key={title} href={withBase(wayHref[i])} className="group flex flex-col gap-3 rounded-3xl border border-line p-7 hover:border-navy/30 hover:shadow-card">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-soft text-navy ring-1 ring-line"><Icon name={icon} className="h-5 w-5" /></span>
                 <p className="font-display text-[20px] font-bold text-navy">{title}</p>
                 <p className="text-[15px] leading-relaxed text-muted">{text}</p>

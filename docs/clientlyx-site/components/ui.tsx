@@ -28,7 +28,9 @@ export function Logo({ light = false, id }: { light?: boolean; id?: string }) {
 
 type BtnProps = { href: string; children: ReactNode; variant?: 'dark' | 'outline' | 'light' | 'brand'; size?: 'md' | 'lg'; className?: string };
 
-export function Button({ href, children, variant = 'dark', size = 'md', className = '' }: BtnProps) {
+import { withBase } from '@/lib/i18n';
+
+export function Button({ href, children, variant = 'dark', size = 'md', className = '', raw = false }: BtnProps & { raw?: boolean }) {
   const base = 'inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue';
   const sizes = { md: 'h-11 px-5 text-[15px]', lg: 'h-[52px] px-7 text-base' };
   const variants = {
@@ -38,7 +40,7 @@ export function Button({ href, children, variant = 'dark', size = 'md', classNam
     light: 'bg-white text-navy hover:bg-soft',
   };
   return (
-    <a href={href} className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}>
+    <a href={raw ? href : withBase(href)} className={`${base} ${sizes[size]} ${variants[variant]} ${className}`}>
       {children}
     </a>
   );

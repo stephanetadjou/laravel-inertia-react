@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: a.title.fr,
     description: a.summary.fr,
-    alternates: { canonical: `/aide/${a.slug}`, languages: { fr: `/aide/${a.slug}`, en: `/en/aide/${a.slug}` } },
+    alternates: { canonical: `/pro/aide/${a.slug}`, languages: { fr: `/pro/aide/${a.slug}`, en: `/pro/en/aide/${a.slug}` } },
   };
 }
 

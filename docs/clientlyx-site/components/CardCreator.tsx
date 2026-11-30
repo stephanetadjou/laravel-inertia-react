@@ -56,7 +56,7 @@ function initials(name: string) {
 }
 
 // QR d'exemple : trois repères et des modules tirés du texte (non scannable).
-function SampleQr({ seed, color }: { seed: string; color: string }) {
+function SampleQr({ seed, color, className = 'h-24 w-24' }: { seed: string; color: string; className?: string }) {
   const size = 25;
   const cells = useMemo(() => {
     let h = 2166136261;
@@ -82,7 +82,7 @@ function SampleQr({ seed, color }: { seed: string; color: string }) {
   );
 
   return (
-    <svg viewBox={`-1 -1 ${size + 2} ${size + 2}`} className="h-24 w-24 rounded-lg bg-white" role="img" aria-label="QR code d’exemple">
+    <svg viewBox={`-1 -1 ${size + 2} ${size + 2}`} className={`${className} shrink-0 rounded-lg bg-white`} role="img" aria-label="QR code d’exemple">
       {cells.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={color} />)}
       <Finder x={0} y={0} />
       <Finder x={size - 7} y={0} />
@@ -101,6 +101,17 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   const filledSocials = SOCIALS.filter((s) => (socials[s.key] ?? '').trim() !== '');
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
+
+  // Arrivée depuis ConnectlyX (« Personnaliser ma carte ») : champs préremplis par l'adresse,
+  // ex. ?entreprise=Paul%20Gousto&nom=Paul&tel=%2B24177…&couleur=%230E5560
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const pick = (...keys: string[]) => keys.map((k) => q.get(k)?.trim() ?? '').find(Boolean) ?? '';
+    const next: Fields = { ...EMPTY, nom: pick('nom').slice(0, 60), poste: pick('poste').slice(0, 60), entreprise: pick('entreprise').slice(0, 60), whatsapp: pick('tel', 'whatsapp').slice(0, 20), email: pick('email').slice(0, 80) };
+    if (Object.values(next).some(Boolean)) setF(next);
+    const c = pick('couleur');
+    if (COLORS.some((x) => x.value.toLowerCase() === c.toLowerCase())) setColor(COLORS.find((x) => x.value.toLowerCase() === c.toLowerCase())!.value);
+  }, []);
 
   const v = (k: keyof Fields) => f[k] || SAMPLE[k];
   const set = (k: keyof Fields) => (e: ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
@@ -122,6 +133,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   const input = 'h-12 w-full rounded-xl border border-line bg-white px-4 text-[16px] text-ink placeholder:text-muted/60 focus:border-green focus:outline-none focus:ring-2 focus:ring-green/20';
 
   return (
+    <>
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-14">
       <form className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8" onSubmit={(e) => { e.preventDefault(); window.location.href = signupUrl; }}>
         <div className="flex flex-col gap-1">
@@ -223,7 +235,75 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
             </div>
           </div>
         </div>
+
+        {/* Carte de visite à imprimer (85 × 55 mm), mêmes informations et même couleur. */}
+        <p className="mb-2 mt-6 text-center text-[12px] font-bold uppercase tracking-[0.1em] text-muted">{t('Carte de visite à imprimer · 85 × 55 mm', 'Printable business card · 85 × 55 mm')}</p>
+        <div className="flex flex-col gap-3">
+          <div className="relative aspect-[85/55] overflow-hidden rounded-xl p-[6%] text-white shadow-card" style={{ background: color }}>
+            <span aria-hidden className="absolute -right-[12%] -top-[30%] h-[80%] w-[55%] rounded-full bg-black/15" />
+            <div className="relative flex items-center gap-2.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white/20 font-display text-sm font-bold ring-2 ring-white/60">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initials(v('entreprise'))}
+              </span>
+              <b className="truncate font-display text-[16px]">{v('entreprise')}</b>
+            </div>
+            <p className="relative mt-[8%] font-display text-[17px] font-bold leading-tight">{v('nom')}</p>
+            <p className="relative text-[12px] text-white/85">{v('poste')}</p>
+            <p className="absolute bottom-[7%] left-[6%] right-[6%] truncate text-[11px] font-semibold">{v('whatsapp')} · {v('email')}</p>
+          </div>
+          <div className="relative flex aspect-[85/55] items-center gap-4 overflow-hidden rounded-xl bg-white p-[6%] shadow-card ring-1 ring-line">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-[4%]" style={{ background: color }} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color }}>{t('Ma carte digitale', 'My digital card')}</p>
+              <p className="mt-1 font-display text-[14px] font-bold leading-tight text-navy">{t('Scannez pour m’écrire, m’appeler ou prendre RDV', 'Scan to message, call or book')}</p>
+              <p className="mt-2 text-[10px] text-muted">{t('Créé avec', 'Made with')} <b className="cx-brand">Cliently<span className="cx-x">X</span></b></p>
+            </div>
+            <SampleQr seed={v('nom') + v('entreprise')} color="#1C1917" />
+          </div>
+        </div>
       </div>
     </div>
+    <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} />
+    </>
+  );
+}
+
+/*
+ * Le même QR code imprimé partout où l'on vous croise : comptoir, vitrine,
+ * voiture, sac, badge. Aperçus aux couleurs de la carte, formats d'imprimeur.
+ */
+function QrSupports({ color, name, seed, t }: { color: string; name: string; seed: string; t: (fr: string, en: string) => string }) {
+  const qr = (cls: string) => <SampleQr seed={seed} color="#1C1917" className={cls} />;
+  const items: { title: string; size: string; where: string; render: React.ReactNode }[] = [
+    { title: t('Carte de visite', 'Business card'), size: '85 × 55 mm', where: t('Rendez-vous, salons, poignées de main', 'Meetings, fairs, handshakes'),
+      render: <div className="flex aspect-[85/55] w-44 items-center gap-3 rounded-lg bg-white p-3 shadow-card ring-1 ring-line"><div className="min-w-0 flex-1"><p className="truncate font-display text-[12px] font-bold text-navy">{name}</p><p className="mt-1 text-[9px] leading-tight text-muted">{t('Scannez pour me contacter', 'Scan to contact me')}</p></div>{qr('h-14 w-14')}</div> },
+    { title: t('Chevalet de comptoir', 'Counter stand'), size: 'A6 · 105 × 148 mm', where: t('Accueil, caisse, bureau', 'Reception, till, desk'),
+      render: <div className="relative flex h-36 w-28 flex-col items-center justify-between rounded-t-lg p-2.5 text-center text-white shadow-card" style={{ background: color }}><p className="text-[9px] font-bold uppercase tracking-wider">{t('Prenez RDV', 'Book now')}</p>{qr('h-16 w-16 ring-4 ring-white')}<p className="truncate text-[10px] font-semibold">{name}</p><span aria-hidden className="absolute -bottom-2 left-1/2 h-2 w-32 -translate-x-1/2 rounded bg-navy/30" /></div> },
+    { title: t('Autocollant vitrine', 'Window sticker'), size: 'Ø 10 cm', where: t('Porte, vitrine, miroir du salon', 'Door, shop window, salon mirror'),
+      render: <div className="grid h-32 w-32 place-items-center rounded-full p-3 text-center text-white shadow-card ring-4 ring-white" style={{ background: color }}><div className="flex flex-col items-center gap-1"><p className="text-[9px] font-bold uppercase">{t('Scannez-moi', 'Scan me')}</p>{qr('h-14 w-14')}</div></div> },
+    { title: t('Autocollant voiture', 'Car sticker'), size: '30 × 10 cm', where: t('Lunette arrière, portière', 'Rear window, door'),
+      render: <div className="flex h-16 w-52 items-center gap-2 rounded-lg bg-navy p-2 text-white shadow-card"><div className="min-w-0 flex-1"><p className="truncate font-display text-[12px] font-bold">{name}</p><p className="text-[9px] text-white/70">{t('Réservez en un scan', 'Book in one scan')}</p></div>{qr('h-12 w-12')}</div> },
+    { title: t('Étiquette sac et badge', 'Bag tag and badge'), size: '5 × 5 cm', where: t('Sac, tenue, porte-clés', 'Bag, uniform, key ring'),
+      render: <div className="flex flex-col items-center gap-1.5 rounded-2xl p-2.5 shadow-card" style={{ background: color }}>{qr('h-16 w-16')}<p className="max-w-[6rem] truncate text-[9px] font-bold text-white">{name}</p></div> },
+    { title: t('Affiche et flyer', 'Poster and flyer'), size: 'A5 · A4', where: t('Quartier, partenaires, événements', 'Neighbourhood, partners, events'),
+      render: <div className="flex h-36 w-[6.5rem] flex-col justify-between rounded-md bg-white p-2.5 shadow-card ring-1 ring-line"><span className="h-1.5 w-full rounded" style={{ background: color }} /><p className="font-display text-[11px] font-bold leading-tight text-navy">{t('Votre prochain RDV en 1 scan', 'Your next booking in 1 scan')}</p>{qr('h-14 w-14 self-center')}<p className="truncate text-[8px] text-muted">{name}</p></div> },
+  ];
+  return (
+    <section className="mt-16">
+      <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-green-text">{t('Un QR code, partout', 'One QR code, everywhere')}</p>
+      <h2 className="mt-2 font-display text-2xl font-bold text-navy sm:text-3xl">{t('Où afficher votre carte ?', 'Where to show your card?')}</h2>
+      <p className="mt-2 max-w-2xl text-[15px] text-muted">{t('Le même QR code ouvre votre carte digitale : vos clients vous écrivent, vous appellent ou prennent rendez-vous. Imprimez-le sur le support qui vous ressemble.', 'The same QR code opens your digital card: customers message, call or book. Print it on the support that suits you.')}</p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((i) => (
+          <div key={i.title} className="flex flex-col rounded-3xl border border-line bg-white p-5">
+            <div className="grid h-44 place-items-center rounded-2xl bg-soft">{i.render}</div>
+            <p className="mt-4 font-display text-[17px] font-bold text-navy">{i.title}</p>
+            <p className="text-[13px] font-semibold" style={{ color }}>{i.size}</p>
+            <p className="mt-1 text-[14px] text-muted">{i.where}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

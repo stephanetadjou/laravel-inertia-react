@@ -277,6 +277,8 @@ export type Plan = {
   price: string;
   priceCm: string;
   highlight?: boolean;
+  /** Offre utilisée sur la marketplace ConnectlyX (vitrine), sans le logiciel ClientlyX. */
+  onSite?: boolean;
   features: string[];
   /** Bloc « Carte digitale » de l’offre (droits réellement appliqués dans l’app). */
   card: string[];
@@ -286,19 +288,21 @@ export const plans: Plan[] = [
   {
     id: 'gratuit',
     name: 'Gratuit',
-    who: 'Pour démarrer : votre fichier client et vos relances à la main',
+    who: 'Pour être visible et réservable, sans site web',
     price: '0',
     priceCm: '0',
-    features: ['1 utilisateur, jusqu’à 100 clients', 'Fiche client, agenda et catalogue', 'Relances en un clic par lien WhatsApp', 'Segments RFM et clients à relancer', 'Sans limite de durée'],
+    onSite: true,
+    features: ['Votre vitrine sur ConnectlyX en 5 minutes', 'Réservation en ligne 24 h/24', 'Messagerie avec vos clients sur le site', 'Bons plans pour vos heures creuses', 'Lien court et QR code à partager', 'Sans limite de durée'],
     card: ['1 carte, QR code et lien', 'Enregistrer le contact, bouton Prendre RDV', 'Fiche client créée à chaque contact', 'Relance WhatsApp à la main', 'Statistiques sur 7 jours', 'Mention « Créé avec ClientlyX »'],
   },
   {
     id: 'solo',
     name: 'Solo',
-    who: 'L’indépendant qui veut des relances automatiques',
+    who: 'Le coach ou la petite structure qui veut remplir son agenda',
     price: '9 900',
     priceCm: '7 500',
-    features: ['Tout Gratuit, 1 utilisateur, 500 clients', 'API WhatsApp : rappels de RDV et relances automatiques', 'Réponses automatiques et hors horaires', 'Module de votre métier', 'Stock des produits vendus avec vos prestations'],
+    onSite: true,
+    features: ['Tout Gratuit', 'Rappels WhatsApp automatiques : confirmation et veille du RDV', 'Assistant IA qui répond à vos clients sur la vitrine', '« Vérifier mon planning » : bons plans proposés sur vos creux', 'Suivi des RDV et du parcours de vos clients, relances par la messagerie'],
     card: ['10 cartes', 'Réponses automatiques aux messages WhatsApp reçus', 'Statistiques sur 30 jours', 'Mention « Créé avec ClientlyX »'],
   },
   {
@@ -308,7 +312,7 @@ export const plans: Plan[] = [
     price: '25 000',
     priceCm: '19 000',
     highlight: true,
-    features: ['Tout Solo, 5 utilisateurs, clients illimités', 'Devis et factures acceptés sur WhatsApp', 'Caisse du jour et dépenses', 'Suivi des prospects et campagnes ciblées', 'Programme de fidélité'],
+    features: ['Tout Solo + le logiciel complet (fiches clients, agenda, ventes)', '5 utilisateurs, clients illimités, segments RFM', 'Devis et factures acceptés sur WhatsApp', 'Caisse du jour et dépenses', 'Suivi des prospects et campagnes ciblées', 'Programme de fidélité'],
     card: ['30 cartes, sans mention', 'Statistiques par collaborateur sur 90 jours', 'Impression carte de visite 85 × 55 mm'],
   },
   {
@@ -347,7 +351,7 @@ export const apps: [icon: string, name: string, text: string, pack: string][] = 
 
 // Conditions commerciales (page Tarifs), reprises par l’assistant du site.
 export const offers: [icon: string, title: string, text: string][] = [
-  ['gift', 'Offre Gratuit',  'Fichier client et relances par lien WhatsApp, sans limite de durée'],
+  ['gift', 'Offre Gratuit',  'Votre vitrine ConnectlyX et la réservation en ligne, sans limite de durée'],
   ['sparkles', '10 entreprises pilotes', 'Premier mois offert, puis 50 % de remise pendant 12 mois sur Équipe'],
   ['shield', 'Essai 14 jours', 'Sans carte bancaire, installation seule en quelques minutes'],
   ['users', 'Parrainage', '1 mois offert au parrain et au filleul'],

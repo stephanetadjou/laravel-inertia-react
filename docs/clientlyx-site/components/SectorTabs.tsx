@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Family } from '@/lib/site';
 import { Icon } from './Icon';
-import { href, tr, type Lang } from '@/lib/i18n';
+import { href, tr, type Lang, withBase } from '@/lib/i18n';
 
 // Les 5 secteurs du lancement en onglets : phrase-choc, problème, 3 gains, lien.
 export function SectorTabs({ families, pitch, trialHref, lang = 'fr' }: { families: Family[]; pitch: Record<string, string>; trialHref: string; lang?: Lang }) {
@@ -44,7 +44,7 @@ export function SectorTabs({ families, pitch, trialHref, lang = 'fr' }: { famili
             ))}
           </ul>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <a href={trialHref} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green px-6 font-semibold text-white hover:brightness-110">{tr(lang, 'Essayer gratuitement', 'Try it free')}</a>
+            <a href={withBase(trialHref)} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-green px-6 font-semibold text-white hover:brightness-110">{tr(lang, 'Essayer gratuitement', 'Try it free')}</a>
             <a href={href(lang, `/activites/${f.slug}`)} className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line px-6 font-semibold text-navy hover:border-navy/40">{tr(lang, 'Voir la solution', 'See the solution for')} {f.short} <Icon name="arrow" className="h-4 w-4" /></a>
           </div>
         </div>

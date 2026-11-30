@@ -6,6 +6,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { ASSISTANT_URL, brand } from '@/lib/site';
 import './globals.css';
+import { BASE, withBase } from '@/lib/i18n';
 
 const display = localFont({
   src: [
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   title: { default: `ClientlyX · ${brand.promise}`, template: '%s · ClientlyX' },
   description: brand.description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ClientlyX', description: brand.description },
-  alternates: { canonical: '/', languages: { fr: '/', en: '/en' } },
+  alternates: { canonical: '/pro/', languages: { fr: '/pro/', en: '/pro/en' } },
 };
 
 export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width', initialScale: 1 };
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BrandMark />
         <WhatsAppFloat />
         {/* Assistant du site : bulle en bas à droite (public/assistant/assistant.js). */}
-        <script src="/assistant/assistant.js" charSet="utf-8" data-clientlyx-assistant="" data-api={ASSISTANT_URL} data-kb="/assistant/kb.json" defer />
+        <script src={withBase('/assistant/assistant.js')} charSet="utf-8" data-clientlyx-assistant="" data-api={ASSISTANT_URL} data-kb={withBase('/assistant/kb.json')} data-prefix={BASE} defer />
       </body>
     </html>
   );

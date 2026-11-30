@@ -4,11 +4,12 @@ import { PageHero } from '@/components/PageHero';
 import { CtaBand } from '@/components/sections';
 import { Container } from '@/components/ui';
 import { blogCategories, formatDate, posts, readingMinutes, type Post } from '@/lib/blog';
+import { withBase } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: 'Blog WhatsApp',
   description: 'Guides pratiques pour utiliser WhatsApp Business et l’API WhatsApp dans votre PME : rappels, relances, tarifs, configuration, fidélisation.',
-  alternates: { canonical: '/blog' },
+  alternates: { canonical: '/pro/blog' },
 };
 
 export default function Blog() {
@@ -29,7 +30,7 @@ export default function Blog() {
 
       <section className="py-16">
         <Container className="flex flex-col gap-14">
-          <a href={`/blog/${first.slug}`} className="group grid gap-6 rounded-[1.75rem] border border-line bg-soft p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+          <a href={withBase(`/blog/${first.slug}`)} className="group grid gap-6 rounded-[1.75rem] border border-line bg-soft p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
             <Cover post={first} big />
             <div className="flex flex-col gap-4">
               <Meta post={first} />
@@ -54,7 +55,7 @@ export default function Blog() {
 
 function Card({ post }: { post: Post }) {
   return (
-    <a href={`/blog/${post.slug}`} className="group flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-float">
+    <a href={withBase(`/blog/${post.slug}`)} className="group flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-float">
       <Cover post={post} />
       <Meta post={post} />
       <h3 className="font-display text-[1.15rem] font-bold leading-snug text-navy group-hover:text-blue-text">{post.title}</h3>

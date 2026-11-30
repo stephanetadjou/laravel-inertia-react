@@ -2,6 +2,9 @@ import { content, href, tr, type Lang } from '@/lib/i18n';
 import { Icon } from './Icon';
 import { Button, Container, SectionTitle } from './ui';
 
+/** Marketplace ConnectlyX : racine du domaine (le site pros vit sous /pro). */
+const CONNECTLYX_URL = process.env.NEXT_PUBLIC_CONNECTLYX_URL ?? '/';
+
 export function FamilyStrip({ lang = 'fr' }: { lang?: Lang }) {
   const { families } = content(lang);
   return (
@@ -62,6 +65,9 @@ export function PricingCards({ lang = 'fr' }: { lang?: Lang }) {
         <div key={p.id} className={`relative flex flex-col gap-5 rounded-3xl p-5 ${p.highlight ? 'bg-navy text-white shadow-float' : 'border border-line bg-white'}`}>
           {p.highlight && <span className="absolute -top-3 right-6 rounded-full bg-green px-3 py-1 text-xs font-bold text-white">{tr(lang, 'Le plus choisi', 'Most popular')}</span>}
           <div>
+            <span className={`mb-2 inline-block rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] ${p.onSite ? 'bg-sun/30 text-navy' : p.highlight ? 'bg-white/15 text-white' : 'bg-blue-soft text-blue-text'}`}>
+              {p.onSite ? tr(lang, 'Sur ConnectlyX · sans logiciel', 'On ConnectlyX · no software') : tr(lang, 'Logiciel ClientlyX', 'ClientlyX software')}
+            </span>
             <p className={`font-display text-[22px] font-bold ${p.highlight ? 'text-white' : 'text-navy'}`}>{p.name}</p>
             <p className={`text-[14.5px] ${p.highlight ? 'text-[#D3C7DF]' : 'text-muted'}`}>{p.who}</p>
           </div>
@@ -88,8 +94,9 @@ export function PricingCards({ lang = 'fr' }: { lang?: Lang }) {
               ))}
             </ul>
           </div>
-          <Button href={p.id === 'entreprise' ? href(lang, '/contact') : links.signupPlan(p.id)} variant={p.highlight ? 'brand' : 'dark'} className="mt-auto w-full">
-            {p.id === 'gratuit' ? tr(lang, 'Démarrer', 'Get started') : p.id === 'entreprise' ? tr(lang, 'Nous contacter', 'Contact us') : `${tr(lang, 'Essayer', 'Try')} ${p.name}`}
+          {/* Gratuit et Solo : la vitrine se crée sur ConnectlyX (racine du domaine) ; Équipe et plus : le logiciel. */}
+          <Button raw={p.onSite} href={p.onSite ? `${CONNECTLYX_URL}ajouter/?offre=${p.id}` : p.id === 'entreprise' ? href(lang, '/contact') : links.signupPlan(p.id)} variant={p.highlight ? 'brand' : 'dark'} className="mt-auto w-full">
+            {p.onSite ? (p.id === 'gratuit' ? tr(lang, 'Créer ma vitrine', 'Create my showcase') : tr(lang, 'Commencer avec Solo', 'Start with Solo')) : p.id === 'entreprise' ? tr(lang, 'Nous contacter', 'Contact us') : `${tr(lang, 'Essayer', 'Try')} ${p.name}`}
           </Button>
         </div>
       ))}

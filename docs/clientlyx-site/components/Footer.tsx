@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { content, href, langOf, tr } from '@/lib/i18n';
+import { content, href, langOf, tr, withBase } from '@/lib/i18n';
 import { MARKETPLACE_URL, WHATSAPP_DISPLAY } from '@/lib/site';
 import { Container, Logo } from './ui';
 
@@ -63,7 +63,7 @@ function FooterCol({ title, items }: { title: string; items: { label: string; hr
     <div className="flex flex-col gap-3">
       <p className="font-display text-[15px] font-bold text-white">{title}</p>
       {items.map((i) => (
-        <a key={i.href} href={i.href} className="text-[15px] hover:text-white">
+        <a key={i.href} href={withBase(i.href)} className="text-[15px] hover:text-white">
           {i.label}
         </a>
       ))}

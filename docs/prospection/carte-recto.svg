@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85mm" height="55mm" viewBox="0 0 850 550">
+  <rect width="850" height="550" fill="#2B1A3D"/>
+  <circle cx="790" cy="-40" r="260" fill="#1E1229"/>
+  <path d="M600 550 Q760 420 850 470 L850 550 Z" fill="#E8590C" opacity="0.9"/>
+  <g transform="translate(60,70) scale(1.15)">
+      <polygon points="50,4 89.8,27 89.8,73 50,96 10.2,73 10.2,27" fill="#FFFFFF"/>
+      <polygon points="50,10 84.6,30 84.6,70 50,90 15.4,70 15.4,30" fill="#2B1A3D"/>
+      <path d="M63 35 A20 20 0 1 0 63 65" fill="none" stroke="#E8590C" stroke-width="10" stroke-linecap="round"/>
+      <path d="M62 27 L74 27 L74 39" fill="none" stroke="#FFD43B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 41 L73 28" stroke="#FFD43B" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  <text x="200" y="145" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="62" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Client<tspan fill="#E8590C">ly</tspan>X</text>
+  <text x="202" y="185" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="22" font-weight="600" fill="#FFD43B" letter-spacing="2.5">LE PILOTE WHATSAPP DES PME</text>
+  <text x="60" y="300" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">Vos clients réservent seuls.</text>
+  <text x="60" y="350" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#FFD43B">ClientlyX s’occupe du reste.</text>
+  <text x="60" y="410" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="21" fill="#FFFFFF" opacity="0.8">Réservation en ligne · Rappels WhatsApp · Fidélité</text>
+  <text x="60" y="495" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#FFFFFF">clientlyx.com</text>
+  <text x="220" y="495" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="21" fill="#FFFFFF" opacity="0.85">WhatsApp +241 04 03 57 63</text>
+</svg>

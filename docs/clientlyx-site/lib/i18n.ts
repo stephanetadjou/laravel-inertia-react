@@ -29,8 +29,21 @@ export function linksFor(lang: Lang) {
   return { ...frSite.links, whatsapp: `https://wa.me/${frSite.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}` };
 }
 
-/** Lien interne dans la langue : « /tarifs » devient « /en/tarifs » en anglais. */
+/** Le site pros vit sous /pro (la racine du domaine est la marketplace ConnectlyX). */
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '/pro';
+
+/** Préfixe /pro d'un lien interne (sans effet sur un lien externe, une ancre ou un lien déjà préfixé). */
+export function withBase(path: string): string {
+  if (!BASE || !path.startsWith('/') || path.startsWith('//') || path === BASE || path.startsWith(`${BASE}/`) || path.startsWith(`${BASE}#`)) return path;
+  return path === '/' ? `${BASE}/` : `${BASE}${path}`;
+}
+
+/** Lien interne dans la langue : « /tarifs » devient « /pro/en/tarifs » en anglais. */
 export function href(lang: Lang, path: string): string {
+  return withBase(langPath(lang, path));
+}
+
+function langPath(lang: Lang, path: string): string {
   if (lang === 'fr' || !path.startsWith('/') || path.startsWith('//') || path.startsWith('/en/') || path === '/en') return path;
   // Le blog et le Devis express restent en français au lancement.
   if (path.startsWith('/blog') || path.startsWith('/devis')) return path;
@@ -47,8 +60,8 @@ export function langOf(pathname: string | null | undefined): Lang {
 /** Même page dans l’autre langue (sélecteur FR | EN). */
 export function switchPath(pathname: string, to: Lang): string {
   const bare = langOf(pathname) === 'en' ? pathname.replace(/^\/en(?=\/|$)/, '') || '/' : pathname;
-  if (to === 'fr') return bare;
-  return bare.startsWith('/blog') || bare.startsWith('/devis') ? '/en' : href('en', bare);
+  if (to === 'fr') return withBase(bare);
+  return bare.startsWith('/blog') || bare.startsWith('/devis') ? withBase('/en') : href('en', bare);
 }
 
 /** Choix simple d’un texte selon la langue. */

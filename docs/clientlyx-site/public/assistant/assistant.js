@@ -13,6 +13,8 @@
   var API = (script && script.getAttribute('data-api')) || '';
   var KB_URL = (script && script.getAttribute('data-kb')) || '/assistant/kb.json';
   var BASE = (script && script.getAttribute('data-base')) || '';
+  // Préfixe des liens internes (site pros sous /pro sur le domaine de la marketplace).
+  var PREFIX = (script && script.getAttribute('data-prefix')) || '';
   var STORE = 'clientlyx-assistant-v1';
   var MAX_TURNS = 12;
 
@@ -112,6 +114,7 @@
 
   function link(href) {
     if (!href || href.charAt(0) !== '/') return href;
+    if (PREFIX && href.indexOf(PREFIX + '/') !== 0) return PREFIX + href;
     if (!BASE) return href;
     var path = href.split('#')[0], frag = href.indexOf('#') > -1 ? href.slice(href.indexOf('#')) : '';
     return BASE + (path === '/' ? 'index' : path.slice(1)) + '.html' + frag;

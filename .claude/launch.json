@@ -48,6 +48,50 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "connectlyx-api",
+      "runtimeExecutable": "C:/wamp64/bin/php/php8.3.6/php.exe",
+      "runtimeArgs": [
+        "../mercure_crm_connect/artisan",
+        "serve",
+        "--port=8010"
+      ],
+      "port": 8010
+    },
+    {
+      "name": "connectlyx",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../mercure_crm_connect/connectlyx",
+        "run",
+        "dev"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve@14.2.4",
+        "site/out",
+        "-l",
+        "4000"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "clientlyx-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "docs/clientlyx-site",
+        "run",
+        "dev"
+      ],
+      "port": 3000
     }
   ]
 }

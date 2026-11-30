@@ -40,3 +40,5 @@ Thumbs.db
 /storage/framework/lsp-*.php
 # Anciennes pages conservées localement pour référence.
 /_archive_pages/
+
+/site/out

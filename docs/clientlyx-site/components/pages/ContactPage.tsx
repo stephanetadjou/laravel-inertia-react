@@ -2,7 +2,7 @@ import { ContactChannels } from '@/components/ContactChannels';
 import { ContactWhatsApp } from '@/components/ContactWhatsApp';
 import { Icon } from '@/components/Icon';
 import { Container } from '@/components/ui';
-import { href, linksFor, tr, type Lang } from '@/lib/i18n';
+import { href, linksFor, tr, type Lang, withBase } from '@/lib/i18n';
 import { WHATSAPP_DISPLAY } from '@/lib/site';
 
 // Page Contact (maquette de STEPH2 du 26/11/2026) : message composé sur la page
@@ -91,7 +91,7 @@ export function ContactPage({ lang }: { lang: Lang }) {
             </ol>
             <div className="grid divide-y divide-line border-t border-line md:grid-cols-3 md:divide-x md:divide-y-0">
               {quick.map(([eyebrow, label, to]) => (
-                <a key={label} href={to} className="group flex items-end justify-between gap-4 p-6 hover:bg-soft">
+                <a key={label} href={withBase(to)} className="group flex items-end justify-between gap-4 p-6 hover:bg-soft">
                   <span className="flex flex-col gap-1">
                     <span className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-muted">{eyebrow}</span>
                     <span className="font-semibold text-navy">{label}</span>

@@ -8,6 +8,9 @@ import { Icon } from './Icon';
 import { NavDropdown } from './NavDropdown';
 import { Logo } from './ui';
 
+// Marketplace ConnectlyX : réserver un pro (clientlyx.com, le site pros vit sous /pro).
+const CONNECTLYX_URL = process.env.NEXT_PUBLIC_CONNECTLYX_URL ?? '/';
+
 // En-tête : Activités et Fonctionnalités s'ouvrent au clic (NavDropdown),
 // le menu mobile repose sur <details>. La langue suit l’adresse (/en = anglais).
 export function Header() {
@@ -16,7 +19,8 @@ export function Header() {
   const { discoverMenu, families, featureMenu, links } = content(lang);
   const h = (p: string) => href(lang, p);
   const soon = tr(lang, 'Bientôt', 'Soon');
-  const bare = lang === 'en' ? pathname.replace(/^\/en(?=\/|$)/, '') || '/' : pathname;
+  const bare0 = lang === 'en' ? pathname.replace(/^\/en(?=\/|$)/, '') || '/' : pathname;
+  const bare = bare0.replace(/^\/pro\/?$/, '/');
   const is = (p: string) => bare === p || bare.startsWith(`${p}/`);
 
   return (
@@ -26,9 +30,8 @@ export function Header() {
           <Logo id="lg-header" />
         </a>
 
-        {/* Menu en pilule (maquette de STEPH2 du 26/11/2026) : Démo, Activités, Fonctionnalités, Assistant IA, Tarifs | Aide, À propos, Contact. */}
+        {/* Menu épuré (30/11/2026) : 3 entrées à gauche ; le reste dans « Menu » à droite. */}
         <nav className="mx-auto hidden items-center gap-0.5 rounded-full border border-line bg-white p-1 xl:flex" aria-label={tr(lang, 'Navigation principale', 'Main navigation')}>
-          <Pill href={h('/demo')} active={is('/demo')}>{tr(lang, 'Démo', 'Demo')}</Pill>
           <NavDropdown label={tr(lang, 'Activités', 'Industries')} active={is('/activites')}>
             <ActivitiesMenu families={families} lang={lang} />
           </NavDropdown>
@@ -50,17 +53,38 @@ export function Header() {
             </div>
           </NavDropdown>
           <Pill href={h('/assistant-ia')} active={is('/assistant-ia')}><Icon name="sparkles" className="h-3.5 w-3.5 text-green-text" /> {tr(lang, 'Assistant IA', 'AI assistant')}</Pill>
-          <Pill href={h('/tarifs')} active={is('/tarifs')}>{tr(lang, 'Tarifs', 'Pricing')}</Pill>
-          <span aria-hidden className="mx-1.5 h-5 w-px bg-line" />
-          <Pill href={h('/aide')} active={is('/aide')}>{tr(lang, 'Aide', 'Help')}</Pill>
-          <Pill href={h('/a-propos')} active={is('/a-propos')}>{tr(lang, 'À propos', 'About')}</Pill>
-          <Pill href={h('/contact')} active={is('/contact')}>Contact</Pill>
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
-          <LangSwitch lang={lang} pathname={pathname} />
-          <a href={links.login} className="hidden whitespace-nowrap px-1.5 text-[14px] font-semibold text-navy/80 hover:text-navy 2xl:inline">{tr(lang, 'Se connecter', 'Log in')}</a>
+          <a href={CONNECTLYX_URL} className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full border border-line px-4 text-[14px] font-semibold text-navy hover:border-navy/40">
+            <Icon name="store" className="h-4 w-4" /> Marketplace
+          </a>
           <a href={links.signup} className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-green px-4 text-[14px] font-semibold text-white hover:brightness-110">{tr(lang, 'Essai gratuit', 'Free trial')}</a>
+          <details className="group relative">
+            <summary aria-label={tr(lang, 'Plus d’options', 'More options')} title={tr(lang, 'Plus d’options', 'More options')} className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-line pl-3 pr-1 text-navy hover:shadow-card [&::-webkit-details-marker]:hidden">
+              <Icon name="menu" className="h-4 w-4 group-open:hidden" /><Icon name="close" className="hidden h-4 w-4 group-open:block" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-white" aria-hidden>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0" /></svg>
+              </span>
+            </summary>
+            <div className="absolute right-0 top-12 w-64 rounded-2xl border border-line bg-white p-2 shadow-float">
+              {([
+                ['/demo', tr(lang, 'Démo', 'Demo')],
+                ['/tarifs', tr(lang, 'Tarifs', 'Pricing')],
+                ['/aide', tr(lang, 'Aide', 'Help')],
+                ['/blog', 'Blog'],
+                ['/a-propos', tr(lang, 'À propos', 'About')],
+                ['/contact', 'Contact'],
+              ] as const).map(([p, label]) => (
+                <a key={p} href={h(p)} aria-current={is(p) ? 'page' : undefined} className={`block rounded-xl px-3 py-2 text-[15px] font-medium hover:bg-soft ${is(p) ? 'bg-soft text-navy' : 'text-navy/85'}`}>{label}</a>
+              ))}
+              <div className="mt-2 flex items-center justify-between border-t border-line px-3 pt-3">
+                <span className="text-[13px] text-muted">{tr(lang, 'Langue', 'Language')}</span>
+                <LangSwitch lang={lang} pathname={pathname} />
+              </div>
+              <a href={links.login} className="mt-2 block rounded-xl px-3 py-2 text-[15px] font-semibold text-navy hover:bg-soft">{tr(lang, 'Se connecter', 'Log in')}</a>
+            </div>
+          </details>
         </div>
 
         <div className="ml-auto flex items-center gap-2 xl:hidden">
@@ -91,13 +115,15 @@ export function Header() {
                 ['/assistant-ia', tr(lang, 'Assistant IA', 'AI assistant')],
                 ['/tarifs', tr(lang, 'Tarifs', 'Pricing')],
                 ['/aide', tr(lang, 'Aide', 'Help')],
+                ['/blog', 'Blog'],
                 ['/a-propos', tr(lang, 'À propos', 'About')],
                 ['/contact', 'Contact'],
               ].map(([p, label]) => (
                 <a key={p} href={h(p)} className={`block rounded-xl px-2 py-2.5 text-[16px] font-medium ${is(p) ? 'bg-soft text-navy' : 'text-navy'}`}>{label}</a>
               ))}
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <a href={links.login} className="inline-flex h-12 items-center justify-center rounded-lg border border-line font-semibold text-navy">{tr(lang, 'Se connecter', 'Log in')}</a>
+                <a href={CONNECTLYX_URL} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line font-semibold text-navy"><Icon name="store" className="h-4 w-4" /> Marketplace</a>
+              <a href={links.login} className="inline-flex h-12 items-center justify-center rounded-lg border border-line font-semibold text-navy">{tr(lang, 'Se connecter', 'Log in')}</a>
                 <a href={links.signup} className="inline-flex h-12 items-center justify-center rounded-lg bg-green font-semibold text-white">{tr(lang, 'Essai gratuit', 'Free trial')}</a>
               </div>
             </div>
