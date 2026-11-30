@@ -23,7 +23,8 @@ export const links = {
   signupPlan: (plan: string) => tag(`${APP_URL}/register?offre=${plan}`, `site_${plan}`),
   // « je viens du site » : l’app classe ce premier message en source « Site web » (Acquisition::mentionsSite).
   whatsapp: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je viens du site ClientlyX')}`,
-  cardSignup: tag(`${APP_URL}/register?offre=carte`, 'site_carte'),
+  // Carte digitale : créée dans l'espace compte ConnectlyX (vitrine + carte), pas dans le logiciel.
+  cardSignup: tag(`${process.env.NEXT_PUBLIC_CONNECTLYX_URL ?? '/'}ajouter/?offre=carte`, 'site_carte'),
   demo: tag(DEMO_BOOKING_URL, 'site_demo'),
 };
 

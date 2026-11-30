@@ -226,7 +226,7 @@ export function DigitalCardPage({ lang }: { lang: Lang }) {
                 <p className="text-lg leading-relaxed text-white/90">{t('1 carte offerte, sans carte bancaire. Chaque contact reçu devient une fiche client dans ClientlyX.', '1 free card, no bank card. Every contact you receive becomes a customer record in ClientlyX.')}</p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col">
-                <Button href={signupCard} variant="light" size="lg">{t('Créer ma carte gratuite', 'Create my free card')}</Button>
+                <Button raw href={signupCard} variant="light" size="lg">{t('Créer ma carte gratuite', 'Create my free card')}</Button>
                 <a href="#createur" className="inline-flex h-[52px] items-center justify-center rounded-full border border-white/50 px-7 text-base font-semibold text-white hover:bg-white/10">{t('Essayer le créateur', 'Try the card maker')}</a>
               </div>
             </div>

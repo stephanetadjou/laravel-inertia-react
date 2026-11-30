@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
-import { linksFor, tr, type Lang } from '@/lib/i18n';
+import { tr, type Lang } from '@/lib/i18n';
 import { APP_URL } from '@/lib/site';
+
+/** Marketplace ConnectlyX (racine du domaine) : la carte se crée dans l'espace compte de la vitrine. */
+const CONNECTLYX_URL = process.env.NEXT_PUBLIC_CONNECTLYX_URL ?? '/';
 import { Icon } from './Icon';
 
 // Créateur de carte digitale en direct, côté navigateur uniquement : rien n'est
@@ -99,7 +102,6 @@ function SampleQr({ seed, color, className = 'h-24 w-24' }: { seed: string; colo
 }
 
 export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
-  const links = linksFor(lang);
   const t = (fr: string, en: string) => tr(lang, fr, en);
   const [f, setF] = useState<Fields>(EMPTY);
   const [color, setColor] = useState(COLORS[0].value);
@@ -107,6 +109,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   const [socials, setSocials] = useState<Record<string, string>>({});
   // Lien réel de la carte quand on arrive depuis ConnectlyX (?lien=…) ; sinon, le lien qu'elle aura.
   const [live, setLive] = useState('');
+  const [slug, setSlug] = useState('');
   const filledSocials = SOCIALS.filter((s) => (socials[s.key] ?? '').trim() !== '');
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
@@ -118,6 +121,8 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
     const pick = (...keys: string[]) => keys.map((k) => q.get(k)?.trim() ?? '').find(Boolean) ?? '';
     const next: Fields = { ...EMPTY, nom: pick('nom').slice(0, 60), poste: pick('poste').slice(0, 60), entreprise: pick('entreprise').slice(0, 60), whatsapp: pick('tel', 'whatsapp').slice(0, 20), email: pick('email').slice(0, 80) };
     if (Object.values(next).some(Boolean)) setF(next);
+    const sl = pick('s');
+    if (/^[a-z0-9-]{2,80}$/.test(sl)) setSlug(sl);
     const l = pick('lien');
     if (/^https?:\/\//.test(l)) setLive(l);
     const c = pick('couleur');
@@ -138,8 +143,12 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
     (Object.keys(f) as (keyof Fields)[]).forEach((k) => { if (f[k].trim()) p.set(k, f[k].trim()); });
     p.set('couleur', color);
     filledSocials.forEach((s) => p.set(s.key, socials[s.key].trim().slice(0, 120)));
-    return `${links.cardSignup}&${p.toString()}`;
-  }, [f, color, socials]);
+    // La carte se crée dans l'espace compte ConnectlyX (vitrine + carte digitale), pas dans le logiciel :
+    // entreprise déjà connue (?s=…) → son onglet « Ma carte », sinon création de la vitrine préremplie.
+    if (slug) return `${CONNECTLYX_URL}gerer/?s=${encodeURIComponent(slug)}&onglet=carte`;
+    p.set('offre', 'carte');
+    return `${CONNECTLYX_URL}ajouter/?${p.toString()}`;
+  }, [f, color, socials, slug]);
 
   const input = 'h-12 w-full rounded-xl border border-line bg-white px-4 text-[16px] text-ink placeholder:text-muted/60 focus:border-green focus:outline-none focus:ring-2 focus:ring-green/20';
 
@@ -203,7 +212,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
         <button type="submit" className="mt-2 inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-green px-7 text-base font-semibold text-white transition hover:bg-green-text">
           {t('Créer ma carte gratuite', 'Create my free card')} <Icon name="arrow" className="h-5 w-5" />
         </button>
-        <p className="text-[13px] text-muted">{t('Gratuit, sans carte bancaire. Vous retrouvez ces informations à l’inscription.', 'Free, no bank card. You will find these details again when you sign up.')}</p>
+        <p className="text-[13px] text-muted">{t('Gratuit, sans carte bancaire. Votre carte et sa vitrine se créent dans votre espace ConnectlyX, avec le fichier de tous vos formats.', 'Free, no bank card. Your card and its showcase are created in your ConnectlyX space, with the file of all your formats.')}</p>
       </form>
 
       {/* Aperçu façon téléphone ; data-no-brand : la marque y est écrite à la main. */}
@@ -259,7 +268,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
         </div>
       </div>
     </div>
-    <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} person={{ nom: v('nom'), poste: v('poste'), whatsapp: v('whatsapp'), email: v('email'), photo }} />
+    <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} person={{ nom: v('nom'), poste: v('poste'), whatsapp: v('whatsapp'), email: v('email'), photo }} link={live || futureLink(v('nom'))} lang={lang} typed={f} />
     </>
   );
 }
@@ -316,7 +325,21 @@ function VisitCard({ color, name, person, qr, t }: { color: string; name: string
   );
 }
 
-function QrSupports({ color, name, seed, t, person }: { color: string; name: string; seed: string; t: (fr: string, en: string) => string; person: Person }) {
+function QrSupports({ color, name, seed, t, person, link, lang, typed }: { color: string; name: string; seed: string; t: (fr: string, en: string) => string; person: Person; link: string; lang: Lang; typed: Fields }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const exportAll = async () => {
+    setBusy(true);
+    setError(false);
+    try {
+      const { exportZip } = await import('@/lib/qrExport');
+      await exportZip({ name: typed.entreprise || typed.nom || name, person: typed.nom, job: typed.poste, phone: typed.whatsapp, email: typed.email, color, link, photo: person.photo, lang: lang === 'en' ? 'en' : 'fr' });
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
   const qr = (cls: string) => <SampleQr seed={seed} color="#1C1917" className={cls} />;
   const items: { title: string; size: string; where: string; render: React.ReactNode }[] = [
     { title: t('Carte de visite', 'Business card'), size: '85 × 55 mm', where: t('Rendez-vous, salons, poignées de main', 'Meetings, fairs, handshakes'),
@@ -336,7 +359,16 @@ function QrSupports({ color, name, seed, t, person }: { color: string; name: str
     <section className="mt-16">
       <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-green-text">{t('Un QR code, partout', 'One QR code, everywhere')}</p>
       <h2 className="mt-2 font-display text-2xl font-bold text-navy sm:text-3xl">{t('Où afficher votre carte ?', 'Where to show your card?')}</h2>
-      <p className="mt-2 max-w-2xl text-[15px] text-muted">{t('Le même QR code ouvre votre carte digitale : vos clients vous écrivent, vous appellent ou prennent rendez-vous. Imprimez-le sur le support qui vous ressemble.', 'The same QR code opens your digital card: customers message, call or book. Print it on the support that suits you.')}</p>
+      <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <p className="max-w-2xl text-[15px] text-muted">{t('Le même QR code ouvre votre carte digitale : vos clients vous écrivent, vous appellent ou prennent rendez-vous. Imprimez-le sur le support qui vous ressemble.', 'The same QR code opens your digital card: customers message, call or book. Print it on the support that suits you.')}</p>
+        <div className="shrink-0">
+          <button type="button" onClick={exportAll} disabled={busy} className="inline-flex h-12 items-center gap-2 rounded-full bg-navy px-6 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60">
+            <Icon name="upload" className="h-5 w-5 rotate-180" /> {busy ? t('Préparation du fichier…', 'Preparing the file…') : t('Exporter tous les formats', 'Export all formats')}
+          </button>
+          <p className="mt-1 text-[12.5px] text-muted">{t('ZIP · PDF pour l’imprimeur + images PNG', 'ZIP · PDF for the printer + PNG images')}</p>
+          {error && <p className="mt-1 text-[12.5px] text-warn">{t('L’export a échoué. Réessayez, ou essayez un autre navigateur.', 'Export failed. Try again, or use another browser.')}</p>}
+        </div>
+      </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
           <div key={i.title} className="flex flex-col rounded-3xl border border-line bg-white p-5">
