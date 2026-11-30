@@ -12,12 +12,12 @@ export function RequestForm() {
   const router = useRouter();
   const [account] = useAccount();
   const [kind, setKind] = useState<'demande' | 'offre'>('demande');
-  const [category, setCategory] = useState('beaute');
+  const [category, setCategory] = useState('eclat');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
   if (account === undefined) return <div className="mx-auto mt-6 h-72 max-w-xl animate-pulse rounded-2xl bg-soft" />;
-  if (account === null) return <OtpLogin title="Publier une annonce" />;
+  if (account === null) return <OtpLogin title="Que cherchez-vous ?" />;
 
   return (
     <form
@@ -37,7 +37,7 @@ export function RequestForm() {
         router.push(`/annonce/suivi/?id=${r.request.id}`);
       }}
     >
-      <h1 className="font-display text-2xl font-bold">📣 Publier une annonce</h1>
+      <h1 className="font-display text-2xl font-bold">📣 Que cherchez-vous ?</h1>
       <p className="mt-1 text-sm text-muted">Sans créer d’entreprise : dites ce que vous cherchez, les pros proches qui y répondent sont trouvés aussitôt.</p>
 
       <div className="mt-4 grid grid-cols-2 gap-2">

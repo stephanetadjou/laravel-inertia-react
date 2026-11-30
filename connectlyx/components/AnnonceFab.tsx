@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-/* Bouton flottant « Annonce » (mégaphone) : particulier ou entreprise. Pages principales, téléphone seulement. */
+/* Bouton flottant « Que cherchez-vous ? » (mégaphone) : le particulier publie son besoin, les pros proches répondent. Pages principales. */
 
 // Pas sur la fiche entreprise : elle a sa propre barre d’action en bas.
 const PAGES = /^\/($|explorer|tout|messages|mes-rdv|profil|bons-plans|evenements|annonces)/;
@@ -32,25 +32,25 @@ export function AnnonceFab() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Passer une annonce"
-        className="fixed bottom-20 right-4 z-40 flex flex-col items-center md:hidden"
+        aria-label="Que cherchez-vous ? Publier une demande"
+        className="fixed bottom-20 right-4 z-40 flex flex-col items-center md:bottom-6 md:right-6"
       >
         <span className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-green bg-white shadow-float">
           <Megaphone />
         </span>
-        <span className="-mt-2 rounded-full border-2 border-white bg-green px-2 py-0.5 text-[10px] font-bold text-white">Annonce</span>
+        <span className="-mt-2 rounded-full border-2 border-white bg-green px-2 py-0.5 text-[10px] font-bold text-white">Que cherchez-vous ?</span>
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end bg-navy/50 md:hidden" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="w-full rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+        <div className="fixed inset-0 z-50 flex items-end bg-navy/50 md:items-center md:justify-center" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div className="w-full rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-w-md md:rounded-3xl md:pb-5">
             <div className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-line" />
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-green-soft">
                 <Megaphone className="h-8 w-8" />
               </span>
               <div>
-                <h2 className="font-display text-lg font-bold">Passer une annonce</h2>
-                <p className="text-sm text-muted">En 1 minute, visible tout de suite</p>
+                <h2 className="font-display text-lg font-bold">Que cherchez-vous ?</h2>
+                <p className="text-sm text-muted">Décrivez votre besoin : les pros proches vous répondent</p>
               </div>
             </div>
             <Link href="/annonce/" onClick={() => setOpen(false)} className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-3">
