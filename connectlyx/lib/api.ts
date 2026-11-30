@@ -31,6 +31,7 @@ export interface Business {
   description: string;
   slogan: string | null;
   color?: string | null; // couleur de vitrine choisie (sinon celle de l'univers)
+  card_url?: string | null; // carte digitale : ouverte par le lien court et le QR code
   logo_url: string | null;
   cover_url?: string | null; // première photo du catalogue
   services_count: number;

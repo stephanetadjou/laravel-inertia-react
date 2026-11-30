@@ -18,6 +18,7 @@ use App\Models\Organization;
 use App\Models\Plan;
 use App\Models\Store;
 use App\Models\Task;
+use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\FahberAuth;
 use App\Services\FahberChat;
 use App\Services\FahberRelay;
@@ -862,6 +863,8 @@ class MarketplaceController extends Controller
             'slogan' => $organization->marketplace_slogan,
             // Couleur de la vitrine choisie par l'entreprise (null : couleur de l'univers).
             'color' => $organization->marketplace_color,
+            // Carte digitale de l'entreprise : le lien court et le QR code l'ouvrent (sinon la vitrine).
+            'card_url' => DigitalCard::where('organization_id', $organization->id)->where('is_active', true)->orderBy('id')->first()?->publicUrl(),
             'logo_url' => self::publicUrl($organization->marketplace_logo),
             // Affiche de la carte : la première photo du catalogue (sinon l'image du thème, côté site).
             'cover_url' => self::publicUrl(CatalogItem::where('organization_id', $organization->id)->where('active', true)->whereNotNull('image_path')->orderBy('id')->value('image_path')),

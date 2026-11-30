@@ -21,7 +21,12 @@ export default function NotFound() {
       return;
     }
     getBusiness(slug)
-      .then((b) => (b ? router.replace(`/entreprise/?s=${encodeURIComponent(slug)}`) : setMissing(true)))
+      .then((b) => {
+        if (!b) return setMissing(true);
+        // Le lien court ouvre la carte digitale de l'entreprise, sinon sa vitrine.
+        if (b.card_url) window.location.replace(b.card_url);
+        else router.replace(`/entreprise/?s=${encodeURIComponent(slug)}`);
+      })
       .catch(() => setMissing(true));
   }, [router]);
 

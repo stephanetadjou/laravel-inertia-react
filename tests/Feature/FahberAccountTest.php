@@ -7,6 +7,7 @@ use App\Models\MarketplaceAccount;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
+use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\FahberChat;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
@@ -343,4 +344,16 @@ it('garde la couleur de vitrine choisie à la création et modifiable dans Gére
     $this->getJson($base, $auth)->assertJsonPath('business.color', '#7A1020');
     $this->postJson("{$base}/profile", ['color' => ''], $auth)->assertOk();
     expect($org->fresh()->marketplace_color)->toBeNull();
+});
+
+it('crée la carte digitale avec la vitrine et la renvoie pour le lien court', function () {
+    $token = fahberLogin($this, '077454545', 'Awa');
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Carte', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077454545', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000]]], $auth)->assertCreated();
+    $org = Organization::where('name', 'Salon Carte')->first();
+    $card = DigitalCard::where('organization_id', $org->id)->first();
+
+    expect($card)->not->toBeNull()->and($card->company)->toBe('Salon Carte');
+    $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->assertJsonPath('card_url', $card->publicUrl());
+    $this->getJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage", $auth)->assertJsonPath('business.card_url', $card->publicUrl());
 });

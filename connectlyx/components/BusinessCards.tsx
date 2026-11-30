@@ -15,7 +15,7 @@ import { sectorTheme } from '@/lib/sectors';
  * Première carte gratuite avec « Créé avec ClientlyX » ; les suivantes, payantes, sans mention.
  */
 
-type Biz = { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
+type Biz = { card_url?: string | null; slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
 
 function Qr({ text, className, color = '#2B1A3D' }: { text: string; className: string; color?: string }) {
   const m = encodeQr(text, 'M');
@@ -41,7 +41,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
   return (
     <>
       <h1 className="font-display text-xl font-bold">Ma carte</h1>
-      <p className="mt-1 text-sm text-muted">Votre carte digitale et votre carte de visite, déjà remplies avec votre vitrine. Le QR code ouvre votre vitrine pour réserver.</p>
+      <p className="mt-1 text-sm text-muted">Votre carte digitale et votre carte de visite, déjà remplies avec votre vitrine. Le lien et le QR code ouvrent votre carte digitale : WhatsApp, appel, enregistrement du contact et prise de RDV.</p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Carte digitale : aperçu téléphone. */}
@@ -64,7 +64,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
                 {phone && <p className="mt-3 w-full rounded-lg bg-soft px-3 py-2 text-left text-xs">📞 {phone}</p>}
                 <div className="mt-3 flex w-full items-center gap-3 rounded-lg border border-line p-2 text-left">
                   <Qr text={link} className="h-14 w-14 shrink-0" />
-                  <span className="text-[11px] text-muted">Scannez pour ouvrir la vitrine</span>
+                  <span className="text-[11px] text-muted">Scannez pour ouvrir la carte</span>
                 </div>
                 <p className="mt-3 text-[10px] text-muted">Créé avec <b className="text-ink">Client<span className="text-green">ly</span>X</b></p>
               </div>
@@ -108,7 +108,10 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
               <li>✓ Carte de visite 85 × 55 mm prête pour l’imprimeur</li>
               <li>✓ <b>1re carte gratuite</b> avec « Créé avec ClientlyX » · les suivantes sans mention, avec une offre payante</li>
             </ul>
-            <a href={customize} className="cx-btn mt-4 w-full rounded-full sm:w-auto sm:px-6">Personnaliser ma carte →</a>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href={customize} className="cx-btn w-full rounded-full sm:w-auto sm:px-6">Personnaliser ma carte →</a>
+              {b.card_url && <a href={b.card_url} target="_blank" rel="noreferrer" className="cx-btn-ghost w-full rounded-full sm:w-auto sm:px-6">Voir ma carte digitale</a>}
+            </div>
           </div>
         </section>
       </div>

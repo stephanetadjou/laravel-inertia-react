@@ -19,7 +19,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
+  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; card_url?: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];

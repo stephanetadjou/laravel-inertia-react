@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Role;
 use App\Models\Store;
 use App\Models\User;
+use App\Modules\CarteDigitale\Services\DigitalCards;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -69,12 +70,18 @@ class MarketplaceSignup
                 'booking_hours' => Store::DEFAULT_BOOKING_HOURS,
             ]);
 
-            User::create([
+            $owner = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => $data['password'],
                 'organization_id' => $organization->id,
                 'role_id' => $organization->roles()->where('name', 'Super administrateur')->value('id'),
+            ]);
+
+            // Carte digitale offerte (1re carte, mention « Créé avec ClientlyX ») : le lien court
+            // et le QR code de la vitrine l'ouvrent.
+            DigitalCards::createFromDraft($organization, $owner->id, [
+                'nom' => $data['name'], 'entreprise' => $data['organization_name'], 'whatsapp' => $data['whatsapp'], 'email' => $data['email'] ?? null,
             ]);
 
             foreach ($data['items'] ?? [] as $row) {
