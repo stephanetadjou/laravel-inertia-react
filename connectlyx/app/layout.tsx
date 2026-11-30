@@ -24,11 +24,11 @@ const body = localFont({
   display: 'swap',
 });
 
-const description = 'Réservez en ligne les salons, spas, salles de sport, kinés et studios photo près de chez vous : prestations, prix, créneaux libres et bons plans aux heures creuses.';
+const description = 'Votre meilleure version commence quand vous prenez soin de vous. Beauté, forme, santé et image : réservez les pros près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'ConnectlyX · Réservez les pros près de chez vous', template: '%s · ConnectlyX' },
+  title: { default: 'ConnectlyX · Votre meilleure version commence quand vous prenez soin de vous', template: '%s · ConnectlyX' },
   description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ConnectlyX', description },
 };

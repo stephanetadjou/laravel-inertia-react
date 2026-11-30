@@ -36,6 +36,15 @@ function daysLeft(date: string | null): string | null {
   return d <= 0 ? 'aujourd’hui' : `${d} j`;
 }
 
+
+/** Les 4 univers de ConnectlyX, sous le slogan. */
+const UNIVERSES = [
+  { key: 'eclat', icon: '💇', label: 'Éclat', text: 'Être beau ou belle' },
+  { key: 'energie', icon: '🏋️', label: 'Énergie', text: 'Être en forme' },
+  { key: 'vitalite', icon: '🌿', label: 'Vitalité', text: 'Être en bonne santé' },
+  { key: 'image', icon: '📸', label: 'Image', text: 'Être vu dans sa ville' },
+];
+
 export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
   const dist = from && i.business.point ? formatKm(km(from, i.business.point)) : null;
   const price = formatPrice(i.price);
@@ -109,14 +118,19 @@ export function HomeFeed() {
             {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-white/40 underline-offset-2">changer de zone</Link>}
           </p>
           <h1 className="mt-1 font-display text-[26px] font-bold leading-tight md:text-5xl">
-            Réservez les pros <span className="text-sun">près de chez vous</span>
+            Votre meilleure version commence <span className="text-sun">quand vous prenez soin de vous</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/85 md:text-lg">
-            Salons, spas, salles de sport, dentistes, studios photo, mais aussi des coachs indépendants pour un suivi personnalisé : prestations et prix, réservation en ligne, bons plans aux heures creuses.
+            Beauté, forme, santé, image : les pros et les coachs près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.
           </p>
-          <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold md:text-sm">
-            {['🔎 Comparez prestations et prix', '📅 Réservez un créneau libre', '🔥 Payez moins aux heures creuses'].map((t) => (
-              <li key={t} className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/20">{t}</li>
+          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs md:grid-cols-4 md:text-sm">
+            {UNIVERSES.map((u) => (
+              <li key={u.key}>
+                <Link href={`/explorer/?activite=${u.key}`} className="flex h-full items-start gap-2 rounded-2xl bg-white/10 p-2.5 ring-1 ring-white/20 hover:bg-white/20">
+                  <span className="text-lg leading-none">{u.icon}</span>
+                  <span><b className="block font-semibold">{u.label}</b><span className="text-white/75">{u.text}</span></span>
+                </Link>
+              </li>
             ))}
           </ul>
           <Link href="/tout/" className="mt-4 flex items-center gap-3 rounded-2xl bg-white p-2 pl-4 text-ink md:max-w-2xl">
