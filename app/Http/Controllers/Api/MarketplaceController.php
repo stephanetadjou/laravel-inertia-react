@@ -80,7 +80,7 @@ class MarketplaceController extends Controller
         $q = mb_strtolower(trim((string) ($data['q'] ?? '')));
         $matches = fn (array $b, array $except = []) => (in_array('country', $except, true) || empty($data['country']) || $b['country'] === strtoupper($data['country']))
             && (in_array('city', $except, true) || empty($data['city']) || in_array(mb_strtolower($data['city']), array_map('mb_strtolower', $b['cities']), true))
-            && (in_array('sector', $except, true) || empty($data['sector']) || $b['univers'] === $data['sector'])
+            && (in_array('sector', $except, true) || empty($data['sector']) || $b['univers'] === FahberUniverses::key($data['sector']))
             && ($q === '' || str_contains(mb_strtolower($b['name'].' '.$b['description'].' '.$b['sector_label'].' '.implode(' ', $b['cities']).' '.implode(' ', $b['keywords'])), $q));
 
         $count = fn (string $facet, callable $values) => $all->filter(fn ($b) => $matches($b, [$facet]))
@@ -195,7 +195,7 @@ class MarketplaceController extends Controller
             ->with(['catalogItem:id,name,image_path', 'organization.stores:id,organization_id,city'])
             ->orderBy('ends_on')->limit(60)->get()
             ->filter(fn (MarketplaceDeal $d) => (empty($data['country']) || ($d->organization->country ?: 'GA') === strtoupper($data['country']))
-                && (empty($data['sector']) || FahberUniverses::of($d->organization) === $data['sector'])
+                && (empty($data['sector']) || FahberUniverses::of($d->organization) === FahberUniverses::key($data['sector']))
                 && (empty($data['city']) || $d->organization->stores->contains(fn ($s) => mb_strtolower((string) $s->city) === mb_strtolower($data['city']))))
             ->map(fn (MarketplaceDeal $d) => [
                 ...$d->toPublic(),

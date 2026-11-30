@@ -21,18 +21,17 @@ class FahberRequests
     /** Catégorie d'annonce → libellé et secteurs ClientlyX qui y répondent. */
     /** Catégories d'annonce = univers de ConnectlyX (+ Autre) : [libellé, secteurs du SaaS]. */
     public const CATEGORIES = [
-        'beaute' => ['Beauté : coiffure, ongles, maquillage', ['beaute']],
-        'bien_etre' => ['Bien-être et massage', ['sante', 'beaute']],
-        'fitness' => ['Coach sportif et fitness', ['sport']],
-        'sante_douce' => ['Santé et soins', ['sante', 'optique']],
-        'maman_bebe' => ['Maman et bébé', ['sante']],
-        'photo' => ['Photo, vidéo et événement', ['pro', 'beaute']],
+        'eclat' => ['Éclat : coiffure, ongles, maquillage', ['beaute']],
+        'energie' => ['Énergie : sport, danse, coaching', ['sport']],
+        'vitalite' => ['Vitalité : massage, kiné, soins', ['sante', 'optique', 'beaute']],
+        'image' => ['Image : photo, vidéo, branding', ['pro', 'beaute']],
         'autre' => ['Autre', []],
     ];
 
     /** Anciennes catégories, gardées pour l'affichage des annonces déjà publiées. */
     private const LEGACY = [
         'cours' => 'Cours particuliers', 'garde' => 'Garde d’enfants', 'logement' => 'Logement', 'menage' => 'Ménage et services à domicile',
+        'beaute' => 'Beauté', 'bien_etre' => 'Bien-être', 'fitness' => 'Fitness', 'sante_douce' => 'Santé et soins', 'maman_bebe' => 'Maman et bébé', 'photo' => 'Photo',
         'depannage' => 'Plomberie et dépannage', 'chauffeur' => 'Chauffeur et transport', 'traiteur' => 'Traiteur et événements',
     ];
 
@@ -80,7 +79,7 @@ class FahberRequests
             ->whereHas('stores', fn ($q) => $q->whereRaw('lower(city) = ?', [mb_strtolower($request->city)]))
             ->with('stores:id,organization_id,city')->get();
 
-        $category = $request->category;
+        $category = FahberUniverses::key($request->category);
 
         return $orgs->map(function (Organization $o) use ($sectors, $words, $category) {
             $score = FahberUniverses::of($o) === $category ? 3 : (in_array($o->sector, $sectors, true) ? 1 : 0);

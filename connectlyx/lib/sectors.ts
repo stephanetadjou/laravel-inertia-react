@@ -118,6 +118,10 @@ SECTOR_COPY.photo = {
   faq: [['En combien de temps sont livrées les photos ?', 'Le délai vous est confirmé à la réservation selon la prestation.'], ['Vous déplacez-vous ?', 'Indiquez le lieu dans votre demande : le studio vous confirme le déplacement et son coût.'], ...COMMON_FAQ],
 };
 SECTOR_COPY.fitness = SECTOR_COPY.sport;
+SECTOR_COPY.eclat = SECTOR_COPY.beaute;
+SECTOR_COPY.energie = SECTOR_COPY.sport;
+SECTOR_COPY.vitalite = SECTOR_COPY.bien_etre;
+SECTOR_COPY.image = SECTOR_COPY.photo;
 SECTOR_COPY.vehicules = SECTOR_COPY.location;
 SECTOR_COPY.optique = SECTOR_COPY.sante;
 

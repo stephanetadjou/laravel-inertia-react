@@ -18,7 +18,7 @@ import { formatKm, km, useGeo } from '@/lib/geo';
 
 const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
 
-const ICONS: Record<string, string> = { beaute: '💇', bien_etre: '💆', fitness: '🏋️', sante_douce: '🌿', maman_bebe: '🤱', photo: '📸' };
+const ICONS: Record<string, string> = { eclat: '💇', energie: '🏋️', vitalite: '🌿', image: '📸' };
 const TYPES: [string, string][] = [['', 'Tout'], ['lieu', '🏢 Établissements'], ['coach', '🧑‍🏫 Coachs indépendants']];
 const WHEN: [string, string][] = [['', 'Peu importe'], ['now', 'Ouvert maintenant'], ['evening', 'Ce soir (après 18 h)'], ['sat', 'Samedi'], ['sun', 'Dimanche']];
 const PRICES: [string, string][] = [['', 'Tous les prix'], ['5000', 'Dès 5 000 F ou moins'], ['10000', 'Dès 10 000 F ou moins'], ['20000', 'Dès 20 000 F ou moins'], ['50000', 'Dès 50 000 F ou moins']];

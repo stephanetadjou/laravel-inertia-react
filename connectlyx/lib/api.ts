@@ -317,7 +317,7 @@ const MOCK: BusinessDetail[] = [
 
 /** Photo d'ambiance du secteur (en-tête de la fiche, carte sans image). */
 export function sectorCover(sector: string): string {
-  const map: Record<string, string> = { bien_etre: 'beaute', fitness: 'sport', sante_douce: 'sante', photo: 'pro', beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
+  const map: Record<string, string> = { eclat: 'beaute', energie: 'sport', vitalite: 'sante', image: 'pro', bien_etre: 'beaute', fitness: 'sport', sante_douce: 'sante', photo: 'pro', beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
   return `/images/secteurs/${map[sector] ?? 'pro'}.jpg`;
 }
 
@@ -497,12 +497,10 @@ export async function myRequests(): Promise<PublicRequest[]> {
 }
 
 export const REQUEST_CATEGORIES: { value: string; label: string; icon: string }[] = [
-  { value: 'beaute', label: 'Beauté', icon: '💇' },
-  { value: 'bien_etre', label: 'Bien-être', icon: '💆' },
-  { value: 'fitness', label: 'Fitness', icon: '🏋️' },
-  { value: 'sante_douce', label: 'Santé et soins', icon: '🌿' },
-  { value: 'maman_bebe', label: 'Maman et bébé', icon: '🤱' },
-  { value: 'photo', label: 'Photo et mise en beauté', icon: '📸' },
+  { value: 'eclat', label: 'Éclat', icon: '💇' },
+  { value: 'energie', label: 'Énergie', icon: '🏋️' },
+  { value: 'vitalite', label: 'Vitalité', icon: '🌿' },
+  { value: 'image', label: 'Image', icon: '📸' },
   { value: 'autre', label: 'Autre', icon: '✨' },
 ];
 

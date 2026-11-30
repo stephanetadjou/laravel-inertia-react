@@ -135,7 +135,7 @@ it('publishes a resident request, counts matching businesses and collects replie
     $token = fahberLogin($this, '077444555', 'Awa Ndong');
 
     $res = $this->postJson('/api/public/v1/marketplace/requests', [
-        'category' => 'photo', 'title' => 'Photographe pour un mariage le 20 décembre', 'city' => 'Libreville', 'district' => 'Petro', 'budget' => '5 000 F/h',
+        'category' => 'image', 'title' => 'Photographe pour un mariage le 20 décembre', 'city' => 'Libreville', 'district' => 'Petro', 'budget' => '5 000 F/h',
     ], ['Authorization' => "Bearer {$token}"])->assertCreated()->assertJsonPath('request.matches_count', 1);
     $id = $res->json('request.id');
     Http::assertSent(fn (HttpRequest $r) => ($r['template']['name'] ?? null) === 'fahber_annonce_publiee' && $r['to'] === '24177444555');
@@ -157,7 +157,7 @@ it('publishes a resident request, counts matching businesses and collects replie
 it('lets the owner place a business on the map and exposes its position', function () {
     $token = fahberLogin($this, '077888999', 'Grâce');
     $this->withHeader('Authorization', "Bearer {$token}")->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Studio Lumière', 'univers' => 'photo', 'activity' => 'Photographe et vidéaste', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
+        'organization_name' => 'Studio Lumière', 'univers' => 'image', 'activity' => 'Photographe et vidéaste', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077888999', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Prestation', 'price' => 10000]],
     ])->assertCreated();
     $slug = Organization::where('name', 'Studio Lumière')->value('slug');
 
@@ -228,15 +228,15 @@ it('montre seulement les univers de ConnectlyX, avec leur libellé, et crée par
 
     $res = $this->getJson('/api/public/v1/marketplace/businesses')->assertOk();
     expect(collect($res->json('businesses'))->pluck('name')->sort()->values()->all())->toBe(['Kiné Plus', 'Salon Awa']);
-    expect(collect($res->json('businesses'))->firstWhere('name', 'Kiné Plus')['sector_label'])->toBe('Santé et soins');
-    $this->getJson('/api/public/v1/marketplace/businesses?sector=sante_douce')->assertJsonCount(1, 'businesses');
+    expect(collect($res->json('businesses'))->firstWhere('name', 'Kiné Plus')['sector_label'])->toBe('Vitalité');
+    $this->getJson('/api/public/v1/marketplace/businesses?sector=vitalite')->assertJsonCount(1, 'businesses');
 
     $options = $this->getJson('/api/public/v1/marketplace/options')->json('sectors');
-    expect(collect($options)->pluck('value')->all())->toBe(['beaute', 'bien_etre', 'fitness', 'sante_douce', 'maman_bebe', 'photo']);
+    expect(collect($options)->pluck('value')->all())->toBe(['eclat', 'energie', 'vitalite', 'image']);
 
     $token = fahberLogin($this, '077565656', 'Nina');
     $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Zen Spa', 'univers' => 'bien_etre', 'activity' => 'Spa et massages', 'country' => 'GA', 'city' => 'Libreville',
+        'organization_name' => 'Zen Spa', 'univers' => 'vitalite', 'activity' => 'Spa et massages', 'country' => 'GA', 'city' => 'Libreville',
         'whatsapp' => '077565656', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Massage', 'price' => 20000]],
     ])->assertCreated();
     $spa = Organization::where('name', 'Zen Spa')->first();
@@ -255,18 +255,18 @@ it('crée une entreprise « Autre » avec un métier libre, rangée dans le bien
     $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', $payload + ['activity' => 'Henné et tatouage éphémère'])->assertCreated();
 
     $org = Organization::where('name', 'Rita Henné')->first();
-    expect([$org->activity, $org->marketplace_universe, $org->sector])->toBe(['Henné et tatouage éphémère', 'bien_etre', 'sante']);
-    expect(collect($this->getJson('/api/public/v1/marketplace/businesses?sector=bien_etre')->json('businesses'))->pluck('name')->all())->toContain('Rita Henné');
+    expect([$org->activity, $org->marketplace_universe, $org->sector])->toBe(['Henné et tatouage éphémère', 'vitalite', 'sante']);
+    expect(collect($this->getJson('/api/public/v1/marketplace/businesses?sector=vitalite')->json('businesses'))->pluck('name')->all())->toContain('Rita Henné');
 });
 
 it('accueille les coachs indépendants (sans structure) et les nouveaux univers', function () {
     $token = fahberLogin($this, '077343434', 'Kevin');
     $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Kevin Coach', 'univers' => 'fitness', 'activity' => 'Coach sportif à domicile', 'profile' => 'independant', 'modes' => ['domicile', 'en_ligne'],
+        'organization_name' => 'Kevin Coach', 'univers' => 'energie', 'activity' => 'Coach sportif à domicile', 'profile' => 'independant', 'modes' => ['domicile', 'en_ligne'],
         'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077343434', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Suivi 1 mois', 'price' => 40000]],
     ])->assertCreated();
     $this->withToken($token)->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Optique Vision', 'univers' => 'sante_douce', 'activity' => 'Opticien',
+        'organization_name' => 'Optique Vision', 'univers' => 'vitalite', 'activity' => 'Opticien',
         'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077343434', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Examen de vue', 'price' => 10000]],
     ])->assertCreated();
 
@@ -274,7 +274,7 @@ it('accueille les coachs indépendants (sans structure) et les nouveaux univers'
     expect($list['Kevin Coach']['profile'])->toBe('independant')
         ->and($list['Kevin Coach']['modes'])->toBe(['domicile', 'en_ligne'])
         ->and($list['Optique Vision']['profile'])->toBe('structure')
-        ->and($list['Optique Vision']['sector_label'])->toBe('Santé et soins');
+        ->and($list['Optique Vision']['sector_label'])->toBe('Vitalité');
     expect(Organization::where('name', 'Optique Vision')->value('sector'))->toBe('optique');
 });
 
@@ -282,7 +282,7 @@ it('lets a coach sell by session, pack, month or year and receive plan requests'
     $token = fahberLogin($this, '077454546', 'Kevin');
     $auth = ['Authorization' => "Bearer {$token}"];
     $this->postJson('/api/public/v1/marketplace/businesses', [
-        'organization_name' => 'Kevin Coach', 'univers' => 'fitness', 'activity' => 'Coach sportif à domicile', 'profile' => 'independant', 'modes' => ['domicile'],
+        'organization_name' => 'Kevin Coach', 'univers' => 'energie', 'activity' => 'Coach sportif à domicile', 'profile' => 'independant', 'modes' => ['domicile'],
         'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077454546', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Séance', 'price' => 10000]],
     ], $auth)->assertCreated();
     $org = Organization::where('name', 'Kevin Coach')->first();

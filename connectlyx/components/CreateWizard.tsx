@@ -16,7 +16,7 @@ import { useAccount } from '@/lib/auth';
 
 type Row = { name: string; price: string };
 // Exemple de premier service selon le secteur (simple indication dans le champ).
-const EXAMPLE: Record<string, string> = { maman_bebe: 'Massage prénatal', beaute: 'Tresses', bien_etre: 'Massage relaxant', fitness: 'Séance coaching', sante_douce: 'Séance kiné', photo: 'Séance photo' };
+const EXAMPLE: Record<string, string> = { eclat: 'Tresses', energie: 'Séance coaching', vitalite: 'Massage relaxant', image: 'Séance photo' };
 
 export function CreateWizard() {
   const [account] = useAccount();
