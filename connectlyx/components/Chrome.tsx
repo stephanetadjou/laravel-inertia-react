@@ -36,24 +36,22 @@ export function Header() {
         <nav className="hidden items-center gap-2 text-sm md:flex">
           {[
             ['/bons-plans/', 'Bons plans'],
-            ['/tout/?type=offer', 'Services'],
             ['/explorer/', 'Entreprises'],
             ['/explorer/?type=coach', 'Coachs'],
-            ['/tout/', 'Voir tout'],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 font-medium text-muted hover:text-ink">
               {label}
             </Link>
           ))}
+          <Link href="/ajouter/" className="cx-btn whitespace-nowrap px-3 py-2 text-sm">
+            + Ma vitrine gratuite en 5 min
+          </Link>
           <a href={`${PRO_URL}/?utm_source=connectlyx`} className="hidden items-center gap-1.5 rounded-lg px-3 py-2 font-medium text-ink hover:text-green-text md:inline-flex">
             Pour les entreprises
             <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 17 17 7M8 7h9v9" />
             </svg>
           </a>
-          <Link href="/ajouter/" className="cx-btn whitespace-nowrap px-3 py-2 text-sm">
-            + Ma vitrine gratuite
-          </Link>
           {/* Ordinateur : pas de barre du bas, on garde Messages, Mes RDV et Profil ici. */}
           {[
             { href: '/messages/', label: 'Messages', d: 'M4 5h16v11H8l-4 4z' },
