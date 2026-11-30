@@ -130,23 +130,17 @@ export function HomeFeed() {
   return (
     <>
       {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
-      <section className="relative overflow-hidden bg-white">
-        {/* Photo en fond, retournée pour laisser la gauche au texte, fondue vers le blanc. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] md:h-[640px]" aria-hidden>
-          <img src="/images/accueil/hero.jpg" alt="" className="absolute right-0 top-0 h-full w-full -scale-x-100 object-cover object-[25%_20%] md:w-[78%]" />
-          <div className="absolute inset-0 bg-white/80 md:bg-transparent md:bg-gradient-to-r md:from-white md:via-white/70 md:to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-white to-transparent" />
-        </div>
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#F6F1FB] to-white">
         <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20">
-          <div className="min-w-0 md:max-w-[640px]">
+          <div className="min-w-0">
             <p className="text-xs font-medium text-blue md:text-sm">
               {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
             </p>
-            <h1 className="mt-2 text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[3.6rem]">
+            <h1 className="mt-2 text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[3.6rem] lg:text-[4.4rem]">
               Votre meilleure version <span className="text-[#E9A100]">commence quand vous prenez soin de vous</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base text-ink/80 md:text-lg">
+            <p className="mt-4 text-base text-ink/80 md:text-xl">
               <b className="font-semibold text-ink">Beauté, forme, santé, image</b> : les pros et les coachs près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.
             </p>
             <HomeSearch biz={biz} />
