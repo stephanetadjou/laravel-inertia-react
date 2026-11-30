@@ -8,6 +8,7 @@ import { Avatar } from '@/components/Avatar';
 import { FeedCard } from '@/components/HomeFeed';
 import type { Pin } from '@/components/ResultsMap';
 import { km, useGeo } from '@/lib/geo';
+import { askSearch, openAt } from '@/lib/askSearch';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
 // Activités de ConnectlyX (mêmes clés que les univers de l'API).
@@ -38,6 +39,28 @@ export function AllResults() {
   const [q, setQ] = useState(params.get('q') ?? '');
   const [type, setType] = useState<Type>((params.get('type') as Type) || 'all');
   const [uni, setUni] = useState(params.get('activite') ?? '');
+  const [city, setCity] = useState(params.get('ville') ?? '');
+  const [maxPrice, setMaxPrice] = useState<number | null>(Number(params.get('prix')) || null);
+  const [when, setWhen] = useState(params.get('quand') ?? '');
+  // Message de l'assistant de recherche (IA du site) au-dessus des résultats.
+  const [ask, setAsk] = useState(params.get('ask') ?? '');
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const runAsk = async (text: string) => {
+    const t = text.trim();
+    if (t.length < 2) return;
+    setThinking(true);
+    const r = await askSearch(t);
+    setThinking(false);
+    if (!r) return setAnswer('La recherche intelligente est momentanément indisponible : voici les résultats par mots-clés.');
+    setQ(r.filters.q);
+    setUni(r.filters.univers ?? '');
+    setCity(r.filters.ville ?? '');
+    setMaxPrice(r.filters.prix);
+    setWhen(r.filters.quand ?? '');
+    if (r.filters.type === 'coach') setType('coach');
+    setAnswer(r.message);
+  };
   const [feed, setFeed] = useState<FeedItem[] | null>(null);
   const [biz, setBiz] = useState<Business[]>([]);
   const [mapOpen, setMapOpen] = useState(false);
@@ -46,6 +69,12 @@ export function AllResults() {
     setType((params.get('type') as Type) || 'all');
     setUni(params.get('activite') ?? '');
     setQ(params.get('q') ?? '');
+    setCity(params.get('ville') ?? '');
+    setWhen(params.get('quand') ?? '');
+    const a = params.get('ask') ?? '';
+    setAsk(a);
+    if (a) runAsk(a);
+    else setAnswer(null);
   }, [params]);
   // La carte n'est montée que visible (ordinateur, ou bouton « Voir sur la carte ») : taille juste, rien de chargé sinon.
   const [wide, setWide] = useState(false);
@@ -70,8 +99,36 @@ export function AllResults() {
   const geo = useGeo();
   const dist = (p?: { lat: number; lng: number } | null) => (geo.pos && p ? km(geo.pos, p) : Infinity);
   const needle = norm(q.trim());
-  const items = useMemo(() => (feed ?? []).filter((i) => (!uni || i.business.univers === uni) && (!needle || norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`).includes(needle))), [feed, needle, uni]);
-  const companies = useMemo(() => biz.filter((b) => (!uni || b.univers === uni) && (!needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle))).sort((a, b) => (geo.pos ? dist(a.point) - dist(b.point) : 0)), [biz, needle, uni, geo.pos]);
+  // Un mot de la demande suffit (« coach sportif » trouve « Coach Kevin Fit »).
+  const words = needle.split(' ').filter((w) => w.length > 2);
+  const hit = (hay: string) => words.length === 0 || words.some((w) => hay.includes(w));
+  const bySlug = useMemo(() => new Map(biz.map((b) => [b.slug, b])), [biz]);
+  const okCity = (c?: string | null, list?: string[]) => !city || [c, ...(list ?? [])].some((x) => x && norm(x) === norm(city));
+  const okWhen = (slug: string) => !when || openAt((bySlug.get(slug) as { hours?: Record<string, { open: string; close: string } | null> } | undefined)?.hours, when);
+  // Rien ne correspond ? On assouplit pas à pas (moment, puis prix, puis ville, puis mots) et on le dit.
+  type Lv = { when: boolean; price: boolean; city: boolean; words: boolean };
+  const LEVELS: [Lv, string | null][] = [
+    [{ when: true, price: true, city: true, words: true }, null],
+    [{ when: false, price: true, city: true, words: true }, 'Personne ne correspond à ce moment-là : voici les pros les plus proches de votre demande, à d’autres horaires.'],
+    [{ when: false, price: false, city: true, words: true }, 'Rien dans ce budget : voici les pros les plus proches de votre demande, à d’autres prix.'],
+    [{ when: false, price: false, city: false, words: true }, 'Rien dans cette ville pour l’instant : voici les pros qui proposent ce service ailleurs.'],
+    [{ when: false, price: false, city: false, words: false }, 'Aucun pro ne propose exactement ce service pour l’instant : voici ceux du même univers.'],
+  ];
+  const filterAt = (lv: Lv) => {
+    const it = (feed ?? []).filter((i) => (!uni || i.business.univers === uni) && (!lv.city || okCity(i.business.city)) && (!lv.price || !maxPrice || (i.price ?? Infinity) <= maxPrice) && (!lv.when || okWhen(i.business.slug))
+      && (!lv.words || hit(norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`))));
+    const co = biz.filter((b) => (!uni || b.univers === uni) && (!lv.city || okCity(null, b.cities)) && (!lv.price || !maxPrice || (b.price_from ?? Infinity) <= maxPrice) && (!lv.when || okWhen(b.slug))
+      && (!lv.words || hit(norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')} ${(b as { keywords?: string }).keywords ?? ''}`))))
+      .sort((x, y) => (geo.pos ? dist(x.point) - dist(y.point) : 0));
+    return { it, co };
+  };
+  const { items, companies, relaxed } = useMemo(() => {
+    for (const [lv, note] of LEVELS) {
+      const r = filterAt(lv);
+      if (r.it.length + r.co.length > 0 || !answer) return { items: r.it, companies: r.co, relaxed: note };
+    }
+    return { items: [], companies: [], relaxed: null };
+  }, [feed, biz, needle, uni, city, maxPrice, when, bySlug, geo.pos, answer]);
   const isCoach = (b: Business) => b.profile === 'independant';
   const pros = (t: Type) => (t === 'coach' ? companies.filter(isCoach) : t === 'business' ? companies.filter((b) => !isCoach(b)) : companies);
   const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' || t === 'coach' ? pros(t).length : items.filter((i) => i.kind === t).length);
@@ -91,7 +148,19 @@ export function AllResults() {
 
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-8">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Coiffure, massage, coach, photographe…" className="cx-input" aria-label="Rechercher" autoFocus={!params.get('type')} />
+      <form onSubmit={(e) => { e.preventDefault(); runAsk(ask); }} className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-line focus-within:ring-2 focus-within:ring-green/40">
+        <span className="pl-2 text-xl" aria-hidden>✨</span>
+        <input id="ask-input" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Que cherchez-vous ? Ex. : un coach à domicile le soir à Louis" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none" aria-label="Que cherchez-vous ?" autoFocus={!!params.get('focus')} />
+        <button type="submit" disabled={thinking} className="shrink-0 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{thinking ? '…' : 'Chercher'}</button>
+      </form>
+      {answer && (
+        <div className="mt-3 flex items-start gap-3 rounded-2xl bg-blue-soft p-3 text-sm text-ink">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy text-white" aria-hidden>✨</span>
+          <p className="min-w-0 flex-1 pt-1">{answer}{relaxed && <span className="mt-1 block font-semibold text-blue-text">{relaxed}</span>}</p>
+          <button type="button" onClick={() => { setAnswer(null); setAsk(''); setQ(''); setUni(''); setCity(''); setMaxPrice(null); setWhen(''); setType('all'); }} className="shrink-0 text-xs font-semibold text-blue-text underline">Effacer</button>
+        </div>
+      )}
+      {!answer && q && <p className="mt-2 text-xs text-muted">Mots recherchés : « {q} »</p>}
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {TYPES.map((t) => (
           <button key={t.key} type="button" className="cx-chip shrink-0" aria-pressed={type === t.key} onClick={() => setType(t.key)}>

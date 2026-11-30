@@ -357,3 +357,17 @@ it('crée la carte digitale avec la vitrine et la renvoie pour le lien court', f
     $this->getJson("/api/public/v1/marketplace/businesses/{$org->slug}")->assertJsonPath('card_url', $card->publicUrl());
     $this->getJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage", $auth)->assertJsonPath('business.card_url', $card->publicUrl());
 });
+
+it('comprend une recherche en langage courant sans IA', function () {
+    config(['clientlyx_ai.enabled' => false]);
+    Store::factory()->create(['city' => 'Libreville']);
+
+    $r = $this->getJson('/api/public/v1/marketplace/ask?q='.urlencode('je cherche un coach sportif à domicile à Libreville le soir moins de 10000'))->assertOk();
+    expect($r->json('filters'))->toMatchArray(['univers' => 'energie', 'ville' => 'Libreville', 'quand' => 'evening', 'prix' => 10000, 'type' => 'coach'])
+        ->and($r->json('filters.q'))->toContain('coach')
+        ->and($r->json('message'))->toContain('Libreville')
+        ->and($r->json('ai'))->toBeFalse();
+
+    $this->getJson('/api/public/v1/marketplace/ask?q=massage relaxant')->assertJsonPath('filters.univers', 'vitalite');
+    $this->getJson('/api/public/v1/marketplace/ask')->assertUnprocessable();
+});

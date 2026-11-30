@@ -23,6 +23,7 @@ use App\Services\FahberAuth;
 use App\Services\FahberChat;
 use App\Services\FahberRelay;
 use App\Services\FahberRequests;
+use App\Services\MarketplaceSearchAi;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
@@ -63,6 +64,14 @@ class MarketplaceController extends Controller
     private function find(string $slug): Organization
     {
         return $this->listed()->where('slug', $slug)->first() ?? throw new NotFoundHttpException('Entreprise introuvable.');
+    }
+
+    /** Recherche en langage courant : filtres de la page de recherche et phrase de réponse. */
+    public function ask(Request $request, MarketplaceSearchAi $ai): JsonResponse
+    {
+        $data = $request->validate(['q' => ['required', 'string', 'min:2', 'max:300']], ['q.required' => 'Écrivez ce que vous cherchez.']);
+
+        return response()->json($ai->ask($data['q']));
     }
 
     /** Liste filtrée (pays, ville, secteur, recherche) et compteurs des filtres. */
