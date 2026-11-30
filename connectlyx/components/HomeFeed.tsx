@@ -137,11 +137,11 @@ export function HomeFeed() {
               {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
             </p>
-            <h1 className="mt-2 text-balance font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[3.6rem] lg:text-[4.4rem]">
-              Votre meilleure version <span className="text-[#E9A100]">commence quand vous prenez soin de vous</span>
+            <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
+              Réservez un <span className="text-[#E9A100]">professionnel</span>
             </h1>
-            <p className="mt-4 text-base text-ink/80 md:text-xl">
-              <b className="font-semibold text-ink">Beauté, forme, santé, image</b> : les pros et les coachs près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.
+            <p className="mt-3 text-base text-ink/75 md:text-lg">
+              Votre meilleure version commence quand vous prenez soin de vous. Nos experts sont disponibles pour votre bien-être.
             </p>
             <HomeSearch biz={biz} />
           </div>
