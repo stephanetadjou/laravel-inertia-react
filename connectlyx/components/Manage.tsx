@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { OtpLogin } from '@/components/OtpLogin';
+import { ColorPicker } from '@/components/ColorPicker';
 import { ShareShowcase } from '@/components/ShareShowcase';
 import { API_URL, formatPrice } from '@/lib/api';
 import { authHeaders, useAccount } from '@/lib/auth';
@@ -17,7 +18,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
+  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
@@ -221,6 +222,7 @@ function Checklist({ d, go, locationUrl, reload }: { d: Data; go: (t: Tab) => vo
 
 function Profile({ d, send }: { d: Data; send: Send }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [color, setColor] = useState(d.business.color ?? '');
   return (
     <form
       onSubmit={async (e: FormEvent<HTMLFormElement>) => {
@@ -232,6 +234,7 @@ function Profile({ d, send }: { d: Data; send: Send }) {
       <h1 className="font-display text-xl font-bold">Profil et image</h1>
       <label className="block text-sm font-semibold">Logo<input type="file" name="logo" accept="image/*" className="mt-1 block w-full text-sm" /></label>
       <label className="block text-sm font-semibold">Slogan<input name="slogan" defaultValue={d.business.slogan ?? ''} maxLength={120} className="cx-input mt-1" /></label>
+      <div className="text-sm font-semibold">Couleur de la vitrine<div className="mt-1 font-normal"><ColorPicker name="color" value={color} onChange={setColor} universe={d.business.univers ?? d.business.sector ?? ''} /></div></div>
       <label className="block text-sm font-semibold">Le problème que vous résolvez<textarea name="problem" defaultValue={d.business.problem ?? ''} maxLength={600} rows={2} className="cx-input mt-1" /></label>
       <label className="block text-sm font-semibold">Présentation<textarea name="description" defaultValue={d.business.description ?? ''} maxLength={600} rows={4} className="cx-input mt-1" /></label>
       {Object.values(errors).map((m) => <p key={m} className="text-sm text-warn">{m}</p>)}

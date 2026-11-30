@@ -51,6 +51,7 @@ class MarketplaceSignup
                 // Réservations « à confirmer » par le gérant (Paramètres › Réservation en ligne).
                 'booking_settings' => ['enabled' => true],
                 'marketplace_slogan' => $data['slogan'] ?? null,
+                'marketplace_color' => $data['color'] ?? null,
                 'marketplace_description' => $data['description'] ?? null,
                 'marketplace_problem' => $data['problem'] ?? null,
                 'marketplace_website' => $data['website'] ?? null,

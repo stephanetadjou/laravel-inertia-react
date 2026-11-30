@@ -58,6 +58,7 @@ class Organization extends Model
         'marketplace_listed',
         'marketplace_description',
         'marketplace_slogan',
+        'marketplace_color',
         'marketplace_problem',
         'marketplace_logo',
         'marketplace_website',

@@ -94,7 +94,7 @@ export function BusinessPage() {
   const cta = b.booking ? { href: reserveUrl(b), label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
   // Couleur de l'univers (Éclat rose, Énergie vert, Vitalité bleu, Image orange) : en-tête et bandeaux.
-  const theme = sectorTheme(b.univers ?? b.sector);
+  const theme = b.color || sectorTheme(b.univers ?? b.sector);
   const shade = { backgroundImage: `linear-gradient(90deg, ${theme} 0%, ${theme}E6 40%, ${theme}66 75%, ${theme}26 100%)` };
 
   return (

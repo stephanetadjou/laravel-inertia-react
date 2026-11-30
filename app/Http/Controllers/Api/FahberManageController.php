@@ -12,6 +12,7 @@ use App\Models\Plan;
 use App\Services\FahberAuth;
 use App\Services\MarketplaceStats;
 use App\Services\Occupation;
+use App\Support\FahberUniverses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,7 @@ class FahberManageController extends Controller
 
         return response()->json([
             'business' => [
-                'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'problem' => $o->marketplace_problem,
+                'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'color' => $o->marketplace_color, 'univers' => FahberUniverses::of($o), 'sector' => $o->sector, 'problem' => $o->marketplace_problem,
                 'description' => $o->marketplace_description, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
                 'located' => $store?->latitude !== null && $store?->longitude !== null,
@@ -70,11 +71,12 @@ class FahberManageController extends Controller
         [, $o] = $this->own($request, $slug);
         $data = $request->validate([
             'slogan' => ['nullable', 'string', 'max:120'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'problem' => ['nullable', 'string', 'max:600'],
             'description' => ['nullable', 'string', 'max:600'],
             'logo' => ['nullable', 'image', 'max:3072'],
         ]);
-        $o->forceFill(['marketplace_slogan' => $data['slogan'] ?? null, 'marketplace_problem' => $data['problem'] ?? null, 'marketplace_description' => $data['description'] ?? null]);
+        $o->forceFill(['marketplace_color' => $data['color'] ?? null, 'marketplace_slogan' => $data['slogan'] ?? null, 'marketplace_problem' => $data['problem'] ?? null, 'marketplace_description' => $data['description'] ?? null]);
         if ($request->hasFile('logo')) {
             $old = $o->marketplace_logo;
             $o->marketplace_logo = $request->file('logo')->store("vitrines/{$o->id}", 'public');

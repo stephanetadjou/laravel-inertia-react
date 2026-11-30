@@ -638,6 +638,7 @@ class MarketplaceController extends Controller
             'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
             'city' => ['required', 'string', 'max:80'],
             'slogan' => ['nullable', 'string', 'max:120'],
+            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'description' => ['nullable', 'string', 'max:600'],
             'problem' => ['nullable', 'string', 'max:600'],
             'whatsapp' => ['required', 'string', 'max:30'],
@@ -859,6 +860,8 @@ class MarketplaceController extends Controller
             'cities' => $this->cities($stores),
             'description' => (string) $organization->marketplace_description,
             'slogan' => $organization->marketplace_slogan,
+            // Couleur de la vitrine choisie par l'entreprise (null : couleur de l'univers).
+            'color' => $organization->marketplace_color,
             'logo_url' => self::publicUrl($organization->marketplace_logo),
             // Affiche de la carte : la première photo du catalogue (sinon l'image du thème, côté site).
             'cover_url' => self::publicUrl(CatalogItem::where('organization_id', $organization->id)->where('active', true)->whereNotNull('image_path')->orderBy('id')->value('image_path')),

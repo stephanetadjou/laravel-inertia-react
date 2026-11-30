@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { OtpLogin } from '@/components/OtpLogin';
 import { MODES, type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
+import { ColorPicker } from '@/components/ColorPicker';
 
 /*
  * Créer son entreprise en quelques minutes : 1 univers et métier · 2 nom, ville,
@@ -25,6 +26,7 @@ export function CreateWizard() {
   const [sector, setSector] = useState('');
   const [activity, setActivity] = useState('');
   const [info, setInfo] = useState({ name: '', city: 'Libreville', district: '', whatsapp: '', email: '', slogan: '', country: 'GA' });
+  const [color, setColor] = useState('');
   const [rows, setRows] = useState<Row[]>([{ name: '', price: '' }]);
   // Établissement, ou indépendant (coach, praticien) sans structure : à domicile, en ligne…
   const [profile, setProfile] = useState<'structure' | 'independant'>('structure');
@@ -93,6 +95,7 @@ export function CreateWizard() {
     f.set('city', info.city.trim());
     f.set('whatsapp', info.whatsapp);
     if (info.slogan) f.set('slogan', info.slogan);
+    if (color) f.set('color', color);
     if (info.email) f.set('email', info.email);
     if (info.district) f.set('description', `Quartier : ${info.district}`);
     filled.forEach((r, i) => {
@@ -206,6 +209,11 @@ export function CreateWizard() {
                 </div>
               </div>
             )}
+            <div>
+              <p className="text-sm font-semibold">Couleur de votre vitrine</p>
+              <div className="mt-1"><ColorPicker value={color} onChange={setColor} universe={sector} /></div>
+              {errors.color && <p className="mt-1 text-sm text-warn">{errors.color}</p>}
+            </div>
             <Field label={solo ? 'Votre WhatsApp' : 'WhatsApp de l’entreprise'} error={errors.whatsapp}>
               <input className="cx-input" value={info.whatsapp} onChange={(e) => setInfo({ ...info, whatsapp: e.target.value })} inputMode="tel" />
             </Field>

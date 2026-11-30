@@ -329,3 +329,18 @@ it('propose des bons plans sur les heures creuses du planning', function () {
     // Le bon plan proposé se publie tel quel.
     $this->postJson("{$base}/deals", array_filter($first['offer'], fn ($v) => $v !== null), $auth)->assertCreated();
 });
+
+it('garde la couleur de vitrine choisie à la création et modifiable dans Gérer', function () {
+    $token = fahberLogin($this, '077787878', 'Awa');
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Couleur', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077787878', 'terms' => true, 'color' => '#0E5560', 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000]]], $auth)->assertCreated();
+    $org = Organization::where('name', 'Salon Couleur')->first();
+    expect($org->marketplace_color)->toBe('#0E5560');
+
+    $base = "/api/public/v1/marketplace/me/businesses/{$org->slug}/manage";
+    $this->postJson("{$base}/profile", ['color' => 'rouge'], $auth)->assertUnprocessable()->assertJsonValidationErrors('color');
+    $this->postJson("{$base}/profile", ['color' => '#7A1020'], $auth)->assertOk();
+    $this->getJson($base, $auth)->assertJsonPath('business.color', '#7A1020');
+    $this->postJson("{$base}/profile", ['color' => ''], $auth)->assertOk();
+    expect($org->fresh()->marketplace_color)->toBeNull();
+});

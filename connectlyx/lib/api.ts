@@ -30,6 +30,7 @@ export interface Business {
   cities: string[];
   description: string;
   slogan: string | null;
+  color?: string | null; // couleur de vitrine choisie (sinon celle de l'univers)
   logo_url: string | null;
   cover_url?: string | null; // première photo du catalogue
   services_count: number;
