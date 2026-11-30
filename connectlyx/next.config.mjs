@@ -16,7 +16,11 @@ export default function config(phase) {
       async rewrites() {
         return [
           { source: '/pro', destination: `${pro}/pro/` },
-          { source: '/pro/:path*', destination: `${pro}/pro/:path*` },
+          // Fichiers (scripts, images, données) : tels quels ; pages : avec la barre finale
+          // qu'attend le site ClientlyX (trailingSlash), sinon il redirige en boucle.
+          { source: '/pro/_next/:path*', destination: `${pro}/pro/_next/:path*` },
+          { source: '/pro/:file(.*\\.[a-zA-Z0-9]+)', destination: `${pro}/pro/:file` },
+          { source: '/pro/:path*', destination: `${pro}/pro/:path*/` },
         ];
       },
     };
