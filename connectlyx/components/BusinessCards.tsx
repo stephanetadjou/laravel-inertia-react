@@ -36,7 +36,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
   const phone = b.whatsapp ? `+${b.whatsapp}` : '';
   const person = account?.name ?? '';
   const what = services.slice(0, 4);
-  const customize = `${PRO_URL}/carte-digitale/?entreprise=${encodeURIComponent(b.name)}&nom=${encodeURIComponent(person)}&tel=${encodeURIComponent(phone)}&couleur=${encodeURIComponent(color)}&utm_source=connectlyx&utm_medium=gerer`;
+  const customize = `${PRO_URL}/carte-digitale/?entreprise=${encodeURIComponent(b.name)}&nom=${encodeURIComponent(person)}&tel=${encodeURIComponent(phone)}&couleur=${encodeURIComponent(color)}&lien=${encodeURIComponent(link)}&utm_source=connectlyx&utm_medium=gerer`;
 
   return (
     <>
