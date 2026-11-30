@@ -99,6 +99,7 @@ export function Manage() {
             <span className="flex gap-3">
               <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
               <button type="button" className="text-xs font-semibold text-blue-text" onClick={() => { setTab('home'); setTimeout(() => document.getElementById('lien-vitrine')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>🔗 Partager</button>
+              <Link href="/profil/?compte=1" prefetch={false} className="text-xs font-semibold text-muted">Mon compte</Link>
             </span>
           </div>
         </div>

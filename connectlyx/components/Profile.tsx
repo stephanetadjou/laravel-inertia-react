@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Avatar } from '@/components/Avatar';
 import { OtpLogin } from '@/components/OtpLogin';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { API_URL, type FeedItem, PRO_URL, formatPrice, savedDeals, toggleSaved } from '@/lib/api';
 import { authHeaders, logout, useAccount } from '@/lib/auth';
@@ -14,6 +15,17 @@ import { authHeaders, logout, useAccount } from '@/lib/auth';
  */
 export function Profile() {
   const [account, reload] = useAccount();
+  const router = useRouter();
+  // Un pro avec une seule entreprise arrive directement dans son espace (Gérer) ;
+  // ?compte=1 garde cette page (changer d'entreprise, favoris, déconnexion).
+  const one = account && account.businesses.length === 1 ? account.businesses[0].slug : null;
+  const [stay, setStay] = useState(false);
+  useEffect(() => {
+    const keep = new URLSearchParams(window.location.search).has('compte');
+    setStay(keep);
+    if (one && !keep) router.replace(`/gerer/?s=${encodeURIComponent(one)}`);
+  }, [one, router]);
+  if (one && !stay) return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-2xl bg-soft" />;
 
   if (account === undefined) return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-2xl bg-soft" />;
   if (account === null) {
