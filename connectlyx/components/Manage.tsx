@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { OtpLogin } from '@/components/OtpLogin';
+import { BusinessCards } from '@/components/BusinessCards';
 import { ColorPicker } from '@/components/ColorPicker';
 import { ShareShowcase } from '@/components/ShareShowcase';
 import { API_URL, formatPrice } from '@/lib/api';
@@ -18,7 +19,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
+  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
@@ -27,8 +28,8 @@ type Data = {
   conversations: { account_id: number; name: string; last: string; from_client: boolean; at: string }[];
   stats: Record<string, number>;
 };
-type Tab = 'home' | 'profile' | 'catalog' | 'plans' | 'hours' | 'deals' | 'chat';
-const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['plans', '🎫 Formules'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['chat', '💬 Clients']];
+type Tab = 'home' | 'profile' | 'catalog' | 'plans' | 'hours' | 'deals' | 'card' | 'chat';
+const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['plans', '🎫 Formules'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['card', '🪪 Ma carte'], ['chat', '💬 Clients']];
 /* Étapes pour compléter la vitrine (maquette « vitrine complète à 60 % ») : calculées depuis les données, jamais cochées à la main. */
 type Step = { key: string; label: string; hint: string; done: boolean; tab?: Tab };
 function steps(d: Data): Step[] {
@@ -117,6 +118,7 @@ export function Manage() {
         {tab === 'hours' && <Hours d={d} send={send} />}
         {tab === 'plans' && <Plans d={d} send={send} />}
         {tab === 'deals' && <Deals d={d} send={send} base={base} />}
+        {tab === 'card' && <BusinessCards b={d.business} services={d.items.filter((i) => i.active).map((i) => i.name)} />}
         {tab === 'chat' && <Clients d={d} base={base} send={send} />}
       </div>
     </div>
