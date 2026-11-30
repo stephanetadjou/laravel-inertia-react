@@ -82,6 +82,7 @@ export function Header() {
                 <span className="text-[13px] text-muted">{tr(lang, 'Langue', 'Language')}</span>
                 <LangSwitch lang={lang} pathname={pathname} />
               </div>
+              <a href={`${CONNECTLYX_URL}profil/`} className="mt-2 block rounded-xl px-3 py-2 text-[15px] font-medium text-navy/85 hover:bg-soft">{tr(lang, 'Mon profil et favoris', 'My profile and favourites')}</a>
               <a href={links.login} className="mt-2 block rounded-xl px-3 py-2 text-[15px] font-semibold text-navy hover:bg-soft">{tr(lang, 'Se connecter', 'Log in')}</a>
             </div>
           </details>
@@ -123,6 +124,7 @@ export function Header() {
               ))}
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <a href={CONNECTLYX_URL} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line font-semibold text-navy"><Icon name="store" className="h-4 w-4" /> Marketplace</a>
+              <a href={`${CONNECTLYX_URL}profil/`} className="inline-flex h-12 items-center justify-center rounded-lg border border-line font-semibold text-navy">{tr(lang, 'Mon profil', 'My profile')}</a>
               <a href={links.login} className="inline-flex h-12 items-center justify-center rounded-lg border border-line font-semibold text-navy">{tr(lang, 'Se connecter', 'Log in')}</a>
                 <a href={links.signup} className="inline-flex h-12 items-center justify-center rounded-lg bg-green font-semibold text-white">{tr(lang, 'Essai gratuit', 'Free trial')}</a>
               </div>
