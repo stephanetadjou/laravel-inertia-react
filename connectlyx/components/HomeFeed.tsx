@@ -64,11 +64,14 @@ const TRUST: [string, string, string][] = [
   ['📍', 'Près de chez vous', 'Par ville et par quartier'],
 ];
 const PRO_POINTS: [string, string, string][] = [
-  ['🏪', 'Vitrine gratuite', 'Prête en 5 minutes, sans site web.'],
-  ['📅', 'Réservations', 'Vos créneaux libres réservés en ligne.'],
-  ['🔥', 'Heures creuses', 'Un bon plan publié remplit votre agenda.'],
-  ['💬', 'Suivi client ClientlyX', 'Fiches, rappels WhatsApp, fidélité.'],
+  ['🏪', 'Votre vitrine en 5 minutes', 'Prestations, prix et horaires en ligne, sans site web.'],
+  ['📅', 'Réservations 24 h/24', 'Vos clients choisissent un créneau libre, même la nuit.'],
+  ['🔔', 'Rappels WhatsApp', 'Confirmation et rappel la veille envoyés pour vous : moins d’oublis.'],
+  ['🤖', 'Assistant IA', 'Il répond aux questions de vos clients et les pousse à réserver.'],
+  ['🔥', 'Heures creuses remplies', 'Un bon plan sur vos créneaux libres, visible aussitôt sur le site.'],
+  ['🪪', 'Carte digitale offerte', 'Un QR code qui ouvre votre vitrine et la prise de RDV.'],
 ];
+const PRO_START: string[] = ['Vitrine gratuite', '1 carte digitale offerte', 'Sans engagement', 'Prêt en 5 minutes'];
 
 export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
   const dist = from && i.business.point ? formatKm(km(from, i.business.point)) : null;
@@ -339,29 +342,48 @@ export function HomeFeed() {
 
       </div>
 
-      {/* Pour les pros : vitrine gratuite sur ConnectlyX, suivi des clients dans ClientlyX. */}
+      {/* Pour les professionnels : les avantages concrets dès l'inscription. */}
       <section className="mt-12 bg-navy text-white">
-        <div className="mx-auto grid max-w-page items-center gap-8 px-4 py-12 md:grid-cols-2 md:py-16">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-sun">Pour les professionnels</p>
-            <h2 className="mt-2 text-balance font-display text-3xl font-bold leading-tight md:text-5xl">Faites grandir votre activité avec ConnectlyX et ClientlyX</h2>
-            <p className="mt-4 max-w-lg text-white/80 md:text-lg">
-              Votre vitrine sur ConnectlyX est gratuite : prestations, prix, réservation en ligne et bons plans pour vos heures creuses. Avec ClientlyX, vous suivez ensuite chaque client : fiche, rappels WhatsApp, fidélité et rapport du soir.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href={proHref} className="rounded-full bg-sun px-5 py-3 text-sm font-semibold text-navy transition hover:brightness-95">{firstBiz ? 'Gérer ma vitrine' : 'Créer ma vitrine gratuite'}</Link>
-              <a href={`${PRO_URL}/?utm_source=connectlyx&utm_medium=accueil`} className="rounded-full px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">Découvrir ClientlyX →</a>
+        <div className="mx-auto max-w-page px-4 py-12 md:py-16">
+          <div className="grid items-end gap-6 md:grid-cols-[1.1fr_0.9fr]">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wider text-sun">Pour les professionnels</p>
+              <h2 className="mt-2 text-balance font-display text-3xl font-bold leading-tight md:text-5xl">Vos clients réservent seuls. ClientlyX s’occupe du reste.</h2>
             </div>
+            <p className="text-white/80 md:text-lg">
+              Coiffure, coaching, massage, photo : en 5 minutes, votre activité est visible et réservable. Les rappels partent tout seuls et vos heures creuses se remplissent.
+            </p>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
+
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PRO_POINTS.map(([icon, t1, t2]) => (
-              <li key={t1} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
-                <span className="text-2xl">{icon}</span>
-                <b className="mt-3 block font-display text-lg">{t1}</b>
-                <span className="mt-1 block text-sm text-white/70">{t2}</span>
+              <li key={t1} className="flex gap-4 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-xl" aria-hidden>{icon}</span>
+                <span className="min-w-0">
+                  <b className="block font-display text-lg leading-snug">{t1}</b>
+                  <span className="mt-1 block text-sm text-white/70">{t2}</span>
+                </span>
               </li>
             ))}
           </ul>
+
+          {/* Coachs et petites structures : l'essentiel sans le logiciel complet. */}
+          <div className="mt-4 rounded-2xl bg-sun/10 p-5 ring-1 ring-sun/30 md:flex md:items-center md:gap-6">
+            <span className="text-2xl" aria-hidden>🧑‍🏫</span>
+            <p className="mt-2 text-sm text-white/85 md:mt-0 md:text-base">
+              <b className="text-sun">Coach ou petite structure ?</b> Dans votre compte, suivez les rendez-vous et le parcours de chaque client, et relancez-les par la messagerie du site. Le logiciel complet ClientlyX, quand vous en aurez besoin.
+            </p>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
+              {PRO_START.map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-sun" aria-hidden>✓</span>{t}</li>)}
+            </ul>
+            <div className="flex flex-wrap gap-3">
+              <Link href={proHref} className="rounded-full bg-sun px-6 py-3 text-sm font-semibold text-navy transition hover:brightness-95">{firstBiz ? 'Gérer ma vitrine' : 'Créer ma vitrine gratuite'}</Link>
+              <a href={`${PRO_URL}/?utm_source=connectlyx&utm_medium=accueil`} className="rounded-full px-6 py-3 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">Découvrir ClientlyX →</a>
+            </div>
+          </div>
         </div>
       </section>
 
