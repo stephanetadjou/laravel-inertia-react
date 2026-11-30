@@ -40,10 +40,10 @@ function daysLeft(date: string | null): string | null {
 
 /** Les 4 univers de ConnectlyX, sous le slogan. */
 const UNIVERSES = [
-  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Être beau ou belle', img: '/images/accueil/eclat.jpg', tint: 'bg-[#FCE7F1]' },
-  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Être en forme', img: '/images/accueil/energie.jpg', tint: 'bg-[#E6F0FD]' },
-  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Être en bonne santé', img: '/images/accueil/vitalite.jpg', tint: 'bg-[#E3F6EC]' },
-  { key: 'image', icon: '⭐', label: 'Image', text: 'Être vu dans sa ville', img: '/images/accueil/image.jpg', tint: 'bg-[#FFF1DC]' },
+  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Révélez votre beauté naturelle', img: '/images/accueil/eclat.jpg', tint: 'bg-[#FCE7F1]' },
+  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Boostez votre quotidien', img: '/images/accueil/energie.jpg', tint: 'bg-[#E6F0FD]' },
+  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Prenez soin de votre santé', img: '/images/accueil/vitalite.jpg', tint: 'bg-[#E3F6EC]' },
+  { key: 'image', icon: '⭐', label: 'Image', text: 'Affirmez votre style', img: '/images/accueil/image.jpg', tint: 'bg-[#FFF1DC]' },
 ];
 const TRUST: [string, string, string][] = [
   ['🛡️', 'Pros vérifiés', 'Numéro WhatsApp contrôlé'],
@@ -148,11 +148,11 @@ export function HomeFeed() {
         </div>
 
         <div className="relative mx-auto max-w-page px-4 pb-8">
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
             {UNIVERSES.map((u) => (
               <li key={u.key}>
                 <Link href={`/explorer/?activite=${u.key}`} className="group block overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float">
-                  <img src={u.img} alt={`${u.label} : ${u.text}`} loading="lazy" className="aspect-[224/241] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                  <img src={u.img} alt={`${u.label} : ${u.text}`} loading="lazy" className="aspect-[760/504] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 </Link>
               </li>
             ))}
