@@ -146,7 +146,7 @@ export function HomeFeed() {
             <HomeSearch biz={biz} />
           </div>
           <div className="relative hidden xl:block">
-            <img src="/images/accueil/hero.jpg" alt="Une femme souriante, détendue après sa séance" className="relative aspect-[460/286] w-full rounded-[2.5rem] object-cover shadow-float" />
+            <img src="/images/accueil/hero.jpg" alt="Une femme souriante prend soin de sa peau" className="relative aspect-[16/9] w-full rounded-[2.5rem] object-cover shadow-float" />
           </div>
         </div>
 
