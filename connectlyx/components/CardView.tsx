@@ -22,6 +22,8 @@ export function CardView({ b }: { b: BusinessDetail }) {
 
   useEffect(() => {
     track('view', b.slug);
+    // Carte seule : ni en-tête, ni pied de page, ni barre du bas de ConnectlyX.
+    document.body.classList.add('cx-card-only');
     document.title = `${b.name} · Carte digitale`;
     const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${b.name}`, `ORG:${b.name}`];
     if (phone) lines.push(`TEL;TYPE=CELL:${phone}`);
@@ -29,7 +31,7 @@ export function CardView({ b }: { b: BusinessDetail }) {
     lines.push(`URL:${window.location.href}`, 'END:VCARD');
     const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/vcard' }));
     setVcf(url);
-    return () => URL.revokeObjectURL(url);
+    return () => { URL.revokeObjectURL(url); document.body.classList.remove('cx-card-only'); };
   }, [b.slug]);
 
   const btn = 'flex h-12 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold';

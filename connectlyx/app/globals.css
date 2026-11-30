@@ -49,3 +49,10 @@ h1, h2, h3 { text-wrap: balance; }
 .cx-marquee-track { animation: cxmarquee linear infinite; }
 .cx-marquee:hover .cx-marquee-track, .cx-marquee:active .cx-marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .cx-marquee { overflow-x: auto; } .cx-marquee-track { animation: none !important; } }
+
+/* Carte digitale ouverte par le lien court : la carte seule, sans l'habillage du site. */
+body.cx-card-only header.sticky,
+body.cx-card-only footer,
+body.cx-card-only nav[aria-label="Navigation"] {
+  display: none;
+}
