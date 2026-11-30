@@ -56,6 +56,7 @@ export function Manage() {
   const [account] = useAccount();
   const [d, setD] = useState<Data | null | undefined>(undefined);
   // ?onglet=carte : arrivée depuis le créateur de carte du site.
+  const [drawer, setDrawer] = useState(false);
   const [tab, setTab] = useState<Tab>(useSearchParams().get('onglet') === 'carte' ? 'card' : 'home');
   const [flash, setFlash] = useState<string | null>(null);
   const base = `${API_URL}/api/public/v1/marketplace/me/businesses/${encodeURIComponent(slug)}/manage`;
@@ -101,7 +102,30 @@ export function Manage() {
             </span>
           </div>
         </div>
-        <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-col md:px-0">
+        {/* Téléphone : la rubrique en cours et un tiroir à gauche avec toutes les rubriques. */}
+        <button type="button" onClick={() => setDrawer(true)} className="mt-3 flex w-full items-center justify-between rounded-xl border border-line bg-white px-4 py-3 font-semibold md:hidden">
+          <span>{TABS.find(([k]) => k === tab)?.[1]}</span>
+          <span className="flex items-center gap-2 text-sm text-muted">Rubriques <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></span>
+        </button>
+        {drawer && (
+          <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Rubriques">
+            <button type="button" aria-label="Fermer" className="absolute inset-0 bg-navy/50" onClick={() => setDrawer(false)} />
+            <div className="absolute inset-y-0 left-0 flex w-[78%] max-w-xs flex-col gap-1 overflow-y-auto bg-white p-4 shadow-float">
+              <div className="mb-3 flex items-center gap-3 border-b border-line pb-3">
+                <Avatar name={d.business.name} url={d.business.logo_url} size="h-10 w-10 text-sm" />
+                <b className="min-w-0 flex-1 truncate">{d.business.name}</b>
+                <button type="button" aria-label="Fermer" onClick={() => setDrawer(false)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-soft">✕</button>
+              </div>
+              {TABS.map(([k, l]) => (
+                <button key={k} type="button" aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); setDrawer(false); window.scrollTo(0, 0); }}
+                  className={`rounded-xl px-3 py-3 text-left text-[15px] font-medium ${tab === k ? 'bg-navy text-white' : 'text-ink hover:bg-soft'}`}>
+                  {l}{k === 'home' && d.appointments.length > 0 ? ` (${d.appointments.length})` : ''}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <nav className="hidden md:mt-3 md:flex md:flex-col md:gap-2">
           {TABS.map(([k, l]) => (
             <button key={k} type="button" className="cx-chip shrink-0 md:justify-start" aria-pressed={tab === k} onClick={() => setTab(k)}>
               {l}
