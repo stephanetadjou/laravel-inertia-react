@@ -9,14 +9,16 @@ import { useState } from 'react';
 // Pas sur la fiche entreprise : elle a sa propre barre d’action en bas.
 const PAGES = /^\/($|explorer|tout|messages|mes-rdv|profil|bons-plans|evenements|annonces)/;
 
+/** Bonhomme en pleine forme (bras levés, jambe pliée) : prendre soin de soi. */
 export function Megaphone({ className = 'h-7 w-7' }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 64 64" className={className}>
-      <g stroke="#2B1A3D" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M10 26h8l20-12v36L18 38h-8a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" fill="#fff" />
-        <path d="M18 38l4 12h6l-3-11" fill="#fff" />
-        <ellipse cx="40" cy="32" rx="4" ry="18" fill="#E8590C" />
-        <path d="M50 22l6-5M52 32h7M50 42l6 5" stroke="#E8590C" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="32" cy="12" r="6" fill="#E8590C" />
+        <path d="M32 20v18" stroke="#2B1A3D" strokeWidth="5" />
+        <path d="M32 24 20 12M32 24l12-12" stroke="#2B1A3D" strokeWidth="4.5" />
+        <path d="M32 38 22 52M32 38l8 7-3 9" stroke="#2B1A3D" strokeWidth="4.5" />
+        <path d="M14 8l-3-3M50 8l3-3M10 18H6M54 18h4" stroke="#FFD43B" strokeWidth="3" />
       </g>
     </svg>
   );
