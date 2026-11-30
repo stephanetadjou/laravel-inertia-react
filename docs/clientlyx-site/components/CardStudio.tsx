@@ -29,10 +29,12 @@ type Props = {
   setFaces: (f: 'one' | 'two') => void;
   onExport: () => void;
   busy: boolean;
+  /** Offre Gratuit : le bouton ouvre l'offre payante au lieu de télécharger. */
+  locked?: boolean;
   t: (fr: string, en: string) => string;
 };
 
-export function CardStudio({ open, onClose, data, fields, setFields, colors, setColor, setTemplate, setFaces, onExport, busy, t }: Props) {
+export function CardStudio({ open, onClose, data, fields, setFields, colors, setColor, setTemplate, setFaces, onExport, busy, locked = false, t }: Props) {
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -117,7 +119,7 @@ export function CardStudio({ open, onClose, data, fields, setFields, colors, set
 
         <div className="flex flex-col gap-2 border-t border-line px-5 py-4 sm:flex-row sm:justify-end">
           <button type="button" onClick={onClose} className="h-12 rounded-full px-6 font-semibold text-navy ring-1 ring-line hover:bg-soft">{t('Terminé', 'Done')}</button>
-          <button type="button" onClick={onExport} disabled={busy} className="h-12 rounded-full bg-green px-6 font-semibold text-white hover:bg-green-text disabled:opacity-60">{busy ? t('Préparation…', 'Preparing…') : t('Télécharger tous les formats (ZIP)', 'Download all formats (ZIP)')}</button>
+          <button type="button" onClick={onExport} disabled={busy} className="h-12 rounded-full bg-green px-6 font-semibold text-white hover:bg-green-text disabled:opacity-60">{busy ? t('Préparation…', 'Preparing…') : locked ? `🔒 ${t('Télécharger les fichiers', 'Download the files')}` : t('Télécharger tous les formats (ZIP)', 'Download all formats (ZIP)')}</button>
         </div>
       </div>
     </div>

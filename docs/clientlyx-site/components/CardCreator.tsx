@@ -2,7 +2,10 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { tr, type Lang } from '@/lib/i18n';
-import { APP_URL } from '@/lib/site';
+import { APP_URL, WHATSAPP_NUMBER } from '@/lib/site';
+
+/** Pack fichiers de la carte, payé une fois (proposition de prix, à confirmer). */
+const ONE_TIME_PRICE = '5 000';
 import { cardFaces, type CardTemplate, type ExportData } from '@/lib/qrExport';
 import { CardStudio, SvgCard } from './CardStudio';
 
@@ -286,6 +289,11 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed, setTyped,
   const [template, setTemplate] = useState<CardTemplate>('classique');
   const [faces, setFaces] = useState<'one' | 'two'>('two');
   const [studio, setStudio] = useState(false);
+  // Offre Gratuit : le lien de la carte et le rendu ; le téléchargement des fichiers est payant (Solo).
+  const [paywall, setPaywall] = useState(false);
+  const unlock = () => setPaywall(true);
+  const oneTimeUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Bonjour, je souhaite acheter le pack fichiers de ma carte (${ONE_TIME_PRICE} FCFA, paiement unique) pour ${typed.entreprise || typed.nom || 'mon entreprise'}.`)}`;
+  const soloUrl = `${CONNECTLYX_URL}ajouter/?offre=solo&entreprise=${encodeURIComponent(typed.entreprise)}&nom=${encodeURIComponent(typed.nom)}&tel=${encodeURIComponent(typed.whatsapp)}&utm_source=site_carte&utm_medium=telechargement`;
   // Données réelles du fichier : seulement ce qui a été tapé (jamais les exemples de la page).
   const data: ExportData = { name: typed.entreprise || typed.nom || name, person: typed.nom, job: typed.poste, phone: typed.whatsapp, email: typed.email, color, link, photo: person.photo, lang: lang === 'en' ? 'en' : 'fr', template, faces };
   const [error, setError] = useState(false);
@@ -330,10 +338,10 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed, setTyped,
       <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <p className="max-w-2xl text-[15px] text-muted">{t('Le même QR code ouvre votre carte digitale : vos clients vous écrivent, vous appellent ou prennent rendez-vous. Imprimez-le sur le support qui vous ressemble.', 'The same QR code opens your digital card: customers message, call or book. Print it on the support that suits you.')}</p>
         <div className="shrink-0">
-          <button type="button" onClick={exportAll} disabled={busy} className="inline-flex h-12 items-center gap-2 rounded-full bg-navy px-6 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60">
-            <Icon name="upload" className="h-5 w-5 rotate-180" /> {busy ? t('Préparation du fichier…', 'Preparing the file…') : t('Exporter tous les formats', 'Export all formats')}
+          <button type="button" onClick={unlock} disabled={busy} className="inline-flex h-12 items-center gap-2 rounded-full bg-navy px-6 text-[15px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60">
+            <Icon name="upload" className="h-5 w-5 rotate-180" /> {t('Télécharger tous les formats', 'Download all formats')} <span aria-hidden>🔒</span>
           </button>
-          <p className="mt-1 text-[12.5px] text-muted">{t('ZIP · PDF pour l’imprimeur + images PNG', 'ZIP · PDF for the printer + PNG images')}</p>
+          <p className="mt-1 text-[12.5px] text-muted">{t('ZIP PDF + PNG · paiement unique ou offre Solo', 'ZIP PDF + PNG · one-time payment or Solo')}</p>
           {error && <p className="mt-1 text-[12.5px] text-warn">{t('L’export a échoué. Réessayez, ou essayez un autre navigateur.', 'Export failed. Try again, or use another browser.')}</p>}
         </div>
       </div>
@@ -348,7 +356,27 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed, setTyped,
         ))}
       </div>
       <CardStudio open={studio} onClose={() => setStudio(false)} data={{ ...data, name: data.name || name }} fields={typed} setFields={setTyped} colors={COLORS} setColor={setColor}
-        setTemplate={setTemplate} setFaces={setFaces} onExport={exportAll} busy={busy} t={t} />
+        setTemplate={setTemplate} setFaces={setFaces} onExport={unlock} busy={busy} locked t={t} />
+      {paywall && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[60] grid place-items-center bg-navy/60 p-4" onClick={() => setPaywall(false)}>
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-float" onClick={(e) => e.stopPropagation()}>
+            <p className="text-4xl" aria-hidden>🔒</p>
+            <p className="mt-3 font-display text-xl font-bold text-navy">{t('Téléchargez vos fichiers', 'Download your files')}</p>
+            <p className="mt-2 text-[15px] text-muted">{t('Avec l’offre Gratuit, vous gardez votre carte digitale et son lien à partager. Les fichiers prêts pour l’imprimeur (carte de visite, chevalet, autocollants, affiche, en PDF et PNG) se débloquent une fois, ou avec l’offre Solo.', 'With the Free plan you keep your digital card and its link. Print-ready files (business card, stand, stickers, poster, PDF and PNG) unlock once, or with the Solo plan.')}</p>
+            <div className="mt-5 grid gap-3 text-left">
+              <a href={oneTimeUrl} target="_blank" rel="noreferrer" className="block rounded-2xl p-4 ring-1 ring-line hover:ring-green">
+                <span className="flex items-baseline justify-between gap-2"><b className="font-display text-[17px] text-navy">{t('Paiement unique', 'One-time payment')}</b><b className="font-display text-xl text-navy">{ONE_TIME_PRICE} <span className="text-[12px] font-medium text-muted">FCFA</span></b></span>
+                <span className="mt-1 block text-[13.5px] text-muted">{t('Tous les formats de cette carte, à vie. Paiement par Mobile Money : nous vous répondons sur WhatsApp.', 'All formats of this card, for life. Mobile Money payment: we reply on WhatsApp.')}</span>
+              </a>
+              <a href={soloUrl} className="block rounded-2xl bg-navy p-4 text-white hover:brightness-110">
+                <span className="flex items-baseline justify-between gap-2"><b className="font-display text-[17px]">{t('Offre Solo', 'Solo plan')}</b><b className="font-display text-xl">9 900 <span className="text-[12px] font-medium text-white/70">{t('FCFA / mois', 'FCFA / month')}</span></b></span>
+                <span className="mt-1 block text-[13.5px] text-white/75">{t('Téléchargements illimités, rappels WhatsApp, assistant IA, 10 cartes. Cameroun : 7 500 FCFA / mois.', 'Unlimited downloads, WhatsApp reminders, AI assistant, 10 cards. Cameroon: 7 500 FCFA / month.')}</span>
+              </a>
+            </div>
+            <button type="button" onClick={() => setPaywall(false)} className="mt-2 h-11 w-full rounded-full font-semibold text-navy hover:bg-soft">{t('Continuer avec le lien gratuit', 'Keep the free link')}</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
