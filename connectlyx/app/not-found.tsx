@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getBusiness } from '@/lib/api';
+import { CardView } from '@/components/CardView';
+import { type BusinessDetail, getBusiness } from '@/lib/api';
 
 /*
  * Page introuvable, qui sert aussi de lien court des vitrines :
@@ -13,6 +14,7 @@ import { getBusiness } from '@/lib/api';
 export default function NotFound() {
   const router = useRouter();
   const [missing, setMissing] = useState(false);
+  const [card, setCard] = useState<BusinessDetail | null>(null);
 
   useEffect(() => {
     const slug = window.location.pathname.match(/^\/([a-z0-9][a-z0-9-]{1,80})\/?$/i)?.[1]?.toLowerCase();
@@ -23,12 +25,13 @@ export default function NotFound() {
     getBusiness(slug)
       .then((b) => {
         if (!b) return setMissing(true);
-        // Le lien court ouvre la carte digitale de l'entreprise, sinon sa vitrine.
-        if (b.card_url) window.location.replace(b.card_url);
-        else router.replace(`/entreprise/?s=${encodeURIComponent(slug)}`);
+        // Le lien court affiche la carte digitale de l'entreprise (format téléphone), à la même adresse.
+        setCard(b);
       })
       .catch(() => setMissing(true));
   }, [router]);
+
+  if (card) return <CardView b={card} />;
 
   return (
     <div className="mx-auto max-w-page px-4 py-20 text-center">
