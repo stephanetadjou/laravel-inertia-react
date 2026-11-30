@@ -3,7 +3,6 @@
  * réelle (mm), converti en PNG 300 dpi, puis mis dans un PDF d'une page à la même
  * taille. Le tout part dans un ZIP. Tout se passe dans le navigateur : rien n'est envoyé.
  */
-import JSZip from 'jszip';
 import { encodeQr, qrPath } from './qrcode';
 
 export type ExportData = {
@@ -16,6 +15,9 @@ export type ExportData = {
   link: string; // ce qu'ouvre le QR code
   photo: string | null; // data: URL
   lang: 'fr' | 'en';
+  template?: CardTemplate;
+  /** Carte de visite sur une seule face (infos + QR), ou recto verso. */
+  faces?: 'one' | 'two';
 };
 
 type Format = { file: string; w: number; h: number; svg: string };
@@ -60,32 +62,8 @@ export function formats(d: ExportData): Format[] {
   const c = d.color;
 
   return [
-    // Carte de visite, une face : infos à gauche, QR à droite.
-    { file: 'carte-visite-1-face', w: 85, h: 55, svg: svg(85, 55, `
-      <rect width="85" height="55" fill="#fff"/><rect width="3" height="55" fill="${c}"/>
-      <g>${avatar({ ...d, photo: d.photo }, 12, 11, 4.5, 'a1').replace(/fill="#fff" fill-opacity="0.25"/, `fill="${c}"`)}</g>
-      <text x="19" y="12.5" font-family="${FONT}" font-weight="700" font-size="4.2" fill="${INK}">${name}</text>
-      <text x="7" y="27" font-family="${FONT}" font-weight="700" font-size="4.6" fill="${INK}">${person}</text>
-      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#6B5E7A">${job}</text>
-      <text x="7" y="42" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.phone, 26))}</text>
-      <text x="7" y="46.5" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.email, 30))}</text>
-      ${qr(d.link, 55, 12, 25)}
-      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#6B5E7A">${t('Scannez-moi', 'Scan me')}</text>`) },
-    // Carte de visite, recto.
-    { file: 'carte-visite-recto', w: 85, h: 55, svg: svg(85, 55, `
-      <rect width="85" height="55" fill="${c}"/><circle cx="80" cy="-6" r="24" fill="#000" fill-opacity="0.15"/>
-      ${avatar(d, 11, 11, 5, 'a2')}
-      <text x="19" y="12.6" font-family="${FONT}" font-weight="700" font-size="4.4" fill="#fff">${name}</text>
-      <text x="6" y="30" font-family="${FONT}" font-weight="700" font-size="5" fill="#fff">${person}</text>
-      <text x="6" y="35" font-family="${FONT}" font-size="3.1" fill="#fff" fill-opacity="0.85">${job}</text>
-      <text x="6" y="49" font-family="${FONT}" font-weight="700" font-size="2.7" fill="#fff">${contact}</text>`) },
-    // Carte de visite, verso.
-    { file: 'carte-visite-verso', w: 85, h: 55, svg: svg(85, 55, `
-      <rect width="85" height="55" fill="#fff"/><rect width="85" height="2.2" fill="${c}"/>
-      <text x="6" y="18" font-family="${FONT}" font-weight="700" font-size="2.6" fill="${c}" letter-spacing="0.4">${t('MA CARTE DIGITALE', 'MY DIGITAL CARD')}</text>
-      <text x="6" y="25" font-family="${FONT}" font-weight="700" font-size="3.8" fill="${INK}">${t('Scannez pour m’écrire,', 'Scan to message,')}</text>
-      <text x="6" y="30" font-family="${FONT}" font-weight="700" font-size="3.8" fill="${INK}">${t('m’appeler ou prendre RDV', 'call me or book')}</text>
-      ${qr(d.link, 55, 13, 25)}`) },
+    // Carte de visite : recto et verso selon le modèle choisi.
+    ...cardFaces(d).map((f) => ({ ...f, w: 85, h: 55 })),
     // Chevalet de comptoir A6.
     { file: 'chevalet-comptoir-A6', w: 105, h: 148, svg: svg(105, 148, `
       <rect width="105" height="148" fill="${c}"/>
@@ -185,6 +163,7 @@ async function toDataUrl(url: string | null): Promise<string | null> {
 /** Construit le ZIP (pdf/ et images/) et le propose au téléchargement. */
 export async function exportZip(d: ExportData): Promise<void> {
   const data = { ...d, photo: await toDataUrl(d.photo) };
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   for (const f of formats(data)) {
     const { png, jpeg, px } = await raster(f);
@@ -200,4 +179,115 @@ export async function exportZip(d: ExportData): Promise<void> {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+
+/* ---------- Modèles de carte de visite (85 × 55 mm) ---------- */
+
+export type CardTemplate = 'classique' | 'chevrons' | 'diagonales' | 'arc' | 'vagues';
+export const CARD_TEMPLATES: { key: CardTemplate; fr: string; en: string }[] = [
+  { key: 'classique', fr: 'Classique', en: 'Classic' },
+  { key: 'chevrons', fr: 'Chevrons', en: 'Chevrons' },
+  { key: 'diagonales', fr: 'Diagonales', en: 'Diagonals' },
+  { key: 'arc', fr: 'Arc', en: 'Arc' },
+  { key: 'vagues', fr: 'Vagues', en: 'Waves' },
+];
+
+const DARK = '#22232B';
+
+/** Logo : photo ronde, sinon initiales sur un rond de couleur (fond clair) ou translucide (fond foncé). */
+function logo(d: ExportData, cx: number, cy: number, r: number, id: string, onLight: boolean): string {
+  const a = avatar(d, cx, cy, r, id);
+  return onLight ? a.replace(/fill="#fff" fill-opacity="0.25"/, `fill="${d.color}"`) : a;
+}
+
+/** Recto et verso de la carte de visite pour le modèle choisi (SVG en mm). */
+export function cardFaces(d: ExportData): { file: string; svg: string }[] {
+  const t = (a: string, b: string) => (d.lang === 'fr' ? a : b);
+  const c = d.color;
+  const name = esc(cut(d.name, 24));
+  const person = esc(cut(d.person, 26));
+  const job = esc(cut(d.job, 30));
+  const contact = [d.phone, d.email].filter(Boolean).map((x) => esc(cut(x, 30)));
+  const T = (x: number, y: number, size: number, fill: string, txt: string, extra = '') => `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" fill="${fill}" ${extra}>${txt}</text>`;
+  const B = (x: number, y: number, size: number, fill: string, txt: string, extra = '') => T(x, y, size, fill, txt, `font-weight="700" ${extra}`);
+  const list = (x: number, y: number, fill: string, anchor = 'start') => contact.map((l, i) => T(x, y + i * 4, 2.6, fill, l, `text-anchor="${anchor}"`)).join('');
+  const site = esc(cut(d.link.replace(/^https?:\/\//, ''), 34));
+  let recto = '';
+  let verso = '';
+  const oneClassic = `
+      <rect width="85" height="55" fill="#fff"/><rect width="3" height="55" fill="${c}"/>
+      <g>${avatar({ ...d, photo: d.photo }, 12, 11, 4.5, 'a1').replace(/fill="#fff" fill-opacity="0.25"/, `fill="${c}"`)}</g>
+      <text x="19" y="12.5" font-family="${FONT}" font-weight="700" font-size="4.2" fill="${INK}">${name}</text>
+      <text x="7" y="27" font-family="${FONT}" font-weight="700" font-size="4.6" fill="${INK}">${person}</text>
+      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#6B5E7A">${job}</text>
+      <text x="7" y="42" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.phone, 26))}</text>
+      <text x="7" y="46.5" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.email, 30))}</text>
+      ${qr(d.link, 55, 12, 25)}
+      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#6B5E7A">${t('Scannez-moi', 'Scan me')}</text>`;
+
+  switch (d.template ?? 'classique') {
+    case 'chevrons':
+      recto = `<rect width="85" height="55" fill="#fff"/>
+        <polygon points="50,0 60,0 72,27.5 60,55 50,55 62,27.5" fill="${c}"/><polygon points="62,0 66,0 78,27.5 66,55 62,55 74,27.5" fill="${c}" fill-opacity="0.55"/>
+        <polygon points="0,42 38,42 44,55 0,55" fill="${c}"/><polygon points="40,40 43,40 50,55 47,55" fill="${DARK}"/>
+        ${logo(d, 10, 22, 4.5, 'r', true)}${B(17, 21.5, 4.2, DARK, name)}${T(17, 25.5, 2.1, c, t('CARTE DIGITALE · RDV EN LIGNE', 'DIGITAL CARD · ONLINE BOOKING'), 'letter-spacing="0.3"')}
+        ${B(4, 50, 2.6, '#fff', site)}
+        ${qr(d.link, 72, 20, 12)}`;
+      verso = `<rect width="85" height="55" fill="#fff"/>
+        <polygon points="0,30 52,30 60,42.5 52,55 0,55" fill="${DARK}"/><polygon points="52,30 56,30 64,42.5 56,55 52,55 60,42.5" fill="${c}"/>
+        <polygon points="58,0 63,0 51,22 46,22" fill="${c}"/><polygon points="64,0 67,0 55,22 52,22" fill="${DARK}"/>
+        ${B(6, 13, 5, DARK, person)}${B(6, 18.5, 3, c, job)}
+        ${list(48, 39, '#fff', 'end')}
+        ${logo(d, 74, 30, 5, 'v', true)}${B(74, 41, 3, DARK, name, 'text-anchor="middle"')}`;
+      break;
+    case 'diagonales':
+      recto = `<rect width="85" height="55" fill="#fff"/>
+        <polygon points="40,0 58,0 49,24" fill="${c}"/><polygon points="58,0 85,0 85,55 38,55" fill="${DARK}"/>
+        ${B(5, 10, 4.2, DARK, person)}${T(5, 14.2, 2.6, '#555', job)}<rect x="5" y="17" width="20" height="0.6" fill="${c}"/>
+        ${list(5, 24, DARK)}${qr(d.link, 5, 33, 17)}
+        ${logo(d, 67, 20, 5.5, 'r', true)}${B(67, 33, 4.2, '#fff', name, 'text-anchor="middle"')}${T(67, 38, 2.4, '#fff', t('Réservez en ligne', 'Book online'), 'text-anchor="middle" fill-opacity="0.8"')}`;
+      verso = `<rect width="85" height="55" fill="#fff"/>
+        <polygon points="0,0 22,0 0,34" fill="${DARK}"/><polygon points="0,34 26,22 18,55 0,55" fill="${c}"/>
+        ${logo(d, 52, 19, 6, 'v', true)}${B(52, 34, 5, DARK, name, 'text-anchor="middle"')}${T(52, 39.5, 2.6, '#555', t('Scannez le QR au dos', 'Scan the QR on the back'), 'text-anchor="middle"')}`;
+      break;
+    case 'arc':
+      recto = `<rect width="85" height="55" fill="#fff"/>
+        <path d="M0 0 H50 Q34 30 56 55 H0 Z" fill="${DARK}"/><path d="M50 0 H54 Q38 30 60 55 H56 Q34 30 50 0 Z" fill="${c}"/><path d="M55 0 H57 Q41 30 63 55 H61 Q39 30 55 0 Z" fill="${c}" fill-opacity="0.5"/>
+        ${logo(d, 20, 21, 6, 'r', false)}${B(20, 35, 4, '#fff', name, 'text-anchor="middle"')}${T(20, 39.5, 2.2, c, t('CARTE DIGITALE', 'DIGITAL CARD'), 'text-anchor="middle" letter-spacing="0.4"')}
+        ${qr(d.link, 64, 9, 16)}${T(72, 29, 2.2, '#555', t('Scannez-moi', 'Scan me'), 'text-anchor="middle"')}
+        <rect x="58" y="42" width="27" height="5" rx="2.5" fill="${c}"/>${B(71.5, 45.6, 2.2, '#fff', t('RDV en 1 scan', 'Book in 1 scan'), 'text-anchor="middle"')}`;
+      verso = `<rect width="85" height="55" fill="${DARK}"/>
+        <path d="M0 0 H34 Q50 26 30 55 H0 Z" fill="#fff"/><path d="M34 0 H37 Q53 26 33 55 H30 Q50 26 34 0 Z" fill="${c}"/>
+        ${logo(d, 14, 22, 5, 'v', true)}${B(14, 34, 3.2, DARK, name, 'text-anchor="middle"')}
+        <rect x="44" y="10" width="38" height="7" rx="3.5" fill="${c}"/>${B(63, 15, 3.6, '#fff', person, 'text-anchor="middle"')}
+        ${T(63, 22, 2.6, '#fff', job, 'text-anchor="middle"')}${list(80, 36, '#fff', 'end')}`;
+      break;
+    case 'vagues':
+      recto = `<rect width="85" height="55" rx="3" fill="#F4F8FC"/>
+        <path d="M58 0 Q48 18 60 28 T56 55 H85 V0 Z" fill="${c}" fill-opacity="0.35"/><path d="M64 0 Q54 20 66 30 T62 55 H85 V0 Z" fill="${c}" fill-opacity="0.6"/><path d="M71 0 Q63 22 73 32 T70 55 H85 V0 Z" fill="${c}"/>
+        <rect x="5" y="7" width="40" height="8" rx="4" fill="none" stroke="${c}" stroke-width="0.6"/>${B(25, 12.6, 3.6, DARK, person, 'text-anchor="middle"')}
+        <rect x="5" y="16.5" width="30" height="5" rx="2.5" fill="${c}"/>${T(20, 19.9, 2.4, '#fff', job, 'text-anchor="middle"')}
+        ${list(6, 31, DARK)}${B(6, 43, 2.6, DARK, name)}
+        <rect x="47" y="17" width="20" height="20" rx="3" fill="#fff" stroke="${c}" stroke-width="0.6"/>${qr(d.link, 49, 19, 16)}`;
+      verso = `<rect width="85" height="55" rx="3" fill="#F4F8FC"/>
+        <path d="M27 0 Q37 18 25 28 T29 55 H0 V0 Z" fill="${c}" fill-opacity="0.35"/><path d="M21 0 Q31 20 19 30 T23 55 H0 V0 Z" fill="${c}" fill-opacity="0.6"/><path d="M14 0 Q22 22 12 32 T15 55 H0 V0 Z" fill="${c}"/>
+        <rect x="35" y="22" width="44" height="11" rx="5.5" fill="none" stroke="${DARK}" stroke-width="0.6"/>${logo(d, 41, 27.5, 3.6, 'v', true)}${B(46.5, 29, 3.6, DARK, name)}`;
+      break;
+    default:
+      recto = `<rect width="85" height="55" fill="${c}"/><circle cx="80" cy="-6" r="24" fill="#000" fill-opacity="0.15"/>
+        ${avatar(d, 11, 11, 5, 'r')}${B(19, 12.6, 4.4, '#fff', name)}
+        ${B(6, 30, 5, '#fff', person)}${T(6, 35, 3.1, '#fff', job, 'fill-opacity="0.85"')}
+        ${B(6, 49, 2.7, '#fff', esc(cut([d.phone, d.email].filter(Boolean).join('  ·  '), 52)))}`;
+      verso = `<rect width="85" height="55" fill="#fff"/><rect width="85" height="2.2" fill="${c}"/>
+        ${B(6, 18, 2.6, c, t('MA CARTE DIGITALE', 'MY DIGITAL CARD'), 'letter-spacing="0.4"')}
+        ${B(6, 25, 3.8, INK, t('Scannez pour m’écrire,', 'Scan to message,'))}${B(6, 30, 3.8, INK, t('m’appeler ou prendre RDV', 'call me or book'))}
+        ${qr(d.link, 55, 13, 25)}`;
+  }
+  // Une face : la classique a sa mise en page dédiée ; les autres modèles ont déjà le QR au recto.
+  if (d.faces === 'one') return [{ file: 'carte-visite', svg: svg(85, 55, (d.template ?? 'classique') === 'classique' ? oneClassic : recto) }];
+  return [
+    { file: 'carte-visite-recto', svg: svg(85, 55, recto) },
+    { file: 'carte-visite-verso', svg: svg(85, 55, verso) },
+  ];
 }

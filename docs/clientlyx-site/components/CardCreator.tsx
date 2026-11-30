@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { tr, type Lang } from '@/lib/i18n';
 import { APP_URL } from '@/lib/site';
+import { cardFaces, type CardTemplate, type ExportData } from '@/lib/qrExport';
+import { CardStudio, SvgCard } from './CardStudio';
 
 /** Marketplace ConnectlyX (racine du domaine) : la carte se crée dans l'espace compte de la vitrine. */
 const CONNECTLYX_URL = process.env.NEXT_PUBLIC_CONNECTLYX_URL ?? '/';
@@ -268,7 +270,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
         </div>
       </div>
     </div>
-    <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} person={{ nom: v('nom'), poste: v('poste'), whatsapp: v('whatsapp'), email: v('email'), photo }} link={live || futureLink(v('nom'))} lang={lang} typed={f} />
+    <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} person={{ nom: v('nom'), poste: v('poste'), whatsapp: v('whatsapp'), email: v('email'), photo }} link={live || futureLink(v('nom'))} lang={lang} typed={f} setTyped={setF} setColor={setColor} />
     </>
   );
 }
@@ -279,61 +281,20 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
  */
 type Person = { nom: string; poste: string; whatsapp: string; email: string; photo: string | null };
 
-/** Carte de visite au choix : une face (infos + QR côte à côte) ou recto / verso. */
-function VisitCard({ color, name, person, qr, t }: { color: string; name: string; person: Person; qr: (cls: string) => React.ReactNode; t: (fr: string, en: string) => string }) {
-  const [mode, setMode] = useState<'one' | 'two'>('one');
-  const logo = (
-    <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full text-[9px] font-bold text-white" style={{ background: color }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {person.photo ? <img src={person.photo} alt="" className="h-full w-full object-cover" /> : initials(name)}
-    </span>
-  );
-  return (
-    <div className="flex w-full flex-col items-center gap-2">
-      <div className="flex rounded-full bg-white p-0.5 text-[11px] font-semibold ring-1 ring-line">
-        {([['one', t('1 face', '1 side')], ['two', t('Recto verso', 'Two sides')]] as const).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setMode(k)} aria-pressed={mode === k} className={`rounded-full px-3 py-1 ${mode === k ? 'bg-navy text-white' : 'text-navy/70'}`}>{l}</button>
-        ))}
-      </div>
-      {mode === 'one' ? (
-        <div className="relative flex aspect-[85/55] w-56 items-center gap-2 overflow-hidden rounded-lg bg-white p-3 shadow-card ring-1 ring-line">
-          <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: color }} />
-          <div className="min-w-0 flex-1 pl-1">
-            <div className="flex items-center gap-1.5">{logo}<b className="truncate font-display text-[11px] text-navy">{name}</b></div>
-            <p className="mt-2 truncate font-display text-[12px] font-bold text-navy">{person.nom}</p>
-            <p className="truncate text-[9px] text-muted">{person.poste}</p>
-            <p className="mt-1.5 truncate text-[8.5px] text-ink">{person.whatsapp}</p>
-            <p className="truncate text-[8.5px] text-ink">{person.email}</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-center">{qr('h-16 w-16')}<span className="mt-0.5 text-[7px] text-muted">{t('Scannez-moi', 'Scan me')}</span></div>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <div className="relative aspect-[85/55] w-32 overflow-hidden rounded-md p-2 text-white shadow-card" style={{ background: color }}>
-            <b className="block truncate font-display text-[10px]">{name}</b>
-            <p className="mt-2 truncate font-display text-[10px] font-bold">{person.nom}</p>
-            <p className="truncate text-[8px] text-white/80">{person.poste}</p>
-            <p className="absolute bottom-1.5 left-2 right-2 truncate text-[7px]">{person.whatsapp}</p>
-          </div>
-          <div className="flex aspect-[85/55] w-32 items-center gap-1.5 rounded-md bg-white p-2 shadow-card ring-1 ring-line">
-            <p className="min-w-0 flex-1 text-[8px] font-semibold leading-tight text-navy">{t('Scannez pour me contacter ou prendre RDV', 'Scan to contact me or book')}</p>
-            {qr('h-11 w-11')}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function QrSupports({ color, name, seed, t, person, link, lang, typed }: { color: string; name: string; seed: string; t: (fr: string, en: string) => string; person: Person; link: string; lang: Lang; typed: Fields }) {
+function QrSupports({ color, name, seed, t, person, link, lang, typed, setTyped, setColor }: { color: string; name: string; seed: string; t: (fr: string, en: string) => string; person: Person; link: string; lang: Lang; typed: Fields; setTyped: (f: Fields) => void; setColor: (c: string) => void }) {
   const [busy, setBusy] = useState(false);
+  const [template, setTemplate] = useState<CardTemplate>('classique');
+  const [faces, setFaces] = useState<'one' | 'two'>('two');
+  const [studio, setStudio] = useState(false);
+  // Données réelles du fichier : seulement ce qui a été tapé (jamais les exemples de la page).
+  const data: ExportData = { name: typed.entreprise || typed.nom || name, person: typed.nom, job: typed.poste, phone: typed.whatsapp, email: typed.email, color, link, photo: person.photo, lang: lang === 'en' ? 'en' : 'fr', template, faces };
   const [error, setError] = useState(false);
   const exportAll = async () => {
     setBusy(true);
     setError(false);
     try {
       const { exportZip } = await import('@/lib/qrExport');
-      await exportZip({ name: typed.entreprise || typed.nom || name, person: typed.nom, job: typed.poste, phone: typed.whatsapp, email: typed.email, color, link, photo: person.photo, lang: lang === 'en' ? 'en' : 'fr' });
+      await exportZip(data);
     } catch {
       setError(true);
     } finally {
@@ -343,7 +304,14 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed }: { color
   const qr = (cls: string) => <SampleQr seed={seed} color="#1C1917" className={cls} />;
   const items: { title: string; size: string; where: string; render: React.ReactNode }[] = [
     { title: t('Carte de visite', 'Business card'), size: '85 × 55 mm', where: t('Rendez-vous, salons, poignées de main', 'Meetings, fairs, handshakes'),
-      render: <VisitCard color={color} name={name} person={person} qr={qr} t={t} /> },
+      render: (
+        <div className="flex w-full flex-col items-center gap-2">
+          <SvgCard svg={cardFaces({ ...data, name: data.name || name })[0].svg} className="w-56" />
+          <button type="button" onClick={() => setStudio(true)} className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-1.5 text-[12.5px] font-semibold text-white hover:brightness-110">
+            <Icon name="sparkles" className="h-3.5 w-3.5" /> {t('Personnaliser la carte', 'Customize the card')}
+          </button>
+        </div>
+      ) },
     { title: t('Chevalet de comptoir', 'Counter stand'), size: 'A6 · 105 × 148 mm', where: t('Accueil, caisse, bureau', 'Reception, till, desk'),
       render: <div className="relative flex h-36 w-28 flex-col items-center justify-between rounded-t-lg p-2.5 text-center text-white shadow-card" style={{ background: color }}><p className="text-[9px] font-bold uppercase tracking-wider">{t('Prenez RDV', 'Book now')}</p>{qr('h-16 w-16 ring-4 ring-white')}<p className="truncate text-[10px] font-semibold">{name}</p><span aria-hidden className="absolute -bottom-2 left-1/2 h-2 w-32 -translate-x-1/2 rounded bg-navy/30" /></div> },
     { title: t('Autocollant vitrine', 'Window sticker'), size: 'Ø 10 cm', where: t('Porte, vitrine, miroir du salon', 'Door, shop window, salon mirror'),
@@ -379,6 +347,8 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed }: { color
           </div>
         ))}
       </div>
+      <CardStudio open={studio} onClose={() => setStudio(false)} data={{ ...data, name: data.name || name }} fields={typed} setFields={setTyped} colors={COLORS} setColor={setColor}
+        setTemplate={setTemplate} setFaces={setFaces} onExport={exportAll} busy={busy} t={t} />
     </section>
   );
 }
