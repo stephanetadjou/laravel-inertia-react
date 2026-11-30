@@ -36,11 +36,21 @@ export function CreateWizard() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
+  // Arrivée depuis le créateur de carte du site ClientlyX (?offre=carte&entreprise=…&tel=…&couleur=…).
+  const [fromCard, setFromCard] = useState(false);
   useEffect(() => {
     getOptions().then(setOptions).catch(() => setErrors({ form: 'Formulaire momentanément indisponible.' }));
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('offre') !== 'carte') return;
+    setFromCard(true);
+    const name = (q.get('entreprise') || q.get('nom') || '').trim().slice(0, 120);
+    const tel = (q.get('whatsapp') || q.get('tel') || '').trim().slice(0, 30);
+    setInfo((x) => ({ ...x, name: name || x.name, whatsapp: tel || x.whatsapp, email: (q.get('email') || '').trim().slice(0, 120) || x.email }));
+    const c = q.get('couleur') ?? '';
+    if (/^#[0-9A-Fa-f]{6}$/.test(c)) setColor(c.toUpperCase());
   }, []);
   useEffect(() => {
-    if (account && !info.whatsapp) setInfo((x) => ({ ...x, whatsapp: `+${account.phone}` }));
+    if (account) setInfo((x) => (x.whatsapp ? x : { ...x, whatsapp: `+${account.phone}` }));
   }, [account]);
 
   if (account === undefined) return <div className="mx-auto mt-6 h-72 max-w-xl animate-pulse rounded-2xl bg-soft" />;
@@ -56,7 +66,8 @@ export function CreateWizard() {
         <div className="mt-5 space-y-2">
           <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur ConnectlyX : ${url}`)}`} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">Partager ma vitrine sur WhatsApp</a>
           <Link href={`/entreprise/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Voir ma vitrine</Link>
-          <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className="cx-btn w-full">Compléter ma vitrine (étapes guidées)</Link>
+          {fromCard && <Link href={`/gerer/?s=${encodeURIComponent(done)}&onglet=carte`} className="cx-btn w-full">Ma carte digitale et mes formats à imprimer</Link>}
+          <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className={fromCard ? 'cx-btn-ghost w-full' : 'cx-btn w-full'}>Compléter ma vitrine (étapes guidées)</Link>
         </div>
       </div>
     );

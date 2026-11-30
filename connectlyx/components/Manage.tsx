@@ -55,7 +55,8 @@ export function Manage() {
   const slug = useSearchParams().get('s') ?? '';
   const [account] = useAccount();
   const [d, setD] = useState<Data | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>('home');
+  // ?onglet=carte : arrivée depuis le créateur de carte du site.
+  const [tab, setTab] = useState<Tab>(useSearchParams().get('onglet') === 'carte' ? 'card' : 'home');
   const [flash, setFlash] = useState<string | null>(null);
   const base = `${API_URL}/api/public/v1/marketplace/me/businesses/${encodeURIComponent(slug)}/manage`;
 

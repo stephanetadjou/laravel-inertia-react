@@ -36,12 +36,38 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
   const phone = b.whatsapp ? `+${b.whatsapp}` : '';
   const person = account?.name ?? '';
   const what = services.slice(0, 4);
-  const customize = `${PRO_URL}/carte-digitale/?entreprise=${encodeURIComponent(b.name)}&nom=${encodeURIComponent(person)}&tel=${encodeURIComponent(phone)}&couleur=${encodeURIComponent(color)}&lien=${encodeURIComponent(link)}&utm_source=connectlyx&utm_medium=gerer`;
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const exportAll = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { exportZip } = await import('@/lib/qrExport');
+      await exportZip({ name: b.name, person, job: '', phone, email: '', color, link, photo: b.logo_url, lang: 'fr' });
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const customize = `${PRO_URL}/carte-digitale/?entreprise=${encodeURIComponent(b.name)}&nom=${encodeURIComponent(person)}&tel=${encodeURIComponent(phone)}&couleur=${encodeURIComponent(color)}&lien=${encodeURIComponent(link)}&s=${encodeURIComponent(b.slug)}&utm_source=connectlyx&utm_medium=gerer`;
 
   return (
     <>
       <h1 className="font-display text-xl font-bold">Ma carte</h1>
       <p className="mt-1 text-sm text-muted">Votre carte digitale et votre carte de visite, déjà remplies avec votre vitrine. Le lien et le QR code ouvrent votre carte digitale : WhatsApp, appel, enregistrement du contact et prise de RDV.</p>
+
+      {/* Lien de la carte digitale et fichier de tous les formats imprimables. */}
+      <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center">
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-semibold uppercase tracking-wider text-muted">Lien de ma carte digitale</span>
+          <a href={b.card_url || link} target="_blank" rel="noreferrer" className="block truncate font-semibold text-blue-text underline-offset-2 hover:underline">{link.replace(/^https?:\/\//, '')}</a>
+        </span>
+        <a href={b.card_url || link} target="_blank" rel="noreferrer" className="cx-btn-ghost shrink-0 rounded-full px-4">Voir l’aperçu</a>
+        <button type="button" onClick={exportAll} disabled={busy} className="cx-btn shrink-0 rounded-full px-4 disabled:opacity-60">{busy ? 'Préparation…' : '⬇ Télécharger tous les formats (ZIP)'}</button>
+      </div>
+      <p className="mt-1 text-xs text-muted">ZIP : carte de visite (1 face, recto, verso), chevalet A6, autocollants vitrine et voiture, badge, affiche A5 · en PDF pour l’imprimeur et en images PNG.</p>
+      {failed && <p className="mt-1 text-sm text-warn">Le fichier n’a pas pu être préparé. Réessayez, ou essayez un autre navigateur.</p>}
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Carte digitale : aperçu téléphone. */}
