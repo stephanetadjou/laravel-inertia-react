@@ -5,7 +5,7 @@ import { tr, type Lang } from '@/lib/i18n';
 import { APP_URL, WHATSAPP_NUMBER } from '@/lib/site';
 
 /** Pack fichiers de la carte, payé une fois (proposition de prix, à confirmer). */
-const ONE_TIME_PRICE = '5 000';
+const ONE_TIME_PRICE = '2 500';
 import { cardFaces, type CardTemplate, type ExportData } from '@/lib/qrExport';
 import { CardStudio, SvgCard } from './CardStudio';
 
