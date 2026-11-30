@@ -130,9 +130,15 @@ export function HomeFeed() {
   return (
     <>
       {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F6F1FB] via-white to-white">
-        <div className="mx-auto grid max-w-page items-center gap-8 px-4 pb-6 pt-6 xl:grid-cols-[1.15fr_0.85fr] md:pb-10 md:pt-14">
-          <div className="min-w-0">
+      <section className="relative overflow-hidden bg-white">
+        {/* Photo en fond, retournée pour laisser la gauche au texte, fondue vers le blanc. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] md:h-[640px]" aria-hidden>
+          <img src="/images/accueil/hero.jpg" alt="" className="absolute right-0 top-0 h-full w-full -scale-x-100 object-cover object-[25%_20%] md:w-[78%]" />
+          <div className="absolute inset-0 bg-white/80 md:bg-transparent md:bg-gradient-to-r md:from-white md:via-white/70 md:to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-white to-transparent" />
+        </div>
+        <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20">
+          <div className="min-w-0 md:max-w-[640px]">
             <p className="text-xs font-medium text-blue md:text-sm">
               {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
@@ -145,12 +151,9 @@ export function HomeFeed() {
             </p>
             <HomeSearch biz={biz} />
           </div>
-          <div className="relative hidden xl:block">
-            <img src="/images/accueil/hero.jpg" alt="Une femme souriante prend soin de sa peau" className="relative aspect-[16/9] w-full rounded-[2.5rem] object-cover shadow-float" />
-          </div>
         </div>
 
-        <div className="mx-auto max-w-page px-4 pb-8">
+        <div className="relative mx-auto max-w-page px-4 pb-8">
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {UNIVERSES.map((u) => (
               <li key={u.key}>
