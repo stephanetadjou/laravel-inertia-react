@@ -182,7 +182,7 @@ export function HomeFeed() {
             {top.map((b) => (
               <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5 md:w-[270px]">
                 <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
-                  <img src={sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <img src={b.cover_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
                   {b.bookable && <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">Réservation en ligne</span>}
                 </span>

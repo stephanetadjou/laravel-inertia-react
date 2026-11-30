@@ -860,6 +860,8 @@ class MarketplaceController extends Controller
             'description' => (string) $organization->marketplace_description,
             'slogan' => $organization->marketplace_slogan,
             'logo_url' => self::publicUrl($organization->marketplace_logo),
+            // Affiche de la carte : la première photo du catalogue (sinon l'image du thème, côté site).
+            'cover_url' => self::publicUrl(CatalogItem::where('organization_id', $organization->id)->where('active', true)->whereNotNull('image_path')->orderBy('id')->value('image_path')),
             'services_count' => count($names),
             'price_from' => (clone $prices)->min('price') !== null ? (int) (clone $prices)->min('price') : null,
             'bookable' => $this->bookable($organization),

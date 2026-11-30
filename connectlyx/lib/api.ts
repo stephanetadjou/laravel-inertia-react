@@ -31,6 +31,7 @@ export interface Business {
   description: string;
   slogan: string | null;
   logo_url: string | null;
+  cover_url?: string | null; // première photo du catalogue
   services_count: number;
   price_from: number | null;
   bookable: boolean;
@@ -317,7 +318,15 @@ const MOCK: BusinessDetail[] = [
 
 /** Photo d'ambiance du secteur (en-tête de la fiche, carte sans image). */
 export function sectorCover(sector: string): string {
-  const map: Record<string, string> = { eclat: 'beaute', energie: 'sport', vitalite: 'sante', image: 'pro', bien_etre: 'beaute', fitness: 'sport', sante_douce: 'sante', photo: 'pro', beaute: 'beaute', sante: 'sante', optique: 'sante', sport: 'sport', formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
+  // Images par thème ConnectlyX (Éclat, Énergie, Vitalité, Image), sinon photo du secteur.
+  const theme: Record<string, string> = {
+    eclat: '/images/accueil/hero.jpg', beaute: '/images/accueil/hero.jpg', bien_etre: '/images/accueil/hero.jpg',
+    energie: '/images/accueil/photos/energie.jpg', sport: '/images/accueil/photos/energie.jpg', fitness: '/images/accueil/photos/energie.jpg',
+    vitalite: '/images/accueil/photos/vitalite.jpg', sante: '/images/accueil/photos/vitalite.jpg', sante_douce: '/images/accueil/photos/vitalite.jpg', optique: '/images/accueil/photos/vitalite.jpg',
+    image: '/images/accueil/photos/image.jpg', photo: '/images/accueil/photos/image.jpg', pro: '/images/accueil/photos/image.jpg',
+  };
+  if (theme[sector]) return theme[sector];
+  const map: Record<string, string> = { formation: 'formation', technique: 'technique', location: 'vehicules', vehicules: 'vehicules' };
   return `/images/secteurs/${map[sector] ?? 'pro'}.jpg`;
 }
 
