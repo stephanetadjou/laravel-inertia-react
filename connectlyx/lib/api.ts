@@ -13,7 +13,7 @@
  */
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
-export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL ?? 'https://clientlyx.com';
+export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL ?? '/pro';
 const BASE = `${API_URL}/api/public/v1/marketplace`;
 export const isMock = API_URL === '';
 
