@@ -115,6 +115,8 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   // Lien réel de la carte quand on arrive depuis ConnectlyX (?lien=…) ; sinon, le lien qu'elle aura.
   const [live, setLive] = useState('');
   const [slug, setSlug] = useState('');
+  // Beauté, sport, santé, image : carte et vitrine sur ConnectlyX. Autres activités : l'équipe ClientlyX accompagne.
+  const [kind, setKind] = useState<'soin' | 'autre'>('soin');
   const filledSocials = SOCIALS.filter((s) => (socials[s.key] ?? '').trim() !== '');
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
@@ -143,6 +145,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
     setPhoto(URL.createObjectURL(file));
   };
 
+  const assistUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Bonjour, je souhaite ma carte digitale et le suivi de mes clients avec ClientlyX. Entreprise : ${f.entreprise || '…'} · Activité : … · Nom : ${f.nom || '…'}`)}`;
   const signupUrl = useMemo(() => {
     const p = new URLSearchParams();
     (Object.keys(f) as (keyof Fields)[]).forEach((k) => { if (f[k].trim()) p.set(k, f[k].trim()); });
@@ -160,7 +163,7 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   return (
     <>
     <div className="grid items-start gap-10 lg:grid-cols-[1fr_380px] lg:gap-14">
-      <form className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8" onSubmit={(e) => { e.preventDefault(); window.location.href = signupUrl; }}>
+      <form className="flex flex-col gap-5 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8" onSubmit={(e) => { e.preventDefault(); window.location.href = kind === 'soin' ? signupUrl : assistUrl; }}>
         <div className="flex flex-col gap-1">
           <p className="font-display text-xl font-bold text-navy">{t('Composez votre carte', 'Design your card')}</p>
           <p className="text-[15px] text-muted">{t('L’aperçu se met à jour pendant que vous tapez. Rien n’est enregistré avant l’inscription.', 'The preview updates as you type. Nothing is saved before you sign up.')}</p>
@@ -214,10 +217,26 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
             ))}
           </div>
         </fieldset>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="pb-2 text-[14px] font-semibold text-navy">{t('Votre activité', 'Your activity')}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([
+              ['soin', t('Beauté, sport, santé, image', 'Beauty, sport, health, image'), t('Coiffure, coach, massage, photo…', 'Hair, coach, massage, photo…')],
+              ['autre', t('Autre activité', 'Other activity'), t('Auto-école, garage, commerce, services…', 'Driving school, garage, shop, services…')],
+            ] as const).map(([k, l, d]) => (
+              <button key={k} type="button" onClick={() => setKind(k)} aria-pressed={kind === k}
+                className={`rounded-xl p-3 text-left ring-2 transition ${kind === k ? 'bg-green-soft ring-green' : 'ring-line hover:ring-green/40'}`}>
+                <b className="block text-[14.5px] text-navy">{l}</b><span className="text-[12.5px] text-muted">{d}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <button type="submit" className="mt-2 inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-green px-7 text-base font-semibold text-white transition hover:bg-green-text">
-          {t('Créer ma carte gratuite', 'Create my free card')} <Icon name="arrow" className="h-5 w-5" />
+          {kind === 'soin' ? t('Créer ma carte gratuite', 'Create my free card') : t('Être accompagné sur WhatsApp', 'Get help on WhatsApp')} <Icon name="arrow" className="h-5 w-5" />
         </button>
-        <p className="text-[13px] text-muted">{t('Gratuit, sans carte bancaire. Votre carte et sa vitrine se créent dans votre espace ConnectlyX, avec le fichier de tous vos formats.', 'Free, no bank card. Your card and its showcase are created in your ConnectlyX space, with the file of all your formats.')}</p>
+        <p className="text-[13px] text-muted">{kind === 'soin'
+          ? t('Gratuit, sans carte bancaire. Votre carte et sa vitrine se créent dans votre espace ConnectlyX, avec le fichier de tous vos formats.', 'Free, no bank card. Your card and its showcase are created in your ConnectlyX space, with the file of all your formats.')
+          : t('Notre équipe crée votre carte avec vous et vous montre comment suivre vos clients dans ClientlyX.', 'Our team creates your card with you and shows you how to follow your customers in ClientlyX.')}</p>
       </form>
 
       {/* Aperçu façon téléphone ; data-no-brand : la marque y est écrite à la main. */}
