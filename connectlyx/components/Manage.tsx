@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { OtpLogin } from '@/components/OtpLogin';
+import { ShareShowcase } from '@/components/ShareShowcase';
 import { API_URL, formatPrice } from '@/lib/api';
 import { authHeaders, useAccount } from '@/lib/auth';
 
@@ -124,6 +125,11 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
   const s = d.stats;
   return (
     <>
+      <section className="mb-5 rounded-2xl bg-blue-soft p-4">
+        <b className="block font-display text-lg">Partagez votre vitrine</b>
+        <p className="mb-3 text-sm text-muted">Votre lien court, à mettre en statut WhatsApp, sur Facebook ou à envoyer à vos clients.</p>
+        <ShareShowcase slug={d.business.slug} name={d.business.name} />
+      </section>
       <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
       <h1 className="font-display text-xl font-bold">Cette semaine sur ConnectlyX</h1>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">

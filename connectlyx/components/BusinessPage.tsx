@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
+import { ShareShowcase } from '@/components/ShareShowcase';
 import { PlansSection } from '@/components/Plans';
 import { sectorCopy, sectorTheme } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
@@ -159,6 +160,7 @@ export function BusinessPage() {
             <div className="hidden md:block">
               <QrCard b={b} whatsapp={whatsapp} compact />
             </div>
+            <div className="mt-4 max-w-xl"><ShareShowcase slug={b.slug} name={b.name} dark /></div>
           </div>
         </div>
       </section>
