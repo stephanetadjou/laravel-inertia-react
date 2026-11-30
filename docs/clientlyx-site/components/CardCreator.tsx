@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import { linksFor, tr, type Lang } from '@/lib/i18n';
+import { APP_URL } from '@/lib/site';
 import { Icon } from './Icon';
 
 // Créateur de carte digitale en direct, côté navigateur uniquement : rien n'est
@@ -51,6 +52,12 @@ function SocialGlyph({ path, className = 'h-4 w-4' }: { path: string; className?
 const EMPTY: Fields = { nom: '', poste: '', entreprise: '', whatsapp: '', email: '' };
 const SAMPLE: Fields = { nom: 'Aïcha Moussavou', poste: 'Gérante', entreprise: 'Institut Éclat', whatsapp: '+241 77 12 34 56', email: 'contact@institut-eclat.ga' };
 
+/** Lien qu'aura la carte : app.clientlyx.com/c/<prénom-nom> (un suffixe s'ajoute si le nom est déjà pris). */
+function futureLink(name: string): string {
+  const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ma-carte';
+  return `${APP_URL}/c/${slug}`;
+}
+
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || 'CX';
 }
@@ -98,6 +105,8 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
   const [color, setColor] = useState(COLORS[0].value);
   const [photo, setPhoto] = useState<string | null>(null);
   const [socials, setSocials] = useState<Record<string, string>>({});
+  // Lien réel de la carte quand on arrive depuis ConnectlyX (?lien=…) ; sinon, le lien qu'elle aura.
+  const [live, setLive] = useState('');
   const filledSocials = SOCIALS.filter((s) => (socials[s.key] ?? '').trim() !== '');
 
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
@@ -109,6 +118,8 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
     const pick = (...keys: string[]) => keys.map((k) => q.get(k)?.trim() ?? '').find(Boolean) ?? '';
     const next: Fields = { ...EMPTY, nom: pick('nom').slice(0, 60), poste: pick('poste').slice(0, 60), entreprise: pick('entreprise').slice(0, 60), whatsapp: pick('tel', 'whatsapp').slice(0, 20), email: pick('email').slice(0, 80) };
     if (Object.values(next).some(Boolean)) setF(next);
+    const l = pick('lien');
+    if (/^https?:\/\//.test(l)) setLive(l);
     const c = pick('couleur');
     if (COLORS.some((x) => x.value.toLowerCase() === c.toLowerCase())) setColor(COLORS.find((x) => x.value.toLowerCase() === c.toLowerCase())!.value);
   }, []);
@@ -236,6 +247,16 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
           </div>
         </div>
 
+        {/* Lien de la carte, à ouvrir dans le navigateur. */}
+        <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line bg-white p-2 pl-4 shadow-card">
+          <Icon name="mobile" className="h-4 w-4 shrink-0 text-green-text" />
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-navy">{(live || futureLink(v('nom'))).replace(/^https?:\/\//, '')}</span>
+          {live ? (
+            <a href={live} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-navy px-4 py-2 text-[13px] font-semibold text-white hover:brightness-110">{t('Ouvrir', 'Open')}</a>
+          ) : (
+            <span className="shrink-0 rounded-full bg-soft px-3 py-2 text-[12px] text-muted">{t('actif après création', 'live once created')}</span>
+          )}
+        </div>
       </div>
     </div>
     <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} person={{ nom: v('nom'), poste: v('poste'), whatsapp: v('whatsapp'), email: v('email'), photo }} />
