@@ -52,9 +52,11 @@ export function Header() {
           </Link>
           {/* Menu : mon espace (messages, rendez-vous, profil) et connexion. */}
           <details className="group relative">
-            <summary className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-line px-4 font-semibold text-ink hover:border-navy/40 [&::-webkit-details-marker]:hidden">
-              Menu
+            <summary aria-label="Mon espace" title="Mon espace" className="inline-flex h-10 cursor-pointer list-none items-center gap-2 rounded-full border border-line pl-3 pr-1 text-ink hover:shadow-card [&::-webkit-details-marker]:hidden">
               <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-navy text-white" aria-hidden>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0" /></svg>
+              </span>
             </summary>
             <div className="absolute right-0 top-12 w-60 rounded-2xl border border-line bg-white p-2 shadow-float">
               {[
