@@ -124,7 +124,7 @@ export function BusinessList() {
   }, [rows, f.type, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
 
   const pins: Pin[] = useMemo(
-    () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#E8590C' : '#2B1A3D', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name })),
+    () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#E8590C' : '#2B1A3D', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
     [list],
   );
   const active = (['ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;

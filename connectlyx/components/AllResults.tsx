@@ -81,10 +81,10 @@ export function AllResults() {
     const out: Pin[] = [];
     for (const i of shown) {
       const pt = i.business.point;
-      if (pt) out.push({ id: i.id, lat: pt.lat, lng: pt.lng, color: PIN_COLOR[i.kind], href: feedHref(i), title: i.title, label: formatPrice(i.price) ?? i.business.name.slice(0, 18) });
+      if (pt) out.push({ id: i.id, lat: pt.lat, lng: pt.lng, color: PIN_COLOR[i.kind], href: feedHref(i), title: `${i.business.name} · ${i.title}`, label: i.title.length > 22 ? `${i.title.slice(0, 21)}…` : i.title, sub: formatPrice(i.price) });
     }
     {
-      for (const b of listed) if (b.point) out.push({ id: `b-${b.slug}`, lat: b.point.lat, lng: b.point.lng, color: PIN_COLOR.business, href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name });
+      for (const b of listed) if (b.point) out.push({ id: `b-${b.slug}`, lat: b.point.lat, lng: b.point.lng, color: PIN_COLOR.business, href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null });
     }
     return out.slice(0, 150);
   }, [shown, listed]);

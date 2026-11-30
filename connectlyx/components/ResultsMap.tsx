@@ -10,7 +10,8 @@ import 'leaflet/dist/leaflet.css';
  * remplacer par un fournisseur avec clé pour un fort trafic).
  */
 
-export type Pin = { id: string; lat: number; lng: number; label: string; color: string; href: string; title: string };
+/** label : ligne du haut (service ou entreprise) ; sub : ligne du bas (prix), facultative. */
+export type Pin = { id: string; lat: number; lng: number; label: string; sub?: string | null; color: string; href: string; title: string };
 
 const TILES = process.env.NEXT_PUBLIC_MAP_TILES ?? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const LIBREVILLE: [number, number] = [0.3925, 9.456];
@@ -20,6 +21,9 @@ export function ResultsMap({ pins, className = '' }: { pins: Pin[]; className?: 
   const map = useRef<import('leaflet').Map | null>(null);
   const layer = useRef<import('leaflet').LayerGroup | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
+  // Toujours la liste à jour : le redimensionnement redessine sans repartir d'une liste périmée.
+  const current = useRef<Pin[]>(pins);
+  current.current = pins;
 
   useEffect(() => {
     let cancelled = false;
@@ -54,10 +58,10 @@ export function ResultsMap({ pins, className = '' }: { pins: Pin[]; className?: 
     if (!map.current || !layer.current) return;
     layer.current.clearLayers();
     const pts: [number, number][] = [];
-    for (const p of pins) {
+    for (const p of current.current) {
       const icon = L.divIcon({
         className: '',
-        html: `<span style="display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;background:${p.color};color:#fff;font:600 11px/1 var(--font-body),sans-serif;padding:5px 8px;border-radius:999px;box-shadow:0 3px 8px rgba(0,0,0,.25)">${escapeHtml(p.label)}</span>`,
+        html: `<span style="display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;background:${p.color};color:#fff;font:600 11px/1.15 var(--font-body),sans-serif;padding:${p.sub ? '5px 10px' : '5px 8px'};border-radius:${p.sub ? '10px' : '999px'};text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.25)">${escapeHtml(p.label)}${p.sub ? `<br><b style="font-size:12px">${escapeHtml(p.sub)}</b>` : ''}</span>`,
       });
       L.marker([p.lat, p.lng], { icon, title: p.title }).addTo(layer.current).on('click', () => {
         window.location.href = p.href;
