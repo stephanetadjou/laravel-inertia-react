@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Zuri } from '@/components/Zuri';
 import { usePathname } from 'next/navigation';
 
 /* Bouton flottant « Que cherchez-vous ? » (mégaphone) : le particulier publie son besoin, les pros proches répondent. Pages principales. */
@@ -29,11 +30,11 @@ export function AnnonceFab() {
 
   // Les visiteurs qui cherchent : la page générale des recherches, la barre de message prête.
   return (
-    <Link href="/tout/?focus=1" aria-label="Que cherchez-vous ?" className="fixed bottom-20 right-4 z-40 flex flex-col items-center md:bottom-6 md:right-6">
-      <span className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-green bg-white shadow-float">
-        <Megaphone />
+    <Link href="/tout/?focus=1" aria-label="Demandez à Zuri : que cherchez-vous ?" className="fixed bottom-20 right-4 z-40 flex flex-col items-center md:bottom-6 md:right-6">
+      <span className="rounded-full border-[3px] border-green bg-white p-0.5 shadow-float">
+        <Zuri className="h-14 w-14" />
       </span>
-      <span className="-mt-2 rounded-full border-2 border-white bg-green px-2 py-0.5 text-[10px] font-bold text-white">Que cherchez-vous ?</span>
+      <span className="-mt-2 rounded-full border-2 border-white bg-green px-2 py-0.5 text-[10px] font-bold text-white">Demandez à Zuri</span>
     </Link>
   );
 }

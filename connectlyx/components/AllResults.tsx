@@ -9,6 +9,7 @@ import { FeedCard } from '@/components/HomeFeed';
 import type { Pin } from '@/components/ResultsMap';
 import { km, useGeo } from '@/lib/geo';
 import { askSearch, openAt } from '@/lib/askSearch';
+import { Zuri } from '@/components/Zuri';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
 // Activités de ConnectlyX (mêmes clés que les univers de l'API).
@@ -150,13 +151,13 @@ export function AllResults() {
     <div className="mx-auto max-w-page px-4 py-4 md:py-8">
       <form onSubmit={(e) => { e.preventDefault(); runAsk(ask); }} className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-card ring-1 ring-line focus-within:ring-2 focus-within:ring-green/40">
         <span className="pl-2 text-xl" aria-hidden>✨</span>
-        <input id="ask-input" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Que cherchez-vous ? Ex. : un coach à domicile le soir à Louis" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none" aria-label="Que cherchez-vous ?" autoFocus={!!params.get('focus')} />
+        <input id="ask-input" value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Demandez à Zuri : un coach à domicile le soir à Louis…" className="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none" aria-label="Que cherchez-vous ?" autoFocus={!!params.get('focus')} />
         <button type="submit" disabled={thinking} className="shrink-0 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{thinking ? '…' : 'Chercher'}</button>
       </form>
       {answer && (
         <div className="mt-3 flex items-start gap-3 rounded-2xl bg-blue-soft p-3 text-sm text-ink">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy text-white" aria-hidden>✨</span>
-          <p className="min-w-0 flex-1 pt-1">{answer}{relaxed && <span className="mt-1 block font-semibold text-blue-text">{relaxed}</span>}</p>
+          <Zuri className="h-10 w-10 shrink-0" />
+          <p className="min-w-0 flex-1 pt-1"><b className="block text-[13px] text-blue-text">Zuri</b>{answer}{relaxed && <span className="mt-1 block font-semibold text-blue-text">{relaxed}</span>}</p>
           <button type="button" onClick={() => { setAnswer(null); setAsk(''); setQ(''); setUni(''); setCity(''); setMaxPrice(null); setWhen(''); setType('all'); }} className="shrink-0 text-xs font-semibold text-blue-text underline">Effacer</button>
         </div>
       )}
