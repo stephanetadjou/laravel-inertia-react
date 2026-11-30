@@ -38,13 +38,25 @@ function daysLeft(date: string | null): string | null {
 }
 
 
-/** Les 4 univers de ConnectlyX, sous le slogan. */
+/** Les 4 univers de ConnectlyX : photo, message de réservation et 4 métiers phares. */
 const UNIVERSES = [
-  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Révélez votre beauté naturelle', img: '/images/accueil/eclat.jpg', tint: 'bg-[#FCE7F1]' },
-  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Boostez votre quotidien', img: '/images/accueil/energie.jpg', tint: 'bg-[#E6F0FD]' },
-  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Prenez soin de votre santé', img: '/images/accueil/vitalite.jpg', tint: 'bg-[#E3F6EC]' },
-  { key: 'image', icon: '⭐', label: 'Image', text: 'Affirmez votre style', img: '/images/accueil/image.jpg', tint: 'bg-[#FFF1DC]' },
-];
+  { key: 'eclat', label: 'Éclat', text: 'Réservez vos soins beauté', img: '/images/accueil/hero.jpg', flip: true, pos: '30% 30%',
+    shade: 'from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', dot: 'bg-[#E0218A]',
+    icon: 'M12 20c-4 0-7-3-7-6 2 0 4 1 5 2-1-3 0-7 2-9 2 2 3 6 2 9 1-1 3-2 5-2 0 3-3 6-7 6Z',
+    metiers: [['Coiffure', 'Coiffure'], ['Ongles', 'Manucure'], ['Maquillage', 'Maquillage'], ['Cils et sourcils', 'Cils']] },
+  { key: 'energie', label: 'Énergie', text: 'Réservez votre séance de sport', img: '/images/accueil/photos/energie.jpg', flip: false, pos: '70% 30%',
+    shade: 'from-[#178A2E]/95 via-[#2FB344]/55 to-transparent', dot: 'bg-[#22B33A]',
+    icon: 'M13 4a1.5 1.5 0 1 0 0-.01M10 21l2-6 3 2v4M7 12l3-3 4 1 2 3h3M9 9l-2 4',
+    metiers: [['Salle de sport', 'Salle de sport'], ['Coach sportif', 'Coach'], ['Danse', 'Danse'], ['Yoga', 'Yoga']] },
+  { key: 'vitalite', label: 'Vitalité', text: 'Réservez votre consultation', img: '/images/accueil/photos/vitalite.jpg', flip: false, pos: '65% 25%',
+    shade: 'from-[#0B5FC4]/95 via-[#2B86E8]/55 to-transparent', dot: 'bg-[#1877E6]',
+    icon: 'M20 8.5C20 5.5 17.8 4 15.8 4c-1.7 0-3 1-3.8 2.2C11.2 5 9.9 4 8.2 4 6.2 4 4 5.5 4 8.5 4 13 12 20 12 20s8-7 8-11.5ZM4.5 12h4l1.5-2.5 2 5 1.5-2.5h6',
+    metiers: [['Massage et spa', 'Massage'], ['Kiné', 'Kiné'], ['Dentiste', 'dentaire'], ['Nutrition', 'Nutrition']] },
+  { key: 'image', label: 'Image', text: 'Réservez votre shooting photo', img: '/images/accueil/photos/image.jpg', flip: false, pos: '70% 25%',
+    shade: 'from-[#D9680A]/95 via-[#F59F1A]/55 to-transparent', dot: 'bg-[#F28C0F]',
+    icon: 'm12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7Z',
+    metiers: [['Photographe', 'Photo'], ['Vidéaste', 'Vidéo'], ['Contenu réseaux', 'contenu'], ['Styliste', 'Styliste']] },
+] as const;
 const TRUST: [string, string, string][] = [
   ['🛡️', 'Pros vérifiés', 'Numéro WhatsApp contrôlé'],
   ['📅', 'Réservation en ligne', 'Un créneau libre en 2 clics'],
@@ -150,10 +162,25 @@ export function HomeFeed() {
         <div className="relative mx-auto max-w-page px-4 pb-8">
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
             {UNIVERSES.map((u) => (
-              <li key={u.key}>
-                <Link href={`/explorer/?activite=${u.key}`} className="group block overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float">
-                  <img src={u.img} alt={`${u.label} : ${u.text}`} loading="lazy" className="aspect-[760/504] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-                </Link>
+              <li key={u.key} className="group relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float sm:aspect-[760/504]">
+                <img src={u.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] ${u.flip ? '-scale-x-100' : ''}`} style={{ objectPosition: u.pos }} />
+                <span className={`absolute inset-0 bg-gradient-to-r ${u.shade}`} aria-hidden />
+                <div className="relative flex h-full max-w-[72%] flex-col p-5 text-white md:max-w-[62%] md:p-7">
+                  <span className={`grid h-12 w-12 place-items-center rounded-full ${u.dot} shadow-lg md:h-16 md:w-16`} aria-hidden>
+                    <svg viewBox="0 0 24 24" className="h-6 w-6 md:h-8 md:w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={u.icon} /></svg>
+                  </span>
+                  <Link href={`/explorer/?activite=${u.key}`} className="mt-3 after:absolute after:inset-0 md:mt-4">
+                    <h3 className="font-display text-3xl font-extrabold leading-none drop-shadow md:text-5xl">{u.label}</h3>
+                    <p className="mt-2 text-base font-semibold drop-shadow md:text-xl">{u.text}</p>
+                  </Link>
+                  <ul className="relative mt-auto flex flex-wrap gap-1.5 pt-3">
+                    {u.metiers.map(([label, q]) => (
+                      <li key={label}>
+                        <Link href={`/explorer/?activite=${u.key}&q=${encodeURIComponent(q)}`} className="block rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink transition hover:bg-white md:text-sm">{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </li>
             ))}
           </ul>
