@@ -4,10 +4,22 @@ import { PRO_URL } from '@/lib/api';
 
 /* En-tête et pied de page ConnectlyX. « Pour les entreprises » mène au site ClientlyX. */
 
+/** Symbole ConnectlyX : l'hexagone de la famille ClientlyX, un X orange et le point soleil. */
+export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 80 80" className={className} aria-hidden>
+      <polygon points="40,2 73,21 73,59 40,78 7,59 7,21" fill="#fff" />
+      <polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="#2B1A3D" />
+      <path d="M28 28 L52 52 M52 28 L28 52" stroke="#E8590C" strokeWidth="8" strokeLinecap="round" />
+      <circle cx="55" cy="23" r="6" fill="#FFD43B" />
+    </svg>
+  );
+}
+
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
-      <span aria-hidden className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-sun align-middle ring-4 ring-sun/30" />
+      <LogoMark className="mr-2 inline-block h-8 w-8 align-middle" />
       Connect<span className="cx-x">ly</span>X
     </span>
   );
