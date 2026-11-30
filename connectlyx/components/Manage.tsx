@@ -96,7 +96,7 @@ export function Manage() {
           <div className="min-w-0">
             <b className="block truncate">{d.business.name}</b>
             <span className="block text-xs text-muted">Vitrine complète à {completion(d)} %</span>
-            <span className="flex gap-3">
+            <span className="flex flex-wrap gap-x-3 gap-y-0.5 whitespace-nowrap">
               <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
               <button type="button" className="text-xs font-semibold text-blue-text" onClick={() => { setTab('home'); setTimeout(() => document.getElementById('lien-vitrine')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>🔗 Partager</button>
               <Link href="/profil/?compte=1" prefetch={false} className="text-xs font-semibold text-muted">Mon compte</Link>
@@ -123,6 +123,8 @@ export function Manage() {
                   {l}{k === 'home' && d.appointments.length > 0 ? ` (${d.appointments.length})` : ''}
                 </button>
               ))}
+              <Link href="/ajouter/" prefetch={false} className="mt-3 rounded-xl border-2 border-dashed border-green px-3 py-3 text-center font-semibold text-green-text">+ Nouvelle entreprise ou page</Link>
+              <Link href="/profil/?compte=1" prefetch={false} className="rounded-xl px-3 py-3 text-left text-[15px] text-muted hover:bg-soft">Mon compte · toutes mes pages</Link>
             </div>
           </div>
         )}
@@ -133,6 +135,7 @@ export function Manage() {
               {k === 'home' && d.appointments.length > 0 ? ` (${d.appointments.length})` : ''}
             </button>
           ))}
+          <Link href="/ajouter/" prefetch={false} className="mt-2 rounded-full border-2 border-dashed border-green px-3 py-2 text-center text-sm font-semibold text-green-text hover:bg-green-soft">+ Nouvelle entreprise ou page</Link>
         </nav>
       </div>
 
