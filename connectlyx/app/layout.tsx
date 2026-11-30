@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Header, Footer } from '@/components/Chrome';
 import { BottomNav } from '@/components/BottomNav';
-import { AnnonceFab } from '@/components/AnnonceFab';
+import { ZuriChat } from '@/components/ZuriChat';
 import './globals.css';
 
 const display = localFont({
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex-1">{children}</main>
         <Footer />
         <BottomNav />
-        <AnnonceFab />
+        <ZuriChat />
       </body>
     </html>
   );
