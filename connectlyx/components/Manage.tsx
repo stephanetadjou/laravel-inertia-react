@@ -95,7 +95,7 @@ export function Manage() {
             <span className="block text-xs text-muted">Vitrine complète à {completion(d)} %</span>
             <span className="flex gap-3">
               <Link href={`/entreprise/?s=${encodeURIComponent(slug)}`} prefetch={false} className="text-xs font-semibold text-green-text">Voir ma vitrine ›</Link>
-              <button type="button" className="text-xs font-semibold text-blue-text" onClick={() => setTab('home')}>🔗 Partager</button>
+              <button type="button" className="text-xs font-semibold text-blue-text" onClick={() => { setTab('home'); setTimeout(() => document.getElementById('lien-vitrine')?.scrollIntoView({ behavior: 'smooth' }), 50); }}>🔗 Partager</button>
             </span>
           </div>
         </div>
@@ -129,11 +129,6 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
   const s = d.stats;
   return (
     <>
-      <section className="mb-5 rounded-2xl bg-blue-soft p-4">
-        <b className="block font-display text-lg">Partagez votre vitrine</b>
-        <p className="mb-3 text-sm text-muted">Votre lien court, à mettre en statut WhatsApp, sur Facebook ou à envoyer à vos clients.</p>
-        <ShareShowcase slug={d.business.slug} name={d.business.name} />
-      </section>
       <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
       <h1 className="font-display text-xl font-bold">Cette semaine sur ConnectlyX</h1>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -163,6 +158,14 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
           💬 <b>{d.conversations.filter((c) => c.from_client).length} discussion(s)</b> attendent peut-être votre réponse ›
         </button>
       )}
+
+      {/* Lien de la vitrine : en bas de l'aperçu, bien visible, prêt à partager. */}
+      <section id="lien-vitrine" className="mt-8 rounded-3xl bg-navy p-5 text-white shadow-float sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-sun">Lien de votre vitrine</p>
+        <b className="mt-1 block font-display text-xl sm:text-2xl">Partagez-le partout</b>
+        <p className="mb-4 mt-1 text-sm text-white/75">En statut WhatsApp, sur Facebook, dans votre bio Instagram ou par message à vos clients : ils arrivent directement sur votre vitrine et réservent.</p>
+        <ShareShowcase slug={d.business.slug} name={d.business.name} dark />
+      </section>
     </>
   );
 }
