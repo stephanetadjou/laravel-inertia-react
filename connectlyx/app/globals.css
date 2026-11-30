@@ -19,7 +19,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Touche ConnectlyX : un réseau de points reliés (les entreprises connectées). */
 .cx-network {
-  background-color: #2B1A3D;
+  background-color: var(--cx-theme, #2B1A3D);
   background-image:
     radial-gradient(circle at 1px 1px, rgba(255, 212, 59, 0.35) 1.5px, transparent 0),
     radial-gradient(ellipse at 85% 0%, rgba(232, 89, 12, 0.35), transparent 55%);

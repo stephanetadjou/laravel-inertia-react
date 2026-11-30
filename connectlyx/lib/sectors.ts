@@ -128,3 +128,15 @@ SECTOR_COPY.optique = SECTOR_COPY.sante;
 export function sectorCopy(sector: string): SectorCopy {
   return SECTOR_COPY[sector] ?? SECTOR_COPY.pro;
 }
+
+/** Couleur de fond de la vitrine selon l'univers ConnectlyX (texte blanc lisible dessus). */
+const THEME: Record<string, string> = {
+  eclat: '#6B1446', beaute: '#6B1446', bien_etre: '#6B1446',
+  energie: '#0F4D2A', sport: '#0F4D2A', fitness: '#0F4D2A',
+  vitalite: '#0B3D78', sante: '#0B3D78', sante_douce: '#0B3D78', optique: '#0B3D78',
+  image: '#7A3A06', photo: '#7A3A06', pro: '#7A3A06',
+};
+
+export function sectorTheme(key: string): string {
+  return THEME[key] ?? '#2B1A3D';
+}

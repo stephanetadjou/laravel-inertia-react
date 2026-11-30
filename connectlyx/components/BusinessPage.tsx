@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { PlansSection } from '@/components/Plans';
-import { sectorCopy } from '@/lib/sectors';
+import { sectorCopy, sectorTheme } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
 import { rememberChat } from '@/lib/local';
@@ -92,12 +92,16 @@ export function BusinessPage() {
   // Réservation dans ConnectlyX (créneaux réels du SaaS), sans quitter le site.
   const cta = b.booking ? { href: reserveUrl(b), label: 'Prendre rendez-vous' } : { href: '#contact', label: 'Demander un devis' };
 
+  // Couleur de l'univers (Éclat rose, Énergie vert, Vitalité bleu, Image orange) : en-tête et bandeaux.
+  const theme = sectorTheme(b.univers ?? b.sector);
+  const shade = { backgroundImage: `linear-gradient(90deg, ${theme} 0%, ${theme}E6 40%, ${theme}66 75%, ${theme}26 100%)` };
+
   return (
-    <>
+    <div style={{ ['--cx-theme' as string]: theme }}>
       {/* En-tête */}
-      <section className="relative isolate overflow-hidden bg-navy text-white">
-        <img src={sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/85 to-navy/30" />
+      <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: theme }}>
+        <img src={sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full -scale-x-100 object-cover opacity-70" style={{ objectPosition: "30% 25%" }} />
+        <div className="absolute inset-0 -z-10" style={shade} />
         <div className="mx-auto max-w-page px-4 pb-16 pt-8 sm:pb-24">
           <Link href="/explorer/" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
@@ -222,9 +226,9 @@ export function BusinessPage() {
                 Voir tous les véhicules disponibles →
               </button>
             </div>
-            <div className="relative isolate overflow-hidden rounded-2xl bg-navy p-5 text-white shadow-float sm:rounded-3xl sm:p-12">
+            <div className="relative isolate overflow-hidden rounded-2xl p-5 text-white shadow-float sm:rounded-3xl sm:p-12" style={{ backgroundColor: theme }}>
               <img src={fleet.find((v) => v.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy via-navy/70 to-transparent" />
+              <div className="absolute inset-0 -z-10" style={shade} />
               <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
                 <span className="h-px w-8 bg-sun" />
                 {fleet.length} véhicule{fleet.length > 1 ? 's' : ''}
@@ -409,7 +413,7 @@ export function BusinessPage() {
           💬 Discuter
         </a>
       </div>
-    </>
+    </div>
   );
 }
 
