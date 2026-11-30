@@ -40,10 +40,10 @@ function daysLeft(date: string | null): string | null {
 
 /** Les 4 univers de ConnectlyX, sous le slogan. */
 const UNIVERSES = [
-  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Être beau ou belle', img: '/images/secteurs/beaute.jpg', tint: 'bg-[#FCE7F1]' },
-  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Être en forme', img: '/images/secteurs/sport.jpg', tint: 'bg-[#E6F0FD]' },
-  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Être en bonne santé', img: '/images/secteurs/sante.jpg', tint: 'bg-[#E3F6EC]' },
-  { key: 'image', icon: '⭐', label: 'Image', text: 'Être vu dans sa ville', img: '/images/secteurs/pro.jpg', tint: 'bg-[#FFF1DC]' },
+  { key: 'eclat', icon: '🌸', label: 'Éclat', text: 'Être beau ou belle', img: '/images/accueil/eclat.jpg', tint: 'bg-[#FCE7F1]' },
+  { key: 'energie', icon: '🏃', label: 'Énergie', text: 'Être en forme', img: '/images/accueil/energie.jpg', tint: 'bg-[#E6F0FD]' },
+  { key: 'vitalite', icon: '💚', label: 'Vitalité', text: 'Être en bonne santé', img: '/images/accueil/vitalite.jpg', tint: 'bg-[#E3F6EC]' },
+  { key: 'image', icon: '⭐', label: 'Image', text: 'Être vu dans sa ville', img: '/images/accueil/image.jpg', tint: 'bg-[#FFF1DC]' },
 ];
 const TRUST: [string, string, string][] = [
   ['🛡️', 'Pros vérifiés', 'Numéro WhatsApp contrôlé'],
@@ -146,8 +146,7 @@ export function HomeFeed() {
             <HomeSearch biz={biz} />
           </div>
           <div className="relative hidden xl:block">
-            <div className="absolute -right-12 -top-8 h-[112%] w-[112%] rounded-full border-[18px] border-sun/80 [clip-path:inset(0_0_50%_40%)]" aria-hidden />
-            <img src="/images/secteurs/beaute.jpg" alt="Une cliente après un soin" className="relative aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-float" />
+            <img src="/images/accueil/hero.jpg" alt="Une femme souriante, détendue après sa séance" className="relative aspect-[460/286] w-full rounded-[2.5rem] object-cover shadow-float" />
           </div>
         </div>
 
@@ -155,18 +154,8 @@ export function HomeFeed() {
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {UNIVERSES.map((u) => (
               <li key={u.key}>
-                <Link href={`/explorer/?activite=${u.key}`} className={`group flex h-full flex-col overflow-hidden rounded-3xl ${u.tint} ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float`}>
-                  <span className="relative block aspect-[16/10]">
-                    <span className="block h-full overflow-hidden"><img src={u.img} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></span>
-                    <span className="absolute -bottom-5 left-4 grid h-11 w-11 place-items-center rounded-full bg-white text-xl shadow-card md:h-14 md:w-14 md:text-2xl">{u.icon}</span>
-                  </span>
-                  <span className="flex flex-1 items-end justify-between gap-2 p-4 pt-7">
-                    <span className="min-w-0">
-                      <b className="block font-display text-lg font-bold text-ink md:text-2xl">{u.label}</b>
-                      <span className="block text-xs text-ink/75 md:text-sm">{u.text}</span>
-                    </span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/80 text-ink transition group-hover:bg-navy group-hover:text-white" aria-hidden>→</span>
-                  </span>
+                <Link href={`/explorer/?activite=${u.key}`} className="group block overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float">
+                  <img src={u.img} alt={`${u.label} : ${u.text}`} loading="lazy" className="aspect-[224/241] w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 </Link>
               </li>
             ))}
