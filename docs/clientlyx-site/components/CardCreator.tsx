@@ -236,32 +236,6 @@ export function CardCreator({ lang = 'fr' }: { lang?: Lang }) {
           </div>
         </div>
 
-        {/* Carte de visite à imprimer (85 × 55 mm), mêmes informations et même couleur. */}
-        <p className="mb-2 mt-6 text-center text-[12px] font-bold uppercase tracking-[0.1em] text-muted">{t('Carte de visite à imprimer · 85 × 55 mm', 'Printable business card · 85 × 55 mm')}</p>
-        <div className="flex flex-col gap-3">
-          <div className="relative aspect-[85/55] overflow-hidden rounded-xl p-[6%] text-white shadow-card" style={{ background: color }}>
-            <span aria-hidden className="absolute -right-[12%] -top-[30%] h-[80%] w-[55%] rounded-full bg-black/15" />
-            <div className="relative flex items-center gap-2.5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white/20 font-display text-sm font-bold ring-2 ring-white/60">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initials(v('entreprise'))}
-              </span>
-              <b className="truncate font-display text-[16px]">{v('entreprise')}</b>
-            </div>
-            <p className="relative mt-[8%] font-display text-[17px] font-bold leading-tight">{v('nom')}</p>
-            <p className="relative text-[12px] text-white/85">{v('poste')}</p>
-            <p className="absolute bottom-[7%] left-[6%] right-[6%] truncate text-[11px] font-semibold">{v('whatsapp')} · {v('email')}</p>
-          </div>
-          <div className="relative flex aspect-[85/55] items-center gap-4 overflow-hidden rounded-xl bg-white p-[6%] shadow-card ring-1 ring-line">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-[4%]" style={{ background: color }} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.1em]" style={{ color }}>{t('Ma carte digitale', 'My digital card')}</p>
-              <p className="mt-1 font-display text-[14px] font-bold leading-tight text-navy">{t('Scannez pour m’écrire, m’appeler ou prendre RDV', 'Scan to message, call or book')}</p>
-              <p className="mt-2 text-[10px] text-muted">{t('Créé avec', 'Made with')} <b className="cx-brand">Cliently<span className="cx-x">X</span></b></p>
-            </div>
-            <SampleQr seed={v('nom') + v('entreprise')} color="#1C1917" />
-          </div>
-        </div>
       </div>
     </div>
     <QrSupports color={color} name={v('entreprise')} seed={v('nom') + v('entreprise')} t={t} />
