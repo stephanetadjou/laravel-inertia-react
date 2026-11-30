@@ -35,9 +35,9 @@ export function Header() {
         </div>
         <nav className="hidden items-center gap-2 text-sm md:flex">
           {[
-            ['/bons-plans/', 'Bons plans'],
-            ['/explorer/', 'Entreprises'],
-            ['/explorer/?type=coach', 'Coachs'],
+            ['/tout/?type=deal', 'Bons plans'],
+            ['/tout/?type=business', 'Entreprises'],
+            ['/tout/?type=coach', 'Coachs'],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="whitespace-nowrap rounded-lg px-3 py-2 font-medium text-muted hover:text-ink">
               {label}

@@ -23,13 +23,14 @@ const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#E8590C
  * Deux appels en parallèle, filtrage instantané dans le navigateur.
  */
 
-type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business';
+type Type = 'all' | 'sponsored' | 'deal' | 'offer' | 'business' | 'coach';
 const TYPES: { key: Type; label: string }[] = [
   { key: 'all', label: 'Tout' },
   { key: 'sponsored', label: '⭐ Sponsorisés' },
   { key: 'deal', label: '🔥 Bons plans' },
   { key: 'offer', label: '🏷️ Services' },
   { key: 'business', label: '🏪 Entreprises' },
+  { key: 'coach', label: '🧑‍🏫 Coachs' },
 ];
 
 export function AllResults() {
@@ -40,6 +41,12 @@ export function AllResults() {
   const [feed, setFeed] = useState<FeedItem[] | null>(null);
   const [biz, setBiz] = useState<Business[]>([]);
   const [mapOpen, setMapOpen] = useState(false);
+  // Le menu du haut (Bons plans, Entreprises, Coachs) change l'adresse : la page suit le filtre choisi.
+  useEffect(() => {
+    setType((params.get('type') as Type) || 'all');
+    setUni(params.get('activite') ?? '');
+    setQ(params.get('q') ?? '');
+  }, [params]);
   // La carte n'est montée que visible (ordinateur, ou bouton « Voir sur la carte ») : taille juste, rien de chargé sinon.
   const [wide, setWide] = useState(false);
   useEffect(() => {
@@ -65,19 +72,22 @@ export function AllResults() {
   const needle = norm(q.trim());
   const items = useMemo(() => (feed ?? []).filter((i) => (!uni || i.business.univers === uni) && (!needle || norm(`${i.title} ${i.text ?? ''} ${i.business.name} ${i.business.sector_label} ${i.business.city ?? ''}`).includes(needle))), [feed, needle, uni]);
   const companies = useMemo(() => biz.filter((b) => (!uni || b.univers === uni) && (!needle || norm(`${b.name} ${b.description} ${b.sector_label} ${b.cities.join(' ')}`).includes(needle))).sort((a, b) => (geo.pos ? dist(a.point) - dist(b.point) : 0)), [biz, needle, uni, geo.pos]);
-  const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' ? companies.length : items.filter((i) => i.kind === t).length);
-  const shown = type === 'all' ? items : type === 'business' ? [] : items.filter((i) => i.kind === type);
+  const isCoach = (b: Business) => b.profile === 'independant';
+  const pros = (t: Type) => (t === 'coach' ? companies.filter(isCoach) : t === 'business' ? companies.filter((b) => !isCoach(b)) : companies);
+  const count = (t: Type) => (t === 'all' ? items.length + companies.length : t === 'business' || t === 'coach' ? pros(t).length : items.filter((i) => i.kind === t).length);
+  const shown = type === 'all' ? items : type === 'business' || type === 'coach' ? [] : items.filter((i) => i.kind === type);
+  const listed = type === 'all' || type === 'business' || type === 'coach' ? pros(type) : [];
   const pins: Pin[] = useMemo(() => {
     const out: Pin[] = [];
     for (const i of shown) {
       const pt = i.business.point;
       if (pt) out.push({ id: i.id, lat: pt.lat, lng: pt.lng, color: PIN_COLOR[i.kind], href: feedHref(i), title: i.title, label: formatPrice(i.price) ?? i.business.name.slice(0, 18) });
     }
-    if (type === 'all' || type === 'business') {
-      for (const b of companies) if (b.point) out.push({ id: `b-${b.slug}`, lat: b.point.lat, lng: b.point.lng, color: PIN_COLOR.business, href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name });
+    {
+      for (const b of listed) if (b.point) out.push({ id: `b-${b.slug}`, lat: b.point.lat, lng: b.point.lng, color: PIN_COLOR.business, href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 18 ? `${b.name.slice(0, 17)}…` : b.name });
     }
     return out.slice(0, 150);
-  }, [shown, companies, type]);
+  }, [shown, listed]);
 
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-8">
@@ -111,11 +121,11 @@ export function AllResults() {
               {shown.map((i) => <FeedCard key={i.id} i={i} from={geo.pos} />)}
             </div>
           )}
-          {(type === 'all' || type === 'business') && companies.length > 0 && (
+          {listed.length > 0 && (
             <>
-              <h2 className="mb-3 mt-6 font-display text-lg font-bold">Entreprises</h2>
+              <h2 className={`mb-3 font-display text-lg font-bold ${shown.length ? 'mt-6' : ''}`}>{type === 'coach' ? 'Coachs indépendants' : 'Entreprises'}</h2>
               <div className="grid gap-3 md:grid-cols-2">
-                {companies.slice(0, 30).map((b) => (
+                {listed.slice(0, 30).map((b) => (
                   <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card">
                     <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-sm" />
                     <span className="min-w-0 flex-1">
