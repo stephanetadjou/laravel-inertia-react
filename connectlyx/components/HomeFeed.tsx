@@ -68,7 +68,7 @@ const PRO_POINTS: [string, string, string][] = [
   ['📅', 'Réservations 24 h/24', 'Vos clients choisissent un créneau libre, même la nuit.'],
   ['🔔', 'Rappels WhatsApp', 'Confirmation et rappel la veille envoyés pour vous : moins d’oublis.'],
   ['🤖', 'Assistant IA', 'Il répond aux questions de vos clients et les pousse à réserver.'],
-  ['🔥', 'Heures creuses remplies', 'Un bon plan sur vos créneaux libres, visible aussitôt sur le site.'],
+  ['🔥', 'Heures creuses remplies', '« Vérifier mon planning » repère vos creux et propose le bon plan à publier.'],
   ['🪪', 'Carte digitale offerte', 'Un QR code qui ouvre votre vitrine et la prise de RDV.'],
 ];
 const PRO_START: string[] = ['Vitrine gratuite', '1 carte digitale offerte', 'Sans engagement', 'Prêt en 5 minutes'];
