@@ -25,10 +25,10 @@ class MarketplaceSearchAi
     ];
 
     /** Mots qui ne disent rien du service cherché. */
-    private const STOP = ['je', 'cherche', 'recherche', 'besoin', 'veux', 'voudrais', 'un', 'une', 'des', 'de', 'du', 'la', 'le', 'les', 'a', 'au', 'aux', 'pour', 'mon', 'ma', 'mes', 'sur', 'avec', 'pas', 'trop', 'cher', 'chere', 'bon', 'bonne', 'qui', 'quelqu', 'quelquun', 'moins', 'plus', 'que', 'soir', 'ce', 'cette', 'matin', 'demain', 'aujourd', 'hui', 'samedi', 'dimanche', 'maintenant', 'domicile', 'chez', 'moi', 'pres', 'proche', 'fcfa', 'francs', 'f', 'et', 'ou', 'en', 'dans', 'svp', 'stp', 'bonjour', 'salut', 'quel', 'quelle', 'trouver', 'faire', 'est', 'il', 'y'];
+    private const STOP = ['je', 'cherche', 'recherche', 'besoin', 'veux', 'voudrais', 'un', 'une', 'des', 'de', 'du', 'la', 'le', 'les', 'a', 'au', 'aux', 'pour', 'mon', 'ma', 'mes', 'sur', 'avec', 'pas', 'trop', 'cher', 'chere', 'bon', 'bonne', 'qui', 'quelqu', 'quelquun', 'moins', 'plus', 'que', 'soir', 'ce', 'cette', 'matin', 'demain', 'aujourd', 'hui', 'samedi', 'dimanche', 'maintenant', 'domicile', 'chez', 'moi', 'pres', 'proche', 'fcfa', 'francs', 'f', 'et', 'ou', 'en', 'dans', 'svp', 'stp', 'bonjour', 'salut', 'quel', 'quelle', 'trouver', 'faire', 'est', 'il', 'y', 'comment', 'pourquoi', 'quoi', 'conseil', 'conseils', 'astuce', 'astuces', 'garder', 'longtemps', 'faut', 'dois', 'peux', 'avoir', 'bien', 'mieux', 'meilleur', 'meilleure', 'quels', 'quelles', 'mes', 'nos', 'vos', 'tes', 'apres', 'avant', 'tous', 'jours', 'chaque', 'aide', 'aider', 'routine'];
 
     /**
-     * @return array{message: string, filters: array{univers: ?string, q: string, ville: ?string, quand: ?string, prix: ?int, type: ?string}, ai: bool}
+     * @return array{message: string, advice: ?string, filters: array{univers: ?string, q: string, ville: ?string, quand: ?string, prix: ?int, type: ?string}, ai: bool}
      */
     public function ask(string $text): array
     {
@@ -46,7 +46,12 @@ class MarketplaceSearchAi
             }
         }
 
-        return ['message' => $this->message($filters), 'filters' => $filters, 'ai' => $ai];
+        // Demande de conseil (« comment… », « quel… », « conseil… ») : un conseil court, puis les pros.
+        $advice = $this->wantsAdvice($text) ? $this->advice($text, $filters['univers']) : null;
+
+        $message = $advice !== null ? 'Pour aller plus loin, voici des pros près de chez vous.' : $this->message($filters);
+
+        return ['message' => $message, 'advice' => $advice, 'filters' => $filters, 'ai' => $ai];
     }
 
     private function aiAvailable(): bool
@@ -148,5 +153,40 @@ class MarketplaceSearchAi
         }
 
         return 'Voici '.implode(', ', array_filter($parts)).'. Affinez avec les filtres ou posez une autre question.';
+    }
+
+    /** Conseils de secours (sans IA), un par univers. */
+    private const TIPS = [
+        'eclat' => 'Pour des cheveux et une peau en forme : hydratez-vous, protégez vos cheveux la nuit (foulard ou bonnet en satin), évitez les coiffures trop serrées et faites un soin régulier chez un pro. Pour les tresses, comptez 6 à 8 semaines maximum avant de les défaire.',
+        'energie' => 'Pour progresser sans vous blesser : 3 séances de 30 à 45 minutes par semaine, un échauffement de 10 minutes, de l’eau avant et après, et un jour de repos entre deux séances intenses. Un coach vous aide à garder le bon rythme.',
+        'vitalite' => 'Pour se sentir mieux au quotidien : dormez 7 à 8 heures, buvez régulièrement, bougez un peu chaque jour et accordez-vous un moment de détente (massage, respiration). Pour une douleur ou un symptôme, consultez un professionnel de santé.',
+        'image' => 'Pour de belles photos : misez sur la lumière naturelle (matin ou fin d’après-midi), des tenues unies, un arrière-plan simple, et préparez 2 ou 3 poses à l’avance. Un photographe vous guide pour un résultat professionnel.',
+    ];
+
+    private function wantsAdvice(string $text): bool
+    {
+        $n = Str::ascii(mb_strtolower($text));
+
+        return (bool) preg_match('/\b(conseil|astuce|comment|pourquoi|quel|quelle|quels|quelles|c est quoi|qu est-ce|que faire|est-ce que|faut-il|dois-je|aide moi|aidez moi|routine|programme)\b/', $n) || str_ends_with(trim($n), '?');
+    }
+
+    /** Conseil court : IA si activée (règles de prudence), sinon conseil de l'univers. */
+    private function advice(string $text, ?string $univers): ?string
+    {
+        if ($this->aiAvailable()) {
+            try {
+                $system = 'Tu es Zuri, l’assistante de ConnectlyX (beauté, sport, santé douce, image) à Libreville. '
+                    .'Donne un conseil pratique, bienveillant et court (3 phrases maximum, en français simple). '
+                    .'Santé : jamais de diagnostic, de médicament ni de promesse de guérison ; pour un symptôme, conseille de consulter un professionnel. '
+                    .'Ne cite aucune entreprise ni prix : la liste des pros est affichée à part. Termine sans question.';
+                $reply = AiProviders::reply('anthropic', (string) config('clientlyx_ai.model'), (string) config('clientlyx_ai.anthropic_key'), $system, [['role' => 'user', 'content' => $text]]);
+
+                return Str::limit(trim($reply), 600);
+            } catch (\Throwable $e) {
+                Log::info('ConnectlyX : conseil IA indisponible, conseil de secours', ['error' => $e->getMessage()]);
+            }
+        }
+
+        return $univers !== null ? self::TIPS[$univers] : 'Dites-moi ce qui vous intéresse (beauté, sport, bien-être ou photo) et je vous donne un conseil, avec des pros près de chez vous.';
     }
 }

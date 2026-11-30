@@ -3,7 +3,7 @@ import { API_URL } from '@/lib/api';
 /* Recherche en langage courant : la phrase devient des filtres et une réponse. */
 
 export type AskFilters = { univers: string | null; q: string; ville: string | null; quand: string | null; prix: number | null; type: string | null };
-export type AskResult = { message: string; filters: AskFilters; ai: boolean };
+export type AskResult = { message: string; advice?: string | null; filters: AskFilters; ai: boolean };
 
 export async function askSearch(text: string): Promise<AskResult | null> {
   const r = await fetch(`${API_URL}/api/public/v1/marketplace/ask?q=${encodeURIComponent(text)}`, { headers: { Accept: 'application/json' } }).catch(() => null);

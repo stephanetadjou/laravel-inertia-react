@@ -46,6 +46,7 @@ export function AllResults() {
   // Message de l'assistant de recherche (IA du site) au-dessus des résultats.
   const [ask, setAsk] = useState(params.get('ask') ?? '');
   const [answer, setAnswer] = useState<string | null>(null);
+  const [advice, setAdvice] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
   const runAsk = async (text: string) => {
     const t = text.trim();
@@ -61,6 +62,7 @@ export function AllResults() {
     setWhen(r.filters.quand ?? '');
     if (r.filters.type === 'coach') setType('coach');
     setAnswer(r.message);
+    setAdvice(r.advice ?? null);
   };
   const [feed, setFeed] = useState<FeedItem[] | null>(null);
   const [biz, setBiz] = useState<Business[]>([]);
@@ -157,7 +159,7 @@ export function AllResults() {
       {answer && (
         <div className="mt-3 flex items-start gap-3 rounded-2xl bg-blue-soft p-3 text-sm text-ink">
           <Zuri className="h-10 w-10 shrink-0" />
-          <p className="min-w-0 flex-1 pt-1"><b className="block text-[13px] text-blue-text">Zuri</b>{answer}{relaxed && <span className="mt-1 block font-semibold text-blue-text">{relaxed}</span>}</p>
+          <p className="min-w-0 flex-1 pt-1"><b className="block text-[13px] text-blue-text">Zuri</b>{advice && <span className="mb-1.5 block rounded-xl bg-white/70 p-2"><b className="text-green-text">💡 Conseil · </b>{advice}</span>}{answer}{relaxed && <span className="mt-1 block font-semibold text-blue-text">{relaxed}</span>}</p>
           <button type="button" onClick={() => { setAnswer(null); setAsk(''); setQ(''); setUni(''); setCity(''); setMaxPrice(null); setWhen(''); setType('all'); }} className="shrink-0 text-xs font-semibold text-blue-text underline">Effacer</button>
         </div>
       )}

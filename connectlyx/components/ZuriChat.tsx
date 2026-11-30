@@ -14,7 +14,7 @@ import { askSearch, type AskFilters, openAt } from '@/lib/askSearch';
  * qui correspondent (liens vers leur vitrine), plus « Voir tous les résultats ».
  */
 
-type Msg = { from: 'me' | 'zuri'; text: string; results?: Business[]; ask?: string };
+type Msg = { from: 'me' | 'zuri'; text: string; advice?: string | null; results?: Business[]; ask?: string };
 const RAISED = /^\/(entreprise|reserver)/;
 
 /** Pros correspondant aux filtres ; on assouplit (moment, prix, ville, mots) si rien ne correspond. */
@@ -44,7 +44,7 @@ export function ZuriChat() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'zuri', text: 'Mbolo ! Je suis Zuri. Dites-moi ce que vous cherchez : un soin, un coach, un massage, une séance photo… et où.' }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: 'zuri', text: 'Mbolo ! Je suis Zuri. Dites-moi ce que vous cherchez (un soin, un coach, un massage, une séance photo…) ou demandez-moi un conseil.' }]);
   const biz = useRef<Business[] | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
@@ -69,7 +69,7 @@ export function ZuriChat() {
     const reply = found.length === 0
       ? 'Je n’ai trouvé personne pour cette demande. Essayez avec d’autres mots, ou regardez toutes les entreprises.'
       : `${r.message.replace(' Affinez avec les filtres ou posez une autre question.', '')}${relaxed ? ' (Pas de correspondance exacte : voici les plus proches.)' : ''}`;
-    setMsgs((m) => [...m, { from: 'zuri', text: reply, results: found, ask: q }]);
+    setMsgs((m) => [...m, { from: 'zuri', text: reply, advice: r.advice, results: found, ask: q }]);
   };
 
   if (path.startsWith('/tout')) return null; // la page de recherche a déjà sa barre Zuri
@@ -89,6 +89,7 @@ export function ZuriChat() {
               <div key={i} className={m.from === 'me' ? 'flex justify-end' : 'flex items-end gap-2'}>
                 {m.from === 'zuri' && <Zuri className="h-7 w-7 shrink-0" />}
                 <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${m.from === 'me' ? 'bg-navy text-white' : 'bg-white text-ink ring-1 ring-line'}`}>
+                  {m.advice && <p className="mb-2 rounded-xl bg-green-soft p-2.5 text-[13.5px] leading-snug text-ink"><b className="block text-[12px] text-green-text">💡 Le conseil de Zuri</b>{m.advice}</p>}
                   <p>{m.text}</p>
                   {m.results && m.results.length > 0 && (
                     <div className="mt-2 space-y-1.5">
