@@ -4,14 +4,14 @@ import { PRO_URL } from '@/lib/api';
 
 /* En-tête et pied de page Belya. « Pour les entreprises » mène au site ClientlyX. */
 
-/** Symbole Belya : B à empattements azur et silhouette qui court en jaune soleil (beauté et forme). */
+/** Symbole Belya : B à empattements azur et deux feuilles jaune soleil. */
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 80" className={className} aria-hidden>
       <rect width="80" height="80" rx="18" fill="#0D2B4E" />
-      <path fillRule="evenodd" fill="#1E88E5" d="M12 14h27a13 13 0 0 1 9 22.4A14.5 14.5 0 0 1 41 64H12v-5h5V19h-5zM26 19v15h12a7.5 7.5 0 0 0 0-15zM26 39v20h14a10 10 0 0 0 0-20z" />
-      <circle cx="68" cy="15" r="5" fill="#FFC93C" />
-      <path d="M67 22l-3 9 6 4M64 31l-5 6M67 25l6 4M64 31l1 9" stroke="#FFC93C" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path fillRule="evenodd" fill="#1E88E5" transform="translate(10 6)" d="M12 14h27a13 13 0 0 1 9 22.4A14.5 14.5 0 0 1 41 64H12v-5h5V19h-5zM26 19v15h12a7.5 7.5 0 0 0 0-15zM26 39v20h14a10 10 0 0 0 0-20z" />
+      <path transform="translate(1 5)" d="M23 23c-5-8-2-16 5-19 1 8-1 14-5 19z" fill="#FFC93C" />
+      <path transform="translate(1 5)" d="M23 23c-8-3-14 0-16 6 7 2 12 0 16-6z" fill="#FFC93C" fillOpacity="0.75" />
     </svg>
   );
 }
