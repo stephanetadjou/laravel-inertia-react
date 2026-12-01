@@ -122,7 +122,7 @@ function AgendaMock() {
 function AppShots() {
   return (
     <div className="relative md:pl-24 md:pb-10">
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-float">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-float">
         <div className="flex items-center gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-[#FF6159]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C941]" />
           <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">pro.belya.com/agenda</span>
@@ -130,7 +130,7 @@ function AppShots() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belya Pro sur ordinateur : rendez-vous de la semaine et calendrier du mois" className="block w-full" loading="lazy" />
       </div>
-      <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-navy bg-white shadow-float md:block lg:w-44">
+      <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-[#081C33] bg-white shadow-float ring-1 ring-white/20 md:block lg:w-44">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/pro/agenda-mobile.jpg" alt="Belya Pro sur téléphone : les rendez-vous du jour et la barre de navigation en hexagones" className="block w-full" loading="lazy" />
       </div>
@@ -140,24 +140,24 @@ function AppShots() {
 
 export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusiness: boolean }) {
   return (
-    <section className="mt-12 overflow-hidden bg-gradient-to-br from-white via-[#EAF4FD] to-[#FFF6D9]">
+    <section className="mt-12 overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(255,201,60,.12), transparent 60%)' }}>
       <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-green-text">Belya Pro</p>
-          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-ink md:text-6xl">Belya pour les professionnels</h2>
-          <p className="mt-5 max-w-xl text-lg text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belya Pro</p>
+          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Belya pour les professionnels</h2>
+          <p className="mt-5 max-w-xl text-lg text-white/75">
             Salons, instituts, spas, coachs et studios : votre agenda, votre vitrine et vos clients au même endroit. Vos clients réservent seuls, les rappels partent tout seuls et vos heures creuses se remplissent.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={proHref} className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3.5 font-semibold text-white transition hover:bg-navy-deep">
+            <Link href={proHref} className="inline-flex items-center gap-2 rounded-full bg-sun px-6 py-3.5 font-semibold text-navy transition hover:brightness-95">
               {hasBusiness ? 'Gérer mon espace' : 'Créer mon espace gratuit'} <span aria-hidden>→</span>
             </Link>
-            <a href={`${PRO_URL}/?utm_source=belya&utm_medium=accueil`} className="inline-flex items-center rounded-full px-6 py-3.5 font-semibold text-ink ring-1 ring-ink/20 transition hover:bg-white">
+            <a href={`${PRO_URL}/?utm_source=belya&utm_medium=accueil`} className="inline-flex items-center rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10">
               Demander une démo
             </a>
           </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
-            {START.map((t) => <li key={t} className="flex items-center gap-1.5"><span className="font-bold text-green" aria-hidden>✓</span>{t}</li>)}
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
+            {START.map((t) => <li key={t} className="flex items-center gap-1.5"><span className="font-bold text-sun" aria-hidden>✓</span>{t}</li>)}
           </ul>
         </div>
         <AppShots />
@@ -166,16 +166,16 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
       <div className="mx-auto max-w-page px-4 pb-14 md:pt-6">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {POINTS.map(([icon, t1, t2]) => (
-            <li key={t1} className="flex gap-4 rounded-2xl bg-white p-5 shadow-card ring-1 ring-line">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-green-soft text-xl" aria-hidden>{icon}</span>
+            <li key={t1} className="flex gap-4 rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-xl" aria-hidden>{icon}</span>
               <span className="min-w-0">
                 <b className="block font-display text-lg leading-snug">{t1}</b>
-                <span className="mt-1 block text-sm text-muted">{t2}</span>
+                <span className="mt-1 block text-sm text-white/70">{t2}</span>
               </span>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-muted">Belya Pro est propulsé par ClientlyX, de Mercure Solutions.</p>
+        <p className="mt-6 text-center text-xs text-white/50">Belya Pro est propulsé par ClientlyX, de Mercure Solutions.</p>
       </div>
     </section>
   );
