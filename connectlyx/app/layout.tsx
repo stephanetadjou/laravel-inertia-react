@@ -29,12 +29,12 @@ const description = 'Votre meilleure version commence quand vous prenez soin de 
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'ConnectlyX · Votre meilleure version commence quand vous prenez soin de vous', template: '%s · ConnectlyX' },
+  title: { default: 'Belya · Votre meilleure version commence quand vous prenez soin de vous', template: '%s · Belya' },
   description,
-  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'ConnectlyX', description },
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belya', description },
 };
 
-export const viewport: Viewport = { themeColor: '#2B1A3D', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#0D2B4E', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

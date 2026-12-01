@@ -23,7 +23,7 @@ export type ExportData = {
 type Format = { file: string; w: number; h: number; svg: string };
 
 const FONT = "Arial, Helvetica, sans-serif";
-const INK = '#2B1A3D';
+const INK = '#0D2B4E';
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -96,7 +96,7 @@ export function formats(d: ExportData): Format[] {
       <text x="74" y="52" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="11" fill="${c}">${t('en 1 scan', 'in 1 scan')}</text>
       ${qr(d.link, 34, 64, 80)}
       <text x="74" y="168" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="8" fill="${INK}">${name}</text>
-      <text x="74" y="180" text-anchor="middle" font-family="${FONT}" font-size="5" fill="#6B5E7A">${contact}</text>`) },
+      <text x="74" y="180" text-anchor="middle" font-family="${FONT}" font-size="5" fill="#4A6078">${contact}</text>`) },
   ];
 }
 
@@ -220,11 +220,11 @@ export function cardFaces(d: ExportData): { file: string; svg: string }[] {
       <g>${avatar({ ...d, photo: d.photo }, 12, 11, 4.5, 'a1').replace(/fill="#fff" fill-opacity="0.25"/, `fill="${c}"`)}</g>
       <text x="19" y="12.5" font-family="${FONT}" font-weight="700" font-size="4.2" fill="${INK}">${name}</text>
       <text x="7" y="27" font-family="${FONT}" font-weight="700" font-size="4.6" fill="${INK}">${person}</text>
-      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#6B5E7A">${job}</text>
+      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#4A6078">${job}</text>
       <text x="7" y="42" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.phone, 26))}</text>
       <text x="7" y="46.5" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.email, 30))}</text>
       ${qr(d.link, 55, 12, 25)}
-      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#6B5E7A">${t('Scannez-moi', 'Scan me')}</text>`;
+      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#4A6078">${t('Scannez-moi', 'Scan me')}</text>`;
 
   switch (d.template ?? 'classique') {
     case 'chevrons':

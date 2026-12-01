@@ -81,7 +81,7 @@ export function ZuriChat() {
         <div role="dialog" aria-label="Discussion avec Zuri" className="absolute bottom-full right-0 mb-3 flex max-h-[min(70vh,560px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl bg-white shadow-float ring-1 ring-line">
           <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
             <Zuri className="h-10 w-10" />
-            <div className="min-w-0 flex-1"><b className="block font-display">Zuri</b><span className="text-xs text-white/70">Votre assistante ConnectlyX</span></div>
+            <div className="min-w-0 flex-1"><b className="block font-display">Zuri</b><span className="text-xs text-white/70">Votre assistante Belya</span></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Fermer" className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10">✕</button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto bg-soft p-3">

@@ -92,7 +92,7 @@ export const SECTOR_COPY: Record<string, SectorCopy> = {
     faq: [['Livrez-vous ?', 'Indiquez votre quartier dans la commande express : la boutique vous confirme la livraison et son coût.'], ...COMMON_FAQ],
   },
 };
-// Univers de ConnectlyX.
+// Univers de Belya.
 SECTOR_COPY.bien_etre = {
   for: ['un moment de détente', 'évacuer le stress', 'vous faire plaisir', 'offrir un cadeau'],
   catalogKicker: 'Nos soins',
@@ -129,7 +129,7 @@ export function sectorCopy(sector: string): SectorCopy {
   return SECTOR_COPY[sector] ?? SECTOR_COPY.pro;
 }
 
-/** Couleur de fond de la vitrine selon l'univers ConnectlyX (texte blanc lisible dessus). */
+/** Couleur de fond de la vitrine selon l'univers Belya (texte blanc lisible dessus). */
 const THEME: Record<string, string> = {
   eclat: '#6B1446', beaute: '#6B1446', bien_etre: '#6B1446',
   energie: '#0F4D2A', sport: '#0F4D2A', fitness: '#0F4D2A',
@@ -138,5 +138,5 @@ const THEME: Record<string, string> = {
 };
 
 export function sectorTheme(key: string): string {
-  return THEME[key] ?? '#2B1A3D';
+  return THEME[key] ?? '#0D2B4E';
 }

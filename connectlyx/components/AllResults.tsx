@@ -12,12 +12,12 @@ import { askSearch, openAt } from '@/lib/askSearch';
 import { Zuri } from '@/components/Zuri';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
-// Activités de ConnectlyX (mêmes clés que les univers de l'API).
+// Activités de Belya (mêmes clés que les univers de l'API).
 const UNIVERSES = REQUEST_CATEGORIES.filter((c) => c.value !== 'autre');
 
 // Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.
 const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
-const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#E8590C', offer: '#5B3A86', event: '#0CA678', request: '#1C7ED6', business: '#2B1A3D' };
+const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#1E88E5', offer: '#1565C0', event: '#0CA678', request: '#1C7ED6', business: '#0D2B4E' };
 
 /*
  * « Voir tout » : recherche unifiée sur les services, bons plans, services

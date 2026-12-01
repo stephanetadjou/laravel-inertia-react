@@ -8,7 +8,7 @@ import { type BusinessDetail, type MyAppointment, type Slots, bookSlot, formatPr
 import { useAccount } from '@/lib/auth';
 
 /*
- * Réserver dans ConnectlyX (maquette « Réserver un créneau ») : prestation,
+ * Réserver dans Belya (maquette « Réserver un créneau ») : prestation,
  * intervenant, jour, heure, nom et WhatsApp, puis confirmation. Créneaux
  * réels du SaaS ; compte connecté = nom et numéro déjà connus.
  */

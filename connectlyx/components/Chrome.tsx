@@ -2,16 +2,16 @@ import Link from 'next/link';
 import { AccountMenuLink } from '@/components/AccountMenuLink';
 import { PRO_URL } from '@/lib/api';
 
-/* En-tête et pied de page ConnectlyX. « Pour les entreprises » mène au site ClientlyX. */
+/* En-tête et pied de page Belya. « Pour les entreprises » mène au site ClientlyX. */
 
-/** Symbole ConnectlyX : l'hexagone de la famille ClientlyX, un X orange et le point soleil. */
+/** Symbole Belya : rond azur, « b » blanc et point soleil (thème Lagon). */
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 80" className={className} aria-hidden>
-      <polygon points="40,2 73,21 73,59 40,78 7,59 7,21" fill="#fff" />
-      <polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="#2B1A3D" />
-      <path d="M28 28 L52 52 M52 28 L28 52" stroke="#E8590C" strokeWidth="8" strokeLinecap="round" />
-      <circle cx="55" cy="23" r="6" fill="#FFD43B" />
+      <circle cx="40" cy="40" r="38" fill="#1E88E5" />
+      <path d="M29 17 V60" stroke="#fff" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="43" cy="47" r="13" fill="none" stroke="#fff" strokeWidth="9" />
+      <circle cx="58" cy="21" r="7" fill="#FFC93C" />
     </svg>
   );
 }
@@ -20,7 +20,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
       <LogoMark className="mr-2 inline-block h-8 w-8 align-middle" />
-      Connect<span className="cx-x">ly</span>X
+      Bel<span className="cx-x">y</span>a
     </span>
   );
 }
@@ -29,7 +29,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="ConnectlyX, accueil">
+        <Link href="/" aria-label="Belya, accueil">
           <Brand />
         </Link>
         {/* Téléphone (maquette) : publier, rechercher, messages. */}

@@ -124,7 +124,7 @@ export function BusinessList() {
   }, [rows, f.type, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
 
   const pins: Pin[] = useMemo(
-    () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#E8590C' : '#2B1A3D', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
+    () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#1E88E5' : '#0D2B4E', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
     [list],
   );
   const active = (['ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;
@@ -235,7 +235,7 @@ export function BusinessList() {
                     <span className="flex items-start gap-2">
                       <b className="min-w-0 flex-1 truncate font-display text-base md:text-lg">{b.name}</b>
                       {b.featured && <span className="shrink-0 rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold text-navy">À la une</span>}
-                      {b.profile === 'independant' && <span className="shrink-0 rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[10px] font-bold text-[#5B3A86]">🧑‍🏫 Indépendant</span>}
+                      {b.profile === 'independant' && <span className="shrink-0 rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[10px] font-bold text-[#1565C0]">🧑‍🏫 Indépendant</span>}
                     </span>
                     <span className="block truncate text-xs text-muted md:text-sm">
                       {ICONS[b.univers ?? ''] ?? '✨'} {b.sector_label} · 📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}

@@ -23,8 +23,8 @@ const KIND_STYLE: Record<FeedItem['kind'], string> = {
   request: 'bg-emerald-50 text-emerald-700',
 };
 const GRADIENT: Record<FeedItem['kind'], string> = {
-  sponsored: 'from-[#9775FA] to-[#5B3A86]',
-  deal: 'from-[#FF922B] to-[#E8590C]',
+  sponsored: 'from-[#9775FA] to-[#1565C0]',
+  deal: 'from-[#FFC93C] to-[#1E88E5]',
   offer: 'from-[#FFE066] to-[#F59F00]',
   event: 'from-[#63E6BE] to-[#0CA678]',
   request: 'from-[#74C0FC] to-[#1C7ED6]',
@@ -38,7 +38,7 @@ function daysLeft(date: string | null): string | null {
 }
 
 
-/** Les 4 univers de ConnectlyX : photo, message de réservation et 4 métiers phares. */
+/** Les 4 univers de Belya : photo, message de réservation et 4 métiers phares. */
 const UNIVERSES = [
   { key: 'eclat', label: 'Éclat', text: 'Réservez vos soins beauté', img: '/images/accueil/hero.jpg', flip: true, pos: '30% 30%',
     shade: 'from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', dot: 'bg-[#E0218A]',
@@ -105,7 +105,7 @@ export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void
 }
 
 export function HomeFeed() {
-  // « Vous êtes un pro ? » reste dans ConnectlyX : gérer son entreprise si on en a une, sinon la créer.
+  // « Vous êtes un pro ? » reste dans Belya : gérer son entreprise si on en a une, sinon la créer.
   const [account] = useAccount();
   const firstBiz = account?.businesses[0]?.slug;
   const proHref = firstBiz ? `/gerer/?s=${encodeURIComponent(firstBiz)}` : '/ajouter/';
@@ -145,7 +145,7 @@ export function HomeFeed() {
   return (
     <>
       {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F6F1FB] to-white">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#EEF5FC] to-white">
         <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20">
           <div className="min-w-0">
             <p className="text-xs font-medium text-blue md:text-sm">
@@ -153,7 +153,7 @@ export function HomeFeed() {
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
             </p>
             <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
-              Réservez un <span className="text-[#E9A100]">professionnel</span>
+              Réservez un <span className="text-[#1E88E5]">professionnel</span>
             </h1>
             <p className="mt-3 text-base text-ink/75 md:text-lg">
               Votre meilleure version commence quand vous prenez soin de vous. Nos experts sont disponibles pour votre bien-être.
@@ -250,7 +250,7 @@ export function HomeFeed() {
                   <Link key={s.id} href={feedHref(s)} prefetch={false} onClick={(e) => { e.preventDefault(); setSwipe(deals.indexOf(s)); }} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition hover:-translate-y-1 hover:shadow-float">
                     <div className={`relative h-36 bg-gradient-to-br ${GRADIENT[s.kind]}`}>
                       {s.image_url && <img src={s.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                      {pct ? <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-1.5 font-display text-2xl font-bold text-[#E8590C] shadow">-{pct} %</span> : null}
+                      {pct ? <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-1.5 font-display text-2xl font-bold text-[#1E88E5] shadow">-{pct} %</span> : null}
                       {s.kind === 'sponsored' && <span className="absolute right-3 top-3 rounded-full bg-sun px-2.5 py-1 text-xs font-bold text-navy">Sponsorisé</span>}
                       {left && <span className="absolute bottom-3 right-3 rounded-full bg-navy/80 px-2.5 py-1 text-xs font-semibold text-white">⏳ encore {left}</span>}
                     </div>

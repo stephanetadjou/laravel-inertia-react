@@ -62,9 +62,9 @@ export function CreateWizard() {
       <div className="mx-auto max-w-md px-5 py-10 text-center">
         <div className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-emerald-50 text-5xl">🎉</div>
         <h1 className="mt-4 font-display text-3xl font-bold">{info.name} est en ligne !</h1>
-        <p className="mt-2 text-muted">Votre vitrine est visible sur ConnectlyX. La confirmation vous a été envoyée sur WhatsApp.</p>
+        <p className="mt-2 text-muted">Votre vitrine est visible sur Belya. La confirmation vous a été envoyée sur WhatsApp.</p>
         <div className="mt-5 space-y-2">
-          <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur ConnectlyX : ${url}`)}`} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">Partager ma vitrine sur WhatsApp</a>
+          <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${info.name} sur Belya : ${url}`)}`} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 font-semibold text-white">Partager ma vitrine sur WhatsApp</a>
           <Link href={`/entreprise/?s=${encodeURIComponent(done)}`} className="cx-btn-ghost w-full">Voir ma vitrine</Link>
           {fromCard && <Link href={`/gerer/?s=${encodeURIComponent(done)}&onglet=carte`} className="cx-btn w-full">Ma carte digitale et mes formats à imprimer</Link>}
           <Link href={`/gerer/?s=${encodeURIComponent(done)}`} className={fromCard ? 'cx-btn-ghost w-full' : 'cx-btn w-full'}>Compléter ma vitrine (étapes guidées)</Link>
@@ -251,7 +251,7 @@ export function CreateWizard() {
         </>
       )}
 
-      {step === 2 && <p className="mt-4 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur ConnectlyX et les conditions de ClientlyX (offre Gratuit, sans carte bancaire).</p>}
+      {step === 2 && <p className="mt-4 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur Belya et les conditions de ClientlyX (offre Gratuit, sans carte bancaire).</p>}
       {errors.form && <p className="mt-3 text-sm text-warn">{errors.form}</p>}
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
         {step > 1 ? <button type="button" className="cx-btn-ghost" onClick={() => setStep(step - 1)}>Retour</button> : <span />}
