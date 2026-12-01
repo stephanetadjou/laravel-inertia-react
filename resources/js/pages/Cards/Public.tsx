@@ -34,6 +34,8 @@ interface PageProps {
     card: PublicCard;
     branding: boolean;
     signupUrl: string;
+    brand?: 'belya' | 'clientlyx';
+    belyaUrl?: string;
     flash?: { success?: string | null };
     [key: string]: unknown;
 }
@@ -57,8 +59,24 @@ function track(slug: string, type: 'whatsapp' | 'call' | 'booking' | 'social') {
     }
 }
 
+/** Logo Belya : B azur à deux feuilles jaunes sur bleu nuit. */
+function BelyaMark({ className = 'h-6 w-6' }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 80 80" className={`shrink-0 ${className}`} aria-hidden="true">
+            <rect width="80" height="80" rx="18" fill="#0D2B4E" />
+            <path fillRule="evenodd" fill="#1E88E5" transform="translate(10 6)" d="M12 14h27a13 13 0 0 1 9 22.4A14.5 14.5 0 0 1 41 64H12v-5h5V19h-5zM26 19v15h12a7.5 7.5 0 0 0 0-15zM26 39v20h14a10 10 0 0 0 0-20z" />
+            <path transform="translate(1 5)" d="M23 23c-5-8-2-16 5-19 1 8-1 14-5 19z" fill="#FFC93C" />
+            <path transform="translate(1 5)" d="M23 23c-8-3-14 0-16 6 7 2 12 0 16-6z" fill="#FFC93C" fillOpacity="0.75" />
+        </svg>
+    );
+}
+
 export default function CardPublic() {
-    const { card, branding, signupUrl, flash } = usePage<PageProps>().props;
+    const { card: raw, branding, signupUrl, flash, brand, belyaUrl } = usePage<PageProps>().props;
+    // Pros du bien-être : carte aux couleurs de Belya (azur, bleu nuit, soleil).
+    const belya = brand === 'belya';
+    const card = belya ? { ...raw, color: '#1E88E5' } : raw;
+    const ink = belya ? '#0D2B4E' : '#2B1A3D';
     const [showContact, setShowContact] = useState(false);
     const [showQr, setShowQr] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({ name: '', phone: '', message: '', consent: false, site_web: '' });
@@ -75,14 +93,21 @@ export default function CardPublic() {
     return (
         <>
             <Head title={`${card.name}${card.company ? ` · ${card.company}` : ''}`} />
-            <div className="min-h-screen bg-[#F5F3F7] px-4 py-6 sm:py-10">
-                <main className="mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl">
-                    <div className="h-32" style={{ background: `linear-gradient(135deg, ${card.color}, ${card.color}bb)` }} />
+            <div className={`min-h-screen px-4 py-6 sm:py-10 ${belya ? 'bg-[#EEF5FC]' : 'bg-[#F5F3F7]'}`}>
+                <main className="mx-auto w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-xl" style={{ ['--ink' as string]: ink }}>
+                    <div className="relative h-32" style={{ background: belya ? 'radial-gradient(80% 120% at 90% 0%, rgba(255,201,60,.35), transparent 60%), linear-gradient(135deg, #0D2B4E, #1E88E5)' : `linear-gradient(135deg, ${card.color}, ${card.color}bb)` }}>
+                        {belya && (
+                            <a href={belyaUrl || '#'} className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full bg-white/15 py-1 pl-1 pr-3 text-[13px] font-extrabold text-white backdrop-blur">
+                                <BelyaMark className="h-6 w-6" />
+                                <span>Bel<span className="text-[#FFC93C]">y</span>a</span>
+                            </a>
+                        )}
+                    </div>
                     <div className="-mt-14 flex flex-col items-center px-6 pb-6 text-center">
                         <div className="grid h-28 w-28 place-items-center overflow-hidden rounded-full border-4 border-white text-3xl font-bold text-white shadow-md" style={{ background: card.color }}>
                             {card.photo_url ? <img src={card.photo_url} alt={card.name} className="h-full w-full object-cover" /> : initials(card.name)}
                         </div>
-                        <h1 className="mt-3 text-2xl font-bold leading-tight text-[#2B1A3D]">{card.name}</h1>
+                        <h1 className="mt-3 text-2xl font-bold leading-tight text-[var(--ink)]">{card.name}</h1>
                         {card.job_title && <p className="text-[15px] text-gray-600">{card.job_title}</p>}
                         <p className="text-[15px] font-semibold" style={{ color: card.color }}>
                             {card.company}
@@ -102,15 +127,15 @@ export default function CardPublic() {
                                     {t('Appeler')}
                                 </a>
                             )}
-                            <a href={`/c/${card.slug}/vcard`} className={`${btn} border border-gray-300 text-[#2B1A3D]`}>
+                            <a href={`/c/${card.slug}/vcard`} className={`${btn} border border-gray-300 text-[var(--ink)]`}>
                                 {t('Enregistrer le contact')}
                             </a>
                             {card.booking_url ? (
-                                <a href={card.booking_url} onClick={() => track(card.slug, 'booking')} className={`${btn} border border-gray-300 text-[#2B1A3D]`}>
+                                <a href={card.booking_url} onClick={() => track(card.slug, 'booking')} className={`${btn} border border-gray-300 text-[var(--ink)]`}>
                                     {t('Prendre RDV')}
                                 </a>
                             ) : (
-                                <button type="button" onClick={() => setShowContact(true)} className={`${btn} border border-gray-300 text-[#2B1A3D]`}>
+                                <button type="button" onClick={() => setShowContact(true)} className={`${btn} border border-gray-300 text-[var(--ink)]`}>
                                     {t('Être rappelé')}
                                 </button>
                             )}
@@ -145,7 +170,7 @@ export default function CardPublic() {
 
                         {showContact || errors.name || errors.phone ? (
                             <form onSubmit={submit} className="mt-5 w-full space-y-3 text-left">
-                                <p className="text-lg font-bold text-[#2B1A3D]">{t('Laissez vos coordonnées')}</p>
+                                <p className="text-lg font-bold text-[var(--ink)]">{t('Laissez vos coordonnées')}</p>
                                 <input className={input} placeholder={t('Votre nom')} value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" required />
                                 {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
                                 <input className={input} placeholder={t('Votre numéro WhatsApp')} type="tel" inputMode="tel" value={data.phone} onChange={(e) => setData('phone', e.target.value)} autoComplete="tel" required />
@@ -180,7 +205,17 @@ export default function CardPublic() {
                         </div>
                     </div>
                 </main>
-                {branding && (
+                {belya && (
+                    <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[13px] text-gray-500">
+                        <BelyaMark className="h-4 w-4" />
+                        {t('Retrouvez-moi sur')}{' '}
+                        <a href={belyaUrl || '#'} className="font-extrabold text-[#0D2B4E]">
+                            <span>Bel<span className="text-[#1E88E5]">y</span>a</span>
+                        </a>
+                        · {t('les pros du bien-être près de chez vous')}
+                    </p>
+                )}
+                {branding && !belya && (
                     <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[13px] text-gray-500">
                         <MenentiaSymbol className="h-4 w-4" />
                         {t('Créé avec')}{' '}

@@ -2,6 +2,7 @@
 
 namespace App\Modules\CarteDigitale\Http;
 
+use App\Support\FahberUniverses;
 use App\Http\Controllers\Controller;
 use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Modules\CarteDigitale\Services\DigitalCards;
@@ -49,6 +50,9 @@ class PublicCardController extends Controller
                 'booking_url' => $booking ? ($reserve ?? url("/rdv/{$organization->slug}")) : null,
             ],
             'branding' => DigitalCards::showsBranding($organization),
+            // Pros du bien-être (univers Belya) : carte aux couleurs et au logo de Belya.
+            'brand' => FahberUniverses::of($organization) !== null ? 'belya' : 'clientlyx',
+            'belyaUrl' => rtrim((string) config('services.connectlyx.url'), '/'),
             'signupUrl' => url('/register?offre=carte'),
         ]);
     }
