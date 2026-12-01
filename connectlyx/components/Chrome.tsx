@@ -95,7 +95,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Brand light />
-          <p className="max-w-md">La vitrine en ligne des pros de votre ville : prestations, prix, réservation en ligne et bons plans aux heures creuses.</p>
+          <p className="max-w-md"><b className="block text-white">Bien dans sa peau, bien dans sa ville.</b>La vitrine des pros de votre ville pour se sentir bien dans sa peau et en forme : prestations, prix, réservation en ligne et bons plans aux heures creuses.</p>
         </div>
         <div className="space-y-2 sm:text-right">
           <Link href="/ajouter/" className="font-semibold text-sun hover:underline">
