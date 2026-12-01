@@ -28,44 +28,65 @@ const RDV: Rdv[] = [
   { col: 0, top: 4, h: 2, time: '11:00 - 12:00', who: 'Sarah E.', what: 'Ongles', tone: 'bg-[#FFE7A3] text-[#5C4100]' },
   { col: 2, top: 4, h: 2, time: '11:00 - 12:00', who: 'Paul M.', what: 'Séance photo', tone: 'bg-[#BBDEFB] text-[#0D2B4E]' },
 ];
-const STAFF = [['A', 'Awa', 'bg-[#1E88E5]'], ['J', 'Junior', 'bg-[#FFC93C] text-navy'], ['N', 'Nadia', 'bg-[#22B8A0]']];
+const STAFF = [['A', 'Awa', 'bg-[#1E88E5]'], ['J', 'Junior', 'bg-[#F5B400]'], ['N', 'Nadia', 'bg-[#22B8A0]']];
+
+const HEX = { clipPath: 'polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%)' };
+const RAIL: [string, string][] = [
+  ['bg-[#1E88E5]', 'M3 11l9-7 9 7v9H3z'],
+  ['bg-[#22B8A0]', 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4'],
+  ['bg-[#FFC93C]', 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0'],
+  ['bg-[#7C8CF8]', 'M4 5h16v11H8l-4 4z'],
+  ['bg-[#F06292]', 'M5 20V10M12 20V4M19 20v-7'],
+];
+const NAV: [string, string][] = [
+  ['Accueil', 'M3 11l9-7 9 7v9H3z'],
+  ['Agenda', 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4'],
+  ['Clients', 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0'],
+  ['Messages', 'M4 5h16v11H8l-4 4z'],
+];
+
+function Hex({ d, className, size = 'h-9 w-9' }: { d: string; className: string; size?: string }) {
+  return (
+    <span className={`grid place-items-center ${size} ${className}`} style={HEX}>
+      <svg viewBox="0 0 24 24" className="h-[45%] w-[45%]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d={d} /></svg>
+    </span>
+  );
+}
 
 function AgendaMock() {
   return (
-    <div className="relative">
-      {/* Écran d'ordinateur : agenda du jour par intervenant. */}
+    <div className="relative md:pl-40">
+      {/* Écran d'ordinateur : agenda du jour, rail d'applications en hexagones (comme ClientlyX). */}
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-float">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-          <LogoMark className="h-6 w-6" />
-          <b className="font-display">Belya</b>
+          <LogoMark className="h-7 w-7" />
+          <b className="font-display text-lg">Belya</b>
           <span className="ml-1 rounded-full bg-green-soft px-2 py-0.5 text-[11px] font-semibold text-green-text">Pro</span>
           <span className="ml-auto rounded-lg border border-line px-2.5 py-1 text-xs font-semibold">Aujourd’hui</span>
           <span className="hidden text-xs font-semibold text-muted sm:inline">mardi 15 décembre</span>
         </div>
         <div className="flex">
-          <div className="hidden w-11 shrink-0 flex-col items-center gap-4 bg-navy py-4 text-white/70 sm:flex" aria-hidden>
-            {['M3 11l9-7 9 7v9H3z', 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 14s1.5 2 4 2 4-2 4-2', 'M4 5h16v11H8l-4 4z'].map((d) => (
-              <svg key={d} viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d={d} /></svg>
-            ))}
+          <div className="hidden w-16 shrink-0 flex-col items-center gap-3 bg-navy py-4 text-white sm:flex" aria-hidden>
+            {RAIL.map(([c, d], i) => <Hex key={d} d={d} className={`${c} ${i === 1 ? 'ring-0 scale-110' : 'opacity-90'} ${c.includes('FFC93C') ? 'text-navy' : 'text-white'}`} size="h-10 w-11" />)}
           </div>
-          <div className="min-w-0 flex-1 p-3">
-            <div className="grid grid-cols-[34px_repeat(3,minmax(0,1fr))] gap-x-2">
+          <div className="min-w-0 flex-1 p-4">
+            <div className="grid grid-cols-[40px_repeat(3,minmax(0,1fr))] gap-x-2">
               <span />
               {STAFF.map(([l, n, c]) => (
-                <span key={n} className="flex flex-col items-center gap-1 pb-2">
-                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold text-white ${c}`}>{l}</span>
-                  <span className="text-[11px] font-semibold text-muted">{n}</span>
+                <span key={n} className="flex flex-col items-center gap-1 pb-3">
+                  <span className={`grid h-10 w-11 place-items-center text-sm font-bold text-white ${c}`} style={HEX}>{l}</span>
+                  <span className="text-xs font-semibold text-muted">{n}</span>
                 </span>
               ))}
             </div>
-            <div className="relative grid grid-cols-[34px_repeat(3,minmax(0,1fr))] gap-x-2" style={{ gridTemplateRows: 'repeat(6, 34px)' }}>
+            <div className="relative grid grid-cols-[40px_repeat(3,minmax(0,1fr))] gap-x-2" style={{ gridTemplateRows: 'repeat(6, 46px)' }}>
               {['9:00', '', '10:00', '', '11:00', ''].map((t, r) => (
-                <span key={r} className="border-t border-line pt-0.5 text-[10px] font-semibold text-muted" style={{ gridColumn: 1, gridRow: r + 1 }}>{t}</span>
+                <span key={r} className="border-t border-line pt-0.5 text-[11px] font-semibold text-muted" style={{ gridColumn: 1, gridRow: r + 1 }}>{t}</span>
               ))}
               {[0, 1, 2].map((c) => [0, 1, 2, 3, 4, 5].map((r) => <span key={`${c}${r}`} className="border-t border-line" style={{ gridColumn: c + 2, gridRow: r + 1 }} />))}
               {RDV.map((a) => (
-                <span key={a.who} className={`z-10 m-0.5 overflow-hidden rounded-lg px-2 py-1 text-[10.5px] leading-tight ${a.tone}`} style={{ gridColumn: a.col + 2, gridRow: `${a.top + 1} / span ${a.h}` }}>
-                  {a.time}<b className="block truncate text-[11.5px]">{a.who}</b><span className="block truncate">{a.what}</span>
+                <span key={a.who} className={`z-10 m-0.5 overflow-hidden rounded-lg px-2.5 py-1.5 text-[11px] leading-tight ${a.tone}`} style={{ gridColumn: a.col + 2, gridRow: `${a.top + 1} / span ${a.h}` }}>
+                  {a.time}<b className="block truncate text-[12.5px]">{a.who}</b><span className="block truncate">{a.what}</span>
                 </span>
               ))}
             </div>
@@ -73,14 +94,24 @@ function AgendaMock() {
         </div>
       </div>
 
-      {/* Téléphone : la vitrine vue par le client. */}
-      <div className="absolute -bottom-10 -left-6 hidden w-48 overflow-hidden rounded-[26px] border-[6px] border-navy bg-white shadow-float md:block">
-        <div className="h-24 bg-gradient-to-br from-[#1E88E5] to-[#FFC93C]" />
-        <div className="space-y-1.5 p-3">
-          <b className="block font-display text-sm leading-tight">Salon Kalia Beauté</b>
-          <span className="block text-[11px] text-muted">★★★★★ · Libreville, Louis</span>
-          <span className="block text-[11px] text-muted">Ouvert · 9 h - 19 h</span>
-          <span className="mt-1 block rounded-lg bg-green py-1.5 text-center text-[11px] font-semibold text-white">Réserver</span>
+      {/* Téléphone : l'espace pro sur mobile, barre du bas en hexagones. */}
+      <div className="absolute -bottom-12 left-0 hidden w-44 overflow-hidden rounded-[28px] border-[6px] border-navy bg-white shadow-float md:block">
+        <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+          <LogoMark className="h-5 w-5" /><b className="text-xs">Ma journée</b><span className="ml-auto text-[10px] font-semibold text-green-text">3 RDV</span>
+        </div>
+        <div className="space-y-1.5 p-2.5">
+          {RDV.slice(0, 3).map((a) => (
+            <span key={a.who} className={`block rounded-lg px-2 py-1.5 text-[10px] leading-tight ${a.tone}`}>{a.time}<b className="block text-[11px]">{a.who}</b>{a.what}</span>
+          ))}
+        </div>
+        <div className="flex items-end justify-around border-t border-line bg-white px-1 pb-2 pt-1.5">
+          {NAV.slice(0, 2).map(([l, d], i) => (
+            <span key={l} className="flex flex-col items-center gap-0.5"><Hex d={d} className={i === 1 ? 'bg-green text-white' : 'bg-soft text-muted'} size="h-7 w-8" /><span className="text-[8.5px] font-semibold text-muted">{l}</span></span>
+          ))}
+          <span className="-mt-3 flex flex-col items-center gap-0.5"><Hex d="M12 5v14M5 12h14" className="bg-sun text-navy" size="h-10 w-11" /><span className="text-[8.5px] font-semibold text-muted">Ajouter</span></span>
+          {NAV.slice(2).map(([l, d]) => (
+            <span key={l} className="flex flex-col items-center gap-0.5"><Hex d={d} className="bg-soft text-muted" size="h-7 w-8" /><span className="text-[8.5px] font-semibold text-muted">{l}</span></span>
+          ))}
         </div>
       </div>
     </div>
@@ -90,7 +121,7 @@ function AgendaMock() {
 export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusiness: boolean }) {
   return (
     <section className="mt-12 overflow-hidden bg-gradient-to-br from-white via-[#EAF4FD] to-[#FFF6D9]">
-      <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-green-text">Belya Pro</p>
           <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-ink md:text-6xl">Belya pour les professionnels</h2>
