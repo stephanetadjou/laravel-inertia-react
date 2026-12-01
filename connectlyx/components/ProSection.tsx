@@ -143,10 +143,10 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
     <section className="mt-12 overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(255,201,60,.12), transparent 60%)' }}>
       <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belya Pro</p>
-          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Belya pour les professionnels</h2>
+          <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belya Pro · Pensé pour l’Afrique</p>
+          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Belya pour les professionnels <span className="text-sun">africains</span></h2>
           <p className="mt-5 max-w-xl text-lg text-white/75">
-            Salons, instituts, spas, coachs et studios : votre agenda, votre vitrine et vos clients au même endroit. Vos clients réservent seuls, les rappels partent tout seuls et vos heures creuses se remplissent.
+            De Libreville à Douala, d’Abidjan à Dakar : salons, instituts, spas, coachs et studios gèrent leur agenda, leur vitrine et leurs clients au même endroit. Vos clients réservent seuls, les rappels partent sur WhatsApp, les paiements en espèces ou Mobile Money sont suivis, et vos heures creuses se remplissent.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href={proHref} className="inline-flex items-center gap-2 rounded-full bg-sun px-6 py-3.5 font-semibold text-navy transition hover:brightness-95">
