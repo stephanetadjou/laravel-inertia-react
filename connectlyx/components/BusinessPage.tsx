@@ -103,7 +103,7 @@ export function BusinessPage() {
       <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: theme }}>
         <img src={sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full -scale-x-100 object-cover opacity-70" style={{ objectPosition: "30% 25%" }} />
         <div className="absolute inset-0 -z-10" style={shade} />
-        <div className="mx-auto max-w-page px-4 pb-16 pt-8 sm:pb-24">
+        <div className="mx-auto max-w-wide px-4 pb-16 pt-8 sm:pb-24">
           <Link href="/explorer/" className="text-sm text-white/70 hover:text-sun">
             ← Toutes les entreprises
           </Link>
@@ -167,14 +167,14 @@ export function BusinessPage() {
 
       {/* Réservation express, champs selon le domaine */}
       {whatsapp && (
-        <section className="relative z-10 mx-auto -mt-12 max-w-page px-4">
+        <section className="relative z-10 mx-auto -mt-12 max-w-wide px-4">
           <ExpressRequest b={b} whatsapp={whatsapp} />
         </section>
       )}
 
       {/* Mission : le problème résolu, juste sous l'en-tête */}
       {b.problem && (
-        <section className={`relative z-10 mx-auto max-w-page px-4 ${whatsapp ? 'mt-8' : '-mt-10'}`}>
+        <section className={`relative z-10 mx-auto max-w-wide px-4 ${whatsapp ? 'mt-8' : '-mt-10'}`}>
           <div className="grid gap-3 rounded-2xl border border-line bg-white p-4 shadow-float sm:gap-4 sm:rounded-3xl sm:p-8 md:grid-cols-[1fr_2fr] md:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-green-text">Notre mission</p>
@@ -185,7 +185,7 @@ export function BusinessPage() {
         </section>
       )}
 
-      {isMock && <p className="mx-auto mt-6 max-w-page px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
+      {isMock && <p className="mx-auto mt-6 max-w-wide px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 
       {/* Bons plans du jour de l'entreprise */}
       {(b.deals?.length ?? 0) > 0 && (
@@ -198,7 +198,7 @@ export function BusinessPage() {
 
       {/* Catalogue en évidence */}
       {featured.length > 0 && (
-        <section id="catalogue" className="mx-auto max-w-page px-4 py-8 sm:py-14">
+        <section id="catalogue" className="mx-auto max-w-wide px-4 py-8 sm:py-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <SectionTitle kicker={fleet.length ? 'Nos services' : copy.catalogKicker} title={fleet.length ? 'Un service pour chaque occasion' : copy.catalogTitle} />
@@ -218,7 +218,7 @@ export function BusinessPage() {
       {/* Flotte : bannière puis cartes compactes */}
       {fleet.length > 0 && (
         <section id="vehicules" className="bg-soft">
-          <div className="mx-auto max-w-page px-4 py-8 sm:py-14">
+          <div className="mx-auto max-w-wide px-4 py-8 sm:py-14">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <SectionTitle kicker={copy.catalogKicker} title={copy.catalogTitle} />
@@ -265,7 +265,7 @@ export function BusinessPage() {
       {/* Séances : cours collectifs de la semaine */}
       {(b.classes?.length ?? 0) > 0 && (
         <section id="seances" className="bg-soft">
-          <div className="mx-auto max-w-page px-4 py-8 sm:py-12">
+          <div className="mx-auto max-w-wide px-4 py-8 sm:py-12">
             <SectionTitle kicker="Nos séances" title="Le planning de la semaine" />
             <Schedule classes={b.classes!} />
           </div>
@@ -274,7 +274,7 @@ export function BusinessPage() {
 
       {/* Produits */}
       {b.products.length > 0 && featured !== b.products && (
-        <section className="mx-auto max-w-page px-4 py-8 sm:py-12">
+        <section className="mx-auto max-w-wide px-4 py-8 sm:py-12">
           <SectionTitle kicker="Nos produits" title="À découvrir sur place" />
           <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
         </section>
@@ -282,7 +282,7 @@ export function BusinessPage() {
 
       {/* À propos + adresses */}
       {(b.description || b.stores.length > 0) && (
-        <section className="mx-auto grid max-w-page gap-8 px-4 py-8 sm:py-12 md:grid-cols-2">
+        <section className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 md:grid-cols-2">
           {b.description && (
             <div>
               <SectionTitle kicker="À propos" title={`Qui est ${b.name} ?`} />
@@ -320,7 +320,7 @@ export function BusinessPage() {
         </section>
       )}
 
-      <section className="mx-auto grid max-w-page gap-10 px-4 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
+      <section className="mx-auto grid max-w-wide gap-10 px-4 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
         <div>
           <SectionTitle kicker={`Pourquoi ${b.name}`} title="Ce qui fait la différence" />
           <p className="-mt-2 text-sm text-muted sm:-mt-3 sm:text-base">{b.problem || copy.catalogText}</p>
@@ -338,7 +338,7 @@ export function BusinessPage() {
       </section>
 
       <section className="cx-network text-white">
-        <div className="mx-auto max-w-page px-4 py-10 sm:py-16 text-center">
+        <div className="mx-auto max-w-wide px-4 py-10 sm:py-16 text-center">
           <p className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
             <span className="h-px w-8 bg-sun" /> Comment réserver
           </p>
@@ -378,7 +378,7 @@ export function BusinessPage() {
 
       {/* Réservation + contact */}
       <section id="contact" className="cx-network scroll-mt-16 text-white">
-        <div className="mx-auto grid max-w-page gap-10 px-4 py-10 sm:py-16 md:grid-cols-2 md:items-start">
+        <div className="mx-auto grid max-w-wide gap-10 px-4 py-10 sm:py-16 md:grid-cols-2 md:items-start">
           <div>
             <h2 className="font-display text-2xl font-bold sm:text-3xl">{b.booking ? 'Réservez votre créneau' : 'Parlons de votre besoin'}</h2>
             <p className="mt-3 text-white/80">
@@ -944,7 +944,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 function Notice({ text }: { text: string }) {
   return (
-    <div className="mx-auto max-w-page px-4 py-20 text-center">
+    <div className="mx-auto max-w-wide px-4 py-20 text-center">
       <p className="text-lg text-muted">{text}</p>
       <Link href="/" className="cx-btn mt-6">
         Retour aux entreprises

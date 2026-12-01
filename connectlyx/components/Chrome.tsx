@@ -28,7 +28,7 @@ export function Brand({ light = false }: { light?: boolean }) {
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-4">
         <Link href="/" aria-label="Belya, accueil">
           <Brand />
         </Link>

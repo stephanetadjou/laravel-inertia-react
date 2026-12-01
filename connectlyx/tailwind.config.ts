@@ -23,7 +23,7 @@ export default {
         display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: ['var(--font-body)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      maxWidth: { page: '1200px' },
+      maxWidth: { page: '1200px', wide: '1440px' },
       boxShadow: {
         card: '0 1px 2px rgba(13,43,78,.05), 0 8px 24px rgba(13,43,78,.05)',
         float: '0 24px 60px -12px rgba(13,43,78,.25)',
