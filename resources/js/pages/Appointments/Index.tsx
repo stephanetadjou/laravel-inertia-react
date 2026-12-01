@@ -864,7 +864,6 @@ function AppointmentsIndex() {
             }
         >
             {mobile && <DayStrip date={date} view={view} today={today} counts={byDay} onDay={(d) => go({ view: 'day', date: d })} onWeek={(d) => go({ view: 'week', date: d })} />}
-            {stats && <AgendaStatsRow stats={stats} />}
 
             {rdvEnabled && (
                 <div className="mag-bar">
