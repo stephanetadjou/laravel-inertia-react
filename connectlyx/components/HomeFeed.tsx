@@ -64,6 +64,31 @@ const TRUST: [string, string, string][] = [
   ['🏷️', 'Bons plans', 'Moins cher aux heures creuses'],
   ['📍', 'Près de chez vous', 'Par ville et par quartier'],
 ];
+/** Carte d'un pro : couverture, logo, univers, ville, prix d'appel. */
+function ProCard({ b, wide = false }: { b: Business; wide?: boolean }) {
+  return (
+    <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className={`group ${wide ? 'w-full' : 'w-[240px] shrink-0 snap-start md:w-[270px]'} overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5`}>
+      <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
+        <img src={b.cover_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
+        {b.bookable && <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">Réservation en ligne</span>}
+      </span>
+      <span className="flex items-center gap-3 p-3.5">
+        <Avatar name={b.name} url={b.logo_url} size="h-9 w-9 text-[10px]" />
+        <span className="min-w-0 flex-1">
+          <b className="block truncate text-sm font-semibold">{b.name}</b>
+          <span className="block truncate text-xs text-muted">{b.sector_label} · {b.cities[0] ?? ''}</span>
+        </span>
+      </span>
+      {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
+    </Link>
+  );
+}
+
+type FeedTab = 'all' | 'deal' | 'offer' | 'coach' | 'business';
+const TITLES: Record<FeedTab, string> = { all: '✨ Services et bons plans', deal: '🔥 Bons plans', offer: '✂️ Services', coach: '🧑‍🏫 Coachs', business: '🏪 Entreprises' };
+const FILTERS: [FeedTab, string][] = [['all', 'Pour vous'], ['deal', 'Bons plans'], ['offer', 'Services'], ['coach', 'Coachs'], ['business', 'Entreprises']];
+
 export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
   const dist = from && i.business.point ? formatKm(km(from, i.business.point)) : null;
   const price = formatPrice(i.price);
@@ -130,6 +155,9 @@ export function HomeFeed() {
     return near(a.i) - near(b.i) || a.n - b.n;
   }).map((x) => x.i);
   const deals = sorted.filter((i) => i.kind === 'deal' || i.kind === 'sponsored');
+  const [tab, setTab] = useState<FeedTab>('all');
+  const shown = tab === 'deal' ? deals : tab === 'offer' ? sorted.filter((i) => i.kind === 'offer') : sorted;
+  const pros = biz.filter((b) => (tab === 'coach' ? b.profile === 'independant' : b.profile !== 'independant'));
   const stories = deals.slice(0, 10);
   const [swipe, setSwipe] = useState<number | null>(null);
 
@@ -201,21 +229,7 @@ export function HomeFeed() {
           </div>
           <div className="-mx-4 mt-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
             {top.map((b) => (
-              <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="group w-[240px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5 md:w-[270px]">
-                <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
-                  <img src={b.cover_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
-                  {b.bookable && <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">Réservation en ligne</span>}
-                </span>
-                <span className="flex items-center gap-3 p-3.5">
-                  <Avatar name={b.name} url={b.logo_url} size="h-9 w-9 text-[10px]" />
-                  <span className="min-w-0 flex-1">
-                    <b className="block truncate text-sm font-semibold">{b.name}</b>
-                    <span className="block truncate text-xs text-muted">{b.sector_label} · {b.cities[0] ?? ''}</span>
-                  </span>
-                </span>
-                {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
-              </Link>
+              <ProCard key={b.slug} b={b} />
             ))}
           </div>
         </section>
@@ -290,24 +304,18 @@ export function HomeFeed() {
         )}
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mt-6">
-          {[
-            ['/', 'Pour vous', true],
-            ['/bons-plans/', 'Bons plans', false],
-            ['/tout/?type=offer', 'Services', false],
-            ['/explorer/?type=coach', 'Coachs', false],
-            ['/explorer/', 'Entreprises', false],
-            ['/tout/', 'Voir tout 🗺️', false],
-          ].map(([href, label, on]) => (
-            <Link key={label as string} href={href as string} className="cx-chip shrink-0" aria-pressed={on as boolean}>
-              {label as string}
-            </Link>
+          {FILTERS.map(([key, label]) => (
+            <button key={key} type="button" className="cx-chip shrink-0" aria-pressed={tab === key} onClick={() => setTab(key)}>
+              {label}
+            </button>
           ))}
+          <Link href="/tout/" className="cx-chip shrink-0">Voir tout 🗺️</Link>
         </div>
 
         <div className="mb-3 mt-4 flex items-end justify-between">
           <div>
-            <h2 className="font-display text-xl font-bold md:text-2xl">✨ Services et bons plans</h2>
-            <p className="text-xs text-muted md:text-sm">Services sponsorisés et bons plans d’abord, puis les services des pros près de chez vous.</p>
+            <h2 className="font-display text-xl font-bold md:text-2xl">{TITLES[tab]}</h2>
+            {tab === 'all' && <p className="text-xs text-muted md:text-sm">Services sponsorisés et bons plans d’abord, puis les services des pros près de chez vous.</p>}
           </div>
           <Link href="/tout/" className="shrink-0 text-sm font-semibold text-green-text">
             Voir tout →
@@ -323,12 +331,21 @@ export function HomeFeed() {
           </div>
         )}
         {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore de service dans votre ville. Revenez bientôt !</p>}
-        {items && items.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {sorted.slice(0, 24).map((i) => (
-              <FeedCard key={i.id} i={i} from={geo.pos} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
-            ))}
-          </div>
+        {items && items.length > 0 && (tab === 'coach' || tab === 'business') && (
+          pros.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {pros.slice(0, 24).map((b) => <ProCard key={b.slug} b={b} wide />)}
+            </div>
+          ) : <p className="rounded-2xl bg-soft p-6 text-center text-muted">{tab === 'coach' ? 'Pas encore de coach' : 'Pas encore d’entreprise'} dans votre ville.</p>
+        )}
+        {items && items.length > 0 && tab !== 'coach' && tab !== 'business' && (
+          shown.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {shown.slice(0, 24).map((i) => (
+                <FeedCard key={i.id} i={i} from={geo.pos} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
+              ))}
+            </div>
+          ) : <p className="rounded-2xl bg-soft p-6 text-center text-muted">{tab === 'deal' ? 'Pas de bon plan en ce moment.' : 'Rien à afficher pour ce filtre.'}</p>
         )}
 
       </div>
