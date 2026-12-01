@@ -118,6 +118,26 @@ function AgendaMock() {
   );
 }
 
+/* Vraies captures de l'espace pro (agenda), ordinateur et téléphone. */
+function AppShots() {
+  return (
+    <div className="relative md:pl-24 md:pb-10">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-float">
+        <div className="flex items-center gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden>
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FF6159]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C941]" />
+          <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">pro.belya.com/agenda</span>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belya Pro sur ordinateur : rendez-vous de la semaine et calendrier du mois" className="block w-full" loading="lazy" />
+      </div>
+      <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-navy bg-white shadow-float md:block lg:w-44">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/pro/agenda-mobile.jpg" alt="Belya Pro sur téléphone : les rendez-vous du jour et la barre de navigation en hexagones" className="block w-full" loading="lazy" />
+      </div>
+    </div>
+  );
+}
+
 export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusiness: boolean }) {
   return (
     <section className="mt-12 overflow-hidden bg-gradient-to-br from-white via-[#EAF4FD] to-[#FFF6D9]">
@@ -140,7 +160,7 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
             {START.map((t) => <li key={t} className="flex items-center gap-1.5"><span className="font-bold text-green" aria-hidden>✓</span>{t}</li>)}
           </ul>
         </div>
-        <AgendaMock />
+        <AppShots />
       </div>
 
       <div className="mx-auto max-w-page px-4 pb-14 md:pt-6">
