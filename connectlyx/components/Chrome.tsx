@@ -18,8 +18,8 @@ export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
-    <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
-      <LogoMark className="mr-2 inline-block h-8 w-8 align-middle" />
+    <span className={`cx-brand font-display text-2xl md:text-[1.75rem] ${light ? 'text-white' : 'text-ink'}`}>
+      <LogoMark className="mr-2.5 inline-block h-10 w-10 align-middle md:h-11 md:w-11" />
       Bel<span className="cx-x">y</span>ah
     </span>
   );
@@ -28,7 +28,7 @@ export function Brand({ light = false }: { light?: boolean }) {
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-[72px] max-w-wide items-center justify-between gap-4 px-4">
         <Link href="/" aria-label="Belyah, accueil">
           <Brand />
         </Link>
