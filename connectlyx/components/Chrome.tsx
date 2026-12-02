@@ -19,8 +19,10 @@ export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand inline-flex items-center font-display text-[2.4rem] leading-none md:text-[2.7rem] ${light ? 'text-white' : 'text-ink'}`}>
-      <LogoMark className="mr-2.5 inline-block h-10 w-10 md:h-11 md:w-11" />
-      Bel<span className="cx-x">y</span>ah
+      {/* Le symbole tient lieu de « B » : on lit « Belyah ». */}
+      <LogoMark className="mr-0.5 inline-block h-10 w-10 md:h-11 md:w-11" />
+      <span className="sr-only">Belyah</span>
+      <span aria-hidden="true">el<span className="cx-x">y</span>ah</span>
     </span>
   );
 }
