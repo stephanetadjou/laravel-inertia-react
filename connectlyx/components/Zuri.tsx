@@ -1,5 +1,5 @@
 /**
- * Zuri (« belle » en swahili) : la mascotte de la recherche Belya.
+ * Zuri (« belle » en swahili) : la mascotte de la recherche Belyah.
  * Une jeune femme souriante, chignon de tresses, boucles d'oreilles dorées.
  */
 export function Zuri({ className = 'h-12 w-12' }: { className?: string }) {

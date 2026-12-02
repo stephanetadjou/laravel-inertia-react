@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { AccountMenuLink } from '@/components/AccountMenuLink';
 import { PRO_URL } from '@/lib/api';
 
-/* En-tête et pied de page Belya. « Pour les entreprises » mène au site ClientlyX. */
+/* En-tête et pied de page Belyah. « Pour les entreprises » mène au site ClientlyX. */
 
-/** Symbole Belya : B à empattements azur et deux feuilles jaune soleil. */
+/** Symbole Belyah : B à empattements azur et deux feuilles jaune soleil. */
 export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 80" className={className} aria-hidden>
@@ -20,7 +20,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <span className={`cx-brand font-display text-xl ${light ? 'text-white' : 'text-ink'}`}>
       <LogoMark className="mr-2 inline-block h-8 w-8 align-middle" />
-      Bel<span className="cx-x">y</span>a
+      Bel<span className="cx-x">y</span>ah
     </span>
   );
 }
@@ -29,7 +29,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-wide items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="Belya, accueil">
+        <Link href="/" aria-label="Belyah, accueil">
           <Brand />
         </Link>
         {/* Téléphone (maquette) : publier, rechercher, messages. */}
@@ -95,7 +95,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-page flex-col gap-6 px-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
           <Brand light />
-          <p className="max-w-md"><b className="block text-white">Bien dans sa ville.</b>La vitrine des pros de votre ville pour se sentir bien et en forme : prestations, prix, réservation en ligne et bons plans aux heures creuses.</p>
+          <p className="max-w-md"><b className="block text-white">La beauté qui donne le sourire.</b>La vitrine des pros de votre ville pour se sentir bien et en forme : prestations, prix, réservation en ligne et bons plans aux heures creuses.</p>
         </div>
         <div className="space-y-2 sm:text-right">
           <Link href="/ajouter/" className="font-semibold text-sun hover:underline">

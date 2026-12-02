@@ -161,7 +161,7 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
   return (
     <>
       <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
-      <h1 className="font-display text-xl font-bold">Cette semaine sur Belya</h1>
+      <h1 className="font-display text-xl font-bold">Cette semaine sur Belyah</h1>
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[['👁', s.view ?? 0, 'vues de la vitrine'], ['💬', s.whatsapp ?? 0, 'clics WhatsApp'], ['📅', s.booking ?? 0, 'clics Réserver'], ['✉️', s.contact ?? 0, 'demandes reçues']].map(([i, n, l]) => (
           <div key={String(l)} className="rounded-2xl border border-line bg-white p-3">
@@ -311,7 +311,7 @@ function Catalog({ d, send }: { d: Data; send: Send }) {
         </div>
         <label className="block text-sm font-semibold">Photo<input type="file" name="photo" accept="image/*" className="mt-1 block w-full text-sm" /></label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="bookable" defaultChecked={edit.bookable ?? true} /> Réservable en ligne</label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={edit.active ?? true} /> Visible sur Belya</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={edit.active ?? true} /> Visible sur Belyah</label>
         {Object.values(errors).map((m) => <p key={m} className="text-sm text-warn">{m}</p>)}
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="cx-btn-ghost" onClick={() => setEdit(null)}>Annuler</button>
@@ -454,7 +454,7 @@ function CheckPlanning({ base, send }: { base: string; send: Send }) {
     <section className="rounded-2xl bg-gradient-to-br from-[#FFF4E6] to-[#FFE8CC] p-4">
       <div className="flex items-center gap-3">
         <span className="text-2xl" aria-hidden>🔎</span>
-        <p className="min-w-0 flex-1 text-sm"><b className="block">Vos heures creuses des 7 prochains jours</b>Belya lit votre agenda et propose le bon plan à publier.</p>
+        <p className="min-w-0 flex-1 text-sm"><b className="block">Vos heures creuses des 7 prochains jours</b>Belyah lit votre agenda et propose le bon plan à publier.</p>
       </div>
       <button type="button" onClick={check} disabled={loading} className="cx-btn mt-3 w-full">{loading ? 'Lecture de votre planning…' : rows ? 'Revérifier mon planning' : 'Vérifier mon planning'}</button>
       {rows && rows.length === 0 && <p className="mt-3 rounded-xl bg-white/70 p-3 text-sm">Votre agenda est bien rempli cette semaine : pas de creux à combler. Vérifiez aussi que vos horaires sont à jour.</p>}
@@ -574,7 +574,7 @@ function Clients({ d, base, send }: { d: Data; base: string; send: Send }) {
           <input className="cx-input flex-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="Votre réponse…" />
           <button className="cx-btn px-4">➤</button>
         </form>
-        <p className="mt-2 text-xs text-muted">Votre réponse apparaît dans la discussion du client sur Belya.</p>
+        <p className="mt-2 text-xs text-muted">Votre réponse apparaît dans la discussion du client sur Belyah.</p>
       </>
     );
   }

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { API_URL } from '@/lib/api';
 
 /*
- * Compte Belya : connexion par code WhatsApp (API /marketplace/auth/*).
+ * Compte Belyah : connexion par code WhatsApp (API /marketplace/auth/*).
  * Le jeton de session est gardé dans le navigateur (localStorage) et envoyé
  * en en-tête Authorization. Aucun mot de passe.
  */

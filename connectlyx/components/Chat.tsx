@@ -9,7 +9,7 @@ import { API_URL } from '@/lib/api';
 import { authHeaders, useAccount } from '@/lib/auth';
 
 /*
- * Discussion dans l'app (maquette « L'assistant répond dans Belya ») :
+ * Discussion dans l'app (maquette « L'assistant répond dans Belyah ») :
  * l'assistant IA de l'entreprise répond tout de suite à partir de ses fiches ;
  * une question sans réponse passe à l'équipe, prévenue sur WhatsApp.
  */

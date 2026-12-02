@@ -3,16 +3,16 @@ import { LogoMark } from '@/components/Chrome';
 import { PRO_URL } from '@/lib/api';
 
 /*
- * « Belya pour les professionnels » : l'application des pros présentée comme un
- * produit Belya (agenda, vitrine, rappels), avec un aperçu dessiné en HTML.
+ * « Belyah pour les professionnels » : l'application des pros présentée comme un
+ * produit Belyah (agenda, vitrine, rappels), avec un aperçu dessiné en HTML.
  * Le logiciel est ClientlyX, mentionné discrètement (« propulsé par »).
  */
 
 const POINTS: [string, string, string][] = [
   ['📅', 'Agenda en ligne 24 h/24', 'Vos clients réservent seuls un créneau libre, avec l’intervenant de leur choix.'],
   ['🔔', 'Rappels WhatsApp', 'Confirmation et rappel la veille envoyés pour vous : moins de rendez-vous oubliés.'],
-  ['🏪', 'Votre vitrine sur Belya', 'Prestations, prix, photos et bons plans, visibles par toute la ville.'],
-  ['🔥', 'Heures creuses remplies', 'Belya repère vos creux et propose le bon plan à publier.'],
+  ['🏪', 'Votre vitrine sur Belyah', 'Prestations, prix, photos et bons plans, visibles par toute la ville.'],
+  ['🔥', 'Heures creuses remplies', 'Belyah repère vos creux et propose le bon plan à publier.'],
   ['🤖', 'Assistant IA', 'Il répond à vos clients et les pousse à réserver, même la nuit.'],
   ['👥', 'Fiches clients', 'Historique, préférences, fidélité : chaque client connu et relancé.'],
 ];
@@ -60,7 +60,7 @@ function AgendaMock() {
       <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-float">
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
           <LogoMark className="h-7 w-7" />
-          <b className="font-display text-lg">Belya</b>
+          <b className="font-display text-lg">Belyah</b>
           <span className="ml-1 rounded-full bg-green-soft px-2 py-0.5 text-[11px] font-semibold text-green-text">Pro</span>
           <span className="ml-auto rounded-lg border border-line px-2.5 py-1 text-xs font-semibold">Aujourd’hui</span>
           <span className="hidden text-xs font-semibold text-muted sm:inline">mardi 15 décembre</span>
@@ -125,14 +125,14 @@ function AppShots() {
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-float">
         <div className="flex items-center gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden>
           <span className="h-2.5 w-2.5 rounded-full bg-[#FF6159]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C941]" />
-          <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">pro.belya.com/agenda</span>
+          <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">pro.belyah.com/agenda</span>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belya Pro sur ordinateur : rendez-vous de la semaine et calendrier du mois" className="block w-full" loading="lazy" />
+        <img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belyah Pro sur ordinateur : rendez-vous de la semaine et calendrier du mois" className="block w-full" loading="lazy" />
       </div>
       <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-[#081C33] bg-white shadow-float ring-1 ring-white/20 md:block lg:w-44">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/pro/agenda-mobile.jpg" alt="Belya Pro sur téléphone : les rendez-vous du jour et la barre de navigation en hexagones" className="block w-full" loading="lazy" />
+        <img src="/images/pro/agenda-mobile.jpg" alt="Belyah Pro sur téléphone : les rendez-vous du jour et la barre de navigation en hexagones" className="block w-full" loading="lazy" />
       </div>
     </div>
   );
@@ -143,8 +143,8 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
     <section className="mt-12 overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(255,201,60,.12), transparent 60%)' }}>
       <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belya Pro · Pensé pour l’Afrique</p>
-          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Belya pour les professionnels <span className="text-sun">africains</span></h2>
+          <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belyah Pro · Pensé pour l’Afrique</p>
+          <h2 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] text-white md:text-6xl">Belyah pour les professionnels <span className="text-sun">africains</span></h2>
           <p className="mt-5 max-w-xl text-lg text-white/75">
             De Libreville à Douala, d’Abidjan à Dakar : salons, instituts, spas, coachs et studios gèrent leur agenda, leur vitrine et leurs clients au même endroit. Vos clients réservent seuls, les rappels partent sur WhatsApp, les paiements en espèces ou Mobile Money sont suivis, et vos heures creuses se remplissent.
           </p>
@@ -175,7 +175,7 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-white/50">Belya Pro est propulsé par ClientlyX, de Mercure Solutions.</p>
+        <p className="mt-6 text-center text-xs text-white/50">Belyah Pro est propulsé par ClientlyX, de Mercure Solutions.</p>
       </div>
     </section>
   );

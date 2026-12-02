@@ -39,7 +39,7 @@ function daysLeft(date: string | null): string | null {
 }
 
 
-/** Les 4 univers de Belya : photo, message de réservation et 4 métiers phares. */
+/** Les 4 univers de Belyah : photo, message de réservation et 4 métiers phares. */
 const UNIVERSES = [
   { key: 'eclat', label: 'Éclat', text: 'Réservez vos soins beauté', img: '/images/accueil/hero.jpg', flip: true, pos: '30% 30%',
     shade: 'from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', dot: 'bg-[#E0218A]',
@@ -121,7 +121,7 @@ export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void
 }
 
 export function HomeFeed() {
-  // « Vous êtes un pro ? » reste dans Belya : gérer son entreprise si on en a une, sinon la créer.
+  // « Vous êtes un pro ? » reste dans Belyah : gérer son entreprise si on en a une, sinon la créer.
   const [account] = useAccount();
   const firstBiz = account?.businesses[0]?.slug;
   const proHref = firstBiz ? `/gerer/?s=${encodeURIComponent(firstBiz)}` : '/ajouter/';
@@ -171,6 +171,7 @@ export function HomeFeed() {
               {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
             </p>
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
             <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
               Réservez un <span className="text-[#1E88E5]">professionnel</span>
             </h1>

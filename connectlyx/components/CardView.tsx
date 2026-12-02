@@ -22,7 +22,7 @@ export function CardView({ b }: { b: BusinessDetail }) {
 
   useEffect(() => {
     track('view', b.slug);
-    // Carte seule : ni en-tête, ni pied de page, ni barre du bas de Belya.
+    // Carte seule : ni en-tête, ni pied de page, ni barre du bas de Belyah.
     document.body.classList.add('cx-card-only');
     document.title = `${b.name} · Carte digitale`;
     const lines = ['BEGIN:VCARD', 'VERSION:3.0', `FN:${b.name}`, `ORG:${b.name}`];

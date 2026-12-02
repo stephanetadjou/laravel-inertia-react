@@ -29,9 +29,9 @@ const description = 'Votre meilleure version commence quand vous prenez soin de 
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://connect.clientlyx.com'),
-  title: { default: 'Belya · Votre meilleure version commence quand vous prenez soin de vous', template: '%s · Belya' },
+  title: { default: 'Belyah · La beauté qui donne le sourire', template: '%s · Belyah' },
   description,
-  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belya', description },
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belyah', description },
 };
 
 export const viewport: Viewport = { themeColor: '#0D2B4E', width: 'device-width', initialScale: 1 };

@@ -12,7 +12,7 @@ import { askSearch, openAt } from '@/lib/askSearch';
 import { Zuri } from '@/components/Zuri';
 import { type Business, type FeedItem, REQUEST_CATEGORIES, feedHref, formatPrice, getFeed, listBusinesses, norm } from '@/lib/api';
 
-// Activités de Belya (mêmes clés que les univers de l'API).
+// Activités de Belyah (mêmes clés que les univers de l'API).
 const UNIVERSES = REQUEST_CATEGORIES.filter((c) => c.value !== 'autre');
 
 // Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.

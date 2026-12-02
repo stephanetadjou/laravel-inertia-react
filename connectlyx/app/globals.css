@@ -13,11 +13,11 @@ h1, h2, h3 { text-wrap: balance; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
-/* Marque : Belya en gras, le X en orange (comme ClientlyX). */
+/* Marque : Belyah en gras, le X en orange (comme ClientlyX). */
 .cx-brand { font-weight: 800; letter-spacing: -0.01em; }
 .cx-x { color: #1E88E5; }
 
-/* Touche Belya : un réseau de points reliés (les entreprises connectées). */
+/* Touche Belyah : un réseau de points reliés (les entreprises connectées). */
 .cx-network {
   background-color: var(--cx-theme, #0D2B4E);
   background-image:
