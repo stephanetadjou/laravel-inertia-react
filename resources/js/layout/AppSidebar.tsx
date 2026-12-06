@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 
 import { useSidebar } from '../context/SidebarContext';
-import { MenentiaSymbol, MenentiaWordmark } from '../components/common/MenentiaLogo';
+import { MenentiaSymbol, MenentiaWordmark, brandLabel } from '../components/common/MenentiaLogo';
 import { InfoIcon, LockIcon } from '../icons';
 import { buildSections, currentSection, navContext } from './navigation';
 
@@ -51,7 +51,7 @@ const AppSidebar: React.FC = () => {
             onMouseLeave={() => setIsHovered(false)}
         >
             <div className={`flex h-16 shrink-0 items-center ${showLabels ? 'px-2' : 'justify-center'}`}>
-                <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="ClientlyX, accueil">
+                <Link href="/dashboard" className="flex items-center gap-2.5" aria-label={`${brandLabel()}, accueil`}>
                     <MenentiaSymbol className="h-8 w-8" onDark />
                     {showLabels && <MenentiaWordmark onDark className="text-[24px]" />}
                 </Link>

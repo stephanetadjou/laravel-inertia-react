@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -88,7 +89,7 @@ function Unclassified() {
                 ]}
             />
             <div className="mpage-note">
-                Cochez des libellés puis rangez-les dans une {familyWord}. ClientlyX retient la correspondance : les prochains imports les classeront tout seuls. Pour un
+                Cochez des libellés puis rangez-les dans une {familyWord}. {brandLabel()} retient la correspondance : les prochains imports les classeront tout seuls. Pour un
                 classement encore plus automatique, ajoutez des mots-clés à vos {plural} (« coca, fanta » pour Boissons).
             </div>
 

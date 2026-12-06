@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -160,8 +161,8 @@ function StoreCard({ store }: { store: StoreSettings }) {
                 {store.managed ? (
                     <div className="space-y-4 text-sm">
                         <p className="text-gray-700 dark:text-gray-300">
-                            Ce numéro est <b>géré par ClientlyX</b> : votre compte WhatsApp est partagé avec ClientlyX, qui s'occupe du token et du webhook.
-                            Pour changer de numéro, contactez l'équipe ClientlyX.
+                            Ce numéro est <b>géré par {brandLabel()}</b> : votre compte WhatsApp est partagé avec {brandLabel()}, qui s'occupe du token et du webhook.
+                            Pour changer de numéro, contactez l'équipe {brandLabel()}.
                         </p>
                         <dl className="grid gap-2 sm:grid-cols-2">
                             <div>

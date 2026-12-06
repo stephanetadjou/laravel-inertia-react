@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -97,7 +98,7 @@ function AutoRepliesSettings() {
     return (
         <Page
             title="Réponses automatiques"
-            subtitle="Ce que ClientlyX répond tout seul sur WhatsApp : accueil, hors horaires, menu à boutons"
+            subtitle={`Ce que ${brandLabel()} répond tout seul sur WhatsApp : accueil, hors horaires, menu à boutons`}
             actions={
                 <button type="button" className="mdash-btn ghost" onClick={() => router.post('/settings/sector-preset', {}, { preserveScroll: true })}>
                     Réappliquer le préréglage du secteur

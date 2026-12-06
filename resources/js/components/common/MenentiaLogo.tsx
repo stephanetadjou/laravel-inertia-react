@@ -68,3 +68,8 @@ export default function MenentiaLogo({ onDark = false, symbolClassName, wordmark
         </span>
     );
 }
+
+/** Nom de la marque hors composant (chaînes, constantes) : lu sur <html data-brand>. */
+export function brandLabel(): string {
+    return typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? 'Belyah Pro' : 'ClientlyX';
+}

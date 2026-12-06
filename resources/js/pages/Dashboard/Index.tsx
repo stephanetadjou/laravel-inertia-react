@@ -113,7 +113,7 @@ function DashboardIndex() {
 
             {auth?.organization?.marketplace_incomplete && (
                 <div className="mdash-flash">
-                    Votre entreprise est sur ConnectlyX, l’annuaire des entreprises ClientlyX : ajoutez votre image de profil, votre slogan et les photos de vos prestations.{" "}
+                    Votre entreprise est sur Belyah, la vitrine des pros du bien-être : ajoutez votre image de profil, votre slogan et les photos de vos prestations.{" "}
                     <Link href="/settings/online-page#vitrine" className="font-semibold underline">
                         Finaliser ma vitrine
                     </Link>

@@ -1,3 +1,4 @@
+import BelyahSidebar from './BelyahSidebar';
 import { locale, switchLocale, t } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -230,7 +231,11 @@ const AppHeader: React.FC = () => {
 
     return (
         <>
-            <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
+            {props.brand === 'belyah' ? (
+                <BelyahSidebar sections={sections} current={onLauncher && !onAll ? 'day' : section?.key} />
+            ) : (
+                <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
+            )}
             <MobileDock sections={sections} current={section?.key} fixed={auth?.organization?.pinned_apps} />
             <CommandPalette sections={sections} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 

@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Link, router, usePage } from '@inertiajs/react';
 
 import AppLayout from '../../layout/AppLayout';
@@ -55,7 +56,7 @@ function Reviews() {
             }
         >
             <div className="mpage-note">
-                ClientlyX ne rattache jamais d’office une vente quand le nom diffère trop de celui de la fiche, ou quand le numéro est partagé (famille, standard). Rattachez
+                {brandLabel()} ne rattache jamais d’office une vente quand le nom diffère trop de celui de la fiche, ou quand le numéro est partagé (famille, standard). Rattachez
                 si c’est la même personne ; sinon gardez la vente séparée : elle reste dans le chiffre d’affaires sans être attribuée à ce client.
             </div>
 

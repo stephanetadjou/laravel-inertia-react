@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { usePage } from '@inertiajs/react';
 
 interface Pricing {
@@ -25,7 +26,7 @@ export function CostEstimate({ count, category, isText = false }: { count: numbe
                 {marketing ? (
                     <>
                         Coût : <b>{fcfa(total)}</b> ({new Intl.NumberFormat('fr-FR').format(count)} × {fcfa(credits.cost)}) · solde {fcfa(credits.balance)}
-                        {total > credits.balance && ' — crédits insuffisants, demandez une recharge à ClientlyX.'}
+                        {total > credits.balance && ` — crédits insuffisants, demandez une recharge à ${brandLabel()}.`}
                     </>
                 ) : (
                     <>Message utilitaire ou de session : aucun crédit consommé (solde {fcfa(credits.balance)}).</>

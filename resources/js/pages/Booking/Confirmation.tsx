@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 
-import { MenentiaSymbol } from '../../components/common/MenentiaLogo';
+import { MenentiaSymbol, brandLabel } from '../../components/common/MenentiaLogo';
 import { intlLocale, locale, t } from '../../lib/i18n';
 import './booking.css';
 
@@ -97,7 +97,7 @@ export default function BookingConfirmation({ organization, appointment: a, what
             </div>
 
             <footer className="mbook-foot">
-                <MenentiaSymbol className="h-4 w-4" /> {t('Réservation par ClientlyX')}
+                <MenentiaSymbol className="h-4 w-4" /> {t(`Réservation par ${brandLabel()}`)}
             </footer>
         </div>
     );

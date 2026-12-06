@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppShots } from '@/components/ProSection';
 import { demoUrl } from '@/components/pro/ProChrome';
+import { TRIAL_URL } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
 import { UNIVERSES } from '@/lib/universes';
 
@@ -56,6 +57,7 @@ export default function Page() {
           </p>
           <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
+            <a href={TRIAL_URL} className="inline-flex h-[52px] items-center justify-center rounded-full bg-green px-7 font-semibold text-white hover:brightness-95">Essayer le logiciel</a>
             <Link href="/pro/carte-digitale/" className="inline-flex h-[52px] items-center justify-center rounded-full bg-sun px-7 font-semibold text-navy hover:brightness-95">Créer ma carte digitale</Link>
             <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[52px] items-center justify-center rounded-full border border-line bg-white px-7 font-semibold text-navy hover:border-navy/40">Demander une démo</a>
           </div>
@@ -197,6 +199,7 @@ export default function Page() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/ajouter/" className="rounded-full bg-sun px-6 py-3.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
+            <a href={TRIAL_URL} className="rounded-full bg-green px-6 py-3.5 font-semibold text-white hover:brightness-95">Essayer le logiciel</a>
             <Link href="/pro/tarifs/" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Voir les tarifs</Link>
             <a href={demoUrl} target="_blank" rel="noreferrer" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Demander une démo</a>
           </div>

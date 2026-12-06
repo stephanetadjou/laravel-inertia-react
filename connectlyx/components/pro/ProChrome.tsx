@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Brand } from '@/components/Chrome';
-import { APP_URL, WHATSAPP_NUMBER } from '@/lib/pro';
+import { APP_URL, TRIAL_URL, WHATSAPP_NUMBER } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
 
 /* En-tête et pied du site pro (belyah.com/pro) : fonctionnalités, carte digitale, connexion. */
@@ -49,6 +49,7 @@ export function ProHeader() {
           <Link href="/pro/tarifs/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Tarifs</Link>
           <Link href="/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">La marketplace</Link>
           <a href={`${APP_URL}/login`} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Se connecter</a>
+          <a href={TRIAL_URL} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Essai gratuit</a>
           <Link href="/ajouter/" className="ml-2 rounded-full bg-sun px-5 py-2.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
         </nav>
         <Link href="/ajouter/" className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-sm font-semibold text-navy lg:hidden">S’inscrire</Link>

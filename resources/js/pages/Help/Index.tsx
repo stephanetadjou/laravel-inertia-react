@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -25,7 +26,7 @@ const CASES: Record<string, Guide> = {
     beaute: {
         key: 'cas',
         name: 'Cas pratique : beauté',
-        intro: 'Exemple Institut Élégance : comment ClientlyX aide un institut à remplir son agenda, fidéliser et faire revenir ses clientes.',
+        intro: `Exemple Institut Élégance : comment ${brandLabel()} aide un institut à remplir son agenda, fidéliser et faire revenir ses clientes.`,
         steps: [
             { title: 'Semaine 1 : tout centraliser', text: 'Importez le fichier clientes (nom, téléphone, date de naissance), créez le catalogue (soins, prix, durées) et les intervenantes. Chaque RDV encaissé alimente l’historique de la cliente.', href: '/imports' },
             { title: 'Remplir l’agenda sans effort', text: 'Partagez le lien de réservation en ligne dans votre statut et votre profil WhatsApp : les clientes réservent seules, même la nuit.', href: '/settings/booking' },
@@ -144,7 +145,7 @@ const CASES: Record<string, Guide> = {
     autre: {
         key: 'cas',
         name: 'Cas pratique : votre activité',
-        intro: 'Comment ClientlyX aide une entreprise de services à mieux connaître ses clients et à les faire revenir.',
+        intro: `Comment ${brandLabel()} aide une entreprise de services à mieux connaître ses clients et à les faire revenir.`,
         steps: [
             { title: 'Centraliser', text: 'Importez vos clients et créez vos prestations avec leur prix.', href: '/imports' },
             { title: 'Enregistrer chaque vente', text: 'Chaque vente ou RDV encaissé enrichit l’historique du client.', href: '/purchases' },
@@ -192,17 +193,17 @@ const GUIDES: Guide[] = [
         name: 'WhatsApp Business API',
         intro: 'Envoyer des campagnes depuis votre propre numéro avec l’API officielle de Meta. Comptez 1 à 3 jours, surtout pour la vérification de l’entreprise.',
         steps: [
-            { title: 'Option la plus rapide : WhatsApp géré par ClientlyX', text: 'Écrivez au support : nous connectons votre numéro à notre compte Meta, vous n’avez rien de technique à faire. Sinon, suivez les étapes ci-dessous.' },
+            { title: `Option la plus rapide : WhatsApp géré par ${brandLabel()}`, text: 'Écrivez au support : nous connectons votre numéro à notre compte Meta, vous n’avez rien de technique à faire. Sinon, suivez les étapes ci-dessous.' },
             { title: 'Préparer', text: 'Un numéro dédié qui reçoit SMS ou appels et n’est pas utilisé dans l’application WhatsApp (sinon supprimez-le de l’app), un compte Facebook, et les documents de l’entreprise (RCCM, NIF) pour la vérification Meta.' },
             { title: 'Créer le portefeuille business', text: 'Sur business.facebook.com, créez le portefeuille de l’entreprise, puis lancez la vérification dans Centre de sécurité.' },
             { title: 'Créer l’application Meta', text: 'Sur developers.facebook.com : Créer une app › type Business › ajoutez le produit WhatsApp et rattachez-le à votre portefeuille.' },
             { title: 'Ajouter le numéro', text: 'WhatsApp › Configuration de l’API : ajoutez votre numéro, validez le code reçu, choisissez le nom affiché. Notez l’ID du numéro (Phone number ID).' },
             { title: 'Créer un token permanent', text: 'Paramètres business › Utilisateurs système : créez un utilisateur admin, donnez-lui l’app et le compte WhatsApp, puis « Générer un token » avec whatsapp_business_messaging et whatsapp_business_management.' },
-            { title: 'Coller dans ClientlyX', text: 'Paramètres › WhatsApp : collez l’ID du numéro, le token et l’App Secret (Paramètres › Général de l’app Meta). ClientlyX affiche l’URL de webhook et le jeton de vérification.', href: '/settings/whatsapp' },
-            { title: 'Brancher le webhook', text: 'Dans Meta, WhatsApp › Configuration › Webhook : collez l’URL et le jeton, validez, puis abonnez-vous au champ « messages ». Les statuts (remis, lu) et les réponses « Stop » remontent alors dans ClientlyX.' },
+            { title: `Coller dans ${brandLabel()}`, text: `Paramètres › WhatsApp : collez l’ID du numéro, le token et l’App Secret (Paramètres › Général de l’app Meta). ${brandLabel()} affiche l’URL de webhook et le jeton de vérification.`, href: '/settings/whatsapp' },
+            { title: 'Brancher le webhook', text: `Dans Meta, WhatsApp › Configuration › Webhook : collez l’URL et le jeton, validez, puis abonnez-vous au champ « messages ». Les statuts (remis, lu) et les réponses « Stop » remontent alors dans ${brandLabel()}.` },
             { title: 'Paiement, modèles, test', text: 'Ajoutez un moyen de paiement dans Meta, créez vos premiers modèles (Campagnes › Modèles de messages, validation Meta sous 24 h) et envoyez une campagne test à vous-même.', href: '/templates' },
         ],
-        tips: ['Les campagnes marketing sont facturées par Meta par message : ClientlyX affiche le coût estimé avant l’envoi.', 'Les relances une par une par lien WhatsApp restent gratuites et ne demandent aucune API.'],
+        tips: [`Les campagnes marketing sont facturées par Meta par message : ${brandLabel()} affiche le coût estimé avant l’envoi.`, 'Les relances une par une par lien WhatsApp restent gratuites et ne demandent aucune API.'],
     },
     {
         key: 'campagnes',
@@ -334,7 +335,7 @@ function HelpIndex() {
             <section className="nx-banner" aria-label="Centre d’aide">
                 <div className="nx-banner-in">
                     <span className="nx-chip nx-chip-glow">Centre d’aide</span>
-                    <h1>Comment utiliser ClientlyX ?</h1>
+                    <h1>Comment utiliser {brandLabel()} ?</h1>
                     <p>Choisissez un module : les étapes à suivre, dans l’ordre, avec un lien direct vers chaque écran.</p>
                 </div>
                 {support && (

@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -228,7 +229,7 @@ export default function Register() {
             <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
                 {step === 1 ? (
                     <div className="w-full max-w-6xl rounded-2xl border border-gray-200 bg-white p-8 shadow-theme-md dark:border-gray-800 dark:bg-gray-900">
-                        {header(t('Créer un compte entreprise'), t('Choisissez votre activité puis votre métier : ClientlyX se règle tout seul.'))}
+                        {header(t('Créer un compte entreprise'), t(`Choisissez votre activité puis votre métier : ${brandLabel()} se règle tout seul.`))}
 
                         <form onSubmit={next} className="space-y-6">
                             {[
@@ -286,7 +287,7 @@ export default function Register() {
 
                             {shown && BENEFITS[shown.key] && (
                                 <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-5 dark:border-white/10 dark:bg-white/5">
-                                    <p className="text-xs font-semibold text-brand-text">{t(':sector : ce que ClientlyX vous apporte', { sector: shown.label })}</p>
+                                    <p className="text-xs font-semibold text-brand-text">{t(`:sector : ce que ${brandLabel()} vous apporte`, { sector: shown.label })}</p>
                                     <p className="mt-1 text-base font-bold text-ink-strong dark:text-white">{t(BENEFITS[shown.key].resource)}</p>
                                     <ul className="mt-3 grid gap-2 text-sm text-gray-700 sm:grid-cols-3 dark:text-gray-300">
                                         {BENEFITS[shown.key].points.map((p) => (
