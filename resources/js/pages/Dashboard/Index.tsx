@@ -99,7 +99,7 @@ function DashboardIndex() {
     });
 
     return (
-        <div className="mdash">
+        <div className="mdash bx-home">
             <Head title="Accueil" />
 
             <header className="mdash-top" style={{ top: headerHeight }}>

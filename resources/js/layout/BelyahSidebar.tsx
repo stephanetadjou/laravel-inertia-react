@@ -21,11 +21,11 @@ export default function BelyahSidebar({ sections, current }: { sections: NavSect
 
     return (
         <aside className="bx-side fixed inset-y-0 left-0 z-99999 hidden w-[232px] flex-col px-3 py-4 md:flex">
-            <Link href="/apps" className="mb-4 flex items-center gap-2.5 px-2" aria-label="Ma journée">
+            <Link href="/apps" className="mb-3 flex shrink-0 items-center gap-2.5 px-2" aria-label="Ma journée">
                 <MenentiaSymbol className="h-9 w-9" onDark />
                 <MenentiaWordmark onDark className="text-[22px]" />
             </Link>
-            <nav className="no-scrollbar flex flex-1 flex-col gap-0.5 overflow-y-auto" aria-label="Menu principal">
+            <nav className="flex flex-1 flex-col gap-0.5" aria-label="Menu principal">
                 {item(
                     'day',
                     '/apps',
