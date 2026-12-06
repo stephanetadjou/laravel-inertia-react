@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { ShareShowcase } from '@/components/ShareShowcase';
 import { PlansSection } from '@/components/Plans';
-import { sectorCopy, sectorTheme } from '@/lib/sectors';
+import { sectorTheme } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
 import { rememberChat } from '@/lib/local';
@@ -85,9 +85,6 @@ export function BusinessPage() {
     image_url: v.image_url,
   }));
   const catalog = [...b.services, ...fleet, ...b.products];
-  const copy = sectorCopy(b.univers ?? b.sector);
-  // Catalogue mis en avant : la flotte d'abord pour un loueur, sinon les prestations (puis les produits).
-  const featured = b.services.length ? b.services : fleet.length ? [] : b.products;
   const details = (item: Item) => setGallery(Math.max(0, catalog.findIndex((x) => x.id === item.id)));
   const phone = whatsapp ? `+${whatsapp}` : null;
   // Réservation dans Belyah (créneaux réels du SaaS), sans quitter le site.
@@ -99,327 +96,186 @@ export function BusinessPage() {
 
   return (
     <div style={{ ['--cx-theme' as string]: theme }}>
-      {/* En-tête */}
+      {/* En-tête sobre : photo, nom, activité, adresse, actions. */}
       <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: theme }}>
-        <img src={sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full -scale-x-100 object-cover opacity-70" style={{ objectPosition: "30% 25%" }} />
+        <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" style={{ objectPosition: '50% 30%' }} />
         <div className="absolute inset-0 -z-10" style={shade} />
-        <div className="mx-auto max-w-wide px-4 pb-16 pt-8 sm:pb-24">
-          <Link href="/explorer/" className="text-sm text-white/70 hover:text-sun">
-            ← Toutes les entreprises
-          </Link>
-          <div className="mt-8 max-w-3xl">
-            <div className="flex items-center gap-3">
-              <Avatar name={b.name} url={b.logo_url} size="h-12 w-12 text-lg" />
-              <p className="font-display text-lg font-bold">{b.name}</p>
+        <div className="mx-auto max-w-wide px-4 pb-10 pt-6 sm:pb-14">
+          <Link href="/explorer/" className="text-sm text-white/75 hover:text-sun">← Tous les pros</Link>
+          <div className="mt-6 flex max-w-3xl items-start gap-4">
+            <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-xl sm:h-20 sm:w-20" />
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-bold leading-tight sm:text-5xl">{b.name}</h1>
+              <p className="mt-1 text-sm text-white/85 sm:text-base">
+                {[b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')} · 📍 {place}
+              </p>
+              {b.slogan && <p className="mt-2 max-w-2xl text-base font-semibold text-sun sm:text-lg">{b.slogan}</p>}
             </div>
-            <p className="mt-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.15em] text-sun sm:mt-6 sm:tracking-[0.2em]">
-              <span className="h-px w-8 bg-sun" />
-              {[b.cities[0], b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')}
-            </p>
-            <Headline text={b.slogan || b.sector_label} />
-            <RotatingFor phrases={copy.for} />
-            {b.description && <p className="mt-4 line-clamp-2 max-w-2xl text-white/85 sm:line-clamp-3">{b.description}</p>}
-            <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-              {/* Maquette : réserver dans l'app, discuter avec l'assistant de l'entreprise, puis WhatsApp. */}
-              {b.booking || !wa ? (
-                <a href={cta.href} className="cx-btn rounded-full px-6 py-3">
-                  {cta.label}
-                </a>
-              ) : (
-                <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95">
-                  Réserver sur WhatsApp
-                </a>
-              )}
-              <a href={chatUrl(b)} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
-                💬 Discuter
-              </a>
-              {phone && (
-                <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
-                  ☎ <span className="sm:hidden">Appeler</span>
-                  <span className="hidden sm:inline">{phone}</span>
-                </a>
-              )}
-              {catalog.length > 0 && (
-                <button type="button" onClick={() => setGallery(null)} className="inline-flex items-center rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">
-                  Voir le catalogue
-                </button>
-              )}
-            </div>
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
-              {copy.why.slice(0, 3).map(([t]) => (
-                <li key={t}>✓ {t}</li>
-              ))}
-              {b.website && (
-                <li>
-                  <a href={b.website} target="_blank" rel="noreferrer" className="underline hover:text-sun">
-                    Site web ↗
-                  </a>
-                </li>
-              )}
-            </ul>
-            <div className="hidden md:block">
-              <QrCard b={b} whatsapp={whatsapp} compact />
-            </div>
-            <div className="mt-4 max-w-xl"><ShareShowcase slug={b.slug} name={b.name} dark /></div>
           </div>
+          <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+            {b.booking || !wa
+              ? <a href={cta.href} className="cx-btn rounded-full px-6 py-3">{cta.label}</a>
+              : <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white hover:brightness-95">Réserver sur WhatsApp</a>}
+            <a href={chatUrl(b)} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">💬 Discuter</a>
+            {phone && (
+              <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/50 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
+                ☎ <span className="sm:hidden">Appeler</span><span className="hidden sm:inline">{phone}</span>
+              </a>
+            )}
+          </div>
+          <div className="mt-4 max-w-xl"><ShareShowcase slug={b.slug} name={b.name} dark /></div>
         </div>
       </section>
-
-      {/* Réservation express, champs selon le domaine */}
-      {whatsapp && (
-        <section className="relative z-10 mx-auto -mt-12 max-w-wide px-4">
-          <ExpressRequest b={b} whatsapp={whatsapp} />
-        </section>
-      )}
-
-      {/* Mission : le problème résolu, juste sous l'en-tête */}
-      {b.problem && (
-        <section className={`relative z-10 mx-auto max-w-wide px-4 ${whatsapp ? 'mt-8' : '-mt-10'}`}>
-          <div className="grid gap-3 rounded-2xl border border-line bg-white p-4 shadow-float sm:gap-4 sm:rounded-3xl sm:p-8 md:grid-cols-[1fr_2fr] md:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-green-text">Notre mission</p>
-              <h2 className="mt-1 font-display text-lg font-bold sm:text-2xl">Ce que nous changeons pour vous</h2>
-            </div>
-            <p className="whitespace-pre-line border-l-4 border-sun pl-4 text-sm leading-relaxed sm:pl-5 sm:text-lg text-ink/85">{b.problem}</p>
-          </div>
-        </section>
-      )}
 
       {isMock && <p className="mx-auto mt-6 max-w-wide px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 
-      {/* Bons plans du jour de l'entreprise */}
-      {(b.deals?.length ?? 0) > 0 && (
-        <div id="bons-plans" className="mt-6 bg-green-soft/40 sm:mt-10">
-          <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : touchez une offre pour la voir et réserver." onSelect={setDeal} />
-        </div>
-      )}
+      <div className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0 space-y-10">
+          {/* Prestations : chacune avec son bouton de réservation. */}
+          {b.services.length > 0 && (
+            <section id="catalogue" className="scroll-mt-28">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Prestations</h2>
+              <p className="mt-1 text-sm text-muted">Choisissez votre prestation et réservez votre créneau en ligne.</p>
+              <ServiceList items={b.services} b={b} whatsapp={whatsapp} onDetails={details} />
+            </section>
+          )}
 
-      {(b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
-
-      {/* Catalogue en évidence */}
-      {featured.length > 0 && (
-        <section id="catalogue" className="mx-auto max-w-wide px-4 py-8 sm:py-14">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <SectionTitle kicker={fleet.length ? 'Nos services' : copy.catalogKicker} title={fleet.length ? 'Un service pour chaque occasion' : copy.catalogTitle} />
-              <p className="-mt-2 mb-4 text-sm text-muted sm:-mt-3 sm:mb-6 sm:text-base">{fleet.length ? 'Vous choisissez le moment, nous nous occupons du reste.' : copy.catalogText}</p>
+          {/* Bons plans du moment */}
+          {(b.deals?.length ?? 0) > 0 && (
+            <div id="bons-plans" className="-mx-4 rounded-none bg-green-soft/40 sm:mx-0 sm:rounded-3xl">
+              <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : touchez une offre pour la voir et réserver." onSelect={setDeal} />
             </div>
-            <button type="button" onClick={() => setGallery(null)} className="mb-4 text-sm font-semibold text-green-text hover:underline sm:mb-6 sm:text-base">
-              Voir tout le catalogue ({catalog.length}) →
-            </button>
-          </div>
-          <ItemGrid items={featured.slice(0, 5)} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} extra={<NeedCard name={b.name} />} />
-        </section>
-      )}
+          )}
 
-      {/* Formules : séance, pack, mois, année (abonnements ClientlyX) */}
-      <PlansSection slug={b.slug} name={b.name} plans={b.plans ?? []} sessionFrom={b.price_from} />
+          {/* Formules : séance, pack, mois, année */}
+          <PlansSection slug={b.slug} name={b.name} plans={b.plans ?? []} sessionFrom={b.price_from} />
 
-      {/* Flotte : bannière puis cartes compactes */}
-      {fleet.length > 0 && (
-        <section id="vehicules" className="bg-soft">
-          <div className="mx-auto max-w-wide px-4 py-8 sm:py-14">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <SectionTitle kicker={copy.catalogKicker} title={copy.catalogTitle} />
-                <p className="-mt-2 mb-4 text-sm text-muted sm:-mt-3 sm:mb-6 sm:text-base">{copy.catalogText}</p>
-              </div>
-              <button type="button" onClick={() => setGallery(null)} className="mb-4 text-sm font-semibold text-green-text hover:underline sm:mb-6 sm:text-base">
-                Voir tous les véhicules disponibles →
-              </button>
-            </div>
-            <div className="relative isolate overflow-hidden rounded-2xl p-5 text-white shadow-float sm:rounded-3xl sm:p-12" style={{ backgroundColor: theme }}>
-              <img src={fleet.find((v) => v.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
-              <div className="absolute inset-0 -z-10" style={shade} />
-              <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
-                <span className="h-px w-8 bg-sun" />
-                {fleet.length} véhicule{fleet.length > 1 ? 's' : ''}
-              </p>
-              <h3 className="mt-2 max-w-md font-display text-xl font-bold sm:mt-3 sm:text-3xl">{[...new Set((b.vehicles ?? []).map((v) => v.category).filter(Boolean))].slice(0, 4).join(', ') || 'Notre flotte'}</h3>
-              <p className="mt-2 line-clamp-2 max-w-md text-sm text-white/85 sm:line-clamp-none sm:text-base">{b.description || copy.catalogText}</p>
-              <button type="button" onClick={() => setGallery(null)} className="mt-4 rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-navy hover:brightness-95 sm:mt-6 sm:px-6 sm:py-3 sm:text-base">
-                Choisir mon véhicule →
-              </button>
-            </div>
-            <ul className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {fleet.slice(0, 9).map((v) => (
-                <li key={v.id} className="flex overflow-hidden rounded-2xl border border-line bg-white">
-                  <button type="button" onClick={() => details(v)} className="w-24 shrink-0 bg-navy sm:w-32" aria-label={`Voir ${v.name}`}>
-                    <Picture item={v} sector={b.sector} plain />
-                  </button>
-                  <div className="flex min-w-0 flex-1 flex-col p-3">
-                    <b className="line-clamp-2 font-display text-sm sm:text-base">{v.name}</b>
-                    <span className="text-xs text-muted">{v.category}</span>
-                    <span className="mt-1 text-sm font-semibold">
-                      {formatPrice(v.price) ?? 'Sur devis'} {formatPrice(v.price) && <span className="font-normal text-muted">{v.unit}</span>}
-                    </span>
-                    <ReserveButton item={v} b={b} whatsapp={whatsapp} className="mt-auto self-start" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+          {/* Séances collectives de la semaine */}
+          {(b.classes?.length ?? 0) > 0 && (
+            <section id="seances">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Planning de la semaine</h2>
+              <Schedule classes={b.classes!} />
+            </section>
+          )}
 
-      {/* Séances : cours collectifs de la semaine */}
-      {(b.classes?.length ?? 0) > 0 && (
-        <section id="seances" className="bg-soft">
-          <div className="mx-auto max-w-wide px-4 py-8 sm:py-12">
-            <SectionTitle kicker="Nos séances" title="Le planning de la semaine" />
-            <Schedule classes={b.classes!} />
-          </div>
-        </section>
-      )}
+          {/* Véhicules (loueurs) */}
+          {fleet.length > 0 && (
+            <section id="vehicules">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Véhicules</h2>
+              <ServiceList items={fleet} b={b} whatsapp={whatsapp} onDetails={details} />
+            </section>
+          )}
 
-      {/* Produits */}
-      {b.products.length > 0 && featured !== b.products && (
-        <section className="mx-auto max-w-wide px-4 py-8 sm:py-12">
-          <SectionTitle kicker="Nos produits" title="À découvrir sur place" />
-          <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
-        </section>
-      )}
+          {/* Produits */}
+          {b.products.length > 0 && (
+            <section>
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">Produits</h2>
+              <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
+            </section>
+          )}
 
-      {/* À propos + adresses */}
-      {(b.description || b.stores.length > 0) && (
-        <section className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 md:grid-cols-2">
+          {(b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
+
           {b.description && (
-            <div>
-              <SectionTitle kicker="À propos" title={`Qui est ${b.name} ?`} />
-              <p className="whitespace-pre-line text-ink/80">{b.description}</p>
-            </div>
+            <section>
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">À propos</h2>
+              <p className="mt-3 whitespace-pre-line text-ink/80">{b.description}</p>
+              {b.problem && <p className="mt-3 whitespace-pre-line border-l-4 border-sun pl-4 text-ink/80">{b.problem}</p>}
+            </section>
           )}
-          {b.stores.length > 0 && (
-            <div>
-              <SectionTitle kicker={b.stores.length > 1 ? 'Nos adresses' : 'Notre adresse'} title="Où nous trouver" />
-              {b.website && (
-                <a href={b.website} target="_blank" rel="noreferrer" className="mb-3 inline-block font-semibold text-green-text hover:underline">
-                  {b.website.replace(/^https?:\/\//, '')} ↗
-                </a>
-              )}
-              <ul className="grid gap-3">
-                {b.stores.map((s) => (
-                  <li key={s.id} className="rounded-2xl border border-line p-4">
-                    <div className="flex items-center justify-between gap-3">
-                    <span>
-                      <b>{s.name}</b>
-                      {s.city && <span className="block text-sm text-muted">{s.city}</span>}
-                    </span>
-                    {s.whatsapp && (
-                      <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur Belyah.`)!} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-text hover:underline">
-                        WhatsApp
-                      </a>
-                    )}
-                    </div>
-                    {s.hours && <Hours hours={s.hours} pause={s.break ?? null} />}
-                  </li>
-                ))}
-              </ul>
+        </div>
+
+        {/* Colonne : adresse, horaires, contact. */}
+        <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
+          {b.stores.map((s) => (
+            <div key={s.id} className="rounded-2xl border border-line bg-white p-5 shadow-card">
+              <b className="font-display text-lg">{s.name}</b>
+              {s.city && <p className="text-sm text-muted">📍 {s.city}</p>}
+              {s.hours && <Hours hours={s.hours} pause={s.break ?? null} />}
+              <div className="mt-4 grid gap-2">
+                {b.booking && <a href={reserveUrl(b)} className="cx-btn w-full">Prendre rendez-vous</a>}
+                {s.whatsapp && <a href={waLink(s.whatsapp, `Bonjour ${s.name}, je vous ai trouvé sur Belyah.`)!} target="_blank" rel="noreferrer" className="cx-btn-ghost w-full">WhatsApp</a>}
+              </div>
             </div>
+          ))}
+          {b.website && (
+            <a href={b.website} target="_blank" rel="noreferrer" className="block rounded-2xl border border-line bg-white p-4 text-sm font-semibold text-green-text hover:underline">
+              {b.website.replace(/^https?:\/\//, '')} ↗
+            </a>
           )}
-        </section>
-      )}
+        </aside>
+      </div>
 
-      <section className="mx-auto grid max-w-wide gap-10 px-4 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
-        <div>
-          <SectionTitle kicker={`Pourquoi ${b.name}`} title="Ce qui fait la différence" />
-          <p className="-mt-2 text-sm text-muted sm:-mt-3 sm:text-base">{b.problem || copy.catalogText}</p>
-          <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover shadow-float sm:mt-6 sm:aspect-[4/3] sm:rounded-3xl" />
-        </div>
-        <ol className="grid grid-cols-2 gap-3 sm:gap-4">
-          {copy.why.map(([title, text], i) => (
-            <li key={title} className="rounded-xl border border-line bg-white p-3 shadow-card sm:rounded-2xl sm:p-5">
-              <span className="text-xs font-bold text-green-text sm:text-sm">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="mt-1 font-display text-sm font-bold leading-snug sm:mt-2 sm:text-lg">{title}</h3>
-              <p className="mt-1 text-xs text-muted sm:text-sm">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="cx-network text-white">
-        <div className="mx-auto max-w-wide px-4 py-10 sm:py-16 text-center">
-          <p className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-sun">
-            <span className="h-px w-8 bg-sun" /> Comment réserver
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Trois étapes, un seul message</h2>
-          <ol className="mt-6 grid gap-3 text-left sm:mt-10 sm:gap-4 md:grid-cols-3">
-            {[
-              ['Écrivez-nous', b.booking ? 'Choisissez votre prestation et un créneau libre, ou envoyez votre demande express.' : 'Indiquez ce que vous souhaitez avec la demande express ou le formulaire.'],
-              ['Recevez la confirmation', `${b.name} vous confirme la disponibilité et le tarif sur WhatsApp.`],
-              ['Profitez', 'Tout est prêt à l’heure dite. Un rappel vous est envoyé la veille.'],
-            ].map(([title, text], i) => (
-              <li key={title} className="flex gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 md:block md:p-6">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sun font-display font-bold text-navy">{i + 1}</span>
-                <div>
-                  <h3 className="font-display text-base font-bold md:mt-4 md:text-lg">{title}</h3>
-                  <p className="mt-1 text-sm text-white/75">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="mx-auto mt-14 max-w-3xl px-4 pb-14">
-        <SectionTitle kicker="Questions fréquentes" title="Avant de réserver" />
-        <div className="divide-y divide-line rounded-2xl border border-line">
-          {copy.faq.map(([q, a]) => (
-            <details key={q} className="group p-4 text-sm sm:p-5 sm:text-base">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
-                {q}
-                <span aria-hidden className="text-xl text-green transition group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-2 text-sm text-muted">{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* Réservation + contact */}
-      <section id="contact" className="cx-network scroll-mt-16 text-white">
-        <div className="mx-auto grid max-w-wide gap-10 px-4 py-10 sm:py-16 md:grid-cols-2 md:items-start">
+      {/* Contact */}
+      <section id="contact" className="scroll-mt-28 border-t border-line bg-soft">
+        <div className="mx-auto grid max-w-wide gap-8 px-4 py-10 sm:py-14 md:grid-cols-2 md:items-start">
           <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">{b.booking ? 'Réservez votre créneau' : 'Parlons de votre besoin'}</h2>
-            <p className="mt-3 text-white/80">
-              {b.booking?.welcome || (b.booking ? 'Choisissez votre prestation et un créneau libre : la confirmation arrive sur WhatsApp.' : `Écrivez à ${b.name} : la réponse arrive sur WhatsApp.`)}
-            </p>
-            {b.booking && (
-              <a href={reserveUrl(b)} className="cx-btn mt-6 px-6 py-3 text-base">
-                Voir les créneaux libres
-              </a>
-            )}
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Une question, un besoin particulier ?</h2>
+            <p className="mt-2 text-muted">Écrivez à {b.name} : la réponse arrive sur WhatsApp.</p>
             <QrCard b={b} whatsapp={whatsapp} />
           </div>
-          <ContactForm b={b} />
+          <div className="rounded-2xl bg-navy p-1"><ContactForm b={b} /></div>
         </div>
       </section>
 
       {deal && <DealModal d={deal} b={b} whatsapp={whatsapp} onClose={() => setDeal(null)} />}
       {gallery !== false && <Gallery b={b} items={catalog} start={gallery} onClose={() => setGallery(false)} />}
 
-      {wa && (
-        <a href={wa} target="_blank" rel="noreferrer" aria-label="Écrire sur WhatsApp" className="fixed bottom-6 right-6 z-30 hidden h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-float transition hover:scale-105 sm:grid">
-          <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden>
-            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7a11.6 11.6 0 0 1-4.5-4c-.3-.5-1-1.5-1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2Z" />
-          </svg>
-        </a>
-      )}
-
       {/* Barre d'action sur téléphone */}
       <div className="sticky bottom-14 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
-        <a href={cta.href} className="cx-btn flex-1">
-          {cta.label}
-        </a>
-        <a href={chatUrl(b)} className="cx-btn-ghost">
-          💬 Discuter
-        </a>
+        <a href={cta.href} className="cx-btn flex-1">{cta.label}</a>
+        <a href={chatUrl(b)} className="cx-btn-ghost">💬 Discuter</a>
       </div>
     </div>
   );
 }
 
-/* Fenêtre d'un bon plan : détails, puis réserver (page de réservation ou WhatsApp avec la demande prête). */
+/** Liste des prestations, façon site pro : nom, durée, prix, et « Réserver » en face. */
+function ServiceList({ items, b, whatsapp, onDetails }: { items: Item[]; b: BusinessDetail; whatsapp: string | null; onDetails: (i: Item) => void }) {
+  const groups = items.reduce<Record<string, Item[]>>((acc, i) => {
+    (acc[i.category || ''] ??= []).push(i);
+    return acc;
+  }, {});
+  return (
+    <div className="mt-5 space-y-6">
+      {Object.entries(groups).map(([cat, list]) => (
+        <div key={cat || 'all'}>
+          {cat && <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{cat}</h3>}
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+            {list.map((i) => (
+              <li key={i.id} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+                {i.image_url && (
+                  <button type="button" onClick={() => onDetails(i)} className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-soft sm:h-16 sm:w-16" aria-label={`Voir ${i.name}`}>
+                    <img src={i.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  </button>
+                )}
+                <div className="min-w-0 flex-1">
+                  <button type="button" onClick={() => onDetails(i)} className="text-left font-semibold leading-snug hover:underline">{i.name}</button>
+                  <p className="text-sm text-muted">
+                    {[i.duration_minutes ? duration(i.duration_minutes) : null, formatPrice(i.price) ? `${formatPrice(i.price)}${i.unit ? ` ${i.unit}` : ''}` : 'Sur devis'].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <BookButton item={i} b={b} whatsapp={whatsapp} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function BookButton({ item, b, whatsapp }: { item: Item; b: BusinessDetail; whatsapp: string | null }) {
+  const online = b.booking && item.bookable;
+  const href = online ? reserveUrl(b, item.id) : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Belyah. Je souhaite réserver : ${item.name}.`) ?? '#contact';
+  return (
+    <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer"
+      className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold ${online ? 'bg-navy text-white hover:bg-navy-deep' : 'border border-line text-ink hover:border-navy/40'}`}>
+      {online ? 'Réserver' : 'Demander'}
+    </a>
+  );
+}
+
 function DealModal({ d, b, whatsapp, onClose }: { d: Deal; b: BusinessDetail; whatsapp: string | null; onClose: () => void }) {
   const item = [...b.services, ...b.products].find((i) => i.name === d.item);
   const text = `Bonjour ${b.name}, je vous ai trouvé sur Belyah. Je souhaite profiter du bon plan « ${d.title} »${d.price !== null ? ` à ${formatPrice(d.price)}` : ''}.`;
@@ -676,101 +532,6 @@ const EXPRESS: Record<string, { title: string; fields: ExpressField[] }> = {
 EXPRESS.vehicules = EXPRESS.location;
 EXPRESS.optique = EXPRESS.sante;
 
-function ExpressRequest({ b, whatsapp }: { b: BusinessDetail; whatsapp: string }) {
-  const config = EXPRESS[b.sector] ?? EXPRESS.pro;
-  const [f, setF] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState(false);
-  const options = [...b.services, ...(b.vehicles ?? []), ...(b.classes ?? []), ...b.products].map((i) => i.name);
-  const uniq = [...new Set(options)];
-  const value = (field: ExpressField) => {
-    const v = f[field.key];
-    if (!v) return null;
-    if (field.type === 'date') return new Date(v).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-    if (field.type === 'time') return v.replace(':', 'h');
-    return v;
-  };
-  const text = [
-    `Bonjour ${b.name}, je vous ai trouvé sur Belyah.`,
-    `${config.title} :`,
-    ...config.fields.map((field) => (value(field) ? `• ${field.label} : ${value(field)}` : null)),
-  ].filter(Boolean).join('\n');
-  const cols = config.fields.length >= 5 ? 'lg:grid-cols-[1.3fr_1fr_0.8fr_1.1fr_1.1fr_auto]' : config.fields.length === 4 ? 'lg:grid-cols-[1.3fr_1fr_1fr_1.2fr_auto]' : 'lg:grid-cols-[1.4fr_1fr_1.4fr_auto]';
-
-  return (
-    <form
-      className="rounded-2xl bg-white p-4 text-ink shadow-float sm:rounded-3xl sm:p-6"
-      onSubmit={(e) => {
-        e.preventDefault();
-        window.open(waLink(whatsapp, text)!, '_blank', 'noopener');
-      }}
-    >
-      <p className="flex flex-wrap items-baseline gap-x-3">
-        <span className="font-display text-lg font-bold text-navy sm:text-xl">{config.title}</span>
-        <span className="hidden text-sm text-muted sm:inline">Remplissez, WhatsApp s’ouvre avec votre demande prête.</span>
-      </p>
-      {!open && (
-        <button type="button" onClick={() => setOpen(true)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 font-semibold text-white sm:hidden">
-          Faire ma demande en 1 minute
-        </button>
-      )}
-      <div className={`mt-4 gap-3 sm:grid sm:grid-cols-2 lg:items-end ${cols} ${open ? 'grid' : 'hidden'}`}>
-        {config.fields.map((field) => (
-          <label key={field.key} className="block text-sm">
-            <span className="mb-1 block font-medium text-muted">
-              {field.icon && <span aria-hidden className="mr-1">{field.icon}</span>}
-              {field.label}
-            </span>
-            {field.type === 'choice' ? (
-              <select className="cx-input" value={f.choice ?? ''} onChange={(e) => setF({ ...f, choice: e.target.value })}>
-                <option value="">Choisir…</option>
-                {uniq.map((o) => (
-                  <option key={o}>{o}</option>
-                ))}
-                <option>Autre demande</option>
-              </select>
-            ) : (
-              <input
-                type={field.type}
-                className="cx-input"
-                placeholder={field.placeholder}
-                value={f[field.key] ?? ''}
-                onChange={(e) => setF({ ...f, [field.key]: e.target.value })}
-              />
-            )}
-          </label>
-        ))}
-        <button type="submit" className="flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white shadow-card hover:brightness-95 sm:col-span-2 lg:col-span-1">
-          Envoyer sur WhatsApp
-        </button>
-      </div>
-    </form>
-  );
-}
-
-/* « Pour vos arrivées à l'aéroport » : la fin de phrase change toutes les 2,5 s. */
-function RotatingFor({ phrases }: { phrases: string[] }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((n) => (n + 1) % phrases.length), 2500);
-    return () => clearInterval(t);
-  }, [phrases.length]);
-  return (
-    <>
-      <p className="mt-3 text-xl text-white/85 md:hidden">
-        Pour{' '}
-        <span key={i} className="inline-block animate-[cxfade_.5s_ease] border-b-2 border-sun font-semibold text-sun">
-          {phrases[i]}
-        </span>
-      </p>
-      {/* Ordinateur : tout est lisible d'un coup, sans texte qui défile. */}
-      <p className="mt-3 hidden text-lg text-white/85 md:block">
-        Pour <span className="font-semibold text-sun">{phrases.slice(0, 3).join(', ')}</span>
-      </p>
-    </>
-  );
-}
-
-/* QR code de la fiche : ouvre WhatsApp avec l'entreprise (ou la fiche si pas de WhatsApp). */
 function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp: string | null; compact?: boolean }) {
   const target = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Belyah.`) ?? (typeof window !== 'undefined' ? window.location.href : '');
   if (!target) return null;
@@ -790,35 +551,12 @@ function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp:
   );
 }
 
-function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <div className="mb-4 sm:mb-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-green-text sm:text-sm">{kicker}</p>
-      <h2 className="mt-1 font-display text-2xl font-bold leading-tight sm:text-3xl">{title}</h2>
-    </div>
-  );
-}
-
-/* Réserver : la page de réservation si la prestation y est, sinon WhatsApp avec la demande prête. */
 function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: BusinessDetail; whatsapp: string | null; className?: string }) {
   const href = b.booking && item.bookable ? reserveUrl(b, item.id) : waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Belyah. Je souhaite réserver : ${item.name}.`) ?? '#contact';
   return (
     <a href={href} target={href.startsWith('https://wa.me') ? '_blank' : undefined} rel="noreferrer" className={`inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm text-white shadow-card hover:brightness-95 ${className}`}>
       Réserver
     </a>
-  );
-}
-
-function NeedCard({ name }: { name: string }) {
-  return (
-    <li className="relative col-span-2 flex flex-col justify-center overflow-hidden rounded-xl bg-navy p-5 text-white sm:col-span-1 sm:rounded-2xl sm:p-6">
-      <span aria-hidden className="absolute -bottom-16 -right-16 h-48 w-48 rounded-full border border-sun/30" />
-      <h3 className="font-display text-lg font-bold sm:text-xl">Un besoin particulier ?</h3>
-      <p className="mt-2 text-sm text-white/80">Décrivez votre demande, {name} vous propose la solution adaptée.</p>
-      <a href="#contact" className="mt-5 self-start rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-navy hover:brightness-95">
-        Préparer ma demande →
-      </a>
-    </li>
   );
 }
 
@@ -847,23 +585,6 @@ function ItemGrid({ items, sector, b, whatsapp, onDetails, extra }: { items: Ite
       ))}
       {extra}
     </ul>
-  );
-}
-
-/* Titre : la partie après la première virgule passe en couleur (« Location de voiture, avec chauffeur »). */
-function Headline({ text }: { text: string }) {
-  const at = text.indexOf(',');
-  return (
-    <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight sm:text-6xl">
-      {at > 0 ? (
-        <>
-          {text.slice(0, at)}
-          <span className="block text-sun">{text.slice(at + 1).trim()}</span>
-        </>
-      ) : (
-        text
-      )}
-    </h1>
   );
 }
 
