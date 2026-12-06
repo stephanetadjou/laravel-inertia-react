@@ -18,13 +18,6 @@ const PHOTO: Record<string, string> = {
   vitalite: '/images/accueil/photos/vitalite.jpg',
   image: '/images/accueil/photos/image.jpg',
 };
-/** Dégradé de l'univers (comme sur l'accueil de la marketplace) et cadrage de la photo. */
-const SHADE: Record<string, [string, string]> = {
-  eclat: ['from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', '30% 30%'],
-  energie: ['from-[#178A2E]/95 via-[#2FB344]/55 to-transparent', '30% 30%'],
-  vitalite: ['from-[#0B5FC4]/95 via-[#2B86E8]/55 to-transparent', '35% 25%'],
-  image: ['from-[#D9680A]/95 via-[#F59F1A]/55 to-transparent', '30% 25%'],
-};
 const check = <span className="font-bold text-sun" aria-hidden>✓</span>;
 
 function Block({ dark = false, flip = false, kicker, title, text, points, visual, href = '/ajouter/' }: { dark?: boolean; flip?: boolean; kicker?: string; title: React.ReactNode; text: string; points: string[]; visual: React.ReactNode; href?: string }) {
@@ -49,34 +42,45 @@ function Block({ dark = false, flip = false, kicker, title, text, points, visual
 export default function Page() {
   return (
     <>
-      {/* 1. Promesse, puis les 4 univers en largeur : un clic ouvre la création du compte dans l'univers choisi. */}
-      <section className="bg-navy text-white" style={{ backgroundImage: 'radial-gradient(80% 60% at 90% 0%, rgba(30,136,229,.3), transparent 60%)' }}>
-        <div className="mx-auto max-w-wide px-4 pb-12 pt-12 md:pb-16 md:pt-16">
-          <div className="max-w-3xl">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun"><span className="h-2 w-2 rounded-full bg-sun" /> Lancement à Libreville le 15 décembre</p>
-            <h1 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.05] md:text-6xl">Le logiciel des pros de la beauté et du bien-être en Afrique</h1>
-            <p className="mt-4 max-w-2xl text-lg text-white/75">Vitrine, rendez-vous, rappels WhatsApp et clientes au même endroit. Vos clientes réservent seules, même la nuit.</p>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-white/85">
-              {['Agenda pour gérer vos réservations', 'Rappels WhatsApp contre les oublis', 'Vitrine gratuite, sans engagement'].map((t) => <li key={t} className="flex gap-2">{check}{t}</li>)}
-            </ul>
+      {/* 1. Premier écran sur le principe de ClientlyX : promesse centrée, boutons, puis les fonctions essentielles. */}
+      <section className="bg-soft">
+        <div className="mx-auto flex max-w-wide flex-col items-center gap-6 px-4 pb-14 pt-14 text-center sm:pt-20">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
+            <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
+          </span>
+          <h1 className="max-w-4xl text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.4rem] lg:text-[4rem]">
+            Remplissez votre agenda. <span className="text-muted">Sans passer la journée au téléphone.</span>
+          </h1>
+          <p className="max-w-2xl text-lg text-muted">
+            Belyah réunit votre vitrine, vos rendez-vous, vos rappels WhatsApp et vos clientes au même endroit, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
+          </p>
+          <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
+            <Link href="/pro/carte-digitale/" className="inline-flex h-[52px] items-center justify-center rounded-full bg-sun px-7 font-semibold text-navy hover:brightness-95">Créer ma carte digitale</Link>
+            <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[52px] items-center justify-center rounded-full border border-line bg-white px-7 font-semibold text-navy hover:border-navy/40">Demander une démo</a>
           </div>
-          <p className="mt-10 font-display text-xl font-bold">Choisissez votre univers pour créer votre compte :</p>
-          <ul className="mt-4 grid gap-4 md:grid-cols-2">
-            {UNIVERSES.map((u) => (
-              <li key={u.key}>
-                <Link href={`/ajouter/?univers=${u.key}`} className="group relative block aspect-[16/9] overflow-hidden rounded-3xl ring-1 ring-white/10">
-                  <img src={PHOTO[u.key]} alt="" className="absolute inset-0 h-full w-full -scale-x-100 object-cover transition duration-700 group-hover:scale-[1.03]" style={{ objectPosition: SHADE[u.key][1] }} />
-                  <span className={`absolute inset-0 bg-gradient-to-r ${SHADE[u.key][0]}`} aria-hidden />
-                  <span className="relative flex h-full max-w-[65%] flex-col justify-end p-5 md:p-7">
-                    <b className="font-display text-3xl font-extrabold drop-shadow md:text-4xl">{u.label}</b>
-                    <span className="mt-1 text-sm font-semibold drop-shadow md:text-base">{u.tagline} · {u.sectors.slice(0, 3).map((s) => s.label).join(', ')}…</span>
-                    <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition group-hover:bg-sun">Créer mon compte {u.label} <span aria-hidden>→</span></span>
-                  </span>
-                </Link>
-              </li>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+            {['Vitrine gratuite', 'Sans carte bancaire', 'Prête en 5 minutes', 'Accompagnement sur WhatsApp'].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
             ))}
           </ul>
-          <p className="mt-6 text-sm text-white/70">Je ne suis pas un pro, je veux prendre rendez-vous sur <Link href="/" className="font-semibold text-white underline">belyah.com</Link></p>
+          <div className="mt-6 w-full rounded-2xl border border-line bg-white p-6 text-left sm:p-8">
+            <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[0.14em] text-muted">Les 5 fonctions essentielles</p>
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {PRO_FEATURES.slice(0, 5).map((f, i) => (
+                <li key={f.slug}>
+                  <Link href={`/pro/fonctionnalites/${f.slug}/`} className="group flex h-full flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-soft">
+                    <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-green bg-white text-2xl" aria-hidden>{f.icon}</span>
+                    <span className="text-xs font-bold text-muted">{String(i + 1).padStart(2, '0')}{f.free ? ' · Gratuit' : ''}</span>
+                    <b className="font-display text-lg leading-tight text-navy">{f.title}</b>
+                    <span className="text-sm leading-snug text-muted">{f.short}</span>
+                    <span className="mt-auto pt-1 text-sm font-semibold text-green-text group-hover:underline">Découvrir →</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-5 text-center text-sm text-muted">Et aussi : {PRO_FEATURES.slice(5).map((f, i) => <span key={f.slug}>{i ? ', ' : ''}<Link href={`/pro/fonctionnalites/${f.slug}/`} className="font-semibold text-ink underline-offset-4 hover:underline">{f.title}</Link></span>)}.</p>
+          </div>
         </div>
       </section>
 
