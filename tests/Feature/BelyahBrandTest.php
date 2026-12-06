@@ -60,3 +60,14 @@ it('keeps other businesses in ClientlyX and lets the platform team change the br
     expect(PlatformLog::where('action', 'organization.brand_changed')->exists())->toBeTrue();
     $this->actingAs($admin)->put("/admin/organizations/{$org->id}/brand", ['brand' => 'autre'])->assertSessionHasErrors('brand');
 });
+
+it('turns on the ten menu apps for Belyah pros', function () {
+    $org = Organization::factory()->create(['sector' => 'beaute']);
+    $org->applyBelyahDefaults();
+    $org->refresh();
+
+    foreach (['rdv', 'catalogue', 'carte_digitale', 'campagnes'] as $module) {
+        expect($org->hasModule($module))->toBeTrue();
+    }
+    expect($org->brandKey())->toBe('belyah');
+});

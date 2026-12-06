@@ -63,6 +63,7 @@ class MarketplaceSignup
                 'marketplace_problem' => $data['problem'] ?? null,
                 'marketplace_website' => $data['website'] ?? null,
             ])->save();
+            $organization->applyBelyahDefaults();
 
             Role::seedDefaultsFor($organization);
             $brand = Brand::create(['organization_id' => $organization->id, 'name' => $data['organization_name']]);

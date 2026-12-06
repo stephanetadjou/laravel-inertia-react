@@ -149,6 +149,16 @@ class Organization extends Model
         return $this->brand === 'belyah' ? 'belyah' : 'clientlyx';
     }
 
+    /** Modules actifs d'office pour les pros Belyah : les 10 entrées du menu (Agenda, Campagnes, Carte digitale…). */
+    public const BELYAH_MODULES = ['rdv', 'catalogue', 'carte_digitale'];
+
+    /** Marque Belyah Pro avec ses modules par défaut (ceux du secteur sont gardés) et les campagnes. */
+    public function applyBelyahDefaults(): void
+    {
+        $this->setModules(array_values(array_unique([...$this->enabledModules(), ...self::BELYAH_MODULES])));
+        $this->forceFill(['brand' => 'belyah', 'whatsapp_api_enabled' => true])->save();
+    }
+
     public function isBelyah(): bool
     {
         return $this->brandKey() === 'belyah';

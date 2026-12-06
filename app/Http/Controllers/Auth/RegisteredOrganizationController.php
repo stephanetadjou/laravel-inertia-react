@@ -197,7 +197,10 @@ class RegisteredOrganizationController extends Controller
 
         if (is_string($source = $request->session()->pull('signup_source'))) {
             // Inscription depuis le site des pros Belyah : habillage Belyah Pro.
-            Organization::whereKey($user->organization_id)->update(['signup_source' => $source] + ($source === 'belyah' ? ['brand' => 'belyah'] : []));
+            Organization::whereKey($user->organization_id)->update(['signup_source' => $source]);
+            if ($source === 'belyah') {
+                Organization::find($user->organization_id)?->applyBelyahDefaults();
+            }
         }
 
         Auth::login($user);

@@ -129,7 +129,8 @@ function DashboardIndex() {
 
             <WelcomeBanner />
 
-            {onboarding && <OnboardingChecklist data={onboarding} />}
+            {/* Belyah Pro : pas de « Pour bien démarrer » sur l’Accueil. */}
+            {onboarding && document.documentElement.dataset.brand !== "belyah" && <OnboardingChecklist data={onboarding} />}
 
             <section className="mdash-grid" aria-label="Chiffres clés">
                 <div className="c12 mdash-kpis">
