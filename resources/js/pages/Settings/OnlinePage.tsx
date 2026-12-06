@@ -113,7 +113,8 @@ function OnlinePageSettings() {
                     ))}
                 </div>
                 <div className="mt-4 space-y-3">
-                    <ShareLink url={marketplace.url} label="Lien de votre vitrine Belyah" message={`Retrouvez ${name} sur Belyah : prestations, bons plans et réservation en ligne`} filename="vitrine-connectlyx.png" />
+                    {/* Belyah Pro : un seul lien, celui de « Partager mon lien » (la vitrine). */}
+                    {url !== marketplace.url && <ShareLink url={marketplace.url} label="Lien de votre vitrine Belyah" message={`Retrouvez ${name} sur Belyah : prestations, bons plans et réservation en ligne`} filename="vitrine-connectlyx.png" />}
                     <a href="/settings/marketplace/affiche" target="_blank" rel="noreferrer" className="mdash-btn">
                         Imprimer mon affiche QR (A4)
                     </a>
