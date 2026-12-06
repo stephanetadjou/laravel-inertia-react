@@ -1,0 +1,49 @@
+/* Performance (Belyah Pro) : tableau de bord des ventes, bandeaux bleu-vert nuit, cartes compactes. */
+.bxp { --night: #0f3d3e; --em: #16807a; --sand: #e8c07d; --line: #dde7e4; color: #0f3d3e; display: flex; flex-direction: column; gap: 14px; }
+.bxp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.bxp-head h1 { font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1; }
+.bxp-head p { margin-top: 4px; font-size: 14px; color: #55706b; }
+.bxp-head p::first-letter { text-transform: uppercase; }
+.bxp-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 3px; }
+.bxp-seg button { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #55706b; }
+.bxp-seg button[aria-pressed='true'] { background: var(--night); color: #fff; }
+.bxp-date { height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; font-size: 14px; background: #fff; }
+
+.bxp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.bxp-kpi { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(15, 61, 62, 0.05); }
+.bxp-kpi-ic { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 999px; color: #fff; }
+.bxp-kpi small { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #0f3d3e; }
+.bxp-kpi b { display: block; font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+.bxp-row { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 1100px) { .bxp-row { grid-template-columns: 1.1fr 1fr 1fr; } }
+.bxp-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.bxp-panel > h2 { background: var(--night); color: #fff; padding: 10px 16px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.bxp-body { padding: 16px; flex: 1; min-height: 220px; }
+.bxp-empty { color: #55706b; font-size: 13px; text-align: center; padding: 24px 0; }
+.bxp-dot { display: inline-block; width: 11px; height: 11px; border-radius: 999px; margin-right: 6px; vertical-align: middle; }
+
+.bxp-hbar { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 14px; }
+.bxp-hbar > span:first-child { text-align: right; }
+.bxp-hbar-track { position: relative; display: flex; align-items: center; gap: 8px; }
+.bxp-hbar-track i { display: block; height: 26px; background: var(--em); border-radius: 2px; min-width: 4px; }
+.bxp-hbar-track em { font-style: normal; font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+.bxp-vbars { display: flex; align-items: flex-end; justify-content: space-around; gap: 12px; height: 190px; border-bottom: 1px solid var(--line); }
+.bxp-vbars > div { display: flex; flex: 1; max-width: 90px; height: 100%; flex-direction: column; align-items: center; justify-content: flex-end; }
+.bxp-vbars b { font-size: 18px; margin-bottom: 4px; }
+.bxp-vbars i { display: block; width: 100%; background: var(--night); border-radius: 3px 3px 0 0; min-height: 4px; }
+.bxp-vbars > div:nth-child(2) i { background: var(--em); }
+.bxp-vbars > div:nth-child(3) i { background: var(--sand); }
+.bxp-vbars span { position: relative; top: 22px; font-size: 12px; text-align: center; white-space: nowrap; height: 0; }
+.bxp-vbars + * { margin-top: 30px; }
+.bxp-panel .bxp-vbars { margin-bottom: 26px; }
+
+.bxp-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bxp-table table + table { border-left: 2px solid var(--night); }
+.bxp-table th { background: var(--em); color: #fff; text-align: left; font-size: 12px; text-transform: uppercase; padding: 8px 10px; border-right: 1px solid rgba(255, 255, 255, 0.25); }
+.bxp-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.bxp-table tbody tr:nth-child(even) td { background: #f3faf9; }
+.bxp-table .r { text-align: right; }
+.bxp-total { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 36px; background: var(--night); color: #fff; padding: 12px 18px; font-size: 18px; }
+.bxp-total span { margin-right: auto; font-weight: 800; }

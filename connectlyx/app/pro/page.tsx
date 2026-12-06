@@ -155,26 +155,6 @@ export default function Page() {
         visual={<AppShots />}
         href="/pro/fonctionnalites/assistant-ia/" />
 
-      {/* Le logiciel en vrai : captures du salon de démonstration (Belyah Pro). */}
-      <section className="mx-auto max-w-page px-4 py-16 sm:px-8">
-        <p className="text-sm font-semibold uppercase tracking-widest text-green-text">Belyah Pro en images</p>
-        <h2 className="mt-2 font-display text-3xl font-extrabold text-navy sm:text-4xl">Tout votre salon, sur un seul écran.</h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {[
-            ['accueil.jpg', 'Accueil', 'Les chiffres du jour, les actions à faire et votre vitrine de la semaine.'],
-            ['discussions.jpg', 'Discussions', 'Tous les messages WhatsApp de vos clientes, avec l’assistant IA.'],
-            ['a-faire.jpg', 'À faire', 'Qui relancer aujourd’hui : demandes, clientes à faire revenir, créneaux libres.'],
-            ['vitrine.jpg', 'Ma vitrine', 'Ce que votre vitrine Belyah rapporte, et des bons plans prêts pour vos heures creuses.'],
-          ].map(([img, title, text]) => (
-            <figure key={img} className="overflow-hidden rounded-2xl border border-line bg-white shadow-float">
-              <div className="flex gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden><i className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" /><i className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" /><i className="h-2.5 w-2.5 rounded-full bg-[#28c840]" /></div>
-              <img src={`/images/pro/${img}`} alt={`Belyah Pro : écran ${title}`} className="w-full" loading="lazy" />
-              <figcaption className="px-5 py-4"><b className="font-display text-lg text-navy">{title}</b><span className="mt-1 block text-sm text-muted">{text}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
       <Block dark kicker="Analyser et fidéliser" title={<>Vos clientes,<br />à la loupe.</>}
         text="Belyah classe vos clientes (méthode RFM), vous dit qui relancer, envoie vos campagnes WhatsApp aux bonnes personnes et vous résume l’activité chaque soir et chaque mois."
         points={['Analyse clients RFM : championnes, fidèles, à risque', 'Campagnes ciblées sur WhatsApp, avec le consentement', 'Rapport du soir et rapport mensuel en PDF']}

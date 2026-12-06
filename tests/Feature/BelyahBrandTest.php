@@ -86,3 +86,11 @@ it('suggests deals for quiet half-days on the vitrine page', function () {
     $user = User::factory()->create();
     $this->actingAs($user)->get('/vitrine')->assertOk()->assertInertia(fn ($page) => $page->has('suggestions'));
 });
+
+it('shows the sales performance dashboard', function () {
+    $user = User::factory()->create();
+    foreach (['day', 'week', 'month'] as $period) {
+        $this->actingAs($user)->get("/performance?period={$period}&date=2026-12-03")->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Performance/Index')->where('period', $period)->has('kpis.revenue')->has('lines')->has('payments'));
+    }
+});

@@ -258,8 +258,10 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
         key: 'analytics',
         name: 'Analyses',
         icon: <PieChartIcon />,
-        path: '/analytics',
+        // Belyah Pro : l'application s'ouvre sur « Performance » (ventes du jour, de la semaine, du mois).
+        path: typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? '/performance' : '/analytics',
         tabs: [
+            ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? [{ name: 'Performance', path: '/performance' }] : []),
             { name: 'Pilotage', path: '/pilotage' },
             { name: 'Rapports', path: '/rapports' },
             { name: 'Tableaux de bord', path: '/analytics' },
