@@ -102,7 +102,7 @@ export default function ChatFab() {
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
-                className="fixed right-5 bottom-24 z-[99998] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/20 transition hover:scale-105 md:bottom-6"
+                className="fixed right-5 bottom-44 z-[99998] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/20 transition hover:scale-105 md:bottom-6"
                 aria-label={open ? 'Fermer les discussions' : `Discussions WhatsApp${todo ? ` : ${todo} à traiter` : ''}`}
                 aria-expanded={open}
             >
@@ -118,7 +118,7 @@ export default function ChatFab() {
 
             {open && (
                 <section
-                    className="fixed right-5 bottom-40 z-[99998] flex h-[min(560px,70vh)] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 md:bottom-24 dark:bg-gray-900"
+                    className="fixed right-5 bottom-60 z-[99998] flex h-[min(560px,70vh)] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10 md:bottom-24 dark:bg-gray-900"
                     aria-label="Réponse rapide WhatsApp"
                 >
                     <header className="flex items-center gap-2 bg-[var(--color-ink-strong)] px-4 py-3 text-white">
