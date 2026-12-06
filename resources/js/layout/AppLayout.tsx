@@ -34,7 +34,7 @@ function DesktopOnly() {
 }
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { url, props } = usePage<{ brand?: string }>();
+    const { url, props } = usePage<{ app_brand?: string }>();
     const mobile = useIsMobile();
     const blocked = mobile && isConfigPath(url);
 
@@ -43,7 +43,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             <div className="nx-app min-h-screen pb-20 md:pb-0 md:pl-[84px]">
                 <AppHeader />
                 <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">{blocked ? <DesktopOnly /> : children}</main>
-                {props.brand === 'belyah' && <ChatFab />}
+                {(props as { app_brand?: string }).app_brand === 'belyah' && <ChatFab />}
             </div>
         </SidebarProvider>
     );

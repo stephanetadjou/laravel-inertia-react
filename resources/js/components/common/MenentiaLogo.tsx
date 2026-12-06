@@ -11,8 +11,8 @@
 import { usePage } from '@inertiajs/react';
 
 function useBrand(): 'belyah' | 'clientlyx' {
-    const props = usePage().props as { brand?: string };
-    return props.brand === 'belyah' ? 'belyah' : 'clientlyx';
+    const props = usePage().props as { app_brand?: string };
+    return props.app_brand === 'belyah' ? 'belyah' : 'clientlyx';
 }
 
 /** Nom de la marque courante : « Belyah Pro » ou « ClientlyX ». */

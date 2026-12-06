@@ -319,7 +319,7 @@ const AppHeader: React.FC = () => {
 
     return (
         <>
-            {props.brand === 'belyah' ? (
+            {(props as { app_brand?: string }).app_brand === 'belyah' ? (
                 <BelyahRail sections={sections.filter((s) => s.key !== 'platform')} current={section?.key} />
             ) : (
                 <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
