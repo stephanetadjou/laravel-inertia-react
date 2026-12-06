@@ -46,6 +46,7 @@ export function ProHeader() {
             </div>
           </div>
           <Link href="/pro/carte-digitale/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Carte digitale</Link>
+          <Link href="/pro/tarifs/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Tarifs</Link>
           <Link href="/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">La marketplace</Link>
           <a href={`${APP_URL}/login`} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Se connecter</a>
           <Link href="/ajouter/" className="ml-2 rounded-full bg-sun px-5 py-2.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
@@ -60,6 +61,7 @@ export function ProHeader() {
           </li>
         ))}
         <li className="shrink-0"><Link href="/pro/carte-digitale/" className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">🪪 Carte</Link></li>
+        <li className="shrink-0"><Link href="/pro/tarifs/" className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">Tarifs</Link></li>
         <li className="shrink-0"><a href={`${APP_URL}/login`} className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">Se connecter</a></li>
       </ul>
     </header>
@@ -82,6 +84,7 @@ export function ProFooter() {
         <ul className="space-y-2">
           <li className="font-semibold text-white">Belyah</li>
           <li><Link href="/" className="hover:text-sun">La marketplace</Link></li>
+          <li><Link href="/pro/tarifs/" className="hover:text-sun">Tarifs</Link></li>
           <li><Link href="/ajouter/" className="hover:text-sun">Créer ma vitrine gratuite</Link></li>
           <li><a href={`${APP_URL}/login`} className="hover:text-sun">Se connecter à Belyah Pro</a></li>
           <li><a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sun">Demander une démo</a></li>

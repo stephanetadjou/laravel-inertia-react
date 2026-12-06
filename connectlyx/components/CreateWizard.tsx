@@ -41,6 +41,9 @@ export function CreateWizard() {
   useEffect(() => {
     getOptions().then(setOptions).catch(() => setErrors({ form: 'Formulaire momentanément indisponible.' }));
     const q = new URLSearchParams(window.location.search);
+    // ?univers=eclat : univers choisi sur belyah.com/pro (« Quel établissement souhaitez-vous équiper ? »).
+    const u = q.get('univers');
+    if (u && /^[a-z_]{2,20}$/.test(u)) setSector(u);
     if (q.get('offre') !== 'carte') return;
     setFromCard(true);
     const name = (q.get('entreprise') || q.get('nom') || '').trim().slice(0, 120);

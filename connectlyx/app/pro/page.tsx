@@ -6,131 +6,170 @@ import { PRO_FEATURES } from '@/lib/proFeatures';
 import { UNIVERSES } from '@/lib/universes';
 
 export const metadata: Metadata = {
-  title: 'Belyah pour les pros · vitrine gratuite, agenda, rappels WhatsApp',
-  description: 'Salons, instituts, spas, coachs et studios en Afrique : vitrine gratuite, réservation en ligne, rappels WhatsApp, assistant IA, fiches clients et caisse.',
+  title: 'Belyah pour les pros · le logiciel des salons, instituts, spas et coachs',
+  description: 'Vitrine gratuite, réservation en ligne 24 h/24, rappels WhatsApp, assistant IA, fiches clients et caisse : le logiciel des pros du bien-être en Afrique.',
 };
 
-const FREE: [string, string][] = [
-  ['🏪', 'Votre vitrine sur Belyah, avec vos prestations et vos prix'],
-  ['💬', 'Le chat avec vos clientes depuis votre vitrine'],
-  ['⚙️', 'La gestion de votre compte et de votre vitrine'],
-  ['🪪', 'Vos cartes de visite digitales avec QR code'],
-];
+/* Accueil du site pro, inspiré de Planity et Fresha : choisir son métier tout de suite, puis les bénéfices illustrés. */
 
-/* Accueil du site pro : les 5 fonctions essentielles, par priorité, et la création de compte. */
+const PHOTO: Record<string, string> = {
+  eclat: '/images/accueil/hero.jpg',
+  energie: '/images/accueil/photos/energie.jpg',
+  vitalite: '/images/accueil/photos/vitalite.jpg',
+  image: '/images/accueil/photos/image.jpg',
+};
+const CHOICES: [string, string][] = [
+  ['eclat', 'Salon de coiffure, barbier ou onglerie'],
+  ['vitalite', 'Institut de beauté, spa ou massage'],
+  ['energie', 'Salle de sport, coach ou studio de danse'],
+  ['image', 'Photographe, maquilleuse ou styliste'],
+];
+const check = <span className="font-bold text-sun" aria-hidden>✓</span>;
+
+function Block({ dark = false, flip = false, kicker, title, text, points, visual, href = '/ajouter/' }: { dark?: boolean; flip?: boolean; kicker?: string; title: React.ReactNode; text: string; points: string[]; visual: React.ReactNode; href?: string }) {
+  return (
+    <section className={dark ? 'bg-navy text-white' : 'bg-white'}>
+      <div className={`mx-auto grid max-w-wide items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-2 ${flip ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+        <div className="min-w-0">
+          {kicker && <p className={`text-sm font-semibold ${dark ? 'text-sun' : 'text-green-text'}`}>{kicker}</p>}
+          <h2 className="mt-1 font-display text-3xl font-bold leading-tight md:text-5xl">{title}</h2>
+          <p className={`mt-4 max-w-xl text-lg ${dark ? 'text-white/75' : 'text-muted'}`}>{text}</p>
+          <ul className="mt-5 space-y-2">
+            {points.map((p) => <li key={p} className="flex gap-2">{check}<span>{p}</span></li>)}
+          </ul>
+          <Link href={href} className={`mt-7 inline-flex rounded-xl px-5 py-3 font-semibold ${dark ? 'bg-white text-navy hover:bg-sun' : 'bg-navy text-white hover:bg-navy-deep'}`}>Essayer gratuitement</Link>
+        </div>
+        <div className="min-w-0">{visual}</div>
+      </div>
+    </section>
+  );
+}
+
 export default function Page() {
   return (
     <>
-      {/* Premier écran (comme ClientlyX) : promesse, inscription, et les 5 fonctions tout de suite. */}
-      <section className="bg-soft">
-        <div className="mx-auto flex max-w-wide flex-col items-center gap-6 px-4 pb-14 pt-14 text-center sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
-            <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
-          </span>
-          <h1 className="max-w-4xl text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.4rem] lg:text-[4rem]">
-            Remplissez votre agenda. <span className="text-muted">Sans passer la journée au téléphone.</span>
-          </h1>
-          <p className="max-w-2xl text-lg text-muted">
-            Belyah réunit votre vitrine, vos rendez-vous, vos rappels WhatsApp et vos clientes au même endroit, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
-          </p>
-          <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
-            <Link href="/pro/carte-digitale/" className="inline-flex h-[52px] items-center justify-center rounded-full bg-sun px-7 font-semibold text-navy hover:brightness-95">Créer ma carte digitale</Link>
-            <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[52px] items-center justify-center rounded-full border border-line bg-white px-7 font-semibold text-navy hover:border-navy/40">Demander une démo</a>
+      {/* 1. Écran partagé : la promesse à gauche, « quel établissement ? » à droite (Planity). */}
+      <section className="grid lg:grid-cols-2">
+        <div className="bg-navy px-4 py-14 text-white md:py-20 lg:pl-[max(1rem,calc((100vw-120rem)/2+1rem))]">
+          <div className="max-w-xl lg:ml-auto lg:mr-12">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun"><span className="h-2 w-2 rounded-full bg-sun" /> Lancement à Libreville le 15 décembre</p>
+            <h1 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.05] md:text-6xl">Le logiciel des pros de la beauté et du bien-être en Afrique</h1>
+            <p className="mt-4 text-lg text-white/75">Vitrine, rendez-vous, rappels WhatsApp et clientes au même endroit. Vos clientes réservent seules, même la nuit.</p>
+            <ul className="mt-5 space-y-2 text-white/85">
+              {['Agenda pour gérer vos réservations', 'Rappels WhatsApp contre les oublis', 'Vitrine gratuite, sans engagement'].map((t) => <li key={t} className="flex gap-2">{check}{t}</li>)}
+            </ul>
+            <div className="mt-8 grid max-w-md grid-cols-2 gap-3" aria-hidden>
+              {['eclat', 'energie', 'vitalite', 'image'].map((k, n) => (
+                <img key={k} src={PHOTO[k]} alt="" className={`h-32 w-full object-cover sm:h-40 ${n % 2 ? 'rounded-t-[999px]' : 'rounded-[1.5rem]'} -scale-x-100`} style={{ objectPosition: '70% 25%' }} />
+              ))}
+            </div>
           </div>
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
-            {['Vitrine gratuite', 'Sans carte bancaire', 'Prête en 5 minutes', 'Accompagnement sur WhatsApp'].map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
-            ))}
-          </ul>
-          <div className="mt-6 w-full rounded-2xl border border-line bg-white p-6 text-left sm:p-8">
-            <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[0.14em] text-muted">Les 5 fonctions essentielles</p>
-            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {PRO_FEATURES.map((f, i) => (
-                <li key={f.slug}>
-                  <Link href={`/pro/fonctionnalites/${f.slug}/`} className="group flex h-full flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-soft">
-                    <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-green bg-white text-2xl" aria-hidden>{f.icon}</span>
-                    <span className="text-xs font-bold text-muted">{String(i + 1).padStart(2, '0')}{f.free ? ' · Gratuit' : ''}</span>
-                    <b className="font-display text-lg leading-tight text-navy">{f.title}</b>
-                    <span className="text-sm leading-snug text-muted">{f.short}</span>
-                    <span className="mt-auto pt-1 text-sm font-semibold text-green-text group-hover:underline">Découvrir →</span>
+        </div>
+        <div className="flex items-center bg-soft px-4 py-14 md:py-20">
+          <div className="mx-auto w-full max-w-md lg:ml-12 lg:mr-auto">
+            <div className="flex gap-2" aria-hidden><span className="h-1 flex-1 rounded bg-navy" /><span className="h-1 flex-1 rounded bg-line" /><span className="h-1 flex-1 rounded bg-line" /></div>
+            <h2 className="mt-6 font-display text-2xl font-bold">Quel établissement souhaitez-vous équiper ?</h2>
+            <ul className="mt-5 space-y-3">
+              {CHOICES.map(([u, label]) => (
+                <li key={u}>
+                  <Link href={`/ajouter/?univers=${u}`} className="flex items-center justify-between rounded-xl border-2 border-navy/15 bg-white px-5 py-4 font-semibold transition hover:border-navy">
+                    {label} <span aria-hidden className="text-muted">→</span>
                   </Link>
                 </li>
               ))}
-            </ol>
+            </ul>
+            <p className="mt-6 text-center text-sm text-muted">Je ne suis pas un pro, je veux prendre rendez-vous sur <Link href="/" className="font-semibold text-ink underline">belyah.com</Link></p>
           </div>
         </div>
       </section>
 
-      {/* L'application en vrai : captures ordinateur et téléphone. */}
-      <section className="overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%)' }}>
-        <div className="mx-auto grid max-w-wide items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belyah Pro · Pensé pour l’Afrique</p>
-            <h2 className="mt-2 font-display text-3xl font-bold leading-tight md:text-5xl">Votre salon dans votre poche</h2>
-            <p className="mt-4 max-w-xl text-lg text-white/75">La vue complète sur ordinateur, le suivi rapide sur téléphone. Les rendez-vous de la journée, les clientes à rappeler, ce que vous avez encaissé.</p>
-            <Link href="/ajouter/" className="mt-6 inline-flex rounded-full bg-sun px-6 py-3.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
-          </div>
-          <AppShots />
-        </div>
-      </section>
-
-      {/* Les 5 fonctions essentielles. */}
-      <section className="mx-auto max-w-wide px-4 py-14 md:py-20">
-        <p className="text-xs font-semibold uppercase tracking-wider text-green-text">Les 5 fonctions essentielles</p>
-        <h2 className="mt-2 max-w-3xl font-display text-3xl font-bold md:text-4xl">Tout ce qu’il faut pour gérer votre activité, rien de plus</h2>
-        <ol className="mt-10 space-y-5">
-          {PRO_FEATURES.map((f, i) => (
-            <li key={f.slug}>
-              <Link href={`/pro/fonctionnalites/${f.slug}/`} className="group grid gap-5 rounded-3xl border border-line bg-white p-6 shadow-card transition hover:border-green md:grid-cols-[auto_1fr_auto] md:items-center md:p-8">
-                <span className="grid h-16 w-16 place-items-center rounded-2xl bg-green-soft text-3xl" aria-hidden>{f.icon}</span>
-                <span className="min-w-0">
-                  <span className="text-sm font-semibold text-muted">{String(i + 1).padStart(2, '0')} {f.free ? <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">Gratuit</span> : <span className="ml-1 rounded-full bg-blue-soft px-2 py-0.5 text-xs font-bold text-blue-text">Belyah Pro</span>}</span>
-                  <b className="mt-1 block font-display text-2xl">{f.title}</b>
-                  <span className="mt-1 block text-muted">{f.lead}</span>
-                </span>
-                <span className="font-semibold text-green-text group-hover:underline">Découvrir →</span>
-              </Link>
-            </li>
+      {/* 2. Les chiffres de la promesse (sans chiffres inventés). */}
+      <section className="mx-auto max-w-wide px-4 py-10">
+        <ul className="grid divide-y divide-line rounded-2xl border border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {[['24 h/24', 'vos clientes réservent, même quand le salon est fermé'], ['0 FCFA', 'pour créer votre vitrine et commencer'], ['5 min', 'pour être en ligne sur Belyah']].map(([n, t]) => (
+            <li key={n} className="p-6"><b className="block font-display text-4xl">{n}</b><span className="text-sm text-muted">{t}</span></li>
           ))}
-        </ol>
+        </ul>
       </section>
 
-      {/* Ce qui est gratuit au lancement. */}
+      {/* 3. Trois vœux d'un coup (Planity) : les 3 piliers numérotés. */}
       <section className="bg-soft">
-        <div className="mx-auto grid max-w-wide gap-10 px-4 py-14 md:grid-cols-[1fr_1fr] md:items-center md:py-20">
+        <div className="mx-auto grid max-w-wide gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-green-text">Gratuit pour tous les pros</p>
-            <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">Commencez gratuitement, passez à Belyah Pro quand vous êtes prêt</h2>
-            <p className="mt-3 text-muted">Votre vitrine et votre compte sont gratuits. Quand vous voulez l’agenda complet, les rappels WhatsApp, l’assistant IA, les fiches clients et la caisse, Belyah Pro prend le relais, avec les mêmes données.</p>
-            <Link href="/ajouter/" className="mt-6 inline-flex rounded-full bg-navy px-6 py-3.5 font-semibold text-white hover:bg-navy-deep">Créer ma vitrine gratuite</Link>
+            <h2 className="font-display text-3xl font-bold leading-tight md:text-5xl">Moins de temps au téléphone. Plus de clientes.</h2>
+            <p className="mt-4 max-w-md text-lg text-muted">Des heures gagnées, de nouvelles clientes, une gestion simple. Voici Belyah, tout-en-un, depuis votre téléphone.</p>
+            <Link href="/ajouter/" className="mt-7 inline-flex rounded-xl bg-navy px-5 py-3 font-semibold text-white hover:bg-navy-deep">Découvrir gratuitement</Link>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {FREE.map(([icon, t]) => (
-              <li key={t} className="flex gap-3 rounded-2xl bg-white p-5 shadow-card">
-                <span className="text-2xl" aria-hidden>{icon}</span>
-                <span className="font-semibold">{t}</span>
+          <ol className="space-y-8">
+            {PRO_FEATURES.slice(0, 3).map((f, i) => (
+              <li key={f.slug} className="grid grid-cols-[auto_1fr] gap-5">
+                <span className="font-display text-4xl">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <Link href={`/pro/fonctionnalites/${f.slug}/`} className="font-display text-2xl font-bold hover:underline">{f.title}</Link>
+                  <ul className="mt-2 space-y-1 text-sm">
+                    {f.benefits.slice(0, 3).map(([t]) => <li key={t} className="flex gap-2"><span aria-hidden>✓</span>{t}</li>)}
+                  </ul>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* 4. Blocs illustrés, en alternance clair / sombre. */}
+      <Block dark kicker="Vitrine gratuite" title={<>De nouvelles clientes.<br />En continu.</>}
+        text="Certaines cherchent exactement votre spécialité, d’autres viennent d’arriver dans le quartier. Sur Belyah, elles vous trouvent, voient vos prix et réservent."
+        points={['Votre vitrine sur Belyah, avec vos prestations et vos prix', 'Le chat avec vos clientes depuis votre vitrine', 'Un lien et un QR code à partager partout']}
+        visual={<div className="grid grid-cols-2 gap-3">{UNIVERSES.map((u) => <div key={u.key} className="relative overflow-hidden rounded-2xl"><img src={PHOTO[u.key]} alt="" className="h-40 w-full -scale-x-100 object-cover sm:h-52" style={{ objectPosition: '70% 25%' }} /><span className="absolute bottom-2 left-2 rounded-full bg-white px-3 py-1 text-sm font-bold text-navy">{u.label}</span></div>)}</div>}
+        href="/pro/fonctionnalites/vitrine-reservation/" />
+
+      <Block flip kicker="Agenda" title={<>L’agenda se remplit<br />tout seul.</>}
+        text="Plus besoin de décrocher : vos clientes réservent leur rendez-vous en autonomie, avec l’intervenant de leur choix."
+        points={['Réservation 24 h/24', 'Planning de chaque intervenant', 'Heures creuses remplies avec les bons plans', 'Réservation depuis vos réseaux sociaux']}
+        visual={<img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belyah Pro" className="w-full rounded-2xl border border-line shadow-float" />}
+        href="/pro/fonctionnalites/agenda-rappels/" />
+
+      <Block dark title={<>Des clientes qui viennent<br />au rendez-vous.</>}
+        text="La veille, votre cliente reçoit un rappel sur WhatsApp avec les boutons « Je confirme » ou « Déplacer ». Fini les fauteuils vides."
+        points={['Confirmation dès la réservation', 'Rappel la veille sur WhatsApp', 'Le créneau se libère si elle déplace']}
+        visual={
+          <div className="mx-auto max-w-sm rounded-[2rem] bg-white/5 p-6 ring-1 ring-white/10">
+            <div className="rounded-2xl bg-white p-4 text-ink shadow-float">
+              <p className="flex items-center gap-2 text-xs text-muted"><span className="grid h-5 w-5 place-items-center rounded bg-[#25D366] text-[10px] text-white">W</span> Salon Kalia Beauté · Belyah</p>
+              <p className="mt-2 text-sm">⏰ Rappel : votre RDV <b>demain à 10 h</b> pour <b>Tresses</b> chez Salon Kalia Beauté, Louis.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
+                <span className="rounded-lg bg-emerald-50 py-2 text-center text-emerald-700">✅ Je confirme</span>
+                <span className="rounded-lg bg-soft py-2 text-center">🔄 Déplacer</span>
+              </div>
+            </div>
+          </div>
+        }
+        href="/pro/fonctionnalites/agenda-rappels/" />
+
+      <Block flip kicker="Belyah Pro" title={<>Votre salon<br />dans votre poche.</>}
+        text="Assistant IA sur WhatsApp, fiches clientes, caisse et rapport du soir : la vue complète sur ordinateur, le suivi rapide sur téléphone."
+        points={PRO_FEATURES.slice(2).map((f) => f.title)}
+        visual={<AppShots />}
+        href="/pro/fonctionnalites/assistant-ia/" />
+
+      {/* 5. Une plateforme, tous les métiers (Fresha). */}
+      <section className="bg-soft">
+        <div className="mx-auto max-w-wide px-4 py-14 md:py-20">
+          <h2 className="text-center font-display text-3xl font-bold md:text-4xl">Une plateforme, tous les métiers du bien-être</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {UNIVERSES.flatMap((u) => u.sectors.slice(0, 3).map((s) => ({ u, s }))).map(({ u, s }) => (
+              <li key={u.key + s.label}>
+                <Link href={`/ajouter/?univers=${u.key}`} className="group relative block overflow-hidden rounded-2xl">
+                  <img src={PHOTO[u.key]} alt="" className="h-36 w-full -scale-x-100 object-cover brightness-75 transition duration-500 group-hover:scale-105 group-hover:brightness-90 md:h-44" style={{ objectPosition: '70% 25%' }} />
+                  <span className="absolute bottom-3 left-3 font-display text-lg font-bold text-white drop-shadow">{s.label}</span>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* Pour qui : les 4 univers. */}
-      <section className="mx-auto max-w-wide px-4 py-14 md:py-20">
-        <h2 className="font-display text-3xl font-bold md:text-4xl">Pour tous les pros du bien-être</h2>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {UNIVERSES.map((u) => (
-            <li key={u.key} className="rounded-2xl border border-line bg-white p-5 shadow-card">
-              <b className="font-display text-xl" style={{ color: u.color }}>{u.label}</b>
-              <span className="ml-2 text-sm text-muted">{u.tagline}</span>
-              <p className="mt-2 text-sm text-ink/80">{u.sectors.slice(0, 6).map((s) => s.label).join(', ')}…</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Appel final. */}
+      {/* 6. Appel final. */}
       <section className="bg-navy text-white">
         <div className="mx-auto flex max-w-wide flex-col items-start justify-between gap-6 px-4 py-14 md:flex-row md:items-center">
           <div>
@@ -139,7 +178,8 @@ export default function Page() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/ajouter/" className="rounded-full bg-sun px-6 py-3.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
-            <a href={demoUrl} target="_blank" rel="noreferrer" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Être accompagné sur WhatsApp</a>
+            <Link href="/pro/tarifs/" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Voir les tarifs</Link>
+            <a href={demoUrl} target="_blank" rel="noreferrer" className="rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Demander une démo</a>
           </div>
         </div>
       </section>
