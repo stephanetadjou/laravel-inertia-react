@@ -231,7 +231,7 @@ export function BusinessList() {
 
       <button type="button" onClick={() => setMapOpen(!mapOpen)} className="cx-btn-ghost mt-3 w-full md:hidden">{mapOpen ? '☰ Voir la liste' : `🗺️ Voir sur la carte (${pins.length})`}</button>
 
-      <div className="mt-4 md:grid md:grid-cols-[1fr_420px] md:gap-5">
+      <div className="mt-4 md:grid md:grid-cols-2 md:gap-5">
         <div className={`min-w-0 ${mapOpen ? 'hidden md:block' : ''}`}>
           {error && <p className="rounded-2xl bg-soft p-6 text-center text-muted">La liste est momentanément indisponible. Réessayez dans un instant.</p>}
           {rows === null && !error && <div className="space-y-3">{[0, 1, 2, 3].map((n) => <div key={n} className="h-28 animate-pulse rounded-2xl bg-soft" />)}</div>}
