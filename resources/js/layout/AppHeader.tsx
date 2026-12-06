@@ -46,7 +46,6 @@ export function railOrder(sections: NavSection[], pinned: string[] = []): NavSec
 
 /** Belyah Pro : rail court et fixe ; les applications proches sont groupées dans un menu déroulant. */
 const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
-    'home',
     'actions',
     'agenda',
     'discussions',
@@ -67,7 +66,7 @@ function BelyahRail({ sections, current }: { sections: NavSection[]; current?: s
         return () => window.removeEventListener('bx-chat-todo', on);
     }, []);
     const listed = BELYAH_RAIL.flatMap((e) => (typeof e === 'string' ? [e] : e.keys));
-    const others = sections.filter((s) => !listed.includes(s.key) && s.key !== 'settings');
+    const others = sections.filter((s) => !listed.includes(s.key) && s.key !== 'settings' && s.key !== 'home');
     const settings = find('settings');
     const link = (s: NavSection) =>
         s.key === 'discussions' ? (
@@ -87,8 +86,9 @@ function BelyahRail({ sections, current }: { sections: NavSection[]; current?: s
 
     return (
         <aside className="nx-rail fixed inset-y-0 left-0 z-99999 hidden w-[84px] flex-col items-stretch px-2 py-3 md:flex">
-            <Link href="/dashboard" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Accueil">
+            <Link href="/dashboard" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Dashboard">
                 <MenentiaSymbol className="h-8 w-8" onDark />
+                DASHBOARD
             </Link>
             <nav className="flex flex-1 flex-col gap-0.5" aria-label="Applications">
                 {BELYAH_RAIL.map((e) => {
