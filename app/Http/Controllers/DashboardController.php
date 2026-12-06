@@ -21,6 +21,8 @@ use App\Services\Fleet;
 use App\Services\Occupation;
 use App\Services\Onboarding;
 use App\Services\ProspectPipeline;
+use App\Services\SalesPerformance;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -60,6 +62,8 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard/Index', [
             // Belyah Pro : la vitrine sur 7 jours.
             'vitrine' => $organization->isBelyah() ? VitrineController::week($organization) : null,
+            // Belyah Pro : les ventes du jour / de la semaine / du mois, comparées à la période d'avant.
+            'sales' => $organization->isBelyah() && $user->canManageOrganization() ? $this->sales($request, $storeIds) : null,
             // « Pour bien démarrer » : étapes selon le secteur et les modules, cochées toutes seules.
             'onboarding' => $user->canManageOrganization() ? (new Onboarding($organization))->forDashboard() : null,
             'kpis' => $this->kpis($user, $storeIds, $counts->all()),
@@ -75,6 +79,21 @@ class DashboardController extends Controller
             // Moteur d'occupation : la semaine en cours et les creux / saturations à traiter.
             'occupation' => Occupation::applies($organization) ? $this->occupation($organization, $storeIds) : null,
         ]);
+    }
+
+    /**
+     * @param  array<int, int>  $storeIds
+     * @return array<string, mixed>
+     */
+    private function sales(Request $request, array $storeIds): array
+    {
+        $engine = new SalesPerformance($storeIds);
+        $period = in_array($request->query('period'), SalesPerformance::PERIODS, true) ? (string) $request->query('period') : 'day';
+        $date = rescue(fn () => $request->filled('date') ? Carbon::parse((string) $request->query('date'))->startOfDay() : null, null, false) ?? today();
+        [$from, $to] = SalesPerformance::range($period, $date);
+        [$pFrom, $pTo] = SalesPerformance::range($period, SalesPerformance::previous($period, $date));
+
+        return ['period' => $period, 'date' => $date->toDateString(), 'previous' => $engine->totals($pFrom, $pTo)] + $engine->report($from, $to);
     }
 
     /**

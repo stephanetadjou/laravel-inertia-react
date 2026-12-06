@@ -20,6 +20,7 @@ import OccupationPanel, {
 import OnboardingChecklist, {
     OnboardingData,
 } from "../../components/common/OnboardingChecklist";
+import BelyahSales, { BelyahSalesData } from "../../components/dashboard/BelyahSales";
 import "./dashboard.css";
 
 /*
@@ -61,6 +62,7 @@ interface TodayAppointment {
 
 interface PageProps {
     onboarding: OnboardingData | null;
+    sales?: BelyahSalesData | null;
     vitrine?: { view: number; whatsapp: number; booking: number; contact: number; rdv: number } | null;
     kpis: KpiCard[];
     todo: { discussions: number; tasks: number };
@@ -68,7 +70,7 @@ interface PageProps {
     today: TodayAppointment[];
     occupation: OccupationData | null;
     flash?: { success?: string; error?: string };
-    auth?: { organization?: { has_agenda?: boolean; marketplace_incomplete?: boolean } | null };
+    auth?: { organization?: { name?: string; has_agenda?: boolean; marketplace_incomplete?: boolean } | null };
     [key: string]: unknown;
 }
 
@@ -87,7 +89,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 function DashboardIndex() {
-    const { onboarding, vitrine, kpis, todo, actions, today, occupation, flash, auth } =
+    const { onboarding, sales, vitrine, kpis, todo, actions, today, occupation, flash, auth } =
         usePage<PageProps>().props;
     const hasAgenda = auth?.organization?.has_agenda ?? true;
     const headerHeight = useHeaderHeight();
@@ -103,14 +105,14 @@ function DashboardIndex() {
         <div className="mdash bx-home">
             <Head title="Accueil" />
 
-            <header className="mdash-top" style={{ top: headerHeight }}>
+            {!sales && (<header className="mdash-top" style={{ top: headerHeight }}>
                 <div className="mdash-top-in">
                     <div>
                         <h1>Accueil</h1>
                         <small className="first-letter:uppercase">{day}</small>
                     </div>
                 </div>
-            </header>
+            </header>)}
 
             {auth?.organization?.marketplace_incomplete && (
                 <div className="mdash-flash">
@@ -128,12 +130,21 @@ function DashboardIndex() {
                 <div className="mdash-flash bad">{flash.error}</div>
             )}
 
-            <WelcomeBanner />
+            {sales ? (
+                <BelyahSales
+                    data={sales}
+                    name={auth?.organization?.name ?? ""}
+                    appointments={kpis.find((k) => k.key === "appointments_today")?.value ?? today.length}
+                    toRecall={kpis.find((k) => k.key === "to_recall")?.value ?? 0}
+                />
+            ) : (
+                <WelcomeBanner />
+            )}
 
             {/* Belyah Pro : pas de « Pour bien démarrer » sur l’Accueil. */}
             {onboarding && document.documentElement.dataset.brand !== "belyah" && <OnboardingChecklist data={onboarding} />}
 
-            <section className="mdash-grid" aria-label="Chiffres clés">
+            {!sales && (<section className="mdash-grid" aria-label="Chiffres clés">
                 <div className="c12 mdash-kpis">
                     {kpis.map((k, i) => (
                         <Kpi
@@ -154,13 +165,13 @@ function DashboardIndex() {
                         />
                     ))}
                 </div>
-            </section>
+            </section>)}
 
             <section className="mdash-grid mt-4" aria-label="Actions du jour">
                 <article className={`mdash-panel ${hasAgenda ? "c8" : "c12"}`}>
                     <div className="mdash-ph">
                         <div>
-                            <h2>Actions du jour</h2>
+                            <h2>{sales ? "⚡ Agir maintenant" : "Actions du jour"}</h2>
                             <small className="mdash-sub">
                                 Ce qui attend une réponse ou une relance
                             </small>
@@ -214,7 +225,7 @@ function DashboardIndex() {
                     <article className="mdash-panel c4">
                         <div className="mdash-ph">
                             <div>
-                                <h2>Aujourd’hui</h2>
+                                <h2>{sales ? "📅 Prochains RDV" : "Aujourd’hui"}</h2>
                                 <small className="mdash-sub">
                                     Prochains rendez-vous
                                 </small>
@@ -273,7 +284,7 @@ function DashboardIndex() {
                 <section className="mdash-grid" aria-label="Ma vitrine cette semaine">
                     <article className="mdash-panel c12">
                         <div className="mdash-ph">
-                            <h2>Ma vitrine cette semaine</h2>
+                            <h2>🪟 Ma vitrine cette semaine</h2>
                             <Link href="/vitrine" className="text-sm font-semibold">Voir les statistiques →</Link>
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
@@ -294,6 +305,11 @@ function DashboardIndex() {
                 </section>
             )}
             {occupation && <OccupationPanel data={occupation} />}
+            {sales && (
+                <Link href="/performance" className="self-end text-sm font-semibold text-[#16807A] hover:underline">
+                    Voir la performance complète →
+                </Link>
+            )}
         </div>
     );
 }

@@ -264,7 +264,7 @@ class Occupation
             $staff = StaffMember::where('store_id', $store->id)->where('active', true)->with('store')->orderBy('name')->get();
             $closures = Closure::affecting($store, $from, $to->copy()->subDay())->get();
             $appointments = Appointment::where('store_id', $store->id)
-                ->whereIn('status', Appointment::BLOCKING_STATUSES)
+                ->whereIn('status', [...Appointment::BLOCKING_STATUSES, 'honored']) // un RDV honoré a bien occupé l'équipe
                 ->where('starts_at', '>=', $from->copy()->subHours(10))
                 ->where('starts_at', '<', $to)
                 ->get(['starts_at', 'duration_minutes', 'staff_member_id'])
@@ -292,6 +292,9 @@ class Occupation
                     $row = $this->row('staff-'.$member->id, $member->name, $store->name, $day, $windows, $busy, 1);
                     $share = $unassigned === [] ? 0 : (int) round(self::overlap($unassigned, $windows) / $staff->count());
                     $row['booked'] = min($row['capacity'], $row['booked'] + $share);
+                    // Carte des heures : la même part des rendez-vous sans intervenant.
+                    $row['shared'] = $unassigned;
+                    $row['share_div'] = $staff->count();
                     $rows->push($row);
                 }
             }
@@ -389,7 +392,8 @@ class Occupation
                     continue;
                 }
                 $capacity[$dow][$h] = ($capacity[$dow][$h] ?? 0) + $minutes;
-                $booked[$dow][$h] = ($booked[$dow][$h] ?? 0) + min($minutes, self::overlap($slot['busy'], $windows));
+                $shared = empty($slot['shared']) ? 0 : (int) round(self::overlap($slot['shared'], $windows) / max(1, $slot['share_div']));
+                $booked[$dow][$h] = ($booked[$dow][$h] ?? 0) + min($minutes, self::overlap($slot['busy'], $windows) + $shared);
             }
         }
 
