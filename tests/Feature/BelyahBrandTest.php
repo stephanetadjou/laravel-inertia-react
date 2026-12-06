@@ -71,3 +71,8 @@ it('turns on the ten menu apps for Belyah pros', function () {
     }
     expect($org->brandKey())->toBe('belyah');
 });
+
+it('serves the quick chat panel list as JSON', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->getJson('/discussions-quick')->assertOk()->assertJsonStructure(['todo', 'conversations']);
+});

@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { SidebarProvider } from '../context/SidebarContext';
 import { Link, usePage } from '@inertiajs/react';
 import AppHeader from './AppHeader';
+import ChatFab from './ChatFab';
 import { isConfigPath } from './navigation';
 import useIsMobile from './useIsMobile';
 import '../pages/Dashboard/dashboard.css';
@@ -33,7 +34,7 @@ function DesktopOnly() {
 }
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { url } = usePage();
+    const { url, props } = usePage<{ brand?: string }>();
     const mobile = useIsMobile();
     const blocked = mobile && isConfigPath(url);
 
@@ -42,6 +43,7 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
             <div className="nx-app min-h-screen pb-20 md:pb-0 md:pl-[84px]">
                 <AppHeader />
                 <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">{blocked ? <DesktopOnly /> : children}</main>
+                {props.brand === 'belyah' && <ChatFab />}
             </div>
         </SidebarProvider>
     );

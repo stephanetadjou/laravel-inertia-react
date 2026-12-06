@@ -14,6 +14,7 @@ use App\Services\Assistant;
 use App\Services\ConversationSummary;
 use App\Services\CustomerLifecycle;
 use App\Services\WhatsAppConversation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -81,6 +82,43 @@ class ConversationController extends Controller
             'users' => User::where('organization_id', $user->organization_id)->orderBy('name')->get(['id', 'name']),
             'templates' => $selected ? MessageTemplate::where('organization_id', $user->organization_id)->sendable()->orderBy('name')
                 ->get(['id', 'name', 'language', 'category', 'body_text', 'body_variables']) : [],
+        ]);
+    }
+
+    /** Bouton chat flottant (Belyah Pro) : 20 dernières discussions et nombre à traiter, en JSON. */
+    public function quick(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $contacts = $this->scope($user)
+            ->whereNotNull('last_inbound_at')
+            ->with(['customer:id,name'])
+            ->orderByDesc('needs_attention')->orderByDesc('last_inbound_at')
+            ->limit(20)->get();
+
+        return response()->json([
+            'todo' => $this->scope($user)->where('needs_attention', true)->count(),
+            'conversations' => $contacts->map(fn (Contact $c) => [
+                'id' => $c->id,
+                'name' => $this->displayName($c),
+                'needs_attention' => $c->needs_attention,
+                'last' => $this->lastMessage($c),
+                'last_at' => $c->last_inbound_at?->toIso8601String(),
+            ])->values(),
+        ]);
+    }
+
+    /** Fil d'une discussion pour le panneau de réponse rapide. */
+    public function quickThread(Request $request, Contact $contact): JsonResponse
+    {
+        $this->authorizeVisible($request, $contact);
+        $thread = $this->thread($contact);
+
+        return response()->json([
+            'id' => $thread['id'],
+            'name' => $thread['name'],
+            'phone' => $thread['phone'],
+            'messages' => $thread['messages'] ?? [],
+            'window_open' => WhatsAppConversation::windowOpen($contact),
         ]);
     }
 

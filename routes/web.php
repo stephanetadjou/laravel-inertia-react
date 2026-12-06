@@ -224,6 +224,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/customers/{customer}/loyalty/adjust', [LoyaltyController::class, 'adjust'])->middleware('module:fidelite')->name('customers.loyalty.adjust');
 
     // Discussions WhatsApp (boîte de réception partagée) et tableau par source de pub.
+    Route::get('/discussions-quick', [ConversationController::class, 'quick'])->name('discussions.quick');
+    Route::get('/discussions-quick/{contact}', [ConversationController::class, 'quickThread'])->name('discussions.quick-thread');
     Route::get('/discussions', [ConversationController::class, 'index'])->name('discussions.index');
     Route::get('/discussions/{contact}', [ConversationController::class, 'show'])->name('discussions.show');
     Route::post('/discussions/{contact}/reply', [ConversationController::class, 'reply'])->name('discussions.reply');
