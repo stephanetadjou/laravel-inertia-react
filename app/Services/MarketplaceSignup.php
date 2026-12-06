@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\Store;
 use App\Models\User;
 use App\Modules\CarteDigitale\Services\DigitalCards;
+use App\Support\SectorPresets;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,6 +26,9 @@ class MarketplaceSignup
     /** Modules de l'offre Gratuit créée depuis la marketplace (le socle est toujours actif). */
     // Réservation en ligne et formules (séance, mois, année) prêtes dès la création.
     public const MODULES = ['catalogue', 'rdv', 'abonnements'];
+
+    /** Toujours actifs pour une vitrine Belyah : le catalogue et la prise de rendez-vous. */
+    public const BASE_MODULES = ['catalogue', 'rdv'];
 
     /**
      * @param  array<string, mixed>  $data  champs validés par Api\MarketplaceController::store
@@ -43,10 +47,12 @@ class MarketplaceSignup
                 'whatsapp_api_enabled' => false,
                 'status' => Organization::STATUS_ACTIVE,
             ]);
-            $organization->setModules(self::MODULES);
+            // Belyah : les modules propres au secteur choisi (préréglage), sinon le socle de la vitrine.
+            $organization->setModules(SectorPresets::has($data['sector']) ? array_values(array_unique([...SectorPresets::PRESETS[$data['sector']]['modules'], ...self::BASE_MODULES])) : self::MODULES);
             $organization->forceFill([
                 'plan' => 'gratuit',
                 'signup_source' => 'connectlyx',
+                'brand' => 'belyah',
                 'country' => $data['country'],
                 'marketplace_listed' => true,
                 // Réservations « à confirmer » par le gérant (Paramètres › Réservation en ligne).

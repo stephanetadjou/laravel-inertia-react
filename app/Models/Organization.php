@@ -138,6 +138,22 @@ class Organization extends Model
     ];
 
     /** Pack en vigueur : celui de l'essai pendant l'essai, sinon l'offre souscrite. */
+    /** Marques du logiciel : un même code, un habillage par marque. */
+    public const BRANDS = [
+        'clientlyx' => 'ClientlyX',
+        'belyah' => 'Belyah Pro',
+    ];
+
+    public function brandKey(): string
+    {
+        return $this->brand === 'belyah' ? 'belyah' : 'clientlyx';
+    }
+
+    public function isBelyah(): bool
+    {
+        return $this->brandKey() === 'belyah';
+    }
+
     public function pack(): string
     {
         if ($this->status === self::STATUS_TRIAL) {

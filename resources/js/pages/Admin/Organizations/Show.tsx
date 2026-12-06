@@ -26,7 +26,7 @@ interface PageProps {
     platform_whatsapp_ready: boolean;
     credits: { balance: number | null; cost: number; custom_cost: number | null; movements: { id: number; amount: number; balance_after: number; reason: string; user: string | null; at: string | null }[] };
     logs: PlatformLogRow[];
-    options: { plans: Option[] };
+    options: { plans: Option[]; brands: Option[] };
     errors: Record<string, string>;
     [key: string]: unknown;
 }
@@ -201,6 +201,21 @@ function OrganizationShow() {
             <div className="mdash-grid">
                 <Panel title="Offre et essai" className="c7">
                     <div className="space-y-5 p-5 text-sm">
+                        <label className="block">
+                            <span className="mb-1 block font-medium">Marque</span>
+                            <select
+                                className={fieldClasses()}
+                                value={o.brand}
+                                onChange={(e) => router.put(`${base}/brand`, { brand: e.target.value }, { preserveScroll: true })}
+                            >
+                                {options.brands.map((b) => (
+                                    <option key={b.value} value={b.value}>
+                                        {b.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <span className="mt-1 block text-xs text-gray-500">Belyah Pro : pros du bien-être venus de belyah.com. ClientlyX : toutes les autres PME.</span>
+                        </label>
                         <label className="block">
                             <span className="mb-1 block font-medium">Plan</span>
                             <select

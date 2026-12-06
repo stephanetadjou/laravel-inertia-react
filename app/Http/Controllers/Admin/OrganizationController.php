@@ -146,6 +146,22 @@ class OrganizationController extends Controller
         return back()->with('success', "Essai prolongé jusqu’au {$organization->trial_ends_at->format('d/m/Y')}.");
     }
 
+    /** Marque de l'entreprise (habillage Belyah Pro ou ClientlyX). */
+    public function changeBrand(Request $request, Organization $organization): RedirectResponse
+    {
+        $data = $request->validate(['brand' => ['required', Rule::in(array_keys(Organization::BRANDS))]]);
+
+        if ($data['brand'] === $organization->brandKey()) {
+            return back();
+        }
+
+        $previous = $organization->brandKey();
+        $organization->forceFill(['brand' => $data['brand']])->save();
+        PlatformLog::record('organization.brand_changed', 'Marque '.Organization::BRANDS[$data['brand']], ['from' => $previous, 'to' => $data['brand']], $organization);
+
+        return back()->with('success', 'Marque '.Organization::BRANDS[$data['brand']].' enregistrée.');
+    }
+
     public function changePlan(Request $request, Organization $organization): RedirectResponse
     {
         $data = $request->validate(['plan' => ['required', Rule::in(array_keys(Organization::PLANS))]]);
@@ -290,6 +306,7 @@ class OrganizationController extends Controller
             'signup_source' => $o->signup_source,
             'offer' => $o->offerLabel(),
             'plan' => $o->plan,
+            'brand' => $o->brandKey(),
             'plan_label' => Organization::PLANS[$o->plan]['label'] ?? $o->plan,
             'status' => $o->status,
             'status_label' => $trialExpired ? 'Essai terminé' : (Organization::STATUSES[$o->status] ?? $o->status),
@@ -326,6 +343,7 @@ class OrganizationController extends Controller
         return [
             'statuses' => $list(self::STATUS_FILTERS),
             'sectors' => $list(Organization::SECTORS),
+            'brands' => collect(Organization::BRANDS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all(),
             'plans' => collect(Organization::PLANS)->map(fn ($p, $key) => ['value' => $key, 'label' => $p['label'].' · '.($p['price'] === null ? 'sur devis' : number_format($p['price'], 0, ',', ' ').' FCFA / mois')])->values()->all(),
             'offers' => [['value' => 'menentia', 'label' => 'ClientlyX'], ['value' => 'retail', 'label' => 'Analyse commerciale']],
         ];
