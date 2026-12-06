@@ -23,7 +23,7 @@ export type ExportData = {
 type Format = { file: string; w: number; h: number; svg: string };
 
 const FONT = "Arial, Helvetica, sans-serif";
-const INK = '#0D2B4E';
+const INK = '#0F3D3E';
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -96,7 +96,7 @@ export function formats(d: ExportData): Format[] {
       <text x="74" y="52" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="11" fill="${c}">${t('en 1 scan', 'in 1 scan')}</text>
       ${qr(d.link, 34, 64, 80)}
       <text x="74" y="168" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="8" fill="${INK}">${name}</text>
-      <text x="74" y="180" text-anchor="middle" font-family="${FONT}" font-size="5" fill="#4A6078">${contact}</text>`) },
+      <text x="74" y="180" text-anchor="middle" font-family="${FONT}" font-size="5" fill="#55706B">${contact}</text>`) },
   ];
 }
 
@@ -220,11 +220,11 @@ export function cardFaces(d: ExportData): { file: string; svg: string }[] {
       <g>${avatar({ ...d, photo: d.photo }, 12, 11, 4.5, 'a1').replace(/fill="#fff" fill-opacity="0.25"/, `fill="${c}"`)}</g>
       <text x="19" y="12.5" font-family="${FONT}" font-weight="700" font-size="4.2" fill="${INK}">${name}</text>
       <text x="7" y="27" font-family="${FONT}" font-weight="700" font-size="4.6" fill="${INK}">${person}</text>
-      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#4A6078">${job}</text>
+      <text x="7" y="32" font-family="${FONT}" font-size="3" fill="#55706B">${job}</text>
       <text x="7" y="42" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.phone, 26))}</text>
       <text x="7" y="46.5" font-family="${FONT}" font-size="2.6" fill="${INK}">${esc(cut(d.email, 30))}</text>
       ${qr(d.link, 55, 12, 25)}
-      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#4A6078">${t('Scannez-moi', 'Scan me')}</text>`;
+      <text x="67.5" y="41" text-anchor="middle" font-family="${FONT}" font-size="2.4" fill="#55706B">${t('Scannez-moi', 'Scan me')}</text>`;
 
   switch (d.template ?? 'classique') {
     case 'chevrons':
@@ -264,13 +264,13 @@ export function cardFaces(d: ExportData): { file: string; svg: string }[] {
         ${T(63, 22, 2.6, '#fff', job, 'text-anchor="middle"')}${list(80, 36, '#fff', 'end')}`;
       break;
     case 'vagues':
-      recto = `<rect width="85" height="55" rx="3" fill="#F4F8FC"/>
+      recto = `<rect width="85" height="55" rx="3" fill="#F2F7F5"/>
         <path d="M58 0 Q48 18 60 28 T56 55 H85 V0 Z" fill="${c}" fill-opacity="0.35"/><path d="M64 0 Q54 20 66 30 T62 55 H85 V0 Z" fill="${c}" fill-opacity="0.6"/><path d="M71 0 Q63 22 73 32 T70 55 H85 V0 Z" fill="${c}"/>
         <rect x="5" y="7" width="40" height="8" rx="4" fill="none" stroke="${c}" stroke-width="0.6"/>${B(25, 12.6, 3.6, DARK, person, 'text-anchor="middle"')}
         <rect x="5" y="16.5" width="30" height="5" rx="2.5" fill="${c}"/>${T(20, 19.9, 2.4, '#fff', job, 'text-anchor="middle"')}
         ${list(6, 31, DARK)}${B(6, 43, 2.6, DARK, name)}
         <rect x="47" y="17" width="20" height="20" rx="3" fill="#fff" stroke="${c}" stroke-width="0.6"/>${qr(d.link, 49, 19, 16)}`;
-      verso = `<rect width="85" height="55" rx="3" fill="#F4F8FC"/>
+      verso = `<rect width="85" height="55" rx="3" fill="#F2F7F5"/>
         <path d="M27 0 Q37 18 25 28 T29 55 H0 V0 Z" fill="${c}" fill-opacity="0.35"/><path d="M21 0 Q31 20 19 30 T23 55 H0 V0 Z" fill="${c}" fill-opacity="0.6"/><path d="M14 0 Q22 22 12 32 T15 55 H0 V0 Z" fill="${c}"/>
         <rect x="35" y="22" width="44" height="11" rx="5.5" fill="none" stroke="${DARK}" stroke-width="0.6"/>${logo(d, 41, 27.5, 3.6, 'v', true)}${B(46.5, 29, 3.6, DARK, name)}`;
       break;

@@ -4,9 +4,9 @@
 
 :root { color-scheme: light; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body { background: #ffffff; color: #0D2B4E; }
+body { background: #ffffff; color: #0F3D3E; }
 h1, h2, h3 { text-wrap: balance; }
-::selection { background: #FFC93C; color: #0D2B4E; }
+::selection { background: #E8C07D; color: #0F3D3E; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -15,11 +15,11 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Marque : Belyah en gras, le X en orange (comme ClientlyX). */
 .cx-brand { font-weight: 800; letter-spacing: -0.01em; }
-.cx-x { color: #1E88E5; }
+.cx-x { color: #16807A; }
 
 /* Touche Belyah : un réseau de points reliés (les entreprises connectées). */
 .cx-network {
-  background-color: var(--cx-theme, #0D2B4E);
+  background-color: var(--cx-theme, #0F3D3E);
   background-image:
     radial-gradient(circle at 1px 1px, rgba(255, 212, 59, 0.35) 1.5px, transparent 0),
     radial-gradient(ellipse at 85% 0%, rgba(232, 89, 12, 0.35), transparent 55%);

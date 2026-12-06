@@ -9,14 +9,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        green: { DEFAULT: '#1E88E5', text: '#1565C0', soft: '#E3F2FD' },
-        blue: { DEFAULT: '#1565C0', text: '#0D47A1', soft: '#E8F1FB' },
-        navy: { DEFAULT: '#0D2B4E', deep: '#081C33' },
-        sun: '#FFC93C',
-        ink: '#0D2B4E',
-        muted: '#4A5B70',
-        soft: '#F4F8FC',
-        line: '#E2EAF2',
+        // Thème Belyah « Émeraude et sable » : émeraude (actions), bleu-vert nuit (textes, fonds sombres), sable doré (accent).
+        green: { DEFAULT: '#16807A', text: '#0E6B66', soft: '#DDF2EF' },
+        blue: { DEFAULT: '#1F6F6A', text: '#0B4F4B', soft: '#E6F2F0' },
+        navy: { DEFAULT: '#0F3D3E', deep: '#0A2B2C' },
+        sun: '#E8C07D',
+        ink: '#0F3D3E',
+        muted: '#55706B',
+        soft: '#F2F7F5',
+        line: '#DDE7E4',
         warn: { DEFAULT: '#C62828', soft: '#FDECEC' },
       },
       fontFamily: {
@@ -25,8 +26,8 @@ export default {
       },
       maxWidth: { page: '120rem', wide: '120rem' },
       boxShadow: {
-        card: '0 1px 2px rgba(13,43,78,.05), 0 8px 24px rgba(13,43,78,.05)',
-        float: '0 24px 60px -12px rgba(13,43,78,.25)',
+        card: '0 1px 2px rgba(15,61,62,.05), 0 8px 24px rgba(15,61,62,.05)',
+        float: '0 24px 60px -12px rgba(15,61,62,.25)',
       },
     },
   },

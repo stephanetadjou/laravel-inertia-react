@@ -17,7 +17,7 @@ import { sectorTheme } from '@/lib/sectors';
 
 type Biz = { plan?: string; card_url?: string | null; slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
 
-function Qr({ text, className, color = '#0D2B4E' }: { text: string; className: string; color?: string }) {
+function Qr({ text, className, color = '#0F3D3E' }: { text: string; className: string; color?: string }) {
   const m = encodeQr(text, 'M');
   const box = m.size + 8;
   return (

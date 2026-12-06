@@ -569,7 +569,7 @@ function QrCard({ b, whatsapp, compact = false }: { b: BusinessDetail; whatsapp:
     <div className={`mt-6 flex items-center gap-4 rounded-2xl bg-white p-4 text-ink ${compact ? 'w-fit' : ''}`}>
       <svg viewBox={`0 0 ${box} ${box}`} className={compact ? 'h-24 w-24' : 'h-28 w-28 sm:h-32 sm:w-32'} shapeRendering="crispEdges" role="img" aria-label="QR code">
         <rect width={box} height={box} fill="#fff" />
-        <path d={qrPath(qr)} fill="#0D2B4E" />
+        <path d={qrPath(qr)} fill="#0F3D3E" />
       </svg>
       <div className="text-sm">
         <b className="block font-display text-base">Scannez pour {whatsapp ? 'écrire sur WhatsApp' : 'ouvrir cette page'}</b>

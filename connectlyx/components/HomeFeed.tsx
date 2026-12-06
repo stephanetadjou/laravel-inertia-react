@@ -24,8 +24,8 @@ const KIND_STYLE: Record<FeedItem['kind'], string> = {
   request: 'bg-emerald-50 text-emerald-700',
 };
 const GRADIENT: Record<FeedItem['kind'], string> = {
-  sponsored: 'from-[#9775FA] to-[#1565C0]',
-  deal: 'from-[#FFC93C] to-[#1E88E5]',
+  sponsored: 'from-[#9775FA] to-[#0E6B66]',
+  deal: 'from-[#E8C07D] to-[#16807A]',
   offer: 'from-[#FFE066] to-[#F59F00]',
   event: 'from-[#63E6BE] to-[#0CA678]',
   request: 'from-[#74C0FC] to-[#1C7ED6]',
@@ -164,7 +164,7 @@ export function HomeFeed() {
   return (
     <>
       {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#EEF5FC] to-white">
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#EEF6F4] to-white">
         <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20">
           <div className="min-w-0">
             <p className="text-xs font-medium text-blue md:text-sm">
@@ -173,7 +173,7 @@ export function HomeFeed() {
             </p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
             <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
-              Réservez un <span className="text-[#1E88E5]">professionnel</span>
+              Réservez un <span className="text-[#16807A]">professionnel</span>
             </h1>
             <p className="mt-3 text-base text-ink/75 md:text-lg">
               Votre meilleure version commence quand vous prenez soin de vous. Nos experts sont disponibles pour votre bien-être.
@@ -256,7 +256,7 @@ export function HomeFeed() {
                   <Link key={s.id} href={feedHref(s)} prefetch={false} onClick={(e) => { e.preventDefault(); setSwipe(deals.indexOf(s)); }} className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition hover:-translate-y-1 hover:shadow-float">
                     <div className={`relative h-36 bg-gradient-to-br ${GRADIENT[s.kind]}`}>
                       {s.image_url && <img src={s.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                      {pct ? <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-1.5 font-display text-2xl font-bold text-[#1E88E5] shadow">-{pct} %</span> : null}
+                      {pct ? <span className="absolute left-3 top-3 rounded-xl bg-white px-3 py-1.5 font-display text-2xl font-bold text-[#16807A] shadow">-{pct} %</span> : null}
                       {s.kind === 'sponsored' && <span className="absolute right-3 top-3 rounded-full bg-sun px-2.5 py-1 text-xs font-bold text-navy">Sponsorisé</span>}
                       {left && <span className="absolute bottom-3 right-3 rounded-full bg-navy/80 px-2.5 py-1 text-xs font-semibold text-white">⏳ encore {left}</span>}
                     </div>

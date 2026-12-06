@@ -18,8 +18,8 @@ import { Icon } from './Icon';
 // (les champs partent alors en paramètres de l'inscription, la photo reste locale).
 
 const COLORS = [
-  { name: 'Azur', value: '#1E88E5' },
-  { name: 'Bleu nuit', value: '#0D2B4E' },
+  { name: 'Émeraude', value: '#16807A' },
+  { name: 'Nuit', value: '#0F3D3E' },
   { name: 'Rose', value: '#C2187A' },
   { name: 'Vert', value: '#15803D' },
   { name: 'Bordeaux', value: '#9F1239' },

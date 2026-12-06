@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belyah', description },
 };
 
-export const viewport: Viewport = { themeColor: '#0D2B4E', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#0F3D3E', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

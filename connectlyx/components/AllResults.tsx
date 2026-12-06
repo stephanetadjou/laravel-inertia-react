@@ -17,7 +17,7 @@ const UNIVERSES = REQUEST_CATEGORIES.filter((c) => c.value !== 'autre');
 
 // Carte chargée à part (Leaflet), seulement sur cette page et dans le navigateur.
 const ResultsMap = dynamic(() => import('@/components/ResultsMap').then((m) => m.ResultsMap), { ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-soft" /> });
-const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#1E88E5', offer: '#1565C0', event: '#0CA678', request: '#1C7ED6', business: '#0D2B4E' };
+const PIN_COLOR: Record<string, string> = { sponsored: '#C99700', deal: '#16807A', offer: '#0E6B66', event: '#0CA678', request: '#1C7ED6', business: '#0F3D3E' };
 
 /*
  * « Voir tout » : recherche unifiée sur les services, bons plans, services

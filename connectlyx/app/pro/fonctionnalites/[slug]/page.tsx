@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   return (
     <>
-      <section className="bg-navy text-white" style={{ backgroundImage: 'radial-gradient(80% 70% at 90% 0%, rgba(30,136,229,.35), transparent 60%)' }}>
+      <section className="bg-navy text-white" style={{ backgroundImage: 'radial-gradient(80% 70% at 90% 0%, rgba(22,128,122,.35), transparent 60%)' }}>
         <div className="mx-auto grid max-w-wide items-center gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1fr_0.9fr]">
           <div>
             <p className="text-sm font-semibold text-sun">Fonctionnalité {i + 1} sur {PRO_FEATURES.length} {f.free ? '· Gratuit' : '· Belyah Pro'}</p>

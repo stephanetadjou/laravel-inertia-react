@@ -138,5 +138,5 @@ const THEME: Record<string, string> = {
 };
 
 export function sectorTheme(key: string): string {
-  return THEME[key] ?? '#0D2B4E';
+  return THEME[key] ?? '#0F3D3E';
 }

@@ -21,20 +21,20 @@ const START = ['Vitrine gratuite', 'Sans engagement', 'Prêt en 5 minutes', 'Car
 
 type Rdv = { col: number; top: number; h: number; time: string; who: string; what: string; tone: string };
 const RDV: Rdv[] = [
-  { col: 0, top: 0, h: 2, time: '9:00 - 10:00', who: 'Aïcha M.', what: 'Tresses', tone: 'bg-[#BBDEFB] text-[#0D2B4E]' },
+  { col: 0, top: 0, h: 2, time: '9:00 - 10:00', who: 'Aïcha M.', what: 'Tresses', tone: 'bg-[#BFE5DF] text-[#0F3D3E]' },
   { col: 1, top: 0, h: 2, time: '9:00 - 10:00', who: 'Marc O.', what: 'Coupe et barbe', tone: 'bg-[#FFE7A3] text-[#5C4100]' },
   { col: 2, top: 1, h: 2, time: '9:30 - 10:30', who: 'Grâce N.', what: 'Massage', tone: 'bg-[#B9F0E1] text-[#0B4F43]' },
   { col: 1, top: 3, h: 2, time: '10:30 - 11:30', who: 'Kevin A.', what: 'Coaching', tone: 'bg-[#B9F0E1] text-[#0B4F43]' },
   { col: 0, top: 4, h: 2, time: '11:00 - 12:00', who: 'Sarah E.', what: 'Ongles', tone: 'bg-[#FFE7A3] text-[#5C4100]' },
-  { col: 2, top: 4, h: 2, time: '11:00 - 12:00', who: 'Paul M.', what: 'Séance photo', tone: 'bg-[#BBDEFB] text-[#0D2B4E]' },
+  { col: 2, top: 4, h: 2, time: '11:00 - 12:00', who: 'Paul M.', what: 'Séance photo', tone: 'bg-[#BFE5DF] text-[#0F3D3E]' },
 ];
-const STAFF = [['A', 'Awa', 'bg-[#1E88E5]'], ['J', 'Junior', 'bg-[#F5B400]'], ['N', 'Nadia', 'bg-[#22B8A0]']];
+const STAFF = [['A', 'Awa', 'bg-[#16807A]'], ['J', 'Junior', 'bg-[#F5B400]'], ['N', 'Nadia', 'bg-[#22B8A0]']];
 
 const HEX = { clipPath: 'polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%)' };
 const RAIL: [string, string][] = [
-  ['bg-[#1E88E5]', 'M3 11l9-7 9 7v9H3z'],
+  ['bg-[#16807A]', 'M3 11l9-7 9 7v9H3z'],
   ['bg-[#22B8A0]', 'M4 5h16v15H4zM4 9h16M9 3v4M15 3v4'],
-  ['bg-[#FFC93C]', 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0'],
+  ['bg-[#E8C07D]', 'M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM5 21a7 7 0 0 1 14 0'],
   ['bg-[#7C8CF8]', 'M4 5h16v11H8l-4 4z'],
   ['bg-[#F06292]', 'M5 20V10M12 20V4M19 20v-7'],
 ];
@@ -130,7 +130,7 @@ export function AppShots() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belyah Pro sur ordinateur : rendez-vous de la semaine et calendrier du mois" className="block w-full" loading="lazy" />
       </div>
-      <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-[#081C33] bg-white shadow-float ring-1 ring-white/20 md:block lg:w-44">
+      <div className="absolute bottom-0 left-0 hidden w-40 overflow-hidden rounded-[26px] border-[6px] border-[#0A2B2C] bg-white shadow-float ring-1 ring-white/20 md:block lg:w-44">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/pro/agenda-mobile.jpg" alt="Belyah Pro sur téléphone : les rendez-vous du jour et la barre de navigation en hexagones" className="block w-full" loading="lazy" />
       </div>
@@ -140,7 +140,7 @@ export function AppShots() {
 
 export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusiness: boolean }) {
   return (
-    <section className="mt-12 overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(255,201,60,.12), transparent 60%)' }}>
+    <section className="mt-12 overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(22,128,122,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(232,192,125,.12), transparent 60%)' }}>
       <div className="mx-auto grid max-w-page items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belyah Pro · Pensé pour l’Afrique</p>

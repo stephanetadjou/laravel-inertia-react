@@ -11,7 +11,7 @@ import { type FeedItem, dealHit, feedHref, formatPrice, isSaved, toggleSaved } f
  * « Voir l'offre » ouvre l'entreprise ; rien n'est chargé en plus.
  */
 
-const GRADIENT: Record<string, string> = { sponsored: 'from-[#9775FA] to-[#1565C0]', deal: 'from-[#FFC93C] to-[#1E88E5]' };
+const GRADIENT: Record<string, string> = { sponsored: 'from-[#9775FA] to-[#0E6B66]', deal: 'from-[#E8C07D] to-[#16807A]' };
 
 function left(date: string | null): string | null {
   if (!date) return null;
