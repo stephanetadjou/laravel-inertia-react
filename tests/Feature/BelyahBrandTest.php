@@ -81,3 +81,8 @@ it('shows the vitrine statistics page', function () {
     $user = User::factory()->create();
     $this->actingAs($user)->get('/vitrine')->assertOk()->assertInertia(fn ($page) => $page->component('Vitrine/Index')->has('current.view')->has('daily', 30));
 });
+
+it('suggests deals for quiet half-days on the vitrine page', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/vitrine')->assertOk()->assertInertia(fn ($page) => $page->has('suggestions'));
+});

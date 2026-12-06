@@ -10,6 +10,7 @@ use App\Models\MarketplaceDeal;
 use App\Models\Organization;
 use App\Models\Plan;
 use App\Modules\CarteDigitale\Models\DigitalCard;
+use App\Services\DealSuggestions;
 use App\Services\FahberAuth;
 use App\Services\MarketplaceStats;
 use App\Services\Occupation;
@@ -194,25 +195,7 @@ class FahberManageController extends Controller
     public function quiet(Request $request, string $slug): JsonResponse
     {
         [, $o] = $this->own($request, $slug);
-        $periods = (new Occupation($o))->quietPeriods();
-        $services = CatalogItem::where('organization_id', $o->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)
-            ->where('price', '>', 0)->orderByDesc('bookable_online')->orderByDesc('price')->limit(6)->get(['id', 'name', 'price']);
-        $percent = 20;
-
-        $offers = collect($periods)->values()->map(function (array $p, int $i) use ($services, $percent) {
-            $item = $services->isEmpty() ? null : $services[$i % $services->count()];
-            $old = $item ? (int) $item->price : null;
-            $price = $old !== null ? (int) (round($old * (100 - $percent) / 100 / 500) * 500) : null;
-
-            return [...$p, 'offer' => [
-                'title' => $item ? "-{$percent} % sur {$item->name} {$p['label']}" : "-{$percent} % {$p['label']}",
-                'description' => 'Valable '.$p['label'].', sur réservation : il reste '.$p['free_hours'].' h libres.',
-                'catalog_item_id' => $item?->id,
-                'price' => $price !== null && $price < $old ? $price : null,
-                'old_price' => $price !== null && $price < $old ? $old : null,
-                'ends_on' => $p['date'],
-            ]];
-        });
+        $offers = DealSuggestions::forOrganization($o);
 
         return response()->json(['periods' => $offers, 'agenda' => Occupation::applies($o)]);
     }

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 
 import { Delta, Kpi, percentChange } from '../../components/dashboard/Kpi';
 import { Page, Panel } from '../../components/page/Page';
@@ -13,11 +13,44 @@ interface Props {
     current: Summary;
     previous: Summary;
     daily: { day: string; view: number; whatsapp: number; booking: number }[];
+    suggestions: Suggestion[];
+}
+
+interface Offer {
+    title: string;
+    description: string;
+    catalog_item_id: number | null;
+    price: number | null;
+    old_price: number | null;
+    ends_on: string;
+}
+interface Suggestion {
+    date: string;
+    period: string;
+    label: string;
+    free_hours: number;
+    rate: number;
+    offer: Offer;
+}
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+function editUrl(o: Offer): string {
+    const q = new URLSearchParams({ bp_title: o.title, bp_description: o.description, bp_ends_on: o.ends_on });
+    if (o.catalog_item_id) q.set('bp_item', String(o.catalog_item_id));
+    if (o.price !== null) q.set('bp_price', String(o.price));
+    if (o.old_price !== null) q.set('bp_old_price', String(o.old_price));
+    return `/settings/online-page?${q.toString()}#bons-plans`;
+}
+
+function publish(o: Offer) {
+    router.post('/settings/marketplace/deals', { ...o, catalog_item_id: o.catalog_item_id ?? '', price: o.price ?? '', old_price: o.old_price ?? '', starts_on: todayIso() }, { preserveScroll: true });
 }
 
 const fmt = (n: number) => n.toLocaleString('fr-FR');
 
-function VitrineIndex({ vitrine, current, previous, daily }: Props) {
+function VitrineIndex({ vitrine, current, previous, daily, suggestions }: Props) {
+    const { flash } = usePage<{ flash?: { success?: string; error?: string } }>().props;
     const max = Math.max(1, ...daily.map((d) => d.view + d.whatsapp + d.booking));
     const kpi = (label: string, key: keyof Summary, icon: React.ReactNode, tone: 'blue' | 'cyan' | 'indigo' | 'amber' | 'rose' | 'emerald', unit?: string) => (
         <Kpi label={label} value={fmt(current[key])} unit={unit} icon={icon} tone={tone} delta={<Delta value={percentChange(current[key], previous[key])} />} />
@@ -36,6 +69,8 @@ function VitrineIndex({ vitrine, current, previous, daily }: Props) {
         >
             <Head title="Ma vitrine" />
 
+            {flash?.success && <div className="mdash-flash ok c12">{flash.success}</div>}
+            {flash?.error && <div className="mdash-flash bad c12">{flash.error}</div>}
             {!vitrine.listed && (
                 <div className="mdash-flash bad c12">
                     Votre vitrine n’est pas visible sur Belyah.{' '}
@@ -63,6 +98,39 @@ function VitrineIndex({ vitrine, current, previous, daily }: Props) {
                 {kpi('CA des RDV en ligne', 'revenue', <DollarLineIcon />, 'rose', 'FCFA')}
                 <Kpi label="Taux de contact" value={`${conversion}`} unit="%" tone="blue" icon={<EyeIcon />} delta={null} foot="clics WhatsApp + réservation / vues" />
             </div>
+
+            {suggestions.length > 0 && (
+                <Panel title="Bons plans suggérés" sub="Vos demi-journées les plus creuses des 7 prochains jours, avec un bon plan déjà rédigé (-20 %)" className="c12">
+                    <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        {suggestions.map((s) => (
+                            <li key={`${s.date}-${s.period}`} className="flex flex-col gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800">
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                    <span className="font-semibold text-[var(--color-brand-text)] first-letter:uppercase">{s.label}</span>
+                                    <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">{s.rate} % réservé · {s.free_hours} h libres</span>
+                                </div>
+                                <b className="text-[15px]">{s.offer.title}</b>
+                                {s.offer.price !== null && (
+                                    <p className="text-sm">
+                                        <b>{fmt(s.offer.price)} FCFA</b> <s className="text-gray-400">{fmt(s.offer.old_price ?? 0)} FCFA</s>
+                                    </p>
+                                )}
+                                <p className="text-xs text-gray-500">{s.offer.description}</p>
+                                <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                                    <Link href={`/appointments?date=${s.date}`} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 dark:border-gray-700">
+                                        Voir sur l’agenda
+                                    </Link>
+                                    <Link href={editUrl(s.offer)} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 dark:border-gray-700">
+                                        Modifier
+                                    </Link>
+                                    <button type="button" onClick={() => publish(s.offer)} className="rounded-lg bg-[var(--color-brand)] px-3 py-1.5 text-xs font-semibold text-white">
+                                        Publier tel quel
+                                    </button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </Panel>
+            )}
 
             <Panel title="Activité jour par jour" sub="Vues, clics WhatsApp et clics réservation" className="c12">
                 <div className="flex h-44 items-end gap-1" role="img" aria-label="Activité de la vitrine sur 30 jours">

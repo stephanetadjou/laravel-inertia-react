@@ -43,7 +43,17 @@ function OnlinePageSettings() {
     });
     const today = new Date().toISOString().slice(0, 10);
     const ev = useForm<{ title: string; description: string; starts_at: string; venue: string; city: string; price: string; capacity: string; image: File | null }>({ title: '', description: '', starts_at: '', venue: '', city: marketplace.cities[0] ?? '', price: '', capacity: '', image: null });
-    const deal = useForm({ title: '', description: '', catalog_item_id: '', price: '', old_price: '', starts_on: today, ends_on: today });
+    // Bon plan suggéré par « Ma vitrine » (bouton Modifier) : le formulaire arrive prérempli.
+    const prefill = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+    const deal = useForm({
+        title: prefill.get('bp_title') ?? '',
+        description: prefill.get('bp_description') ?? '',
+        catalog_item_id: prefill.get('bp_item') ?? '',
+        price: prefill.get('bp_price') ?? '',
+        old_price: prefill.get('bp_old_price') ?? '',
+        starts_on: today,
+        ends_on: prefill.get('bp_ends_on') ?? today,
+    });
     const uploadPhoto = (id: number, file: File | null) => router.post(`/settings/marketplace/items/${id}/photo`, { photo: file }, { forceFormData: true, preserveScroll: true });
     const { data, setData, put, processing } = useForm({ enabled, choices: selected });
     const toggle = (key: string) => setData('choices', data.choices.includes(key) ? data.choices.filter((k) => k !== key) : [...data.choices, key]);
@@ -244,6 +254,7 @@ function OnlinePageSettings() {
                     </ul>
                 )}
             </Panel>
+            <div id="bons-plans" />
             <Panel title="Mes bons plans du jour" sub="Une offre limitée dans le temps, mise en avant sur l’accueil de Belyah et sur votre vitrine. Idéal pour remplir vos heures creuses.">
                 <form
                     className="grid gap-3 text-sm sm:grid-cols-2"

@@ -180,7 +180,8 @@ class OnlinePageController extends Controller
             'enabled' => OnlinePage::isEnabled($organization),
             'available' => collect(OnlinePage::available($organization))->map(fn ($k) => ['key' => $k, ...OnlinePage::CHOICES[$k], 'stage_label' => OnlinePage::STAGES[OnlinePage::CHOICES[$k]['stage']]])->values(),
             'selected' => OnlinePage::enabledChoices($organization),
-            'url' => $organization->bookingUrl(),
+            // Belyah Pro : le lien à partager est la vitrine Belyah (réservation, chat), pas la page /rdv du logiciel.
+            'url' => $organization->isBelyah() ? rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug : $organization->bookingUrl(),
             'rideUrl' => $organization->hasModule('location') ? url("/rdv/{$organization->slug}/course") : null,
             'name' => $organization->name,
             'marketplace' => [

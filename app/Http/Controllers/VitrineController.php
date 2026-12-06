@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\Organization;
 use App\Models\Purchase;
+use App\Services\DealSuggestions;
 use App\Services\MarketplaceStats;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ class VitrineController extends Controller
             'current' => self::summary($organization, 0),
             'previous' => self::summary($organization, 30),
             'daily' => self::daily($organization->id),
+            // Bons plans suggérés sur les demi-journées creuses : voir l'agenda, modifier ou publier tel quel.
+            'suggestions' => $request->user()->canManageOrganization() ? DealSuggestions::forOrganization($organization) : [],
         ]);
     }
 
