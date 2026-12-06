@@ -44,13 +44,79 @@ export function railOrder(sections: NavSection[], pinned: string[] = []): NavSec
     return [...fixed, ...rest].slice(0, RAIL_MAX);
 }
 
-/** Belyah Pro : toutes les applications utiles aux univers bien-être, toujours dans cet ordre. */
-const BELYAH_RAIL = ['home', 'actions', 'agenda', 'customers', 'discussions', 'sales', 'campaigns', 'analytics', 'cards'];
+/** Belyah Pro : rail court et fixe ; les applications proches sont groupées dans un menu déroulant. */
+const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
+    'home',
+    'actions',
+    'agenda',
+    { name: 'Clientes', keys: ['customers', 'discussions', 'campaigns'] },
+    { name: 'Ventes', keys: ['sales', 'cash', 'invoices', 'stock'] },
+    { name: 'Analyses', keys: ['analytics', 'imports'] },
+    'cards',
+];
 
-function AppRail({ sections, current, pinned, fixedOrder = false }: { sections: NavSection[]; current?: string; pinned?: string[]; fixedOrder?: boolean }) {
-    const essentials = fixedOrder
-        ? [...BELYAH_RAIL.map((k) => sections.find((s) => s.key === k)).filter((s): s is NavSection => !!s), ...sections.filter((s) => !BELYAH_RAIL.includes(s.key) && s.key !== 'settings')]
-        : railOrder(sections, pinned);
+function BelyahRail({ sections, current }: { sections: NavSection[]; current?: string }) {
+    const find = (k: string) => sections.find((s) => s.key === k);
+    const listed = BELYAH_RAIL.flatMap((e) => (typeof e === 'string' ? [e] : e.keys));
+    const others = sections.filter((s) => !listed.includes(s.key) && s.key !== 'settings');
+    const settings = find('settings');
+    const link = (s: NavSection) => (
+        <Link key={s.key} href={s.path} className="nx-rail-item" aria-current={current === s.key ? 'page' : undefined} title={s.name}>
+            <AppIcon section={s} size="sm" active={current === s.key} />
+            <span className="max-w-full truncate">{s.name}</span>
+        </Link>
+    );
+
+    return (
+        <aside className="nx-rail fixed inset-y-0 left-0 z-99999 hidden w-[84px] flex-col items-stretch px-2 py-3 md:flex">
+            <Link href="/apps" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Ma journée">
+                <MenentiaSymbol className="h-8 w-8" onDark />
+                MA JOURNÉE
+            </Link>
+            <nav className="flex flex-1 flex-col gap-0.5" aria-label="Applications">
+                {BELYAH_RAIL.map((e) => {
+                    if (typeof e === 'string') {
+                        const s = find(e);
+                        return s ? link(s) : null;
+                    }
+                    const items = e.keys.map(find).filter((s): s is NavSection => !!s);
+                    if (items.length === 0) return null;
+                    if (items.length === 1) return link(items[0]);
+                    const active = items.some((s) => s.key === current);
+                    return (
+                        <div key={e.name} className="group relative">
+                            <Link href={items[0].path} className="nx-rail-item" aria-current={active ? 'page' : undefined} aria-haspopup="menu">
+                                <AppIcon section={items[0]} size="sm" active={active} />
+                                <span className="max-w-full truncate">{e.name} ▾</span>
+                            </Link>
+                            <div className="invisible absolute top-0 left-full z-10 pl-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100" role="menu">
+                                <div className="min-w-[190px] rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-black/10">
+                                    <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-bold tracking-wider text-gray-400 uppercase">{e.name}</p>
+                                    {items.map((s) => (
+                                        <Link
+                                            key={s.key}
+                                            href={s.path}
+                                            role="menuitem"
+                                            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] font-medium ${s.key === current ? 'bg-[var(--color-brand-50)] text-[var(--color-brand-text)]' : 'text-[var(--color-ink-strong)] hover:bg-gray-100'}`}
+                                        >
+                                            <span className="text-[var(--color-brand)] [&_svg]:size-[18px]">{s.icon}</span>
+                                            {s.name}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+                {others.map(link)}
+            </nav>
+            {settings && <div className="mt-1 border-t border-white/10 pt-2">{link(settings)}</div>}
+        </aside>
+    );
+}
+
+function AppRail({ sections, current, pinned }: { sections: NavSection[]; current?: string; pinned?: string[] }) {
+    const essentials = railOrder(sections, pinned);
     const settings = sections.find((s) => s.key === 'settings');
     const elsewhere = current && !essentials.some((s) => s.key === current) && current !== 'settings' ? sections.find((s) => s.key === current) : undefined;
     const item = (s: NavSection) => (
@@ -235,7 +301,11 @@ const AppHeader: React.FC = () => {
 
     return (
         <>
-            <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} fixedOrder={props.brand === 'belyah'} />
+            {props.brand === 'belyah' ? (
+                <BelyahRail sections={sections.filter((s) => s.key !== 'platform')} current={section?.key} />
+            ) : (
+                <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
+            )}
             <MobileDock sections={sections} current={section?.key} fixed={auth?.organization?.pinned_apps} />
             <CommandPalette sections={sections} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
