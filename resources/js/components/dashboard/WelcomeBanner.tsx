@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 
 import { CalenderIcon, PlusIcon, UserIcon } from '../../icons';
+import { useBrandName } from '../common/MenentiaLogo';
 
 interface BannerProps {
     auth?: {
@@ -14,6 +15,7 @@ interface BannerProps {
 export default function WelcomeBanner() {
     const { auth } = usePage<BannerProps>().props;
     const org = auth?.organization;
+    const brandName = useBrandName();
     const today = new Date().toLocaleDateString('fr-FR', {
         weekday: 'long',
         day: 'numeric',
@@ -30,7 +32,7 @@ export default function WelcomeBanner() {
                 <span className="nx-chip nx-chip-glow">
                     {hello}, {org?.name ?? auth?.user?.name}
                 </span>
-                <h1>Bienvenue sur ClientlyX !</h1>
+                <h1>Bienvenue sur {brandName} !</h1>
                 <p>Connaissez vos clients, parlez-leur au bon moment et faites grandir votre activité : tout se pilote ici, simplement.</p>
                 <div className="nx-banner-chips">
                     {auth?.user && (

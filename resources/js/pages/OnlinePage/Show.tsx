@@ -206,7 +206,7 @@ function RequestForm({ type, organization, card, stores, categories, forSale, de
             </div>
             <input type="text" value={data.website} onChange={(e) => setData('website', e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             {err.type && <p className="text-sm text-red-600">{err.type}</p>}
-            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[#E8590C] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
+            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[var(--color-brand)] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
                 {processing ? 'Envoi…' : type === 'callback' ? 'Être rappelé' : 'Envoyer ma demande'}
             </button>
         </form>

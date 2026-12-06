@@ -26,7 +26,7 @@ export const APP_STYLES: Record<string, AppStyle> = {
     invoices: { tile: 'from-indigo-500 to-blue-800', tagline: 'Devis acceptés sur WhatsApp, factures' },
     cash: { tile: 'from-teal-400 to-emerald-700', tagline: 'Encaissements et clôture du soir' },
     stock: { tile: 'from-orange-400 to-amber-600', tagline: 'Produits vendus avec vos prestations' },
-    cards: { tile: 'from-[#E8590C] to-[#2B1A3D]', tagline: 'Cartes de visite avec QR : chaque contact devient un client' },
+    cards: { tile: 'from-[var(--color-brand)] to-[var(--color-ink-strong)]', tagline: 'Cartes de visite avec QR : chaque contact devient un client' },
     funnels: { tile: 'from-orange-500 to-rose-600', tagline: 'Pages d’offre, relances et ventes par campagne' },
     expenses: { tile: 'from-rose-400 to-red-600', tagline: 'Dépenses du mois par catégorie' },
     imports: { tile: 'from-zinc-500 to-zinc-700', tagline: 'Fichiers de ventes et de clients' },

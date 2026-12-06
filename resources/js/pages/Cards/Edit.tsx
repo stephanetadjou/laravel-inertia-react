@@ -213,7 +213,7 @@ function CardEdit() {
                             <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 border-white text-2xl font-bold text-white" style={{ background: data.color }}>
                                 {preview ? <img src={preview} alt="" className="h-full w-full object-cover" /> : (data.name || '?').slice(0, 1).toUpperCase()}
                             </div>
-                            <p className="mt-2 text-lg font-bold text-[#2B1A3D]">{data.name || 'Votre nom'}</p>
+                            <p className="mt-2 text-lg font-bold text-[var(--color-ink-strong)]">{data.name || 'Votre nom'}</p>
                             <p className="text-sm text-gray-500">{data.job_title}</p>
                             <p className="text-sm font-semibold" style={{ color: data.color }}>
                                 {data.company}
@@ -223,8 +223,8 @@ function CardEdit() {
                                 <span className="rounded-lg py-2 text-white" style={{ background: data.color }}>
                                     Appeler
                                 </span>
-                                <span className="rounded-lg border border-gray-200 py-2 text-[#2B1A3D]">Enregistrer</span>
-                                <span className="rounded-lg border border-gray-200 py-2 text-[#2B1A3D]">{data.booking_enabled && bookingAvailable ? 'Prendre RDV' : 'Être rappelé'}</span>
+                                <span className="rounded-lg border border-gray-200 py-2 text-[var(--color-ink-strong)]">Enregistrer</span>
+                                <span className="rounded-lg border border-gray-200 py-2 text-[var(--color-ink-strong)]">{data.booking_enabled && bookingAvailable ? 'Prendre RDV' : 'Être rappelé'}</span>
                             </div>
                             <div className="mt-3">
                                 <SocialRow

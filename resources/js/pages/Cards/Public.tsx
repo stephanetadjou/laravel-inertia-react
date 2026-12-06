@@ -219,8 +219,8 @@ export default function CardPublic() {
                     <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[13px] text-gray-500">
                         <MenentiaSymbol className="h-4 w-4" />
                         {t('Créé avec')}{' '}
-                        <a href={signupUrl} className="font-extrabold text-[#2B1A3D]">
-                            Cliently<span className="text-[#E8590C]">X</span>
+                        <a href={signupUrl} className="font-extrabold text-[var(--color-ink-strong)]">
+                            Cliently<span className="text-[var(--color-brand)]">X</span>
                         </a>{' '}
                         · {t('Créez votre carte gratuite')}
                     </p>

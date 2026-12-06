@@ -104,7 +104,7 @@ function CardsIndex() {
 
             {branding && (
                 <p className="rounded-xl bg-[#FFF4E6] px-4 py-3 text-sm text-[#B8460A]">
-                    Vos cartes affichent la mention « Créé avec <b>Cliently<span className="text-[#E8590C]">X</span></b> ». Elle disparaît avec l’offre Équipe, qui ajoute aussi 30 cartes.
+                    Vos cartes affichent la mention « Créé avec <b>Cliently<span className="text-[var(--color-brand)]">X</span></b> ». Elle disparaît avec l’offre Équipe, qui ajoute aussi 30 cartes.
                 </p>
             )}
 

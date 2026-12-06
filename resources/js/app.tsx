@@ -5,7 +5,10 @@ import { ThemeProvider } from './context/ThemeContext'
 import { initI18n } from './lib/i18n'
 
 createInertiaApp({
-    title: title => (title ? `${title} · ClientlyX` : 'ClientlyX'),
+    title: (title) => {
+        const brand = document.documentElement.dataset.brand === 'belyah' ? 'Belyah Pro' : 'ClientlyX';
+        return title ? `${title} · ${brand}` : brand;
+    },
     resolve: name => {
         const pages = import.meta.glob<{ default: (props: unknown) => ReactNode }>('./pages/**/*.tsx')
         return pages[`./pages/${name}.tsx`]()

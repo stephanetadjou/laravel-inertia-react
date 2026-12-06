@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Organization;
 use App\Services\NotificationService;
+use App\Support\BrandContext;
 use App\Support\DemoSwitcher;
 use App\Support\Locale;
 use Illuminate\Http\Request;
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             // Langue de l'interface et traductions anglaises (clé = texte français), cf. App\Support\Locale.
+            // Marque du logiciel (belyah | clientlyx) : couleurs, logo et nom (cf. App\Support\BrandContext).
+            'brand' => fn () => BrandContext::current($request),
             'locale' => fn () => app()->getLocale(),
             'translations' => fn () => Locale::dictionary(app()->getLocale()),
             'flash' => [

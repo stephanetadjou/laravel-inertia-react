@@ -14,7 +14,7 @@
 }
 .mbi-tabs a.on {
     color: var(--ink, inherit);
-    border-bottom-color: var(--brand, #e8590c);
+    border-bottom-color: var(--brand, var(--color-brand));
 }
 .mbi-chips {
     display: flex;
@@ -82,7 +82,7 @@ button.mbi-bar:hover {
 button.mbi-bar.on {
     background: var(--surface-2, #f4f8fb);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--brand, #e8590c);
+    box-shadow: inset 0 0 0 1px var(--brand, var(--color-brand));
 }
 .mbi-bar-label {
     overflow: hidden;
@@ -99,7 +99,7 @@ button.mbi-bar.on {
     display: block;
     height: 100%;
     border-radius: 5px;
-    background: linear-gradient(90deg, #f08c2e, #e8590c);
+    background: linear-gradient(90deg, var(--color-brand-400), var(--color-brand));
 }
 .mbi-bar-value {
     font-size: 12.5px;
@@ -129,7 +129,7 @@ button.mbi-bar.on {
     width: 42%;
     min-height: 1px;
     border-radius: 3px 3px 0 0;
-    background: #e8590c;
+    background: var(--color-brand);
 }
 .mbi-month-bars i.n1 {
     background: #b9d7f0;

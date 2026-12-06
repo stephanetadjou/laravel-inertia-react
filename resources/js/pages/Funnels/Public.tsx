@@ -47,7 +47,7 @@ function Countdown({ end }: { end: string }) {
                 [m, 'min'],
                 [s, 's'],
             ].map(([v, l]) => (
-                <span key={l as string} className="rounded-xl bg-[#2B1A3D] py-2 text-white">
+                <span key={l as string} className="rounded-xl bg-[var(--color-ink-strong)] py-2 text-white">
                     <b className="block text-xl tabular-nums">{String(v).padStart(2, '0')}</b>
                     <span className="text-[11px] opacity-80">{l}</span>
                 </span>
@@ -88,7 +88,7 @@ export default function FunnelPublic({ organization, funnel, vehicles, source, c
                     <ul className="space-y-1.5">
                         {funnel.benefits.map((b) => (
                             <li key={b} className="flex gap-2 text-[15px]">
-                                <span className="font-bold text-[#E8590C]">✓</span>
+                                <span className="font-bold text-[var(--color-brand)]">✓</span>
                                 {b}
                             </li>
                         ))}
@@ -146,7 +146,7 @@ export default function FunnelPublic({ organization, funnel, vehicles, source, c
                             <input className={input} placeholder="Votre numéro WhatsApp" value={data.phone} onChange={(e) => setData('phone', e.target.value)} required inputMode="tel" autoComplete="tel" />
                             {errors.phone && <p className="text-sm text-red-600">{errors.phone}</p>}
                             <input type="text" value={data.website} onChange={(e) => setData('website', e.target.value)} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-                            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[#E8590C] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
+                            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[var(--color-brand)] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
                                 {processing ? 'Envoi…' : 'Je profite de l’offre'}
                             </button>
                         </form>

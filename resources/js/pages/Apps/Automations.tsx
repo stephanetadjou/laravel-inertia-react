@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 
+import { useBrandName } from '../../components/common/MenentiaLogo';
 import AppLayout from '../../layout/AppLayout';
 import { Empty, Page, Panel } from '../../components/page/Page';
 
@@ -29,9 +30,10 @@ const CHANNEL = { whatsapp: { label: 'WhatsApp', cls: 'bg-green-50 text-green-70
 
 function Automations() {
     const { items, canManage } = usePage<PageProps>().props;
+    const brandName = useBrandName();
 
     return (
-        <Page title="Automatisations" subtitle="Ce que ClientlyX fait tout seul pour vos clients, ici">
+        <Page title="Automatisations" subtitle={`Ce que ${brandName} fait tout seul pour vos clients, ici`}>
             <Panel>
                 {items.length === 0 ? (
                     <Empty title="Pas d’automatisation pour cette application">Les relances restent disponibles dans « À faire ».</Empty>

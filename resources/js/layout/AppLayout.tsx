@@ -24,7 +24,7 @@ function DesktopOnly() {
                 </svg>
             </span>
             <h1 className="text-lg font-bold text-[#0B1F3A] dark:text-white">À faire sur ordinateur</h1>
-            <p className="text-[14px] text-gray-500">Le paramétrage de ClientlyX se fait depuis un ordinateur. Sur téléphone, gardez l’essentiel : vos clients, vos rendez-vous, vos encaissements.</p>
+            <p className="text-[14px] text-gray-500">Le paramétrage se fait depuis un ordinateur. Sur téléphone, gardez l’essentiel : vos clients, vos rendez-vous, vos encaissements.</p>
             <Link href="/apps" className="mt-1 rounded-full bg-gradient-to-r from-blue-700 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white">
                 Retour à Ma journée
             </Link>
