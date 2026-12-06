@@ -21,24 +21,55 @@ const FREE: [string, string][] = [
 export default function Page() {
   return (
     <>
-      {/* En-tête : promesse, inscription, vraies captures. */}
-      <section className="overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%), radial-gradient(60% 50% at 0% 100%, rgba(255,201,60,.12), transparent 60%)' }}>
-        <div className="mx-auto grid max-w-wide items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belyah Pro · Pensé pour l’Afrique</p>
-            <h1 className="mt-2 text-balance font-display text-4xl font-bold leading-[1.05] md:text-6xl">Remplissez votre agenda, <span className="text-sun">sans passer la journée au téléphone</span></h1>
-            <p className="mt-5 max-w-xl text-lg text-white/75">
-              Salons, instituts, spas, coachs et studios, de Libreville à Douala : votre vitrine, vos rendez-vous et vos clientes au même endroit. Vos clientes réservent seules et reçoivent leurs rappels sur WhatsApp.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/ajouter/" className="inline-flex items-center gap-2 rounded-full bg-sun px-6 py-3.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit <span aria-hidden>→</span></Link>
-              <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-white/40 hover:bg-white/10">Demander une démo</a>
-            </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/75">
-              {['Vitrine gratuite', 'Sans engagement', 'Prête en 5 minutes', 'Carte digitale offerte'].map((t) => (
-                <li key={t} className="flex items-center gap-1.5"><span className="font-bold text-sun" aria-hidden>✓</span>{t}</li>
+      {/* Premier écran (comme ClientlyX) : promesse, inscription, et les 5 fonctions tout de suite. */}
+      <section className="bg-soft">
+        <div className="mx-auto flex max-w-wide flex-col items-center gap-6 px-4 pb-14 pt-14 text-center sm:pt-20">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
+            <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
+          </span>
+          <h1 className="max-w-4xl text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.4rem] lg:text-[4rem]">
+            Remplissez votre agenda. <span className="text-muted">Sans passer la journée au téléphone.</span>
+          </h1>
+          <p className="max-w-2xl text-lg text-muted">
+            Belyah réunit votre vitrine, vos rendez-vous, vos rappels WhatsApp et vos clientes au même endroit, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
+          </p>
+          <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+            <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
+            <Link href="/pro/carte-digitale/" className="inline-flex h-[52px] items-center justify-center rounded-full bg-sun px-7 font-semibold text-navy hover:brightness-95">Créer ma carte digitale</Link>
+            <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[52px] items-center justify-center rounded-full border border-line bg-white px-7 font-semibold text-navy hover:border-navy/40">Demander une démo</a>
+          </div>
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+            {['Vitrine gratuite', 'Sans carte bancaire', 'Prête en 5 minutes', 'Accompagnement sur WhatsApp'].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
+            ))}
+          </ul>
+          <div className="mt-6 w-full rounded-2xl border border-line bg-white p-6 text-left sm:p-8">
+            <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[0.14em] text-muted">Les 5 fonctions essentielles</p>
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {PRO_FEATURES.map((f, i) => (
+                <li key={f.slug}>
+                  <Link href={`/pro/fonctionnalites/${f.slug}/`} className="group flex h-full flex-col items-center gap-2 rounded-xl p-3 text-center transition hover:bg-soft">
+                    <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-green bg-white text-2xl" aria-hidden>{f.icon}</span>
+                    <span className="text-xs font-bold text-muted">{String(i + 1).padStart(2, '0')}{f.free ? ' · Gratuit' : ''}</span>
+                    <b className="font-display text-lg leading-tight text-navy">{f.title}</b>
+                    <span className="text-sm leading-snug text-muted">{f.short}</span>
+                    <span className="mt-auto pt-1 text-sm font-semibold text-green-text group-hover:underline">Découvrir →</span>
+                  </Link>
+                </li>
               ))}
-            </ul>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* L'application en vrai : captures ordinateur et téléphone. */}
+      <section className="overflow-hidden bg-navy text-white" style={{ backgroundImage: 'radial-gradient(90% 70% at 85% 10%, rgba(30,136,229,.35), transparent 60%)' }}>
+        <div className="mx-auto grid max-w-wide items-center gap-12 px-4 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-sun">Belyah Pro · Pensé pour l’Afrique</p>
+            <h2 className="mt-2 font-display text-3xl font-bold leading-tight md:text-5xl">Votre salon dans votre poche</h2>
+            <p className="mt-4 max-w-xl text-lg text-white/75">La vue complète sur ordinateur, le suivi rapide sur téléphone. Les rendez-vous de la journée, les clientes à rappeler, ce que vous avez encaissé.</p>
+            <Link href="/ajouter/" className="mt-6 inline-flex rounded-full bg-sun px-6 py-3.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
           </div>
           <AppShots />
         </div>

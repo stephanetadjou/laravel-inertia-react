@@ -127,6 +127,9 @@ export function BusinessPage() {
         </div>
       </section>
 
+      {/* Galerie photos en mosaïque : la grande à gauche, quatre petites, « Voir les N photos ». */}
+      <PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} />
+
       {isMock && <p className="mx-auto mt-6 max-w-wide px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 
       <div className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_340px]">
@@ -227,6 +230,31 @@ export function BusinessPage() {
         <a href={chatUrl(b)} className="cx-btn-ghost">💬 Discuter</a>
       </div>
     </div>
+  );
+}
+
+/** Mosaïque du catalogue (prestations, produits) : la grande à gauche, quatre petites, « Voir tout le catalogue ». */
+function PhotoMosaic({ items, sector, onOpen }: { items: Item[]; sector: string; onOpen: (at: number) => void }) {
+  if (items.length === 0) return null;
+  // Les photos d'abord, puis les prestations sans photo (image de l'univers et nom).
+  const order = items.map((i, at) => ({ i, at })).sort((x, y) => Number(!x.i.image_url) - Number(!y.i.image_url));
+  const tiles = order.slice(0, 5);
+  return (
+    <section className="mx-auto max-w-wide px-4 pt-6 sm:pt-8">
+      <div className={`grid h-56 gap-2 sm:h-80 ${tiles.length > 1 ? 'grid-cols-[2fr_1fr] sm:grid-cols-[2fr_1fr_1fr]' : 'grid-cols-1'}`}>
+        {tiles.map((t, n) => {
+          const last = n === tiles.length - 1 && n > 0;
+          return (
+            <button key={t.i.id} type="button" onClick={() => onOpen(t.at)}
+              className={`group relative overflow-hidden rounded-2xl bg-navy ${n === 0 ? 'row-span-2' : ''} ${n >= 2 ? 'hidden sm:block' : ''}`}
+              aria-label={last ? `Voir tout le catalogue (${items.length})` : `Voir ${t.i.name}`}>
+              <Picture item={t.i} sector={sector} />
+              {last && <span className="absolute inset-0 grid place-items-center bg-navy/55 text-sm font-semibold text-white backdrop-blur-[2px]">Voir tout le catalogue ({items.length})</span>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
