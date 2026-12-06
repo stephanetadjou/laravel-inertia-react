@@ -39,24 +39,24 @@ function daysLeft(date: string | null): string | null {
 }
 
 
-/** Les 4 univers de Belyah : photo, message de réservation et 4 métiers phares. */
+/** Les 4 univers de Belyah : photo, message de réservation et 8 métiers phares (chacun ouvre la recherche filtrée). */
 const UNIVERSES = [
   { key: 'eclat', label: 'Éclat', text: 'Réservez vos soins beauté', img: '/images/accueil/hero.jpg', flip: true, pos: '30% 30%',
     shade: 'from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', dot: 'bg-[#E0218A]',
     icon: 'M12 20c-4 0-7-3-7-6 2 0 4 1 5 2-1-3 0-7 2-9 2 2 3 6 2 9 1-1 3-2 5-2 0 3-3 6-7 6Z',
-    metiers: [['Coiffure', 'Coiffure'], ['Ongles', 'Manucure'], ['Maquillage', 'Maquillage'], ['Cils et sourcils', 'Cils']] },
+    metiers: [['Coiffure', 'Coiffure'], ['Tresses', 'Tresses'], ['Barbier', 'Barbier'], ['Ongles', 'Manucure'], ['Maquillage', 'Maquillage'], ['Cils et sourcils', 'Cils'], ['Esthétique', 'Institut'], ['Épilation', 'Épilation']] },
   { key: 'energie', label: 'Énergie', text: 'Réservez votre séance de sport', img: '/images/accueil/photos/energie.jpg', flip: true, pos: '30% 30%',
     shade: 'from-[#178A2E]/95 via-[#2FB344]/55 to-transparent', dot: 'bg-[#22B33A]',
     icon: 'M13 4a1.5 1.5 0 1 0 0-.01M10 21l2-6 3 2v4M7 12l3-3 4 1 2 3h3M9 9l-2 4',
-    metiers: [['Salle de sport', 'Salle de sport'], ['Coach sportif', 'Coach'], ['Danse', 'Danse'], ['Yoga', 'Yoga']] },
+    metiers: [['Salle de sport', 'Salle de sport'], ['Coach sportif', 'Coach'], ['Coach à domicile', 'domicile'], ['Danse', 'Danse'], ['Yoga et Pilates', 'Yoga'], ['Arts martiaux', 'Arts martiaux'], ['Boxe', 'Boxe'], ['CrossFit', 'CrossFit']] },
   { key: 'vitalite', label: 'Vitalité', text: 'Réservez votre consultation', img: '/images/accueil/photos/vitalite.jpg', flip: true, pos: '35% 25%',
     shade: 'from-[#0B5FC4]/95 via-[#2B86E8]/55 to-transparent', dot: 'bg-[#1877E6]',
     icon: 'M20 8.5C20 5.5 17.8 4 15.8 4c-1.7 0-3 1-3.8 2.2C11.2 5 9.9 4 8.2 4 6.2 4 4 5.5 4 8.5 4 13 12 20 12 20s8-7 8-11.5ZM4.5 12h4l1.5-2.5 2 5 1.5-2.5h6',
-    metiers: [['Massage et spa', 'Massage'], ['Kiné', 'Kiné'], ['Dentiste', 'dentaire'], ['Nutrition', 'Nutrition']] },
+    metiers: [['Massage et spa', 'Massage'], ['Hammam et sauna', 'Hammam'], ['Soins du corps', 'Soins du corps'], ['Kiné', 'Kiné'], ['Ostéopathie', 'Ostéopathie'], ['Dentiste', 'dentaire'], ['Nutrition', 'Nutrition'], ['Opticien', 'Opticien']] },
   { key: 'image', label: 'Image', text: 'Réservez votre shooting photo', img: '/images/accueil/photos/image.jpg', flip: true, pos: '30% 25%',
     shade: 'from-[#D9680A]/95 via-[#F59F1A]/55 to-transparent', dot: 'bg-[#F28C0F]',
     icon: 'm12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7Z',
-    metiers: [['Photographe', 'Photo'], ['Vidéaste', 'Vidéo'], ['Contenu réseaux', 'contenu'], ['Styliste', 'Styliste']] },
+    metiers: [['Photographe', 'Photo'], ['Vidéaste', 'Vidéo'], ['Studio photo', 'Studio'], ['Contenu réseaux', 'contenu'], ['Community manager', 'Community'], ['Styliste', 'Styliste'], ['Coiffure de mariée', 'mariée'], ['Wedding planner', 'Wedding']] },
 ] as const;
 const TRUST: [string, string, string][] = [
   ['🛡️', 'Pros vérifiés', 'Numéro WhatsApp contrôlé'],
@@ -196,10 +196,10 @@ export function HomeFeed() {
                     <h3 className="font-display text-3xl font-extrabold leading-none drop-shadow md:text-5xl">{u.label}</h3>
                     <p className="mt-2 text-base font-semibold drop-shadow md:text-xl">{u.text}</p>
                   </Link>
-                  <ul className="relative mt-auto flex flex-wrap gap-1.5 pt-3">
+                  <ul className="relative mt-auto flex flex-wrap gap-1 pt-3 md:gap-1.5">
                     {u.metiers.map(([label, q]) => (
                       <li key={label}>
-                        <Link href={`/explorer/?activite=${u.key}&q=${encodeURIComponent(q)}`} className="block rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink transition hover:bg-white md:text-sm">{label}</Link>
+                        <Link href={`/explorer/?activite=${u.key}&q=${encodeURIComponent(q)}`} className="block rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-white md:px-3 md:text-sm">{label}</Link>
                       </li>
                     ))}
                   </ul>

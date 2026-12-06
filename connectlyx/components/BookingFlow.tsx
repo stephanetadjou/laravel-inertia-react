@@ -27,7 +27,8 @@ export function BookingFlow() {
   const [store, setStore] = useState<number | null>(null);
   const [staff, setStaff] = useState<number | null>(null);
   const [slots, setSlots] = useState<Slots | null>(null);
-  const [date, setDate] = useState<string | null>(null);
+  // ?date=AAAA-MM-JJ : jour choisi depuis les résultats de recherche.
+  const [date, setDate] = useState<string | null>(params.get('date'));
   const [time, setTime] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');

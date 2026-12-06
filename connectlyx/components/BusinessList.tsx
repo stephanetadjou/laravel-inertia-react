@@ -8,6 +8,7 @@ import { Avatar } from '@/components/Avatar';
 import type { Pin } from '@/components/ResultsMap';
 import { type Business, type Facets, MODES, formatPrice, listBusinesses } from '@/lib/api';
 import { formatKm, km, useGeo } from '@/lib/geo';
+import { UNIVERSES } from '@/lib/universes';
 
 /*
  * Page Entreprises : la liste des pros, la carte à côté, une recherche et des
@@ -43,6 +44,20 @@ function openAt(hours: Hours | null | undefined, when: string): boolean {
   return slot.open <= time && time < slot.close;
 }
 
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function nextDays(hours: Hours | null | undefined): { date: string; label: string; am: boolean; pm: boolean }[] {
+  const out = [];
+  for (let i = 0; i < 3; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    const wd = d.getDay() === 0 ? 7 : d.getDay();
+    const h = hours?.[wd] ?? hours?.[String(wd)] ?? null;
+    const label = i === 0 ? 'Auj.' : d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '').replace(/^./, (c) => c.toUpperCase()) + ` ${String(d.getDate()).padStart(2, '0')}`;
+    out.push({ date: iso(d), label, am: !!h && h.open < '12:00', pm: !!h && h.close > '13:00' });
+  }
+  return out;
+}
+
 export function BusinessList() {
   const params = useSearchParams();
   const router = useRouter();
@@ -63,8 +78,6 @@ export function BusinessList() {
     const mq = window.matchMedia('(min-width: 768px)');
     const on = () => setWide(mq.matches);
     on();
-    // Ordinateur : les filtres sont ouverts d'emblée (place suffisante).
-    if (mq.matches) setShowFilters(true);
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
@@ -127,14 +140,14 @@ export function BusinessList() {
     () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#1E88E5' : '#0D2B4E', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
     [list],
   );
-  const active = (['ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;
+  const active = (['type', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;
   const universes = facets?.sectors ?? [];
 
   return (
     <div className="mx-auto max-w-page px-4 py-4 md:py-6">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold md:text-3xl">{f.type === 'coach' ? 'Coachs indépendants' : 'Entreprises et coachs'}</h1>
+          <h1 className="font-display text-2xl font-bold md:text-3xl">{f.q ? f.q.charAt(0).toUpperCase() + f.q.slice(1) : f.activite ? (UNIVERSES.find((u) => u.key === f.activite)?.label ?? 'Les pros') : f.type === 'coach' ? 'Coachs indépendants' : 'Les pros près de chez vous'}</h1>
           {!f.ville && me && <p className="text-xs text-muted md:text-sm">📍 Près de vous{geo.zone ? ` · ${geo.zone}` : ''} : les plus proches d’abord.</p>}
           {geo.status === 'asking' && <p className="text-xs text-muted">📍 Recherche de votre position…</p>}
         </div>
@@ -143,21 +156,27 @@ export function BusinessList() {
 
       {/* Recherche + bouton Filtres */}
       <div className="mt-3 flex gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom, prestation : coiffure, massage, coach…" className="cx-input min-w-0 flex-1" aria-label="Rechercher une entreprise" />
-        <button type="button" onClick={() => setShowFilters(!showFilters)} className="cx-btn-ghost shrink-0 px-4" aria-expanded={showFilters}>
-          ⚙️ Filtres{active ? ` (${active})` : ''}
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-white px-4 shadow-card focus-within:border-green">
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4" /></svg>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Prestation, nom : coiffure, massage, coach…" className="min-w-0 flex-1 bg-transparent py-3 outline-none" aria-label="Rechercher un pro" />
+        </label>
+        <button type="button" onClick={() => setShowFilters(!showFilters)} className="shrink-0 rounded-full border border-line bg-white px-5 font-semibold shadow-card hover:border-navy/40" aria-expanded={showFilters}>
+          <span aria-hidden>⚙️</span> Filtres{active ? ` (${active})` : ''}
         </button>
       </div>
 
+      {/* Filtres : zone, heure, prix, bon plan, réservation, tri */}
+      {showFilters && (
+        <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-3 shadow-card md:p-4 lg:grid-cols-4">
       {/* Établissements ou coachs indépendants (suivi personnalisé, à domicile, en ligne) */}
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-4">
         {TYPES.map(([v, l]) => (
           <button key={v} type="button" className="cx-chip shrink-0" aria-pressed={f.type === v} onClick={() => set({ type: v })}>{l}</button>
         ))}
       </div>
 
       {/* Activités */}
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-4">
         <button type="button" className="cx-chip shrink-0" aria-pressed={!f.activite} onClick={() => set({ activite: '' })}>Toutes</button>
         {universes.map((u) => (
           <button key={u.value} type="button" className="cx-chip shrink-0" aria-pressed={f.activite === u.value} onClick={() => set({ activite: f.activite === u.value ? '' : u.value })}>
@@ -166,9 +185,7 @@ export function BusinessList() {
         ))}
       </div>
 
-      {/* Filtres : zone, heure, prix, bon plan, réservation, tri */}
-      {showFilters && (
-        <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl border border-line bg-white p-3 shadow-card md:p-4 lg:grid-cols-4">
+
           <label className="text-sm font-semibold">
             Ville
             <select className="cx-input mt-1" value={f.ville} onChange={(e) => set({ ville: e.target.value })}>
@@ -205,7 +222,7 @@ export function BusinessList() {
             </select>
           </label>
           {active > 0 && (
-            <button type="button" className="self-end pb-3 text-sm font-semibold text-green-text" onClick={() => set({ ville: '', quartier: '', quand: '', prix: '', bonplan: '', rdv: '' })}>
+            <button type="button" className="self-end pb-3 text-sm font-semibold text-green-text" onClick={() => set({ type: '', activite: '', ville: '', quartier: '', quand: '', prix: '', bonplan: '', rdv: '' })}>
               Effacer les filtres
             </button>
           )}
@@ -227,30 +244,47 @@ export function BusinessList() {
           <div className="space-y-3">
             {list.map((b) => {
               const d = me && b.point ? km(me, b.point) : null;
-              const open = openAt(b.hours, 'now');
+              const vitrine = `/entreprise/?s=${encodeURIComponent(b.slug)}`;
+              const reserve = (date?: string) => `/reserver/?s=${encodeURIComponent(b.slug)}${date ? `&date=${date}` : ''}`;
+              const days = nextDays(b.hours);
               return (
-                <Link key={b.slug} href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="flex gap-3 rounded-2xl border border-line bg-white p-3 shadow-card transition hover:border-green md:p-4">
-                  <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-base md:h-20 md:w-20" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-start gap-2">
-                      <b className="min-w-0 flex-1 truncate font-display text-base md:text-lg">{b.name}</b>
-                      {b.featured && <span className="shrink-0 rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold text-navy">À la une</span>}
-                      {b.profile === 'independant' && <span className="shrink-0 rounded-full bg-[#EDE7F6] px-2 py-0.5 text-[10px] font-bold text-[#1565C0]">🧑‍🏫 Indépendant</span>}
-                    </span>
-                    <span className="block truncate text-xs text-muted md:text-sm">
-                      {ICONS[b.univers ?? ''] ?? '✨'} {b.sector_label} · 📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}
-                      {d !== null ? ` · ${formatKm(d)}` : ''}
-                    </span>
-                    {b.profile === 'independant' && (b.modes?.length ?? 0) > 0 && <span className="block truncate text-xs text-muted">{b.modes!.map((m) => MODES[m]).filter(Boolean).join(' · ')}</span>}
-                    {b.slogan && <span className="mt-0.5 hidden truncate text-sm md:block">{b.slogan}</span>}
-                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                      {b.price_from !== null && <span className="font-semibold">dès {formatPrice(b.price_from)}</span>}
-                      {(b.deals_count ?? 0) > 0 && <span className="rounded-full bg-[#FFE8CC] px-2 py-0.5 font-bold text-[#C2410C]">🔥 {b.best_discount ? `-${b.best_discount} %` : 'Bon plan'}</span>}
-                      {b.bookable && <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">📅 Réservable</span>}
-                      <span className={`rounded-full px-2 py-0.5 font-semibold ${open ? 'bg-blue-soft text-blue-text' : 'bg-soft text-muted'}`}>{open ? 'Ouvert' : 'Fermé'}</span>
-                    </span>
-                  </span>
-                </Link>
+                <article key={b.slug} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-card sm:flex-row sm:p-4">
+                  <Link href={vitrine} prefetch={false} className="relative block aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-blue-soft sm:w-56">
+                    {b.cover_url || b.logo_url
+                      ? <img src={b.cover_url || b.logo_url!} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      : <span className="grid h-full place-items-center"><Avatar name={b.name} url={null} size="h-16 w-16 text-lg" /></span>}
+                    {b.featured && <span className="absolute left-2 top-2 rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold text-navy">À la une</span>}
+                    {(b.deals_count ?? 0) > 0 && <span className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#C2410C]">🔥 {b.best_discount ? `-${b.best_discount} %` : 'Bon plan'}</span>}
+                  </Link>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <Link href={vitrine} prefetch={false} className="font-display text-lg font-bold leading-snug hover:underline">{b.name}</Link>
+                    <p className="truncate text-sm text-muted">
+                      📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}{d !== null ? ` · ${formatKm(d)}` : ''}
+                    </p>
+                    <p className="truncate text-sm text-muted">
+                      {b.sector_label}{b.price_from !== null ? <> · dès <b className="text-ink">{formatPrice(b.price_from)}</b></> : null}
+                      {b.profile === 'independant' && (b.modes?.length ?? 0) > 0 ? ` · ${b.modes!.map((m) => MODES[m]).filter(Boolean).join(', ')}` : ''}
+                    </p>
+                    {b.bookable && (
+                      <div className="mt-2 grid grid-cols-[auto_repeat(3,minmax(0,1fr))] items-center gap-1.5 text-xs">
+                        {(['am', 'pm'] as const).map((part) => (
+                          <div key={part} className="contents">
+                            <span className="pr-1 font-bold uppercase tracking-wide text-muted">{part === 'am' ? 'Matin' : 'Après-midi'}</span>
+                            {days.map((day) => (day[part]
+                              ? <Link key={day.date} href={reserve(day.date)} prefetch={false} className="rounded-md border border-blue/40 px-1 py-1.5 text-center font-semibold text-blue-text hover:bg-blue-soft">{day.label}</Link>
+                              : <span key={day.date} className="rounded-md bg-soft px-1 py-1.5 text-center text-muted/60">{day.label}</span>))}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-3 flex items-center justify-between gap-2 pt-1 sm:mt-auto">
+                      <Link href={vitrine} prefetch={false} className="text-sm font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">Plus d’informations</Link>
+                      {b.bookable
+                        ? <Link href={reserve()} prefetch={false} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-deep">Prendre RDV</Link>
+                        : <Link href={vitrine} prefetch={false} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:border-navy/40">Contacter</Link>}
+                    </div>
+                  </div>
+                </article>
               );
             })}
           </div>
