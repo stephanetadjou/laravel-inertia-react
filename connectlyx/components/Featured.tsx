@@ -39,11 +39,11 @@ export function Featured({ businesses, avatar }: { businesses: Business[]; avata
       href={`${PRO_URL}/?utm_source=connectlyx&utm_campaign=bandeau-accueil`}
       className="cx-network flex h-24 w-72 shrink-0 flex-col justify-center rounded-xl p-2.5 text-white shadow-card sm:h-28 sm:w-96"
     >
-      <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-sun">Mercure Solutions · Pour les entreprises</span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-sun">Belyah Pro · Pour les pros</span>
       <b className="mt-1 font-display text-base leading-tight sm:text-lg">
-        Client<span className="text-green">ly</span>X : clients, rendez-vous et WhatsApp au même endroit
+        Vitrine, rendez-vous et rappels WhatsApp au même endroit
       </b>
-      <span className="mt-1.5 text-xs font-semibold text-green">Essayer gratuitement →</span>
+      <span className="mt-1.5 text-xs font-semibold text-green">Créer ma vitrine gratuite →</span>
     </a>,
   ];
 

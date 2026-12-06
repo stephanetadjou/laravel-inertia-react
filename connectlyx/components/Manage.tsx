@@ -390,7 +390,7 @@ function Plans({ d, send }: { d: Data; send: Send }) {
   return (
     <>
       <h1 className="font-display text-xl font-bold">Mes formules</h1>
-      <p className="text-sm text-muted">Vendez à la séance, en pack, au mois ou à l’année. Vos clients choisissent sur votre vitrine ; vous démarrez le suivi dans ClientlyX (séances planifiées, rappels, paiements).</p>
+      <p className="text-sm text-muted">Vendez à la séance, en pack, au mois ou à l’année. Vos clients choisissent sur votre vitrine ; vous démarrez le suivi dans Belyah Pro (séances planifiées, rappels, paiements).</p>
       <form
         className="mt-3 space-y-3 rounded-2xl border border-line bg-white p-4"
         onSubmit={async (e: FormEvent<HTMLFormElement>) => {

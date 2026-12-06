@@ -85,7 +85,7 @@ export function Profile() {
       <SavedDeals />
 
       <a href={`${PRO_URL}/?utm_source=connectlyx`} className="mt-8 block rounded-2xl bg-gradient-to-br from-navy to-blue p-5 text-white">
-        <b className="font-display text-lg text-sun">ClientlyX</b>
+        <b className="font-display text-lg text-sun">Belyah Pro</b>
         <span className="block text-sm text-white/90">Pour mieux gérer et suivre vos clients : fiches, relances, campagnes WhatsApp, fidélité.</span>
       </a>
 

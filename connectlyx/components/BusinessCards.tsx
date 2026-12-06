@@ -12,7 +12,7 @@ import { sectorTheme } from '@/lib/sectors';
  * « Ma carte » dans Gérer : aperçu de la carte digitale (en ligne) et de la carte
  * de visite imprimable de l'entreprise, remplies avec sa vitrine. La personnalisation
  * (logo, textes, contacts, impression 85 × 55 mm) se fait sur le site ClientlyX.
- * Première carte gratuite avec « Créé avec ClientlyX » ; les suivantes, payantes, sans mention.
+ * Première carte gratuite avec « Créé avec Belyah » ; les suivantes, payantes, sans mention.
  */
 
 type Biz = { plan?: string; card_url?: string | null; slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; logo_url: string | null; whatsapp?: string | null; city?: string | null; description: string | null };
@@ -80,7 +80,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
             <a href={`https://wa.me/24104035763?text=${encodeURIComponent(`Bonjour, je souhaite acheter le pack fichiers de ma carte (2 500 FCFA, paiement unique) pour ${b.name}.`)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-white p-3 ring-1 ring-line hover:ring-green">
               <b className="block">Paiement unique · 2 500 FCFA</b><span className="text-xs text-muted">Tous les formats de cette carte, à vie (Mobile Money, sur WhatsApp)</span>
             </a>
-            <a href={`${PRO_URL}/tarifs/?utm_source=connectlyx&utm_medium=ma-carte`} className="rounded-xl bg-navy p-3 text-white hover:brightness-110">
+            <a href={`${PRO_URL}/?utm_source=belyah&utm_medium=ma-carte`} className="rounded-xl bg-navy p-3 text-white hover:brightness-110">
               <b className="block">Offre Solo · 9 900 FCFA / mois</b><span className="text-xs text-white/75">Téléchargements illimités, rappels WhatsApp, assistant IA</span>
             </a>
           </div>
@@ -139,7 +139,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
               </div>
               <div className="flex shrink-0 flex-col items-center">
                 <Qr text={link} className="h-[4.6rem] w-[4.6rem] rounded-md ring-1 ring-line sm:h-20 sm:w-20" />
-                <span className="mt-1 text-[8px] text-muted">by ClientlyX</span>
+                <span className="mt-1 text-[8px] text-muted">by Belyah</span>
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@ export function BusinessCards({ b, services }: { b: Biz; services: string[] }) {
               <li>✓ Logo, slogan, textes, contacts et ce que vous faites : tout se règle</li>
               <li>✓ Carte digitale en ligne avec WhatsApp, appel, enregistrement du contact et RDV</li>
               <li>✓ Carte de visite 85 × 55 mm prête pour l’imprimeur</li>
-              <li>✓ <b>1re carte gratuite</b> avec « Créé avec ClientlyX » · les suivantes sans mention, avec une offre payante</li>
+              <li>✓ <b>1re carte gratuite</b> avec « Créé avec Belyah » · les suivantes sans mention, avec une offre payante</li>
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
               <a href={customize} className="cx-btn w-full rounded-full sm:w-auto sm:px-6">Personnaliser ma carte →</a>

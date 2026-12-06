@@ -251,7 +251,7 @@ export function CreateWizard() {
         </>
       )}
 
-      {step === 2 && <p className="mt-4 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur Belyah et les conditions de ClientlyX (offre Gratuit, sans carte bancaire).</p>}
+      {step === 2 && <p className="mt-4 text-xs text-muted">En publiant, vous acceptez que votre entreprise soit visible sur Belyah et les conditions de Belyah (vitrine gratuite, sans carte bancaire).</p>}
       {errors.form && <p className="mt-3 text-sm text-warn">{errors.form}</p>}
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-2">
         {step > 1 ? <button type="button" className="cx-btn-ghost" onClick={() => setStep(step - 1)}>Retour</button> : <span />}

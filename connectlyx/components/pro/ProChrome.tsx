@@ -50,7 +50,7 @@ export function ProHeader() {
           <a href={`${APP_URL}/login`} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Se connecter</a>
           <Link href="/ajouter/" className="ml-2 rounded-full bg-sun px-5 py-2.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
         </nav>
-        <Link href="/ajouter/" className="rounded-full bg-sun px-4 py-2 text-sm font-semibold text-navy md:hidden">Créer mon compte</Link>
+        <Link href="/ajouter/" className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-sm font-semibold text-navy md:hidden">S’inscrire</Link>
       </div>
       {/* Téléphone : les fonctionnalités en pastilles. */}
       <ul className="flex gap-2 overflow-x-auto border-t border-white/10 px-4 py-2 [scrollbar-width:none] md:hidden">
