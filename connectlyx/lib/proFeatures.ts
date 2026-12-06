@@ -1,5 +1,5 @@
 /*
- * Les 5 fonctions essentielles de Belyah pour les pros du bien-être, par ordre de
+ * Les fonctions de Belyah (les 5 premières = essentielles) de Belyah pour les pros du bien-être, par ordre de
  * priorité (site belyah.com/pro). Contenu fondé sur ce que fait déjà le logiciel
  * (ClientlyX) ; « free » = compris dans la vitrine gratuite.
  */
@@ -121,6 +121,69 @@ export const PRO_FEATURES: ProFeature[] = [
       ['Encaissez à la fin du RDV', 'Un bouton, le moyen de paiement, c’est noté.'],
       ['Recevez le rapport du soir', 'Sur votre téléphone.'],
       ['Décidez avec les chiffres', 'Ce qui rapporte, les heures à remplir.'],
+    ],
+  },
+  {
+    slug: 'analyse-clients-rfm',
+    icon: '📊',
+    title: 'Analyse clients (RFM)',
+    short: 'Savoir qui sont vos meilleures clientes, et celles que vous perdez.',
+    lead: 'Belyah classe vos clientes selon la date de leur dernière visite, leur fréquence et ce qu’elles dépensent (méthode RFM) : championnes, fidèles, à risque, perdues. Vous savez où agir.',
+    free: false,
+    benefits: [
+      ['Segments automatiques', 'Championnes, fidèles, nouvelles, à risque, perdues : recalculés chaque nuit.'],
+      ['Score client', 'Une note de 0 à 100 et un risque de départ sur chaque fiche.'],
+      ['Alerte de départ', 'Les bonnes clientes qui ne reviennent plus sont signalées à temps.'],
+      ['Par prestation', 'Ce que chaque cliente achète, et ce qu’elle n’a jamais essayé.'],
+      ['Règles réglables', 'Vous adaptez les seuils à votre activité.'],
+      ['Listes prêtes à relancer', 'Chaque segment devient une liste de clientes à contacter.'],
+    ],
+    steps: [
+      ['Vos ventes alimentent l’analyse', 'Chaque rendez-vous encaissé compte.'],
+      ['Belyah classe vos clientes', 'Chaque nuit, automatiquement.'],
+      ['Vous agissez', 'Relance, offre de fidélité ou campagne ciblée.'],
+    ],
+  },
+  {
+    slug: 'campagnes-ciblees',
+    icon: '📣',
+    title: 'Campagnes ciblées',
+    short: 'Le bon message aux bonnes clientes, sur WhatsApp.',
+    lead: 'Choisissez un groupe de clientes (celles qui ne sont pas venues depuis 2 mois, les fidèles, les amatrices de tresses…) et envoyez-leur une offre sur WhatsApp, au bon moment.',
+    free: false,
+    benefits: [
+      ['Ciblage précis', 'Par segment RFM, prestation achetée, date de dernière visite ou étape du parcours.'],
+      ['Modèles WhatsApp', 'Des messages validés par WhatsApp, personnalisés au prénom.'],
+      ['Consentement respecté', 'Seules les clientes qui ont accepté vos offres les reçoivent ; « Stop » les retire.'],
+      ['Envoi en arrière-plan', 'Vous lancez la campagne, Belyah l’envoie par lots.'],
+      ['Suivi des envois', 'Remis, lus ou en échec, message par message.'],
+      ['Coût maîtrisé', 'Le coût estimé est affiché avant l’envoi.'],
+    ],
+    steps: [
+      ['Choisissez vos clientes', 'Un segment ou un groupe.'],
+      ['Choisissez le message', 'Un modèle WhatsApp validé.'],
+      ['Envoyez et suivez', 'Les résultats remontent dans Belyah.'],
+    ],
+  },
+  {
+    slug: 'rapports',
+    icon: '📈',
+    title: 'Rapports quotidiens et mensuels',
+    short: 'Votre activité résumée, sans ouvrir l’ordinateur.',
+    lead: 'Chaque soir, le résumé de la journée arrive sur votre téléphone. Chaque mois, un rapport complet en PDF : chiffre d’affaires, clientes, prestations, fidélité, comparé au mois précédent.',
+    free: false,
+    benefits: [
+      ['Rapport du soir', 'Rendez-vous, encaissements et demandes du jour, envoyés au gérant.'],
+      ['Rapport mensuel en PDF', 'Envoyé automatiquement le 1er du mois.'],
+      ['Comparaisons', 'Avec la période précédente et l’année d’avant.'],
+      ['Par établissement', 'Chaque salon, chaque intervenant, chaque prestation.'],
+      ['Fiche client en PDF', 'L’historique d’une cliente, prêt à imprimer.'],
+      ['Bilan de la semaine', 'Bientôt : le bilan du lundi sur WhatsApp.'],
+    ],
+    steps: [
+      ['Choisissez qui reçoit', 'Le gérant, la direction.'],
+      ['Recevez vos rapports', 'Chaque soir et chaque mois.'],
+      ['Décidez', 'Ce qui marche, ce qu’il faut relancer.'],
     ],
   },
 ];

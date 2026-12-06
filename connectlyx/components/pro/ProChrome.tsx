@@ -15,7 +15,7 @@ export function ProHeader() {
           <Brand light />
           <span className="rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-navy">Pro</span>
         </Link>
-        <nav className="hidden items-center gap-1 text-[15px] md:flex">
+        <nav className="hidden items-center gap-1 whitespace-nowrap text-[15px] lg:flex">
           <div className="group">
             <button type="button" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white group-focus-within:text-white">
               Fonctionnalités <span aria-hidden className="text-xs">▾</span>
@@ -51,10 +51,10 @@ export function ProHeader() {
           <a href={`${APP_URL}/login`} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Se connecter</a>
           <Link href="/ajouter/" className="ml-2 rounded-full bg-sun px-5 py-2.5 font-semibold text-navy hover:brightness-95">Créer mon compte gratuit</Link>
         </nav>
-        <Link href="/ajouter/" className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-sm font-semibold text-navy md:hidden">S’inscrire</Link>
+        <Link href="/ajouter/" className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-sm font-semibold text-navy lg:hidden">S’inscrire</Link>
       </div>
       {/* Téléphone : les fonctionnalités en pastilles. */}
-      <ul className="flex gap-2 overflow-x-auto border-t border-white/10 px-4 py-2 [scrollbar-width:none] md:hidden">
+      <ul className="flex gap-2 overflow-x-auto border-t border-white/10 px-4 py-2 [scrollbar-width:none] lg:hidden">
         {PRO_FEATURES.map((f) => (
           <li key={f.slug} className="shrink-0">
             <Link href={`/pro/fonctionnalites/${f.slug}/`} className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">{f.icon} {f.title.split(' ')[0]}</Link>

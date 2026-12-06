@@ -138,9 +138,27 @@ export default function Page() {
 
       <Block flip kicker="Belyah Pro" title={<>Votre salon<br />dans votre poche.</>}
         text="Assistant IA sur WhatsApp, fiches clientes, caisse et rapport du soir : la vue complète sur ordinateur, le suivi rapide sur téléphone."
-        points={PRO_FEATURES.slice(2).map((f) => f.title)}
+        points={PRO_FEATURES.slice(2, 5).map((f) => f.title)}
         visual={<AppShots />}
         href="/pro/fonctionnalites/assistant-ia/" />
+
+      <Block dark kicker="Analyser et fidéliser" title={<>Vos clientes,<br />à la loupe.</>}
+        text="Belyah classe vos clientes (méthode RFM), vous dit qui relancer, envoie vos campagnes WhatsApp aux bonnes personnes et vous résume l’activité chaque soir et chaque mois."
+        points={['Analyse clients RFM : championnes, fidèles, à risque', 'Campagnes ciblées sur WhatsApp, avec le consentement', 'Rapport du soir et rapport mensuel en PDF']}
+        visual={
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {PRO_FEATURES.slice(5).map((f) => (
+              <li key={f.slug}>
+                <Link href={`/pro/fonctionnalites/${f.slug}/`} className="block h-full rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 hover:bg-white/10">
+                  <span className="text-3xl" aria-hidden>{f.icon}</span>
+                  <b className="mt-2 block font-display text-lg">{f.title}</b>
+                  <span className="mt-1 block text-sm text-white/70">{f.short}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        }
+        href="/pro/fonctionnalites/analyse-clients-rfm/" />
 
       {/* 5. Une plateforme, tous les métiers (Fresha). */}
       <section className="bg-soft">
