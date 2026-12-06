@@ -25,8 +25,13 @@ use Inertia\Response;
  */
 class AppsController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
     {
+        // Belyah Pro : pas de « Ma journée », l'Accueil reprend le pouls client du jour.
+        if ($request->user()->organization->isBelyah()) {
+            return redirect()->route('dashboard.index');
+        }
+
         return Inertia::render('Apps/Index', [
             'badges' => $this->badges($request),
             'locked' => $this->lockedApps($request->user()->organization),

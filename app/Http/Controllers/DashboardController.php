@@ -63,6 +63,8 @@ class DashboardController extends Controller
             // Belyah Pro : la vitrine sur 7 jours.
             'vitrine' => $organization->isBelyah() ? VitrineController::week($organization) : null,
             // Belyah Pro : les ventes du jour / de la semaine / du mois, comparées à la période d'avant.
+            // Belyah Pro : le pouls client du jour (ex-« Ma journée »).
+            'day' => $organization->isBelyah() ? app(\App\Modules\Socle\Services\CustomerPulse::class)->day($user) : null,
             'sales' => $organization->isBelyah() && $user->canManageOrganization() ? $this->sales($request, $storeIds) : null,
             // « Pour bien démarrer » : étapes selon le secteur et les modules, cochées toutes seules.
             'onboarding' => $user->canManageOrganization() ? (new Onboarding($organization))->forDashboard() : null,

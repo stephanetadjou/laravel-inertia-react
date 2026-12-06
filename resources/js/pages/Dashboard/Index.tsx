@@ -21,6 +21,7 @@ import OnboardingChecklist, {
     OnboardingData,
 } from "../../components/common/OnboardingChecklist";
 import BelyahSales, { BelyahSalesData } from "../../components/dashboard/BelyahSales";
+import DayPulse, { DayPulseData } from "../../components/dashboard/DayPulse";
 import "./dashboard.css";
 
 /*
@@ -63,6 +64,7 @@ interface TodayAppointment {
 interface PageProps {
     onboarding: OnboardingData | null;
     sales?: BelyahSalesData | null;
+    day?: DayPulseData | null;
     vitrine?: { view: number; whatsapp: number; booking: number; contact: number; rdv: number } | null;
     kpis: KpiCard[];
     todo: { discussions: number; tasks: number };
@@ -89,7 +91,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 function DashboardIndex() {
-    const { onboarding, sales, vitrine, kpis, todo, actions, today, occupation, flash, auth } =
+    const { onboarding, sales, day: pulse, vitrine, kpis, todo, actions, today, occupation, flash, auth } =
         usePage<PageProps>().props;
     const hasAgenda = auth?.organization?.has_agenda ?? true;
     const headerHeight = useHeaderHeight();
@@ -166,6 +168,8 @@ function DashboardIndex() {
                     ))}
                 </div>
             </section>)}
+
+            {pulse && <div className="mt-4"><DayPulse data={pulse} /></div>}
 
             <section className="mdash-grid mt-4" aria-label="Actions du jour">
                 <article className={`mdash-panel ${hasAgenda ? "c8" : "c12"}`}>

@@ -87,9 +87,8 @@ function BelyahRail({ sections, current }: { sections: NavSection[]; current?: s
 
     return (
         <aside className="nx-rail fixed inset-y-0 left-0 z-99999 hidden w-[84px] flex-col items-stretch px-2 py-3 md:flex">
-            <Link href="/apps" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Ma journée">
+            <Link href="/dashboard" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Accueil">
                 <MenentiaSymbol className="h-8 w-8" onDark />
-                MA JOURNÉE
             </Link>
             <nav className="flex flex-1 flex-col gap-0.5" aria-label="Applications">
                 {BELYAH_RAIL.map((e) => {
