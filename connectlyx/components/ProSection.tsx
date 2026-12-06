@@ -119,7 +119,7 @@ function AgendaMock() {
 }
 
 /* Vraies captures de l'espace pro (agenda), ordinateur et téléphone. */
-function AppShots() {
+export function AppShots() {
   return (
     <div className="relative md:pl-24 md:pb-10">
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-float">

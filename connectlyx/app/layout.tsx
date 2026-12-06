@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { Header, Footer } from '@/components/Chrome';
 import { BottomNav } from '@/components/BottomNav';
 import { ZuriChat } from '@/components/ZuriChat';
+import { MarketOnly } from '@/components/MarketOnly';
 import './globals.css';
 
 const display = localFont({
@@ -28,7 +29,7 @@ const body = localFont({
 const description = 'Votre meilleure version commence quand vous prenez soin de vous. Beauté, forme, santé et image : réservez les pros près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://connect.clientlyx.com'),
+  metadataBase: new URL('https://belyah.com'),
   title: { default: 'Belyah · La beauté qui donne le sourire', template: '%s · Belyah' },
   description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belyah', description },
@@ -40,11 +41,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col pb-16 font-sans antialiased md:pb-0">
-        <Header />
+        <MarketOnly><Header /></MarketOnly>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <BottomNav />
-        <ZuriChat />
+        <MarketOnly>
+          <Footer />
+          <BottomNav />
+          <ZuriChat />
+        </MarketOnly>
       </body>
     </html>
   );
