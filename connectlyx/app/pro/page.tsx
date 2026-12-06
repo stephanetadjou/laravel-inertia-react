@@ -49,10 +49,10 @@ export default function Page() {
             <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
           </span>
           <h1 className="max-w-4xl text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.4rem] lg:text-[4rem]">
-            Remplissez votre agenda. <span className="text-muted">Sans passer la journée au téléphone.</span>
+            Plus de clientes. <span className="text-muted">Moins de gestion.</span>
           </h1>
           <p className="max-w-2xl text-lg text-muted">
-            Belyah réunit votre vitrine, vos rendez-vous, vos rappels WhatsApp et vos clientes au même endroit, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
+            Vitrine et réservation en ligne, agenda, rappels et assistant WhatsApp, fiches clientes, fidélité, caisse et analyses : Belyah fait grandir votre activité, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
           </p>
           <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
