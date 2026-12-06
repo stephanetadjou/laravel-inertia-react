@@ -266,7 +266,7 @@ export function BusinessList() {
                       {b.profile === 'independant' && (b.modes?.length ?? 0) > 0 ? ` · ${b.modes!.map((m) => MODES[m]).filter(Boolean).join(', ')}` : ''}
                     </p>
                     {b.bookable && (
-                      <div className="mt-2 grid grid-cols-[auto_repeat(3,minmax(0,1fr))] items-center gap-1.5 text-xs">
+                      <div className="mt-2 grid w-fit grid-cols-[auto_repeat(3,4.75rem)] items-center gap-1.5 text-xs">
                         {(['am', 'pm'] as const).map((part) => (
                           <div key={part} className="contents">
                             <span className="pr-1 font-bold uppercase tracking-wide text-muted">{part === 'am' ? 'Matin' : 'Après-midi'}</span>
