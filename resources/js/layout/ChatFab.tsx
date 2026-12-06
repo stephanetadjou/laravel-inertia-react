@@ -50,6 +50,7 @@ export default function ChatFab() {
         getJson<{ todo: number; conversations: Conv[] }>('/discussions-quick')
             .then((d) => {
                 setTodo(d.todo);
+                window.dispatchEvent(new CustomEvent('bx-chat-todo', { detail: d.todo }));
                 setList(d.conversations);
             })
             .catch(() => undefined);

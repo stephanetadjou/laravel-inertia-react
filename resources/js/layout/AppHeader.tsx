@@ -49,7 +49,8 @@ const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
     'home',
     'actions',
     'agenda',
-    { name: 'Clientes', keys: ['customers', 'discussions', 'campaigns'] },
+    'discussions',
+    { name: 'Clientes', keys: ['customers', 'campaigns'] },
     { name: 'Ventes', keys: ['sales', 'cash', 'invoices', 'stock'] },
     { name: 'Analyses', keys: ['analytics', 'imports'] },
     'cards',
@@ -57,15 +58,31 @@ const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
 
 function BelyahRail({ sections, current }: { sections: NavSection[]; current?: string }) {
     const find = (k: string) => sections.find((s) => s.key === k);
+    // Discussions à traiter : nombre publié par le bouton chat flottant (ChatFab).
+    const [todo, setTodo] = useState(0);
+    useEffect(() => {
+        const on = (e: Event) => setTodo((e as CustomEvent<number>).detail);
+        window.addEventListener('bx-chat-todo', on);
+        return () => window.removeEventListener('bx-chat-todo', on);
+    }, []);
     const listed = BELYAH_RAIL.flatMap((e) => (typeof e === 'string' ? [e] : e.keys));
     const others = sections.filter((s) => !listed.includes(s.key) && s.key !== 'settings');
     const settings = find('settings');
-    const link = (s: NavSection) => (
-        <Link key={s.key} href={s.path} className="nx-rail-item" aria-current={current === s.key ? 'page' : undefined} title={s.name}>
-            <AppIcon section={s} size="sm" active={current === s.key} />
-            <span className="max-w-full truncate">{s.name}</span>
-        </Link>
-    );
+    const link = (s: NavSection) =>
+        s.key === 'discussions' ? (
+            <Link key={s.key} href={s.path} className="nx-rail-item bx-discuss" aria-current={current === s.key ? 'page' : undefined} title={todo ? `Discussions : ${todo} à traiter` : 'Discussions'}>
+                <span className="relative">
+                    <AppIcon section={s} size="sm" active={current === s.key} />
+                    {todo > 0 && <span className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-[#0f3d3e]">{todo > 99 ? '99+' : todo}</span>}
+                </span>
+                <span className="max-w-full truncate font-bold text-white">{s.name}</span>
+            </Link>
+        ) : (
+            <Link key={s.key} href={s.path} className="nx-rail-item" aria-current={current === s.key ? 'page' : undefined} title={s.name}>
+                <AppIcon section={s} size="sm" active={current === s.key} />
+                <span className="max-w-full truncate">{s.name}</span>
+            </Link>
+        );
 
     return (
         <aside className="nx-rail fixed inset-y-0 left-0 z-99999 hidden w-[84px] flex-col items-stretch px-2 py-3 md:flex">
