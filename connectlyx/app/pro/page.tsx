@@ -18,12 +18,6 @@ const PHOTO: Record<string, string> = {
   vitalite: '/images/accueil/photos/vitalite.jpg',
   image: '/images/accueil/photos/image.jpg',
 };
-const CHOICES: [string, string][] = [
-  ['eclat', 'Salon de coiffure, barbier ou onglerie'],
-  ['vitalite', 'Institut de beauté, spa ou massage'],
-  ['energie', 'Salle de sport, coach ou studio de danse'],
-  ['image', 'Photographe, maquilleuse ou styliste'],
-];
 const check = <span className="font-bold text-sun" aria-hidden>✓</span>;
 
 function Block({ dark = false, flip = false, kicker, title, text, points, visual, href = '/ajouter/' }: { dark?: boolean; flip?: boolean; kicker?: string; title: React.ReactNode; text: string; points: string[]; visual: React.ReactNode; href?: string }) {
@@ -48,38 +42,34 @@ function Block({ dark = false, flip = false, kicker, title, text, points, visual
 export default function Page() {
   return (
     <>
-      {/* 1. Écran partagé : la promesse à gauche, « quel établissement ? » à droite (Planity). */}
-      <section className="grid lg:grid-cols-2">
-        <div className="bg-navy px-4 py-14 text-white md:py-20 lg:pl-[max(1rem,calc((100vw-120rem)/2+1rem))]">
-          <div className="max-w-xl lg:ml-auto lg:mr-12">
+      {/* 1. Promesse, puis les 4 univers en largeur : un clic ouvre la création du compte dans l'univers choisi. */}
+      <section className="bg-navy text-white" style={{ backgroundImage: 'radial-gradient(80% 60% at 90% 0%, rgba(30,136,229,.3), transparent 60%)' }}>
+        <div className="mx-auto max-w-wide px-4 pb-12 pt-12 md:pb-16 md:pt-16">
+          <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sun"><span className="h-2 w-2 rounded-full bg-sun" /> Lancement à Libreville le 15 décembre</p>
             <h1 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.05] md:text-6xl">Le logiciel des pros de la beauté et du bien-être en Afrique</h1>
-            <p className="mt-4 text-lg text-white/75">Vitrine, rendez-vous, rappels WhatsApp et clientes au même endroit. Vos clientes réservent seules, même la nuit.</p>
-            <ul className="mt-5 space-y-2 text-white/85">
+            <p className="mt-4 max-w-2xl text-lg text-white/75">Vitrine, rendez-vous, rappels WhatsApp et clientes au même endroit. Vos clientes réservent seules, même la nuit.</p>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-white/85">
               {['Agenda pour gérer vos réservations', 'Rappels WhatsApp contre les oublis', 'Vitrine gratuite, sans engagement'].map((t) => <li key={t} className="flex gap-2">{check}{t}</li>)}
             </ul>
-            <div className="mt-8 grid max-w-md grid-cols-2 gap-3" aria-hidden>
-              {['eclat', 'energie', 'vitalite', 'image'].map((k, n) => (
-                <img key={k} src={PHOTO[k]} alt="" className={`h-32 w-full object-cover sm:h-40 ${n % 2 ? 'rounded-t-[999px]' : 'rounded-[1.5rem]'} -scale-x-100`} style={{ objectPosition: '70% 25%' }} />
-              ))}
-            </div>
           </div>
-        </div>
-        <div className="flex items-center bg-soft px-4 py-14 md:py-20">
-          <div className="mx-auto w-full max-w-md lg:ml-12 lg:mr-auto">
-            <div className="flex gap-2" aria-hidden><span className="h-1 flex-1 rounded bg-navy" /><span className="h-1 flex-1 rounded bg-line" /><span className="h-1 flex-1 rounded bg-line" /></div>
-            <h2 className="mt-6 font-display text-2xl font-bold">Quel établissement souhaitez-vous équiper ?</h2>
-            <ul className="mt-5 space-y-3">
-              {CHOICES.map(([u, label]) => (
-                <li key={u}>
-                  <Link href={`/ajouter/?univers=${u}`} className="flex items-center justify-between rounded-xl border-2 border-navy/15 bg-white px-5 py-4 font-semibold transition hover:border-navy">
-                    {label} <span aria-hidden className="text-muted">→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-center text-sm text-muted">Je ne suis pas un pro, je veux prendre rendez-vous sur <Link href="/" className="font-semibold text-ink underline">belyah.com</Link></p>
-          </div>
+          <p className="mt-10 font-display text-xl font-bold">Choisissez votre univers pour créer votre compte :</p>
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {UNIVERSES.map((u) => (
+              <li key={u.key}>
+                <Link href={`/ajouter/?univers=${u.key}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl ring-1 ring-white/10 sm:aspect-[3/4]">
+                  <img src={PHOTO[u.key]} alt="" className="absolute inset-0 h-full w-full -scale-x-100 object-cover transition duration-700 group-hover:scale-[1.04]" style={{ objectPosition: '70% 25%' }} />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" aria-hidden />
+                  <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
+                    <b className="font-display text-3xl font-extrabold" style={{ textShadow: '0 2px 8px rgba(0,0,0,.4)' }}>{u.label}</b>
+                    <span className="text-sm text-white/85">{u.sectors.slice(0, 3).map((s) => s.label).join(', ')}…</span>
+                    <span className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition group-hover:brightness-95">Créer mon compte {u.label} <span aria-hidden>→</span></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-sm text-white/70">Je ne suis pas un pro, je veux prendre rendez-vous sur <Link href="/" className="font-semibold text-white underline">belyah.com</Link></p>
         </div>
       </section>
 
