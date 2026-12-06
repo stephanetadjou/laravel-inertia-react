@@ -311,7 +311,7 @@ function DashboardIndex() {
             {occupation && <OccupationPanel data={occupation} />}
             {sales && (
                 <Link href="/performance" className="self-end text-sm font-semibold text-[#16807A] hover:underline">
-                    Voir la performance complète →
+                    Voir les ventes détaillées →
                 </Link>
             )}
         </div>

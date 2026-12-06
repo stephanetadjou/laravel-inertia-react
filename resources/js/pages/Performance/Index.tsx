@@ -26,7 +26,7 @@ interface Props {
 const fmt = (n: number) => n.toLocaleString('fr-FR');
 const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const short = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-const TITLES = { day: 'Performance du jour', week: 'Performance de la semaine', month: 'Performance du mois' } as const;
+const TITLES = { day: 'Ventes détaillées du jour', week: 'Ventes détaillées de la semaine', month: 'Ventes détaillées du mois' } as const;
 
 const Icon = ({ d }: { d: string }) => (
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

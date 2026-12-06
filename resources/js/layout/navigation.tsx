@@ -261,10 +261,11 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
         // Belyah Pro : l'application s'ouvre sur « Performance » (ventes du jour, de la semaine, du mois).
         path: typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? '/performance' : '/analytics',
         tabs: [
-            ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? [{ name: 'Performance', path: '/performance' }] : []),
-            { name: 'Pilotage', path: '/pilotage' },
+            ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? [{ name: 'Ventes détaillées', path: '/performance' }] : []),
+            // Belyah Pro : Pilotage et Tableaux de bord (outils Retail) masqués, le Dashboard les remplace.
+            ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? [] : [{ name: 'Pilotage', path: '/pilotage' }]),
             { name: 'Rapports', path: '/rapports' },
-            { name: 'Tableaux de bord', path: '/analytics' },
+            ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah' ? [] : [{ name: 'Tableaux de bord', path: '/analytics' }]),
             { name: 'Sources', path: '/sources' },
             ...(sellsProducts && (has('familles') || has('catalogue')) ? [{ name: 'Familles', path: '/categories' }] : []),
             ...(has('lieux') ? [{ name: 'Multimarque', path: '/multibrand' }] : []),
