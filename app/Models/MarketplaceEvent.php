@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Événement ConnectlyX publié par une entreprise. */
+/** Événement Belyah publié par une entreprise. */
 class MarketplaceEvent extends Model
 {
     protected $fillable = ['organization_id', 'title', 'description', 'starts_at', 'venue', 'city', 'price', 'capacity', 'image_path'];
@@ -43,7 +43,7 @@ class MarketplaceEvent extends Model
         return $this->capacity ? max(0, $this->capacity - $this->seatsTaken()) : null;
     }
 
-    /** @return array<string, mixed> forme publique (API ConnectlyX) */
+    /** @return array<string, mixed> forme publique (API Belyah) */
     public function toPublic(): array
     {
         $o = $this->organization;

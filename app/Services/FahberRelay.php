@@ -11,15 +11,15 @@ use App\Models\Task;
 use Illuminate\Support\Str;
 
 /**
- * Assistant IA de ConnectlyX sur un numéro WhatsApp unique.
+ * Assistant IA de Belyah sur un numéro WhatsApp unique.
  *
  * Tant que ClientlyX n'est pas Tech Provider, les entreprises de la vitrine ne
- * relient pas leur propre numéro : le client écrit au numéro ConnectlyX depuis la
+ * relient pas leur propre numéro : le client écrit au numéro Belyah depuis la
  * page de l'entreprise, avec un message prérempli qui porte sa référence
  * (« réf. slug », ajoutée par la vitrine : connectlyx/lib/api.ts, waLink). La discussion est rangée chez cette entreprise
- * (contacts.relay_store_id = établissement du numéro ConnectlyX), l'assistant
+ * (contacts.relay_store_id = établissement du numéro Belyah), l'assistant
  * répond avec ses prestations, ses horaires et son agenda, et chaque réponse
- * part du numéro ConnectlyX. Le gérant est prévenu sur son WhatsApp (modèle
+ * part du numéro Belyah. Le gérant est prévenu sur son WhatsApp (modèle
  * approuvé) d'un RDV pris ou d'une discussion à reprendre.
  */
 class FahberRelay
@@ -42,7 +42,7 @@ class FahberRelay
         return self::storeId() === $store->id;
     }
 
-    /** Numéro ConnectlyX affiché sur la vitrine (chiffres seuls), ou null s'il n'est pas configuré. */
+    /** Numéro Belyah affiché sur la vitrine (chiffres seuls), ou null s'il n'est pas configuré. */
     public static function number(): ?string
     {
         $number = preg_replace('/\D/', '', (string) config('services.fahber.whatsapp_number'));
@@ -62,8 +62,8 @@ class FahberRelay
 
     /**
      * Établissement de l'entreprise à qui le client parle : celle de la
-     * référence du message, sinon la dernière à qui il a écrit par ConnectlyX.
-     * null = message pour ConnectlyX lui-même.
+     * référence du message, sinon la dernière à qui il a écrit par Belyah.
+     * null = message pour Belyah lui-même.
      */
     public static function target(Store $relay, string $from, ?string $body): ?Store
     {
@@ -85,7 +85,7 @@ class FahberRelay
             ->first()?->store;
     }
 
-    /** Écouteurs : RDV pris et tâches à reprendre sur une discussion ConnectlyX → WhatsApp au gérant. */
+    /** Écouteurs : RDV pris et tâches à reprendre sur une discussion Belyah → WhatsApp au gérant. */
     public static function boot(): void
     {
         Task::created(function (Task $task) {

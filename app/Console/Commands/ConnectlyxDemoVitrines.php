@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * ConnectlyX : complète les vitrines vides avec un texte d'exemple par secteur
+ * Belyah : complète les vitrines vides avec un texte d'exemple par secteur
  * et une image de profil (monogramme). Ne remplace jamais ce qu'une
  * entreprise a saisi. Données de démonstration : jamais en production.
  */
@@ -17,7 +17,7 @@ class ConnectlyxDemoVitrines extends Command
 {
     protected $signature = 'connectlyx:demo-vitrines';
 
-    protected $description = 'Complète les vitrines ConnectlyX vides (slogan, problème résolu, présentation, image de profil, un bon plan) pour la démo';
+    protected $description = 'Complète les vitrines Belyah vides (slogan, problème résolu, présentation, image de profil, un bon plan) pour la démo';
 
     private const TEXTS = [
         'beaute' => ['Votre beauté, notre savoir-faire', 'Fini l’attente au salon : vous réservez votre créneau en ligne et on vous rappelle la veille sur WhatsApp.', 'Coiffure, soins et mise en beauté par une équipe passionnée, dans un cadre où vous vous sentez bien.'],
@@ -60,7 +60,7 @@ class ConnectlyxDemoVitrines extends Command
             if ($item && ! MarketplaceDeal::active()->where('organization_id', $o->id)->exists()) {
                 MarketplaceDeal::create([
                     'organization_id' => $o->id, 'catalog_item_id' => $item->id,
-                    'title' => "-20 % sur {$item->name}", 'description' => 'Offre de lancement ConnectlyX, dans la limite des places disponibles.',
+                    'title' => "-20 % sur {$item->name}", 'description' => 'Offre de lancement Belyah, dans la limite des places disponibles.',
                     'price' => (int) round($item->price * 0.8, -2), 'old_price' => (int) $item->price,
                     'starts_on' => today(), 'ends_on' => today()->addDays(7),
                 ]);

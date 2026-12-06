@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * « Ajouter mon entreprise » sur ConnectlyX : crée l'entreprise dans le SaaS
+ * « Ajouter mon entreprise » sur Belyah : crée l'entreprise dans le SaaS
  * comme l'inscription (rôles, marque, établissement, compte administrateur),
  * sur l'offre Gratuit avec les modules de base (socle + catalogue), puis sa
  * vitrine (slogan, présentation, image, catalogue en photos) publiée d'office.
@@ -124,7 +124,7 @@ class MarketplaceSignup
         $lines = [
             "Bonjour {$name},",
             '',
-            "Bienvenue sur ConnectlyX ! L'annonce de {$organization->name} est en ligne :",
+            "Bienvenue sur Belyah ! L'annonce de {$organization->name} est en ligne :",
             $vitrine,
             '',
             'Votre espace ClientlyX (offre Gratuit) est prêt : '.route('login'),
@@ -140,9 +140,9 @@ class MarketplaceSignup
 
         dispatch(function () use ($email, $lines, $organization) {
             try {
-                Mail::raw(implode("\n", $lines), fn ($m) => $m->to($email)->subject("Bienvenue sur ConnectlyX, {$organization->name} est en ligne"));
+                Mail::raw(implode("\n", $lines), fn ($m) => $m->to($email)->subject("Bienvenue sur Belyah, {$organization->name} est en ligne"));
             } catch (\Throwable $e) {
-                Log::warning('Email de bienvenue ConnectlyX non envoyé', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
+                Log::warning('Email de bienvenue Belyah non envoyé', ['organization_id' => $organization->id, 'error' => $e->getMessage()]);
             }
         })->afterResponse();
     }

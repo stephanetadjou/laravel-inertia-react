@@ -272,7 +272,7 @@ class CampaignController extends Controller
             }
             if ($creditCost > (int) $organization->message_credits) {
                 return back()->with('error', sprintf(
-                    'Crédits insuffisants : cette campagne coûte %s FCFA (%d messages × %d FCFA), votre solde est de %s FCFA. Demandez une recharge à ClientlyX.',
+                    'Crédits insuffisants : cette campagne coûte %s FCFA (%d messages × %d FCFA), votre solde est de %s FCFA. Demandez une recharge à '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).'.',
                     number_format($creditCost, 0, ',', ' '), $contactIds->count(), $organization->marketingMessageCost(), number_format((int) $organization->message_credits, 0, ',', ' '),
                 ));
             }

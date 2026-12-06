@@ -162,7 +162,7 @@ class ProcessWhatsAppWebhookJob implements ShouldQueue
 
         $receivedAt = isset($message['timestamp']) ? Carbon::createFromTimestamp((int) $message['timestamp']) : now();
 
-        // Numéro ConnectlyX : la discussion est rangée chez l'entreprise de la vitrine à qui le client écrit.
+        // Numéro Belyah : la discussion est rangée chez l'entreprise de la vitrine à qui le client écrit.
         $relay = null;
         if (FahberRelay::isRelay($store) && ($target = FahberRelay::target($store, $from, self::bodyOf($message))) !== null) {
             [$relay, $store] = [$store, $target];

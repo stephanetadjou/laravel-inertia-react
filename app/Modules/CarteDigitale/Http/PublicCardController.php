@@ -2,11 +2,11 @@
 
 namespace App\Modules\CarteDigitale\Http;
 
-use App\Support\FahberUniverses;
 use App\Http\Controllers\Controller;
 use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Modules\CarteDigitale\Services\DigitalCards;
 use App\Services\PhoneNormalizer;
+use App\Support\FahberUniverses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +26,7 @@ class PublicCardController extends Controller
         $card->record($request->query('src') === 'qr' ? 'scan' : 'view');
         $organization = $card->organization;
         $booking = $card->booking_enabled && $organization->hasModule('rdv') && (bool) ($organization->bookingSettings()['enabled'] ?? false);
-        // Entreprise en vitrine sur ConnectlyX : la carte renvoie vers la vitrine (présentation,
+        // Entreprise en vitrine sur Belyah : la carte renvoie vers la vitrine (présentation,
         // prix, RDV) et reprend ses textes quand la carte ne les précise pas.
         $vitrine = $organization->marketplace_listed ? rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.urlencode($organization->slug) : null;
         $reserve = $organization->marketplace_listed ? rtrim((string) config('services.connectlyx.url'), '/').'/reserver/?s='.urlencode($organization->slug) : null;

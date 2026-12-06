@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Recherche en langage courant de ConnectlyX : « un coach sportif à domicile à Louis,
+ * Recherche en langage courant de Belyah : « un coach sportif à domicile à Louis,
  * le soir, moins de 10 000 F » devient des filtres (univers, mots, ville, moment, prix,
  * profil) et une phrase de réponse. L'IA (Claude, clé ClientlyX) interprète quand elle
  * est activée ; sinon, une lecture par mots-clés fait le même travail, en plus simple.
@@ -42,7 +42,7 @@ class MarketplaceSearchAi
                 $filters = array_merge($filters, array_filter($this->aiRead($text, $cities), fn ($v) => $v !== null && $v !== ''));
                 $ai = true;
             } catch (\Throwable $e) {
-                Log::info('ConnectlyX : recherche IA indisponible, lecture par mots-clés', ['error' => $e->getMessage()]);
+                Log::info('Belyah : recherche IA indisponible, lecture par mots-clés', ['error' => $e->getMessage()]);
             }
         }
 
@@ -117,7 +117,7 @@ class MarketplaceSearchAi
     /** Lecture par l'IA : JSON strict, valeurs vérifiées avant usage. */
     private function aiRead(string $text, array $cities): array
     {
-        $system = 'Tu analyses une recherche de service local (beauté, sport, santé, image) sur ConnectlyX. '
+        $system = 'Tu analyses une recherche de service local (beauté, sport, santé, image) sur Belyah. '
             .'Réponds UNIQUEMENT par un objet JSON : {"univers": "eclat|energie|vitalite|image|null", "q": "1 à 3 mots du service cherché", '
             .'"ville": "une ville de la liste ou null", "quand": "now|evening|sat|sun|null", "prix": nombre max en FCFA ou null, "type": "coach si à domicile/indépendant sinon null"}. '
             .'Éclat = beauté (coiffure, ongles, maquillage) ; Énergie = sport, danse, coach ; Vitalité = santé, massage, kiné, dentiste, nutrition ; Image = photo, vidéo, style. '
@@ -175,7 +175,7 @@ class MarketplaceSearchAi
     {
         if ($this->aiAvailable()) {
             try {
-                $system = 'Tu es Zuri, l’assistante de ConnectlyX (beauté, sport, santé douce, image) à Libreville. '
+                $system = 'Tu es Zuri, l’assistante de Belyah (beauté, sport, santé douce, image) à Libreville. '
                     .'Donne un conseil pratique, bienveillant et court (3 phrases maximum, en français simple). '
                     .'Santé : jamais de diagnostic, de médicament ni de promesse de guérison ; pour un symptôme, conseille de consulter un professionnel. '
                     .'Ne cite aucune entreprise ni prix : la liste des pros est affichée à part. Termine sans question.';
@@ -183,7 +183,7 @@ class MarketplaceSearchAi
 
                 return Str::limit(trim($reply), 600);
             } catch (\Throwable $e) {
-                Log::info('ConnectlyX : conseil IA indisponible, conseil de secours', ['error' => $e->getMessage()]);
+                Log::info('Belyah : conseil IA indisponible, conseil de secours', ['error' => $e->getMessage()]);
             }
         }
 

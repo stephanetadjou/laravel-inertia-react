@@ -131,7 +131,7 @@
         </div>
     @endif
 
-    <p class="foot muted">{{ __('Document émis avec ClientlyX CRM') }}</p>
+    <p class="foot muted">{{ __('Document émis avec :brand', ['brand' => \App\Support\BrandContext::name(\App\Support\BrandContext::current())]) }}</p>
 </div>
 <div class="print"><button class="btn ghost" onclick="window.print()">{{ __('Imprimer ou enregistrer en PDF') }}</button></div>
 </body>

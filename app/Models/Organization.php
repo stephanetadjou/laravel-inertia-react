@@ -65,7 +65,7 @@ class Organization extends Model
         'country',
     ];
 
-    /** Pays proposés sur ConnectlyX (code ISO => nom affiché). */
+    /** Pays proposés sur Belyah (code ISO => nom affiché). */
     public const COUNTRIES = [
         'GA' => 'Gabon',
         'CM' => 'Cameroun',
@@ -84,7 +84,7 @@ class Organization extends Model
     protected static function booted(): void
     {
         static::creating(function (Organization $organization) {
-            // ConnectlyX : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
+            // Belyah : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
             if (! array_key_exists('marketplace_listed', $organization->getAttributes())) {
                 $organization->marketplace_listed = true;
             }
@@ -196,7 +196,9 @@ class Organization extends Model
      */
     public function offerLabel(): string
     {
-        return $this->sector === 'commerce' ? 'ClientlyX · Analyse' : 'ClientlyX';
+        $name = $this->isBelyah() ? 'Belyah Pro' : 'ClientlyX';
+
+        return $this->sector === 'commerce' ? $name.' · Analyse' : $name;
     }
 
     /**
@@ -559,7 +561,7 @@ class Organization extends Model
             'description' => 'Message d’accueil, message hors horaires et menu à boutons (prix, horaires, rendez-vous, parler à quelqu’un).',
         ],
         'assistant' => [
-            'label' => 'Assistant IA ClientlyX',
+            'label' => 'Assistant IA',
             'description' => 'Répond aux clients sur WhatsApp à partir de votre base de connaissances, prend les rendez-vous par boutons et apprend des réponses de votre équipe.',
         ],
         'agents_ia' => [

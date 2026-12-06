@@ -6,7 +6,7 @@ use App\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Les 4 univers de ConnectlyX (30/11/2026) : « Prenez soin de vous, révélez
+ * Les 4 univers de Belyah (30/11/2026) : « Prenez soin de vous, révélez
  * votre meilleure version. » Éclat (beauté), Énergie (forme), Vitalité
  * (santé et bien-être), Image (visibilité et marque personnelle).
  *
@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
  * secteur du SaaS (préréglages, modules). Une entreprise sans métier connu prend
  * l'univers par défaut de son secteur. Les univers affichés se règlent par
  * FAHBER_UNIVERSES (liste séparée par des virgules) ; les autres secteurs
- * restent dans le SaaS mais n'apparaissent pas sur ConnectlyX.
+ * restent dans le SaaS mais n'apparaissent pas sur Belyah.
  */
 class FahberUniverses
 {
@@ -67,7 +67,7 @@ class FahberUniverses
         return self::METIER_SECTOR[$activity ?? ''] ?? self::ALL[$universe]['sector'];
     }
 
-    /** Profils sur ConnectlyX : un établissement, ou un indépendant (coach, praticien) sans structure. */
+    /** Profils sur Belyah : un établissement, ou un indépendant (coach, praticien) sans structure. */
     public const PROFILES = ['structure', 'independant'];
 
     /** Où un indépendant reçoit ou suit ses clients. */
@@ -75,12 +75,12 @@ class FahberUniverses
 
     /**
      * Univers d'une entreprise sans métier renseigné, selon son secteur. Santé
-     * et services pro mélangent des métiers hors ConnectlyX (clinique, agence web) :
+     * et services pro mélangent des métiers hors Belyah (clinique, agence web) :
      * il leur faut un métier de la liste.
      */
     private const SECTOR_DEFAULT = ['beaute' => 'eclat', 'sport' => 'energie'];
 
-    /** @return list<string> univers affichés sur ConnectlyX */
+    /** @return list<string> univers affichés sur Belyah */
     public static function enabled(): array
     {
         $keys = array_filter(array_map(fn ($k) => self::key(trim($k)), explode(',', (string) config('services.fahber.universes', ''))));
@@ -111,7 +111,7 @@ class FahberUniverses
 
     public const OTHER_UNIVERSE = 'vitalite';
 
-    /** Univers d'une entreprise s'il est affiché sur ConnectlyX, sinon null. */
+    /** Univers d'une entreprise s'il est affiché sur Belyah, sinon null. */
     public static function of(Organization $organization): ?string
     {
         // Univers choisi à la création (métier libre compris), sinon déduit du métier ou du secteur.

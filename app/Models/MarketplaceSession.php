@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Session ConnectlyX : jeton opaque (seule son empreinte sha256 est gardée). */
+/** Session Belyah : jeton opaque (seule son empreinte sha256 est gardée). */
 class MarketplaceSession extends Model
 {
     protected $fillable = ['marketplace_account_id', 'token_hash', 'last_used_at', 'expires_at'];

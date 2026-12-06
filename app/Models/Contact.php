@@ -165,13 +165,13 @@ class Contact extends Model
         return $this->belongsTo(Store::class);
     }
 
-    /** Numéro ConnectlyX qui porte la discussion (assistant IA de la vitrine), cf. FahberRelay. */
+    /** Numéro Belyah qui porte la discussion (assistant IA de la vitrine), cf. FahberRelay. */
     public function relayStore(): BelongsTo
     {
         return $this->belongsTo(Store::class, 'relay_store_id');
     }
 
-    /** Établissement dont le numéro envoie les messages : le numéro ConnectlyX s'il porte la discussion. */
+    /** Établissement dont le numéro envoie les messages : le numéro Belyah s'il porte la discussion. */
     public function sendingStore(): Store
     {
         return $this->relay_store_id ? ($this->relayStore ?? $this->store) : $this->store;

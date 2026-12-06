@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
         // message WhatsApp ou envoi applique ensuite la langue de l'utilisateur ou de l'entreprise.
         Locale::apply(Locale::DEFAULT);
 
-        // ConnectlyX : RDV et discussions à reprendre sur le numéro de la vitrine → WhatsApp au gérant.
+        // Belyah : RDV et discussions à reprendre sur le numéro de la vitrine → WhatsApp au gérant.
         FahberRelay::boot();
 
         // Réservation en ligne : compteurs séparés (la recherche de créneaux ne

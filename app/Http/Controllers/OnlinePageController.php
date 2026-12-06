@@ -219,7 +219,7 @@ class OnlinePageController extends Controller
         return back()->with('success', 'Votre page en ligne est à jour.');
     }
 
-    /** Ma vitrine ConnectlyX : apparaître dans l'annuaire, présentation, pays. */
+    /** Ma vitrine Belyah : apparaître dans l'annuaire, présentation, pays. */
     public function saveMarketplace(Request $request): RedirectResponse
     {
         $organization = $request->user()->organization;
@@ -247,12 +247,12 @@ class OnlinePageController extends Controller
             'marketplace_problem' => $data['problem'] ?? null,
             'country' => $data['country'],
         ])->save();
-        Audit::record('settings.marketplace', $organization, 'Vitrine ConnectlyX mise à jour', collect($data)->except('logo')->all());
+        Audit::record('settings.marketplace', $organization, 'Vitrine Belyah mise à jour', collect($data)->except('logo')->all());
 
-        return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur ConnectlyX.' : 'Votre vitrine est enregistrée (non publiée).');
+        return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur Belyah.' : 'Votre vitrine est enregistrée (non publiée).');
     }
 
-    /** Affiche A4 imprimable avec le QR de la vitrine ConnectlyX. */
+    /** Affiche A4 imprimable avec le QR de la vitrine Belyah. */
     public function poster(Request $request): Response
     {
         $organization = $request->user()->organization;
@@ -265,7 +265,7 @@ class OnlinePageController extends Controller
         ]);
     }
 
-    /** Événement ConnectlyX : date, lieu, prix, places ; les inscriptions arrivent depuis la marketplace. */
+    /** Événement Belyah : date, lieu, prix, places ; les inscriptions arrivent depuis la marketplace. */
     public function storeEvent(Request $request): RedirectResponse
     {
         $organization = $request->user()->organization;
@@ -284,9 +284,9 @@ class OnlinePageController extends Controller
         if ($request->hasFile('image')) {
             $event->update(['image_path' => $request->file('image')->store("vitrines/{$organization->id}/evenements", 'public')]);
         }
-        Audit::record('settings.marketplace_event', $organization, 'Événement ConnectlyX publié : '.$data['title'], collect($data)->except('image')->all());
+        Audit::record('settings.marketplace_event', $organization, 'Événement Belyah publié : '.$data['title'], collect($data)->except('image')->all());
 
-        return back()->with('success', 'Événement publié sur ConnectlyX.');
+        return back()->with('success', 'Événement publié sur Belyah.');
     }
 
     public function destroyEvent(Request $request, MarketplaceEvent $event): RedirectResponse
@@ -300,7 +300,7 @@ class OnlinePageController extends Controller
         return back()->with('success', 'Événement retiré.');
     }
 
-    /** Bon plan du jour ConnectlyX : offre limitée (au plus 30 jours). */
+    /** Bon plan du jour Belyah : offre limitée (au plus 30 jours). */
     public function storeDeal(Request $request): RedirectResponse
     {
         $organization = $request->user()->organization;
@@ -315,9 +315,9 @@ class OnlinePageController extends Controller
         ], ['title.required' => 'Donnez un titre à votre bon plan.', 'ends_on.before_or_equal' => 'Un bon plan dure 30 jours au plus.', 'old_price.gt' => 'Le prix habituel doit être plus élevé que le prix du bon plan.']);
 
         MarketplaceDeal::create([...$data, 'organization_id' => $organization->id]);
-        Audit::record('settings.marketplace_deal', $organization, 'Bon plan ConnectlyX publié : '.$data['title'], $data);
+        Audit::record('settings.marketplace_deal', $organization, 'Bon plan Belyah publié : '.$data['title'], $data);
 
-        return back()->with('success', 'Bon plan publié sur ConnectlyX.');
+        return back()->with('success', 'Bon plan publié sur Belyah.');
     }
 
     public function destroyDeal(Request $request, MarketplaceDeal $deal): RedirectResponse
@@ -328,7 +328,7 @@ class OnlinePageController extends Controller
         return back()->with('success', 'Bon plan retiré.');
     }
 
-    /** Photo d'une prestation ou d'un produit (vitrine ConnectlyX) ; sans fichier = retirer la photo. */
+    /** Photo d'une prestation ou d'un produit (vitrine Belyah) ; sans fichier = retirer la photo. */
     public function saveItemPhoto(Request $request, CatalogItem $item): RedirectResponse
     {
         abort_unless($item->organization_id === $request->user()->organization_id, 404);

@@ -57,7 +57,7 @@ class SalesImportController extends Controller
     {
         $user = $this->authorizeImport($request);
         if (! $user->organization->salesImportOpen()) {
-            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans ClientlyX. Un administrateur peut la rouvrir dans Paramètres › Modules.');
+            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).'. Un administrateur peut la rouvrir dans Paramètres › Modules.');
         }
 
         $stores = $this->visibleStores($user);
@@ -127,7 +127,7 @@ class SalesImportController extends Controller
         $user = $this->authorizeBatch($request, $batch);
 
         if (! $user->organization->salesImportOpen()) {
-            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans ClientlyX. Un administrateur peut la rouvrir dans Paramètres › Modules.');
+            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).'. Un administrateur peut la rouvrir dans Paramètres › Modules.');
         }
 
         if (! $batch->isOpen()) {
@@ -176,7 +176,7 @@ class SalesImportController extends Controller
         $user = $this->authorizeBatch($request, $batch);
 
         if (! $user->organization->salesImportOpen()) {
-            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans ClientlyX. Un administrateur peut la rouvrir dans Paramètres › Modules.');
+            return back()->with('error', 'La reprise de l’historique est terminée : les ventes se saisissent maintenant dans '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).'. Un administrateur peut la rouvrir dans Paramètres › Modules.');
         }
 
         if ($batch->status !== ImportBatch::STATUS_VALIDATED) {
@@ -267,7 +267,7 @@ class SalesImportController extends Controller
         $organization = $request->user()->organization;
         $organization->forceFill(['history_import_closed_at' => now()])->save();
 
-        return redirect('/dashboard')->with('success', 'Reprise de l’historique terminée : vos ventes se saisissent maintenant dans ClientlyX.');
+        return redirect('/dashboard')->with('success', 'Reprise de l’historique terminée : vos ventes se saisissent maintenant dans '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).'.');
     }
 
     public function reopenHistory(Request $request): RedirectResponse

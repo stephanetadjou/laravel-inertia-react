@@ -10,7 +10,7 @@ use App\Models\Store;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Discussion dans l'app ConnectlyX entre un compte et une entreprise (sans API
+ * Discussion dans l'app Belyah entre un compte et une entreprise (sans API
  * WhatsApp de l'entreprise). Le message du client crée ou retrouve sa fiche
  * dans l'établissement (source « marketplace ») ; l'assistant IA répond à
  * partir des fiches de l'entreprise (Assistant::decide, rien n'est envoyé sur
@@ -44,7 +44,7 @@ class FahberChat
         } else {
             $out = $this->store($account, $organization, $store, $contact, 'out', 'assistant', self::HANDOVER);
             Assistant::toLearn($contact, $body, false);
-            AlertFahberManagerJob::dispatch($store->id, 'Question d’un client sur ConnectlyX : « '.mb_substr($body, 0, 200).' »', $account->name, $account->phone);
+            AlertFahberManagerJob::dispatch($store->id, 'Question d’un client sur Belyah : « '.mb_substr($body, 0, 200).' »', $account->name, $account->phone);
         }
 
         return [$in, $out];
