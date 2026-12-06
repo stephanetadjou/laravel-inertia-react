@@ -89,8 +89,13 @@ class ConversationController extends Controller
     public function quick(Request $request): JsonResponse
     {
         $user = $request->user();
+        $q = trim((string) $request->query('q', ''));
+        $digits = preg_replace('/\D/', '', $q);
         $contacts = $this->scope($user)
             ->whereNotNull('last_inbound_at')
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('name', 'like', "%{$q}%")
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$q}%"))
+                ->when($digits !== '', fn ($d) => $d->orWhere('phone_e164', 'like', "%{$digits}%"))))
             ->with(['customer:id,name'])
             ->orderByDesc('needs_attention')->orderByDesc('last_inbound_at')
             ->limit(20)->get();

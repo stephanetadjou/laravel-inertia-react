@@ -43,18 +43,19 @@ export default function ChatFab() {
     const [list, setList] = useState<Conv[]>([]);
     const [thread, setThread] = useState<Thread | null>(null);
     const [body, setBody] = useState('');
+    const [q, setQ] = useState('');
     const [sending, setSending] = useState(false);
     const end = useRef<HTMLDivElement>(null);
 
     const loadList = useCallback(() => {
-        getJson<{ todo: number; conversations: Conv[] }>('/discussions-quick')
+        getJson<{ todo: number; conversations: Conv[] }>(`/discussions-quick${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
             .then((d) => {
                 setTodo(d.todo);
                 window.dispatchEvent(new CustomEvent('bx-chat-todo', { detail: d.todo }));
                 setList(d.conversations);
             })
             .catch(() => undefined);
-    }, []);
+    }, [q]);
     const loadThread = useCallback((id: number) => {
         getJson<Thread>(`/discussions-quick/${id}`)
             .then(setThread)
@@ -67,7 +68,9 @@ export default function ChatFab() {
         return () => window.clearInterval(t);
     }, [loadList]);
     useEffect(() => {
-        if (open) loadList();
+        if (!open) return;
+        const t = window.setTimeout(loadList, 250);
+        return () => window.clearTimeout(t);
     }, [open, loadList]);
     useEffect(() => {
         end.current?.scrollIntoView({ block: 'end' });
@@ -133,9 +136,22 @@ export default function ChatFab() {
                         </Link>
                     </header>
 
+                    {!thread && (
+                        <div className="border-b border-gray-100 p-2 dark:border-gray-800">
+                            <input
+                                type="search"
+                                value={q}
+                                onChange={(e) => setQ(e.target.value)}
+                                placeholder="Rechercher un client (nom ou numéro)"
+                                aria-label="Rechercher un client"
+                                autoFocus
+                                className="h-10 w-full rounded-xl border border-gray-200 bg-gray-50 px-3 text-[14px] focus:border-[var(--color-brand)] focus:bg-white focus:outline-none dark:border-gray-700 dark:bg-gray-800"
+                            />
+                        </div>
+                    )}
                     {!thread ? (
                         <ul className="flex-1 divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800">
-                            {list.length === 0 && <li className="p-6 text-center text-sm text-gray-500">Aucune discussion pour le moment.</li>}
+                            {list.length === 0 && <li className="p-6 text-center text-sm text-gray-500">{q.trim() ? 'Aucun client trouvé.' : 'Aucune discussion pour le moment.'}</li>}
                             {list.map((c) => (
                                 <li key={c.id}>
                                     <button type="button" onClick={() => loadThread(c.id)} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
