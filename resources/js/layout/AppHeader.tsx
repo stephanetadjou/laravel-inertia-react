@@ -1,4 +1,3 @@
-import BelyahSidebar from './BelyahSidebar';
 import { locale, switchLocale, t } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
@@ -45,8 +44,13 @@ export function railOrder(sections: NavSection[], pinned: string[] = []): NavSec
     return [...fixed, ...rest].slice(0, RAIL_MAX);
 }
 
-function AppRail({ sections, current, pinned }: { sections: NavSection[]; current?: string; pinned?: string[] }) {
-    const essentials = railOrder(sections, pinned);
+/** Belyah Pro : toutes les applications utiles aux univers bien-être, toujours dans cet ordre. */
+const BELYAH_RAIL = ['home', 'actions', 'agenda', 'customers', 'discussions', 'sales', 'campaigns', 'analytics', 'cards'];
+
+function AppRail({ sections, current, pinned, fixedOrder = false }: { sections: NavSection[]; current?: string; pinned?: string[]; fixedOrder?: boolean }) {
+    const essentials = fixedOrder
+        ? [...BELYAH_RAIL.map((k) => sections.find((s) => s.key === k)).filter((s): s is NavSection => !!s), ...sections.filter((s) => !BELYAH_RAIL.includes(s.key) && s.key !== 'settings')]
+        : railOrder(sections, pinned);
     const settings = sections.find((s) => s.key === 'settings');
     const elsewhere = current && !essentials.some((s) => s.key === current) && current !== 'settings' ? sections.find((s) => s.key === current) : undefined;
     const item = (s: NavSection) => (
@@ -231,11 +235,7 @@ const AppHeader: React.FC = () => {
 
     return (
         <>
-            {props.brand === 'belyah' ? (
-                <BelyahSidebar sections={sections} current={onLauncher && !onAll ? 'day' : section?.key} />
-            ) : (
-                <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
-            )}
+            <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} fixedOrder={props.brand === 'belyah'} />
             <MobileDock sections={sections} current={section?.key} fixed={auth?.organization?.pinned_apps} />
             <CommandPalette sections={sections} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 

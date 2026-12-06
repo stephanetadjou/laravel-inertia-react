@@ -327,7 +327,6 @@ html[data-brand='belyah'] .nx-rail { background: #0f3d3e; background-image: radi
 .bx-icon { display: flex; width: 20px; height: 20px; color: #e8c07d; }
 .bx-icon svg { width: 18px; height: 18px; }
 .bx-item[aria-current='page'] .bx-icon { color: #16807a; }
-@media (min-width: 768px) { html[data-brand='belyah'] .nx-app { padding-left: 232px !important; } }
 
 /* Belyah Pro : indicateurs compacts (icône ronde à gauche, libellé et valeur à droite). */
 html[data-brand='belyah'] .nx-kpi { display: grid !important; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 0; align-items: center; padding: 12px 14px !important; border-radius: 12px; }
