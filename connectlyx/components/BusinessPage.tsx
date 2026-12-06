@@ -96,34 +96,25 @@ export function BusinessPage() {
 
   return (
     <div style={{ ['--cx-theme' as string]: theme }}>
-      {/* En-tête sobre : photo, nom, activité, adresse, actions. */}
-      <section className="relative isolate overflow-hidden text-white" style={{ backgroundColor: theme }}>
-        <img src={catalog.find((i) => i.image_url)?.image_url ?? sectorCover(b.univers ?? b.sector)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" style={{ objectPosition: '50% 30%' }} />
-        <div className="absolute inset-0 -z-10" style={shade} />
-        <div className="mx-auto max-w-wide px-4 pb-10 pt-6 sm:pb-14">
-          <Link href="/explorer/" className="text-sm text-white/75 hover:text-sun">← Tous les pros</Link>
-          <div className="mt-6 flex max-w-3xl items-start gap-4">
-            <Avatar name={b.name} url={b.logo_url} size="h-16 w-16 text-xl sm:h-20 sm:w-20" />
+      {/* En-tête façon Planity : nom, adresse et activité, actions à droite ; puis la mosaïque de photos. */}
+      <section className="mx-auto max-w-wide px-4 pt-5">
+        <Link href="/explorer/" className="text-sm text-muted hover:text-ink">← Tous les pros</Link>
+        <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar name={b.name} url={b.logo_url} size="h-14 w-14 text-lg" />
             <div className="min-w-0">
-              <h1 className="font-display text-3xl font-bold leading-tight sm:text-5xl">{b.name}</h1>
-              <p className="mt-1 text-sm text-white/85 sm:text-base">
-                {[b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')} · 📍 {place}
-              </p>
-              {b.slogan && <p className="mt-2 max-w-2xl text-base font-semibold text-sun sm:text-lg">{b.slogan}</p>}
+              <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{b.name}</h1>
+              <p className="text-sm text-muted">📍 {place} · {[b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')}</p>
+              {b.slogan && <p className="text-sm font-semibold text-green-text">{b.slogan}</p>}
             </div>
           </div>
-          <div className="mt-6 flex flex-wrap gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <a href={chatUrl(b)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">💬 Discuter</a>
+            {phone && <a href={`tel:${phone}`} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">☎ Appeler</a>}
             {b.booking || !wa
-              ? <a href={cta.href} className="cx-btn rounded-full px-6 py-3">{cta.label}</a>
-              : <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-3 font-semibold text-white hover:brightness-95">Réserver sur WhatsApp</a>}
-            <a href={chatUrl(b)} className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-sun">💬 Discuter</a>
-            {phone && (
-              <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full border border-white/50 px-6 py-3 font-semibold hover:border-sun hover:text-sun">
-                ☎ <span className="sm:hidden">Appeler</span><span className="hidden sm:inline">{phone}</span>
-              </a>
-            )}
+              ? <a href={cta.href} className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-deep">{cta.label}</a>
+              : <a href={wa} target="_blank" rel="noreferrer" className="rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95">Réserver sur WhatsApp</a>}
           </div>
-          <div className="mt-4 max-w-xl"><ShareShowcase slug={b.slug} name={b.name} dark /></div>
         </div>
       </section>
 
@@ -201,6 +192,7 @@ export function BusinessPage() {
               </div>
             </div>
           ))}
+          <div className="rounded-2xl border border-line bg-white p-4"><p className="mb-2 text-sm font-semibold">Partager cette vitrine</p><ShareShowcase slug={b.slug} name={b.name} /></div>
           {b.website && (
             <a href={b.website} target="_blank" rel="noreferrer" className="block rounded-2xl border border-line bg-white p-4 text-sm font-semibold text-green-text hover:underline">
               {b.website.replace(/^https?:\/\//, '')} ↗
@@ -233,23 +225,25 @@ export function BusinessPage() {
   );
 }
 
-/** Mosaïque du catalogue (prestations, produits) : la grande à gauche, quatre petites, « Voir tout le catalogue ». */
+/** Mosaïque façon Planity : une grande photo, quatre petites, la dernière « Voir les N photos ». */
 function PhotoMosaic({ items, sector, onOpen }: { items: Item[]; sector: string; onOpen: (at: number) => void }) {
   if (items.length === 0) return null;
-  // Les photos d'abord, puis les prestations sans photo (image de l'univers et nom).
+  // Les vraies photos d'abord, puis les prestations sans photo (image de l'univers).
   const order = items.map((i, at) => ({ i, at })).sort((x, y) => Number(!x.i.image_url) - Number(!y.i.image_url));
+  const photos = order.filter((x) => x.i.image_url).length;
   const tiles = order.slice(0, 5);
+  const img = (t: { i: Item }) => t.i.image_url || sectorCover(sector);
   return (
-    <section className="mx-auto max-w-wide px-4 pt-6 sm:pt-8">
-      <div className={`grid h-56 gap-2 sm:h-80 ${tiles.length > 1 ? 'grid-cols-[2fr_1fr] sm:grid-cols-[2fr_1fr_1fr]' : 'grid-cols-1'}`}>
+    <section className="mx-auto max-w-wide px-4 pt-4">
+      <div className="grid h-60 grid-cols-[2fr_1fr] grid-rows-2 gap-2 sm:h-[26rem] sm:grid-cols-[2fr_1fr_1fr]">
         {tiles.map((t, n) => {
           const last = n === tiles.length - 1 && n > 0;
           return (
             <button key={t.i.id} type="button" onClick={() => onOpen(t.at)}
-              className={`group relative overflow-hidden rounded-2xl bg-navy ${n === 0 ? 'row-span-2' : ''} ${n >= 2 ? 'hidden sm:block' : ''}`}
-              aria-label={last ? `Voir tout le catalogue (${items.length})` : `Voir ${t.i.name}`}>
-              <Picture item={t.i} sector={sector} />
-              {last && <span className="absolute inset-0 grid place-items-center bg-navy/55 text-sm font-semibold text-white backdrop-blur-[2px]">Voir tout le catalogue ({items.length})</span>}
+              className={`relative overflow-hidden rounded-2xl bg-soft ${n === 0 ? 'row-span-2' : ''} ${n >= 3 ? 'hidden sm:block' : ''} ${last && tiles.length === 4 ? 'sm:col-span-2' : ''} ${tiles.length === 2 && n === 1 ? 'row-span-2' : ''}`}
+              aria-label={last ? 'Voir toutes les photos' : `Voir ${t.i.name}`}>
+              <img src={img(t)} alt={t.i.name} className={`h-full w-full object-cover transition duration-500 hover:scale-[1.02] ${last ? 'blur-sm brightness-50' : ''} ${t.i.image_url ? '' : 'saturate-50'}`} />
+              {last && <span className="absolute inset-0 grid place-items-center text-sm font-semibold text-white">Voir les {Math.max(photos, items.length)} photos</span>}
             </button>
           );
         })}
