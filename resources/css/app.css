@@ -358,3 +358,8 @@ html[data-brand='belyah'] .nx-app :is(.mdash-panel, .mpage-panel, .mdash-kpi, .n
 html[data-brand='belyah'] .nx-app :is(.rounded-3xl, .rounded-2xl) { border-radius: 10px; }
 html[data-brand='belyah'] .nx-app .rounded-xl { border-radius: 8px; }
 html[data-brand='belyah'] .nx-app :is(.mdash-panel, .mpage-panel, .nx-kpi) { border-color: #e6eeec !important; }
+
+/* Belyah Pro : marges réduites autour du contenu (plus de place utile). */
+html[data-brand='belyah'] .nx-app main { max-width: none; padding: 12px 16px; }
+html[data-brand='belyah'] .nx-app .mdash-panel { padding-left: 14px; padding-right: 14px; }
+html[data-brand='belyah'] .nx-app .mdash-grid { gap: 12px; }

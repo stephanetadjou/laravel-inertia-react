@@ -18,6 +18,7 @@ export const APP_STYLES: Record<string, AppStyle> = {
     home: { tile: 'from-sky-500 to-blue-700', tagline: 'Vos chiffres et vos clients du jour' },
     actions: { tile: 'from-amber-400 to-orange-600', tagline: 'Les clients à relancer aujourd’hui' },
     discussions: { tile: 'from-emerald-400 to-green-600', tagline: 'WhatsApp, réponses auto et IA' },
+    vitrine: { tile: 'from-amber-300 to-yellow-600', tagline: 'Votre page sur Belyah et ce qu’elle rapporte' },
     agenda: { tile: 'from-violet-500 to-purple-700', tagline: 'Rendez-vous, cours et rappels' },
     rental: { tile: 'from-sky-500 to-cyan-700', tagline: 'Demandes, réservations, cautions et ventes' },
     fleet: { tile: 'from-slate-500 to-slate-700', tagline: 'Véhicules, contrats et entretien' },

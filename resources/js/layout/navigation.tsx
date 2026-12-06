@@ -119,6 +119,22 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
                       ]
                     : [],
         },
+        // Belyah Pro : la vitrine gratuite a sa propre application (statistiques, page, réservation en ligne).
+        ...(typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah'
+            ? [
+                  {
+                      key: 'vitrine',
+                      name: 'Ma vitrine',
+                      icon: <GridIcon />,
+                      path: '/vitrine',
+                      tabs: [
+                          { name: 'Statistiques', path: '/vitrine' },
+                          ...(canManageOrganization ? [{ name: 'Ma page', path: '/settings/online-page' }] : []),
+                          ...(canManageOrganization && has('rdv') ? [{ name: 'Réservation en ligne', path: '/settings/booking' }] : []),
+                      ],
+                  },
+              ]
+            : []),
         ...(agenda
             ? [
                   {

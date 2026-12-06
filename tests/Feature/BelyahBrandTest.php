@@ -76,3 +76,8 @@ it('serves the quick chat panel list as JSON', function () {
     $user = User::factory()->create();
     $this->actingAs($user)->getJson('/discussions-quick')->assertOk()->assertJsonStructure(['todo', 'conversations']);
 });
+
+it('shows the vitrine statistics page', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->get('/vitrine')->assertOk()->assertInertia(fn ($page) => $page->component('Vitrine/Index')->has('current.view')->has('daily', 30));
+});

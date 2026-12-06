@@ -61,6 +61,7 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VitrineController;
 use App\Http\Controllers\WhatsAppEmbeddedSignupController;
 use App\Http\Controllers\WhatsAppSettingsController;
 use App\Http\Controllers\WhatsAppWebhookController;
@@ -224,6 +225,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customers/{customer}/loyalty/adjust', [LoyaltyController::class, 'adjust'])->middleware('module:fidelite')->name('customers.loyalty.adjust');
 
     // Discussions WhatsApp (boîte de réception partagée) et tableau par source de pub.
+    Route::get('/vitrine', [VitrineController::class, 'index'])->name('vitrine.index');
     Route::get('/discussions-quick', [ConversationController::class, 'quick'])->name('discussions.quick');
     Route::get('/discussions-quick/{contact}', [ConversationController::class, 'quickThread'])->name('discussions.quick-thread');
     Route::get('/discussions', [ConversationController::class, 'index'])->name('discussions.index');

@@ -50,6 +50,7 @@ const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
     'actions',
     'agenda',
     'discussions',
+    'vitrine',
     { name: 'Clientes', keys: ['customers', 'campaigns'] },
     { name: 'Ventes', keys: ['sales', 'cash', 'invoices', 'stock'] },
     { name: 'Analyses', keys: ['analytics', 'imports'] },

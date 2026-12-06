@@ -61,6 +61,7 @@ interface TodayAppointment {
 
 interface PageProps {
     onboarding: OnboardingData | null;
+    vitrine?: { view: number; whatsapp: number; booking: number; contact: number; rdv: number } | null;
     kpis: KpiCard[];
     todo: { discussions: number; tasks: number };
     actions: ActionCount[];
@@ -86,7 +87,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 function DashboardIndex() {
-    const { onboarding, kpis, todo, actions, today, occupation, flash, auth } =
+    const { onboarding, vitrine, kpis, todo, actions, today, occupation, flash, auth } =
         usePage<PageProps>().props;
     const hasAgenda = auth?.organization?.has_agenda ?? true;
     const headerHeight = useHeaderHeight();
@@ -268,6 +269,30 @@ function DashboardIndex() {
                 )}
             </section>
 
+            {vitrine && (
+                <section className="mdash-grid" aria-label="Ma vitrine cette semaine">
+                    <article className="mdash-panel c12">
+                        <div className="mdash-ph">
+                            <h2>Ma vitrine cette semaine</h2>
+                            <Link href="/vitrine" className="text-sm font-semibold">Voir les statistiques →</Link>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
+                            {[
+                                ['Fiche vue', vitrine.view],
+                                ['Clics WhatsApp', vitrine.whatsapp],
+                                ['Clics réservation', vitrine.booking],
+                                ['Demandes', vitrine.contact],
+                                ['RDV pris en ligne', vitrine.rdv],
+                            ].map(([label, n]) => (
+                                <div key={label as string} className="rounded-lg border border-gray-200 p-2.5 dark:border-gray-800">
+                                    <b className="block text-xl">{n}</b>
+                                    <span className="text-xs text-gray-500">{label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </article>
+                </section>
+            )}
             {occupation && <OccupationPanel data={occupation} />}
         </div>
     );

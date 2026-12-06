@@ -58,6 +58,8 @@ class DashboardController extends Controller
         $counts = $available->keys()->mapWithKeys(fn ($key) => [$key => count($lists->rows($key))]);
 
         return Inertia::render('Dashboard/Index', [
+            // Belyah Pro : la vitrine sur 7 jours.
+            'vitrine' => $organization->isBelyah() ? VitrineController::week($organization) : null,
             // « Pour bien démarrer » : étapes selon le secteur et les modules, cochées toutes seules.
             'onboarding' => $user->canManageOrganization() ? (new Onboarding($organization))->forDashboard() : null,
             'kpis' => $this->kpis($user, $storeIds, $counts->all()),
