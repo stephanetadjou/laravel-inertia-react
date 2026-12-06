@@ -18,6 +18,13 @@ const PHOTO: Record<string, string> = {
   vitalite: '/images/accueil/photos/vitalite.jpg',
   image: '/images/accueil/photos/image.jpg',
 };
+/** Dégradé de l'univers (comme sur l'accueil de la marketplace) et cadrage de la photo. */
+const SHADE: Record<string, [string, string]> = {
+  eclat: ['from-[#C2187A]/95 via-[#E64BA0]/60 to-transparent', '30% 30%'],
+  energie: ['from-[#178A2E]/95 via-[#2FB344]/55 to-transparent', '30% 30%'],
+  vitalite: ['from-[#0B5FC4]/95 via-[#2B86E8]/55 to-transparent', '35% 25%'],
+  image: ['from-[#D9680A]/95 via-[#F59F1A]/55 to-transparent', '30% 25%'],
+};
 const check = <span className="font-bold text-sun" aria-hidden>✓</span>;
 
 function Block({ dark = false, flip = false, kicker, title, text, points, visual, href = '/ajouter/' }: { dark?: boolean; flip?: boolean; kicker?: string; title: React.ReactNode; text: string; points: string[]; visual: React.ReactNode; href?: string }) {
@@ -54,16 +61,16 @@ export default function Page() {
             </ul>
           </div>
           <p className="mt-10 font-display text-xl font-bold">Choisissez votre univers pour créer votre compte :</p>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {UNIVERSES.map((u) => (
               <li key={u.key}>
-                <Link href={`/ajouter/?univers=${u.key}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl ring-1 ring-white/10 sm:aspect-[3/4]">
-                  <img src={PHOTO[u.key]} alt="" className="absolute inset-0 h-full w-full -scale-x-100 object-cover transition duration-700 group-hover:scale-[1.04]" style={{ objectPosition: '70% 25%' }} />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" aria-hidden />
-                  <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
-                    <b className="font-display text-3xl font-extrabold" style={{ textShadow: '0 2px 8px rgba(0,0,0,.4)' }}>{u.label}</b>
-                    <span className="text-sm text-white/85">{u.sectors.slice(0, 3).map((s) => s.label).join(', ')}…</span>
-                    <span className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-sun px-4 py-2.5 text-sm font-semibold text-navy transition group-hover:brightness-95">Créer mon compte {u.label} <span aria-hidden>→</span></span>
+                <Link href={`/ajouter/?univers=${u.key}`} className="group relative block aspect-[16/9] overflow-hidden rounded-3xl ring-1 ring-white/10">
+                  <img src={PHOTO[u.key]} alt="" className="absolute inset-0 h-full w-full -scale-x-100 object-cover transition duration-700 group-hover:scale-[1.03]" style={{ objectPosition: SHADE[u.key][1] }} />
+                  <span className={`absolute inset-0 bg-gradient-to-r ${SHADE[u.key][0]}`} aria-hidden />
+                  <span className="relative flex h-full max-w-[65%] flex-col justify-end p-5 md:p-7">
+                    <b className="font-display text-3xl font-extrabold drop-shadow md:text-4xl">{u.label}</b>
+                    <span className="mt-1 text-sm font-semibold drop-shadow md:text-base">{u.tagline} · {u.sectors.slice(0, 3).map((s) => s.label).join(', ')}…</span>
+                    <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition group-hover:bg-sun">Créer mon compte {u.label} <span aria-hidden>→</span></span>
                   </span>
                 </Link>
               </li>
