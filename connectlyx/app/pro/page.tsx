@@ -110,7 +110,7 @@ export default function Page() {
       <Block dark kicker="Vitrine gratuite" title={<>De nouvelles clientes.<br />En continu.</>}
         text="Certaines cherchent exactement votre spécialité, d’autres viennent d’arriver dans le quartier. Sur Belyah, elles vous trouvent, voient vos prix et réservent."
         points={['Votre vitrine sur Belyah, avec vos prestations et vos prix', 'Le chat avec vos clientes depuis votre vitrine', 'Un lien et un QR code à partager partout']}
-        visual={<div className="grid grid-cols-2 gap-3">{UNIVERSES.map((u) => <div key={u.key} className="relative overflow-hidden rounded-2xl"><img src={PHOTO[u.key]} alt="" className="h-40 w-full -scale-x-100 object-cover sm:h-52" style={{ objectPosition: '70% 25%' }} /><span className="absolute bottom-2 left-2 rounded-full bg-white px-3 py-1 text-sm font-bold text-navy">{u.label}</span></div>)}</div>}
+        visual={<div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-float"><div className="flex items-center gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#FF6159]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C941]" /><span className="ml-3 rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">belyah.com</span></div><img src="/images/pro/recherche-belyah.jpg" alt="Les clientes trouvent votre vitrine sur Belyah et réservent directement" className="block w-full" loading="lazy" /></div>}
         href="/pro/fonctionnalites/vitrine-reservation/" />
 
       <Block flip kicker="Agenda" title={<>L’agenda se remplit<br />tout seul.</>}
