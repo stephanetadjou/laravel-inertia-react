@@ -24,14 +24,14 @@ La grille Vitrine / Pro / Business proposée le 04/12 est remplacée par celle d
 | Assistant IA WhatsApp | non | non | ✓ | ✓ | ✓ |
 | Cartes digitales | 1 | 3 | 30 | illimité | illimité |
 
-Essai gratuit de 14 jours de Belyah Pro (pack Équipe) au premier « Gérer mon activité », sans carte bancaire.
+Essai gratuit de 14 jours de Belyah Pro (pack Équipe), démarré dans Mon offre après la création de l'accès, sans carte bancaire.
 
 ## État du code au 07/12/2026 (branche feat/connectlyx)
 - **Connexion par WhatsApp seul sur belyah.com (voulu) :** le pro crée sa vitrine en 5 minutes avec son numéro WhatsApp et un code (`marketplace_accounts`, `App\Services\FahberAuth`). La création de la vitrine crée aussi l'entreprise et son compte dans le logiciel (même base).
-- **Pont vers le logiciel :** fait. Le bouton « Gérer mon activité » de l'espace Gérer (`connectlyx/components/Manage.tsx`) ouvre Belyah Pro déjà connecté, par un lien à usage unique de 2 minutes (`POST …/manage/bridge`, `/pont/{token}`, `BelyahBridgeController`), sans e-mail ni mot de passe. Pas de connexion partagée par cookie entre les deux domaines : le pont suffit.
-- **Essai de 14 jours :** fait. Il s'ouvre au premier passage d'une vitrine gratuite (`Organization::BELYAH_TRIAL_DAYS`) ; un essai terminé rend l'offre souscrite (`Organization::pack()`).
+- **Pont vers le logiciel :** fait. Le bouton « Gérer mon activité » de l'espace Gérer (`connectlyx/components/Manage.tsx`) crée un lien à usage unique de 2 minutes (`POST …/manage/bridge`, `/pont/{token}`, `BelyahBridgeController`). Première fois : page « Créer mon accès » (`/acces`), où le pro choisit son **e-mail ou son numéro** et un **mot de passe**, puis Mon offre (essai ou souscription). Ensuite : page de connexion (e-mail ou numéro), ou directement le logiciel si la session est ouverte.
+- **Essai de 14 jours :** démarré par le pro dans Paramètres › Mon offre (`Billing::startTrial` : un seul essai par entreprise, rappels J-3, J-1, J0) ; jamais automatique. Un essai terminé rend l'offre souscrite (`Organization::pack()`).
 - **Offres :** noms et prix alignés (tableau ci-dessus). Le contrôle des modules par offre reste désactivé par défaut (`NENTIX_ENFORCE_PACKS`), pour ne pas retirer de modules aux comptes existants.
 - **Crédits de messages :** en place (`organizations.message_credits`, recharge dans /admin).
 - **Pause de l'IA quand le pro écrit :** faite. Une réponse du pro (Discussions ou chat de la vitrine) coupe l'assistant 2 h sur la discussion (`Contact::pauseBotForHuman`) ; « Prendre la main » garde sa coupure de 30 jours.
-- **Paiement Mobile Money :** pas prévu pour l’instant (décision du 07/12/2026).
+- **Paiement Mobile Money :** manuel, sans connexion à Airtel ou Moov. Chaque entreprise a un **code client fixe** (`organizations.client_code`, ex. BY48215), affiché dans Mon offre et dans /admin ; le pro l'indique dans le motif de chaque paiement (référence de la demande : `BY48215-3`), l'équipe valide le paiement dans /admin. Pas de paiement automatique pour l'instant (décision du 07/12/2026).
 - **Habillage Belyah de pro.belyah.com :** fait le 06/12/2026 (marque par entreprise).
