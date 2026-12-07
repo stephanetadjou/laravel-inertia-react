@@ -33,5 +33,5 @@ Essai gratuit de 14 jours de Belyah Pro (pack Équipe) au premier « Gérer mon 
 - **Offres :** noms et prix alignés (tableau ci-dessus). Le contrôle des modules par offre reste désactivé par défaut (`NENTIX_ENFORCE_PACKS`), pour ne pas retirer de modules aux comptes existants.
 - **Crédits de messages :** en place (`organizations.message_credits`, recharge dans /admin).
 - **Pause de l'IA quand le pro écrit :** faite. Une réponse du pro (Discussions ou chat de la vitrine) coupe l'assistant 2 h sur la discussion (`Contact::pauseBotForHuman`) ; « Prendre la main » garde sa coupure de 30 jours.
-- **Paiement Mobile Money :** pas fait (prestataire à choisir).
+- **Paiement Mobile Money :** pas prévu pour l’instant (décision du 07/12/2026).
 - **Habillage Belyah de pro.belyah.com :** fait le 06/12/2026 (marque par entreprise).
