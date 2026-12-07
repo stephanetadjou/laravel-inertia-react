@@ -17,6 +17,8 @@ Route::prefix('public/v1')->group(function () {
     // du groupe partagent celui de l'adresse IP et la connexion se bloque vite.
     Route::prefix('marketplace')->middleware('throttle:120,1,fx-api')->group(function () {
         Route::get('/businesses', [MarketplaceController::class, 'index'])->name('api.marketplace.index');
+        Route::get('/seo', [MarketplaceController::class, 'seo'])->name('api.marketplace.seo');
+        Route::get('/stats', [MarketplaceController::class, 'stats'])->name('api.marketplace.stats');
         Route::post('/track', [MarketplaceController::class, 'track'])->middleware('throttle:60,1,fx-track')->name('api.marketplace.track');
         Route::get('/events', [MarketplaceController::class, 'events'])->name('api.marketplace.events');
         Route::post('/events/{event}/register', [MarketplaceController::class, 'registerEvent'])->middleware('throttle:leads')->name('api.marketplace.events.register');

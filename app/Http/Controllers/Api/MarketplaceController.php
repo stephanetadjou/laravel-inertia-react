@@ -111,6 +111,41 @@ class MarketplaceController extends Controller
         ]);
     }
 
+    /**
+     * Pages lisibles par Google et les assistants IA, générées au déploiement du site :
+     * toutes les vitrines publiées avec leurs prestations, prix, horaires et ville.
+     */
+    public function seo(): JsonResponse
+    {
+        $businesses = $this->listed()->with(['stores' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get()->map(function (Organization $o) {
+            $store = $o->stores->first();
+
+            return [
+                ...collect($this->summary($o))->only(['slug', 'name', 'univers', 'sector_label', 'country', 'cities', 'district', 'description', 'slogan', 'logo_url', 'cover_url', 'price_from', 'bookable', 'point', 'keywords'])->all(),
+                'activity' => $o->activity,
+                'updated_at' => $o->updated_at?->toDateString(),
+                'hours' => $store ? collect($store->bookingHours())->map(fn ($h, $day) => ['day' => (int) $day, 'label' => GroupClass::WEEKDAYS[$day] ?? '', 'open' => $h['open'] ?? null, 'close' => $h['close'] ?? null])->filter(fn ($h) => $h['open'] !== null)->values() : [],
+                'services' => CatalogItem::where('organization_id', $o->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)->orderBy('name')->limit(40)->get()
+                    ->map(fn (CatalogItem $i) => ['name' => $i->name, 'price' => $i->price !== null ? (int) $i->price : null, 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null])->values(),
+            ];
+        })->values();
+
+        return response()->json(['businesses' => $businesses]);
+    }
+
+    /** Chiffres publics du site pro : vitrines en ligne, rendez-vous pris, villes. */
+    public function stats(): JsonResponse
+    {
+        $ids = $this->listed()->pluck('id');
+        $cities = Store::whereIn('organization_id', $ids)->whereNotNull('city')->pluck('city')->map(fn ($c) => mb_strtolower(trim((string) $c)))->filter()->unique()->count();
+
+        return response()->json([
+            'pros' => $ids->count(),
+            'appointments' => Appointment::whereIn('store_id', Store::whereIn('organization_id', $ids)->select('id'))->count(),
+            'cities' => $cities,
+        ]);
+    }
+
     /** Fiche d'une entreprise : établissements, prestations, produits, réservation. */
     public function show(string $slug): JsonResponse
     {

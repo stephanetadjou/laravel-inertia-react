@@ -446,3 +446,18 @@ it('pauses the assistant for 2 hours when the manager answers on the showcase ch
     expect($contact->bot_paused_until->between(now()->addHours(2)->subMinute(), now()->addHours(2)->addMinute()))->toBeTrue();
     $this->postJson("/api/public/v1/marketplace/businesses/{$slug}/messages", ['body' => 'Merci'], ['Authorization' => "Bearer {$client}"])->assertCreated()->assertJsonCount(1, 'messages');
 });
+
+it('lists published showcases for search engines and gives public figures', function () {
+    $token = fahberLogin($this);
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Seo', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077585858', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 15000, 'duration_minutes' => 180]]], ['Authorization' => "Bearer {$token}"])->assertCreated();
+    Organization::where('name', 'Salon Seo')->update(['marketplace_listed' => true]);
+
+    $this->getJson('/api/public/v1/marketplace/seo')->assertOk()
+        ->assertJsonPath('businesses.0.name', 'Salon Seo')
+        ->assertJsonPath('businesses.0.cities.0', 'Libreville')
+        ->assertJsonPath('businesses.0.services.0.name', 'Tresses')
+        ->assertJsonPath('businesses.0.services.0.price', 15000);
+
+    $this->getJson('/api/public/v1/marketplace/stats')->assertOk()
+        ->assertJsonPath('pros', 1)->assertJsonPath('appointments', 0)->assertJsonPath('cities', 1);
+});

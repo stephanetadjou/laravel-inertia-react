@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppShots } from '@/components/ProSection';
 import HeroScene from '@/components/pro/HeroScene';
+import { ProStats } from '@/components/pro/ProStats';
 import { demoUrl } from '@/components/pro/ProChrome';
 import { TRIAL_URL } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
@@ -94,13 +95,14 @@ export default function Page() {
         </div>
       </section>
 
-      {/* 2. Les chiffres de la promesse (sans chiffres inventés). */}
+      {/* 2. Les chiffres de la promesse, puis les chiffres réels au-dessus d'un seuil (ProStats). */}
       <section className="mx-auto max-w-wide px-4 py-10">
         <ul className="grid divide-y divide-line rounded-2xl border border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[['24 h/24', 'vos clientes réservent, même quand le salon est fermé'], ['0 FCFA', 'pour créer votre vitrine et commencer'], ['5 min', 'pour être en ligne sur Belyah']].map(([n, t]) => (
             <li key={n} className="p-6"><b className="block font-display text-4xl">{n}</b><span className="text-sm text-muted">{t}</span></li>
           ))}
         </ul>
+        <ProStats />
       </section>
 
       {/* 3. Trois vœux d'un coup (Planity) : les 3 piliers numérotés. */}
