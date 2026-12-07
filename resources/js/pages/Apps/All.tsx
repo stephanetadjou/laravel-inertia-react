@@ -38,6 +38,21 @@ interface PageProps {
 }
 
 /** Recherche sans accents ni casse. */
+/** Belyah Pro : un seul groupe « Vos applications », dans l'ordre du menu, avec des phrases bien-être. */
+const BELYAH_ORDER = ['actions', 'agenda', 'discussions', 'vitrine', 'customers', 'campaigns', 'sales', 'cash', 'invoices', 'stock', 'expenses', 'analytics', 'cards', 'settings'];
+const BELYAH_TAGLINES: Record<string, string> = {
+    actions: 'Les clientes à relancer aujourd’hui',
+    agenda: 'Rendez-vous, rappels et réservation en ligne',
+    discussions: 'WhatsApp et assistant IA',
+    vitrine: 'Votre page Belyah et ce qu’elle rapporte',
+    customers: 'Fiches clientes et fidélité',
+    campaigns: 'Offres envoyées à vos clientes',
+    sales: 'Ventes et prestations encaissées',
+    analytics: 'Ventes détaillées, rapports, sources',
+    settings: 'Salon, équipe, prestations, modules',
+};
+const tagline = (key: string, belyah: boolean) => (belyah && BELYAH_TAGLINES[key]) || appStyle(key).tagline;
+
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 function AppsAll() {
@@ -48,8 +63,12 @@ function AppsAll() {
     const q = fold(query.trim());
     const matches = (...texts: string[]) => q === '' || texts.some((t) => fold(t).includes(q));
     const sections = (mobile ? forMobile(buildSections(navContext(auth))) : buildSections(navContext(auth))).filter((s) => s.key !== 'platform');
-    const groups = groupByPillar(sections)
-        .map((g) => ({ ...g, sections: g.sections.filter((s) => matches(s.name, appStyle(s.key).tagline)) }))
+    const belyah = typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah';
+    const pillars = belyah
+        ? [{ key: 'mine', name: 'Vos applications', sub: 'déjà dans votre menu', sections: sections.filter((s) => s.key !== 'home').sort((a, b) => (BELYAH_ORDER.indexOf(a.key) + 99) % 99 - (BELYAH_ORDER.indexOf(b.key) + 99) % 99) }]
+        : groupByPillar(sections);
+    const groups = pillars
+        .map((g) => ({ ...g, sections: g.sections.filter((s) => matches(s.name, tagline(s.key, belyah))) }))
         .filter((g) => g.sections.length > 0);
     const available = allAvailable.filter((m) => matches(m.label, m.description));
 
@@ -107,7 +126,7 @@ function AppsAll() {
                                     )}
                                 </span>
                                 <span className="text-[13px] leading-tight font-semibold text-gray-800 dark:text-gray-100">{section.name}</span>
-                                <span className="text-[11px] leading-tight text-gray-500">{appStyle(section.key).tagline}</span>
+                                <span className="text-[11px] leading-tight text-gray-500">{tagline(section.key, belyah)}</span>
                                 {q !== '' && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Installé</span>}
                             </Link>
                         );
