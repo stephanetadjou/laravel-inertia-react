@@ -15,6 +15,14 @@ export interface BelyahSalesData {
     payments: { label: string; tickets: number; revenue: number }[];
 }
 
+const ICONS = [
+    'M3 3v18h18M7 15l4-4 3 3 5-6',
+    'M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4zM10 7v12',
+    'M4 8h16l-1.5 11h-13zM9 8V6a3 3 0 0 1 6 0v2',
+    'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5',
+    'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+];
+
 const fmt = (n: number) => n.toLocaleString('fr-FR');
 const PREV = { day: 'vs même jour sem. dernière', week: 'vs semaine dernière', month: 'vs mois dernier' } as const;
 
@@ -85,9 +93,13 @@ export default function BelyahSales({
                         ['RDV du jour', fmt(appointments), '#0E7BD6', '/appointments', <em key="d" className="bxp-delta">Ouvrir l’agenda →</em>],
                         ['Clientes à relancer', fmt(toRecall), '#C9973F', '/actions', <em key="d" className="bxp-delta">Voir →</em>],
                     ] as const
-                ).map(([label, value, color, href, foot]) => (
+                ).map(([label, value, color, href, foot], i) => (
                     <Link key={label} href={href} className="bxp-kpi hover:border-[#16807A]">
-                        <span className="bxp-kpi-ic !h-11 !w-11" style={{ background: color }} />
+                        <span className="bxp-kpi-ic !h-11 !w-11" style={{ background: color }}>
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d={ICONS[i]} />
+                            </svg>
+                        </span>
                         <span>
                             <small>{label}</small>
                             <b className="!text-2xl">{value}</b>
