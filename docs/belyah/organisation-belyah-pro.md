@@ -13,22 +13,25 @@ Décision de STEPH2 du 04/12/2026, gardée comme référence. **Rien n'est déve
 4. **Chat :** sur l'offre gratuite, réponse manuelle du pro ; avec le logiciel, l'assistant IA répond sur le chat de la vitrine et sur WhatsApp, et toutes les conversations remontent dans la boîte de réception de pro.belyah.com. Quand le pro écrit lui-même, l'IA se met en pause sur la discussion.
 5. **Offres et paiements gérés uniquement dans pro.belyah.com** (plan, Mobile Money, quota de messages WhatsApp).
 
-## Offres proposées (à valider, prix provisoires)
-| | Belyah Vitrine | Belyah Pro | Belyah Business |
-|---|---|---|---|
-| Prix | gratuit à vie | 10 000 à 15 000 FCFA / mois | 25 000 à 35 000 FCFA / mois |
-| Pour qui | indépendants, photographes débutants, coachs solo | salons, instituts, studios (1 à 3 postes) | grands salons, spas, salles de sport |
-| Vitrine | 10 photos + tarifs | illimitée, photos HD, vidéos | illimitée + mise en avant dans le quartier |
-| RDV | demande de RDV simple | agenda en temps réel | agenda multi-employés / cabines |
-| WhatsApp et IA | notifications de base | assistant IA 24/7 + 100 rappels / mois | 300 rappels et relances / mois + campagnes |
-| Gestion | non | fichier clients + encaissements de base | caisse complète, équipe, commissions, statistiques |
+## Offres (alignées sur le site pro et le logiciel, 07/12/2026)
+La grille Vitrine / Pro / Business proposée le 04/12 est remplacée par celle du site pro et du logiciel (`Organization::PLANS`, `config/nentix.php`) :
 
-Essai gratuit de 14 jours de Belyah Pro à l'inscription, sans carte bancaire.
+| | Gratuit (vitrine) | Solo | Équipe | Premium | Entreprise |
+|---|---|---|---|---|---|
+| Prix / mois | 0 | 9 900 FCFA | 25 000 FCFA | 50 000 FCFA | sur devis |
+| Vitrine | carte de visite, chat manuel | ✓ | ✓ | ✓ | ✓ |
+| Rappels automatiques | non | ✓ | ✓ | ✓ | ✓ |
+| Assistant IA WhatsApp | non | non | ✓ | ✓ | ✓ |
+| Cartes digitales | 1 | 3 | 30 | illimité | illimité |
 
-## État du code au 04/12/2026 (écarts à traiter)
-- **Comptes séparés (voulu) :** sur belyah.com, le pro se connecte avec son seul numéro WhatsApp et un code, à dessein pour créer sa vitrine en 5 minutes (`marketplace_accounts`, `App\Services\FahberAuth`) ; sur le logiciel, avec un e-mail et un mot de passe (`users`). La création d'une vitrine crée bien l'entreprise dans le logiciel (même base), mais **il n'y a pas de connexion partagée (SSO)** entre les deux.
-- **Offres :** le logiciel a déjà des packs (`config/nentix.php` : gratuit, solo, equipe, premium, entreprise ; `Organization::pack()`), à aligner sur Vitrine / Pro / Business. Contrôle par pack désactivé par défaut (`NENTIX_ENFORCE_PACKS`).
-- **Crédits de messages :** déjà en place (`organizations.message_credits`, recharge dans /admin).
-- **Pause de l'IA quand le pro écrit :** « Prendre la main » existe (robot coupé 30 jours) ; pas de pause automatique de 2 h.
-- **Paiement Mobile Money :** pas fait.
-- **Habillage Belyah de pro.belyah.com :** fait le 06/12/2026 (marque par entreprise : une entreprise créée depuis une vitrine s'affiche en Belyah, réglage dans l'admin).
+Essai gratuit de 14 jours de Belyah Pro (pack Équipe) au premier « Gérer mon activité », sans carte bancaire.
+
+## État du code au 07/12/2026 (branche feat/connectlyx)
+- **Connexion par WhatsApp seul sur belyah.com (voulu) :** le pro crée sa vitrine en 5 minutes avec son numéro WhatsApp et un code (`marketplace_accounts`, `App\Services\FahberAuth`). La création de la vitrine crée aussi l'entreprise et son compte dans le logiciel (même base).
+- **Pont vers le logiciel :** fait. Le bouton « Gérer mon activité » de l'espace Gérer (`connectlyx/components/Manage.tsx`) ouvre Belyah Pro déjà connecté, par un lien à usage unique de 2 minutes (`POST …/manage/bridge`, `/pont/{token}`, `BelyahBridgeController`), sans e-mail ni mot de passe. Pas de connexion partagée par cookie entre les deux domaines : le pont suffit.
+- **Essai de 14 jours :** fait. Il s'ouvre au premier passage d'une vitrine gratuite (`Organization::BELYAH_TRIAL_DAYS`) ; un essai terminé rend l'offre souscrite (`Organization::pack()`).
+- **Offres :** noms et prix alignés (tableau ci-dessus). Le contrôle des modules par offre reste désactivé par défaut (`NENTIX_ENFORCE_PACKS`), pour ne pas retirer de modules aux comptes existants.
+- **Crédits de messages :** en place (`organizations.message_credits`, recharge dans /admin).
+- **Pause de l'IA quand le pro écrit :** faite. Une réponse du pro (Discussions ou chat de la vitrine) coupe l'assistant 2 h sur la discussion (`Contact::pauseBotForHuman`) ; « Prendre la main » garde sa coupure de 30 jours.
+- **Paiement Mobile Money :** pas fait (prestataire à choisir).
+- **Habillage Belyah de pro.belyah.com :** fait le 06/12/2026 (marque par entreprise).
