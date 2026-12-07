@@ -52,11 +52,12 @@ export default function Page() {
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
                 <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
               </span>
-              <h1 className="text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3rem] xl:text-[3.5rem]">
+              <p className="text-sm font-bold uppercase tracking-wide text-green-text">Professionnels de la beauté et du bien-être</p>
+              <h1 className="-mt-3 text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3rem] xl:text-[3.5rem]">
                 Plus de clientes. <span className="text-muted">Moins de gestion.</span>
               </h1>
               <p className="max-w-xl text-lg text-muted">
-                Réservation en ligne, assistant IA sur WhatsApp, rappels, fiches clientes, fidélité et caisse : Belyah fait grandir votre salon, institut, spa ou studio.
+                Créez votre vitrine en 5 minutes. Vos clientes réservent sur leur mobile, et vous suivez tout sur Belyah Pro, votre logiciel dédié : rappels, assistant IA sur WhatsApp, fiches clientes, fidélité et caisse.
               </p>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                 <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-green px-5 text-[15px] font-semibold text-white shadow-[0_14px_30px_-12px_rgba(22,128,122,.7)] hover:brightness-95">▶ Demander une démo</a>
