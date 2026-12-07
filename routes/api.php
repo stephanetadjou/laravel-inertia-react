@@ -40,6 +40,7 @@ Route::prefix('public/v1')->group(function () {
         // Espace « Gérer » : le gérant règle sa vitrine depuis l’app.
         Route::prefix('/me/businesses/{slug}/manage')->middleware('throttle:60,1,fx-manage')->group(function () {
             Route::get('/', [FahberManageController::class, 'show'])->name('api.marketplace.manage');
+            Route::post('/bridge', [FahberManageController::class, 'bridge'])->middleware('throttle:10,1,fx-bridge')->name('api.marketplace.manage.bridge');
             Route::post('/profile', [FahberManageController::class, 'profile'])->name('api.marketplace.manage.profile');
             Route::post('/items', [FahberManageController::class, 'item'])->name('api.marketplace.manage.item');
             Route::post('/hours', [FahberManageController::class, 'hours'])->name('api.marketplace.manage.hours');

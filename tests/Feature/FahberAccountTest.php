@@ -2,6 +2,7 @@
 
 use App\Models\Appointment;
 use App\Models\CatalogItem;
+use App\Models\Contact;
 use App\Models\KnowledgeEntry;
 use App\Models\MarketplaceAccount;
 use App\Models\Organization;
@@ -370,4 +371,52 @@ it('comprend une recherche en langage courant sans IA', function () {
 
     $this->getJson('/api/public/v1/marketplace/ask?q=massage relaxant')->assertJsonPath('filters.univers', 'vitalite');
     $this->getJson('/api/public/v1/marketplace/ask')->assertUnprocessable();
+});
+
+it('opens Belyah Pro already signed in and starts a 14-day trial once', function () {
+    $token = fahberLogin($this);
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Pont', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077343434', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 10000]]], $auth)->assertCreated();
+    $org = Organization::where('name', 'Salon Pont')->first();
+
+    $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)
+        ->assertOk()->assertJsonPath('trial_ends_at', now()->addDays(14)->toDateString())->json('url');
+    expect($org->fresh()->status)->toBe(Organization::STATUS_TRIAL);
+
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('dashboard.index'));
+    $this->assertAuthenticatedAs($org->users()->first());
+
+    // Lien à usage unique ; un second passage ne relance pas l'essai.
+    auth()->logout();
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('login'));
+    $this->assertGuest();
+    $org->forceFill(['trial_ends_at' => now()->addDay()])->save();
+    $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)->assertOk();
+    expect($org->fresh()->trial_ends_at->toDateString())->toBe(now()->addDay()->toDateString());
+
+    // Une entreprise d'un autre compte : refusé.
+    $other = fahberLogin($this, '077000222', 'Autre');
+    $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], ['Authorization' => "Bearer {$other}"])->assertForbidden();
+});
+
+it('falls back to the subscribed plan once the trial has ended', function () {
+    $org = Organization::factory()->create(['status' => Organization::STATUS_TRIAL, 'plan' => 'gratuit', 'trial_ends_at' => now()->addDay()]);
+    expect($org->pack())->toBe(config('nentix.trial_pack'));
+    $org->trial_ends_at = now()->subDay();
+    expect($org->pack())->toBe('gratuit');
+});
+
+it('pauses the assistant for 2 hours when the manager answers on the showcase chat', function () {
+    $client = fahberLogin($this, '077565656', 'Cliente');
+    $pro = fahberLogin($this, '077676767', 'Gérante');
+    $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Pause', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077787878', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 10000]]], ['Authorization' => "Bearer {$pro}"])->assertCreated();
+    $slug = Organization::where('name', 'Salon Pause')->value('slug');
+    $clientId = MarketplaceAccount::where('name', 'Cliente')->value('id');
+
+    $this->postJson("/api/public/v1/marketplace/businesses/{$slug}/messages", ['body' => 'Bonjour'], ['Authorization' => "Bearer {$client}"])->assertCreated()->assertJsonCount(2, 'messages');
+    $this->postJson("/api/public/v1/marketplace/me/businesses/{$slug}/manage/conversations/{$clientId}", ['body' => 'Je vous réponds moi-même'], ['Authorization' => "Bearer {$pro}"])->assertCreated();
+
+    $contact = Contact::where('phone_e164', MarketplaceAccount::find($clientId)->phone)->sole();
+    expect($contact->bot_paused_until->between(now()->addHours(2)->subMinute(), now()->addHours(2)->addMinute()))->toBeTrue();
+    $this->postJson("/api/public/v1/marketplace/businesses/{$slug}/messages", ['body' => 'Merci'], ['Authorization' => "Bearer {$client}"])->assertCreated()->assertJsonCount(1, 'messages');
 });

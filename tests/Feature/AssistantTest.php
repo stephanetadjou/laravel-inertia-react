@@ -69,7 +69,11 @@ it('sends unknown questions to the team and learns the validated human answer', 
         ->and($question->fresh()->status)->toBe('learned')
         ->and(Task::where('kind', 'learn_question')->whereNull('done_at')->count())->toBe(0);
 
-    // La prochaine fois, l'assistant sait répondre.
+    // Le gérant vient d'écrire : l'assistant se tait 2 h sur cette discussion.
+    expect($contact->fresh()->bot_paused_until->between(now()->addHours(2)->subMinute(), now()->addHours(2)->addMinute()))->toBeTrue();
+
+    // Après la pause, l'assistant sait répondre.
+    $contact->forceFill(['bot_paused_until' => now()->subMinute()])->saveQuietly();
     asText($store, 'Vous faites des photos sous-marines ?');
     expect(WhatsAppOutboundMessage::where('origin', 'assistant')->where('body', 'Oui, en piscine, 60 000 FCFA la séance.')->exists())->toBeTrue();
 });

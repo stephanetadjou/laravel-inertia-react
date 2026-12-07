@@ -153,11 +153,12 @@ class ConversationController extends Controller
 
             // Question restée sans réponse de l'assistant : la réponse de l'équipe attend la validation du gérant.
             if ($message->status === 'sent') {
+                $contact->pauseBotForHuman();
                 Assistant::recordHumanAnswer($contact, trim((string) $data['body']), $request->user()->id);
             }
         }
 
-        // Une réponse humaine relance le robot plus tard ; la discussion reste « à traiter » jusqu'au bouton « Traité ».
+        // Une réponse humaine met l'assistant en pause 2 h ; la discussion reste « à traiter » jusqu'au bouton « Traité ».
         return $message->status === 'sent'
             ? back()->with('success', 'Message envoyé.')
             : back()->with('error', 'Envoi impossible : '.$message->error);

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\BelyahBridgeController;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\CatalogItem;
+use App\Models\Contact;
 use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceDeal;
 use App\Models\Organization;
@@ -17,8 +19,10 @@ use App\Services\Occupation;
 use App\Support\FahberUniverses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -233,6 +237,30 @@ class FahberManageController extends Controller
     }
 
     /** Réponse de l'équipe : elle apparaît dans la discussion du client. */
+    /**
+     * « Gérer mon activité » : lien à usage unique (2 min) qui ouvre Belyah Pro
+     * déjà connecté. Premier passage d'une vitrine gratuite : essai de 14 jours.
+     */
+    public function bridge(Request $request, string $slug): JsonResponse
+    {
+        [, $o] = $this->own($request, $slug);
+        $owner = $o->users()->whereHas('role', fn ($q) => $q->where('name', 'Super administrateur'))->orderBy('id')->first()
+            ?? $o->users()->orderBy('id')->first()
+            ?? abort(404, 'Aucun accès au logiciel pour cette entreprise.');
+
+        if (($o->plan ?? 'gratuit') === 'gratuit' && $o->trial_ends_at === null) {
+            $o->forceFill(['status' => Organization::STATUS_TRIAL, 'trial_ends_at' => now()->addDays(Organization::BELYAH_TRIAL_DAYS)])->save();
+        }
+
+        $token = Str::random(48);
+        Cache::put(BelyahBridgeController::CACHE_PREFIX.hash('sha256', $token), $owner->id, now()->addMinutes(BelyahBridgeController::MINUTES));
+
+        return response()->json([
+            'url' => route('belyah.bridge', $token),
+            'trial_ends_at' => $o->status === Organization::STATUS_TRIAL ? $o->trial_ends_at?->toDateString() : null,
+        ]);
+    }
+
     public function reply(Request $request, string $slug, int $accountId): JsonResponse
     {
         [, $o] = $this->own($request, $slug);
@@ -242,6 +270,10 @@ class FahberManageController extends Controller
             'marketplace_account_id' => $accountId, 'organization_id' => $o->id, 'store_id' => $last->store_id, 'contact_id' => $last->contact_id,
             'direction' => 'out', 'origin' => 'team', 'body' => trim($data['body']), 'created_at' => now(), 'updated_at' => now(),
         ]);
+        // Le gérant a répondu lui-même : l'assistant se tait 2 h sur cette discussion.
+        if ($last->contact_id) {
+            Contact::find($last->contact_id)?->pauseBotForHuman();
+        }
 
         return response()->json(['ok' => true], 201);
     }

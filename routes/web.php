@@ -10,6 +10,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredOrganizationController;
 use App\Http\Controllers\AutoReplySettingsController;
+use App\Http\Controllers\BelyahBridgeController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BiDashboardController;
 use App\Http\Controllers\BookingController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\MessageTemplateController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\MultibrandController;
 use App\Http\Controllers\OccupationController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OnlinePageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PdfReportController;
@@ -88,6 +90,9 @@ Route::get('/rdv/{organization:slug}/disponibles', [OnlinePageController::class,
 Route::post('/rdv/{organization:slug}/demande', [OnlinePageController::class, 'submit'])->middleware('throttle:5,1')->name('online-page.submit');
 Route::get('/rdv/{organization:slug}/c/{token}', [BookingController::class, 'confirmation'])->name('booking.confirmation');
 Route::post('/rdv/{organization:slug}/c/{token}/annuler', [BookingController::class, 'cancel'])->middleware('throttle:booking-submit')->name('booking.cancel');
+
+// Pont belyah.com → Belyah Pro (lien à usage unique, hors « guest » : il remplace une autre session ouverte).
+Route::get('/pont/{token}', BelyahBridgeController::class)->middleware('throttle:10,1')->name('belyah.bridge');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -336,10 +341,10 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');
-        Route::get('/settings/offre', [\App\Http\Controllers\OfferController::class, 'index'])->name('settings.offer');
-        Route::post('/settings/offre/essai', [\App\Http\Controllers\OfferController::class, 'trial'])->name('settings.offer.trial');
-        Route::post('/settings/offre/paiement', [\App\Http\Controllers\OfferController::class, 'pay'])->name('settings.offer.pay');
-        Route::delete('/settings/offre/paiement', [\App\Http\Controllers\OfferController::class, 'cancel'])->name('settings.offer.cancel');
+        Route::get('/settings/offre', [OfferController::class, 'index'])->name('settings.offer');
+        Route::post('/settings/offre/essai', [OfferController::class, 'trial'])->name('settings.offer.trial');
+        Route::post('/settings/offre/paiement', [OfferController::class, 'pay'])->name('settings.offer.pay');
+        Route::delete('/settings/offre/paiement', [OfferController::class, 'cancel'])->name('settings.offer.cancel');
         Route::get('/settings/reports', [ReportController::class, 'settings'])->name('settings.reports');
         Route::put('/settings/reports', [ReportController::class, 'update'])->name('settings.reports.update');
         Route::post('/settings/reports/test', [ReportController::class, 'test'])->middleware('throttle:5,1')->name('settings.reports.test');

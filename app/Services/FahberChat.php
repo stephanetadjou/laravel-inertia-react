@@ -21,7 +21,7 @@ class FahberChat
 {
     public const HANDOVER = 'Je transmets votre question à l’équipe : vous aurez la réponse ici, et le gérant peut aussi vous écrire sur WhatsApp.';
 
-    /** @return list<array<string, mixed>> les messages ajoutés (client puis réponse) */
+    /** @return list<array<string, mixed>> les messages ajoutés (client puis réponse ; client seul si l'équipe a la main) */
     public function send(MarketplaceAccount $account, Organization $organization, string $body): array
     {
         $store = $organization->stores()->where('is_active', true)->orderBy('id')->first() ?? $organization->stores()->orderBy('id')->firstOrFail();
@@ -32,6 +32,10 @@ class FahberChat
             ->map(fn ($m) => ['role' => $m->direction === 'in' ? 'user' : 'assistant', 'content' => $m->body])->values()->all();
 
         $in = $this->store($account, $organization, $store, $contact, 'in', 'client', $body);
+        // L'équipe a la main (réponse récente ou « Prendre la main ») : pas de réponse automatique.
+        if ($contact->bot_paused_until !== null && $contact->bot_paused_until->isFuture()) {
+            return [$in];
+        }
         $answer = Assistant::decide($organization, $store, $body, [...$history, ['role' => 'user', 'content' => $body]]);
 
         if ($answer['text'] !== null) {

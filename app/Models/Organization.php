@@ -124,6 +124,9 @@ class Organization extends Model
 
     public const STATUS_SUSPENDED = 'suspended';
 
+    /** Essai de Belyah Pro ouvert au premier « Gérer mon activité » d'une vitrine gratuite. */
+    public const BELYAH_TRIAL_DAYS = 14;
+
     public const STATUSES = [
         self::STATUS_TRIAL => 'Essai',
         self::STATUS_ACTIVE => 'Active',
@@ -205,7 +208,7 @@ class Organization extends Model
 
     public function pack(): string
     {
-        if ($this->status === self::STATUS_TRIAL) {
+        if ($this->status === self::STATUS_TRIAL && ($this->trial_ends_at === null || $this->trial_ends_at->isFuture())) {
             return (string) config('nentix.trial_pack', 'equipe');
         }
 

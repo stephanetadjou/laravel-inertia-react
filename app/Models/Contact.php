@@ -196,4 +196,16 @@ class Contact extends Model
     {
         return $this->belongsToMany(Group::class);
     }
+
+    /** Pause de l'assistant après une réponse écrite par l'équipe (heures). */
+    public const HUMAN_PAUSE_HOURS = 2;
+
+    /** Le pro vient d'écrire lui-même : l'assistant se tait 2 h (une pause plus longue, « Prendre la main », est gardée). */
+    public function pauseBotForHuman(): void
+    {
+        $until = now()->addHours(self::HUMAN_PAUSE_HOURS);
+        if ($this->bot_paused_until === null || $this->bot_paused_until->lt($until)) {
+            $this->forceFill(['bot_paused_until' => $until])->saveQuietly();
+        }
+    }
 }

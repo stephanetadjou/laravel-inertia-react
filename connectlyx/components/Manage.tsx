@@ -103,6 +103,7 @@ export function Manage() {
             </span>
           </div>
         </div>
+        <ProBridge base={base} plan={d.business.plan} />
         {/* Téléphone : la rubrique en cours et un tiroir à gauche avec toutes les rubriques. */}
         <button type="button" onClick={() => setDrawer(true)} className="mt-3 flex w-full items-center justify-between rounded-xl border border-line bg-white px-4 py-3 font-semibold md:hidden">
           <span>{TABS.find(([k]) => k === tab)?.[1]}</span>
@@ -595,5 +596,35 @@ function Clients({ d, base, send }: { d: Data; base: string; send: Send }) {
         ))}
       </div>
     </>
+  );
+}
+
+/**
+ * Pont vers Belyah Pro (agenda, caisse, IA WhatsApp) : même compte, ouvert déjà
+ * connecté par un lien à usage unique. Vitrine gratuite : essai de 14 jours.
+ */
+function ProBridge({ base, plan }: { base: string; plan?: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const open = async () => {
+    setBusy(true);
+    setError(null);
+    const r = await fetch(`${base}/bridge`, { method: 'POST', headers: { Accept: 'application/json', ...authHeaders() } }).catch(() => null);
+    const j = r?.ok ? await r.json() : null;
+    if (j?.url) {
+      window.location.href = j.url;
+      return;
+    }
+    setBusy(false);
+    setError('Ouverture impossible pour le moment. Réessayez.');
+  };
+  const free = !plan || plan === 'gratuit';
+
+  return (
+    <div className="mt-3 rounded-2xl border border-line bg-white p-3">
+      <button type="button" onClick={open} disabled={busy} className="cx-btn w-full">{busy ? 'Ouverture…' : 'Gérer mon activité'}</button>
+      <p className="mt-1.5 text-center text-xs text-muted">Agenda, caisse, IA WhatsApp{free ? ' · essai gratuit 14 jours' : ''}</p>
+      {error && <p className="mt-1 text-center text-xs text-red-700">{error}</p>}
+    </div>
   );
 }
