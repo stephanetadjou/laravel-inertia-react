@@ -205,7 +205,8 @@ function MobileDock({ sections, current, fixed }: { sections: NavSection[]; curr
                     <span className="max-w-full truncate">{s.name}</span>
                 </Link>
             ))}
-            <Link href="/apps" className="flex w-16 flex-col items-center gap-0.5 text-[10.5px] text-gray-500">
+            {/* Belyah Pro : « Ma journée » n'existe plus, « Tout » ouvre la liste des modules. */}
+            <Link href={document.documentElement.dataset.brand === 'belyah' ? '/apps/toutes' : '/apps'} className="flex w-16 flex-col items-center gap-0.5 text-[10.5px] text-gray-500">
                 <MenentiaSymbol className="h-8 w-7" />
                 <span>Tout</span>
             </Link>

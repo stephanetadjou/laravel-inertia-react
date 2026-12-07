@@ -50,6 +50,11 @@ const BELYAH_TAGLINES: Record<string, string> = {
     sales: 'Ventes et prestations encaissées',
     analytics: 'Ventes détaillées, rapports, sources',
     settings: 'Salon, équipe, prestations, modules',
+    cash: 'Encaissements et clôture du soir',
+    invoices: 'Devis mariée ou événement, factures, acomptes',
+    stock: 'Soins et cosmétiques en vente',
+    expenses: 'Achats et charges du salon',
+    cards: 'Cartes de visite avec QR : chaque contact devient une cliente',
 };
 const tagline = (key: string, belyah: boolean) => (belyah && BELYAH_TAGLINES[key]) || appStyle(key).tagline;
 
@@ -125,7 +130,7 @@ function AppsAll() {
                                         </span>
                                     )}
                                 </span>
-                                <span className="text-[13px] leading-tight font-semibold text-gray-800 dark:text-gray-100">{section.name}</span>
+                                <span className="text-[13px] leading-tight font-semibold text-gray-800 dark:text-gray-100">{belyah && section.key === 'customers' ? 'Clientes' : section.name}</span>
                                 <span className="text-[11px] leading-tight text-gray-500">{tagline(section.key, belyah)}</span>
                                 {q !== '' && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Installé</span>}
                             </Link>
