@@ -143,7 +143,17 @@ function BelyahRail({ sections, current }: { sections: NavSection[]; current?: s
                 })}
                 {others.map(link)}
             </nav>
-            {settings && <div className="mt-1 border-t border-white/10 pt-2">{link(settings)}</div>}
+            <div className="mt-1 border-t border-white/10 pt-2">
+                <Link href="/apps/toutes" className="nx-rail-item" aria-current={url.startsWith('/apps/toutes') ? 'page' : undefined} title="Tous les modules du bien-être">
+                    <span className="flex h-8 w-7 items-center justify-center" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            {[5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.1" />))}
+                        </svg>
+                    </span>
+                    <span>Modules</span>
+                </Link>
+                {settings && link(settings)}
+            </div>
         </aside>
     );
 }
