@@ -28,12 +28,13 @@ return [
         'max_bytes' => 5 * 1024 * 1024,
     ],
 
-    // Questions IA par mois et par entreprise (null = illimité).
+    // Réponses IA par mois et par entreprise (null = illimité). L'IA est
+    // comprise à partir d'Équipe ; Haiku 5.5 ≈ 0,25 F la réponse.
     'monthly_questions' => [
-        'gratuit' => 50,
-        'solo' => 300,
-        'equipe' => 1000,
-        'premium' => 3000,
+        'gratuit' => 0,
+        'solo' => 0,
+        'equipe' => 1500,
+        'premium' => 5000,
         'entreprise' => null,
     ],
 ];

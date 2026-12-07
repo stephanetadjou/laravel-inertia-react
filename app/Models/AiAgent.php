@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AiAgent extends Model
 {
     public const PROVIDERS = [
-        'anthropic' => ['label' => 'Claude (Anthropic)', 'models' => ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'], 'key_hint' => 'sk-ant-…', 'console' => 'https://console.anthropic.com/settings/keys'],
+        'anthropic' => ['label' => 'Claude (Anthropic)', 'models' => ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'], 'key_hint' => 'sk-ant-…', 'console' => 'https://console.anthropic.com/settings/keys'],
         'openai' => ['label' => 'ChatGPT (OpenAI)', 'models' => ['gpt-4o', 'gpt-4o-mini'], 'key_hint' => 'sk-…', 'console' => 'https://platform.openai.com/api-keys'],
         'gemini' => ['label' => 'Gemini (Google)', 'models' => ['gemini-2.5-flash', 'gemini-2.5-pro'], 'key_hint' => 'AIza…', 'console' => 'https://aistudio.google.com/app/apikey'],
     ];

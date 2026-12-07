@@ -126,7 +126,7 @@ it('records the need and the follow-up (quote) on the customer card', function (
 });
 
 it('uses Haiku only when switched on, within the monthly quota, and learns when it does not know', function () {
-    config(['clientlyx_ai.enabled' => true, 'clientlyx_ai.anthropic_key' => 'sk-ant-clientlyx']);
+    config(['clientlyx_ai.enabled' => true, 'clientlyx_ai.anthropic_key' => 'sk-ant-clientlyx', 'clientlyx_ai.monthly_questions' => array_fill_keys(['gratuit', 'solo', 'equipe', 'premium'], 50)]);
     $org = asOrg(['use_ai' => true]);
     $store = asStore($org);
     KnowledgeEntry::create(['organization_id' => $org->id, 'section' => 'presentation', 'title' => 'Adresse', 'content' => 'Quartier Louis, face à la pharmacie.']);
