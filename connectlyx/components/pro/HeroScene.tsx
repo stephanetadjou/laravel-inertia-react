@@ -4,8 +4,8 @@
  */
 const NOTES = [
   { icon: '✅', title: 'Rappels envoyés', text: '9 clientes prévenues pour demain', pos: 'hidden sm:flex left-[30%] top-[-4%]', delay: '0.5s' },
-  { icon: '📅', title: 'Nouveau RDV', text: 'Awa · Tresses · samedi 10 h', pos: 'flex left-0 bottom-[2%] sm:left-[-4%] sm:bottom-[8%]', delay: '1.4s' },
-  { icon: '💰', title: '+15 000 F encaissés', text: 'Airtel Money · Tresses', pos: 'hidden sm:flex left-[30%] bottom-[-4%]', delay: '2.3s' },
+  { icon: '📅', title: 'Nouveau RDV', text: 'Awa · Tresses · samedi 10 h', pos: 'flex left-0 bottom-[2%] sm:left-[-9%] sm:bottom-[16%]', delay: '1.4s' },
+  { icon: '💰', title: '+15 000 F encaissés', text: 'Airtel Money · Tresses', pos: 'hidden sm:flex left-[28%] bottom-[0%]', delay: '2.3s' },
 ];
 
 const CHAT: [string, string, string[]?][] = [
@@ -20,7 +20,7 @@ const CHAT: [string, string, string[]?][] = [
 
 export default function HeroScene() {
   return (
-    <div className="bx-scene relative mx-auto w-full max-w-[900px] pb-12 pt-10 sm:pb-14" aria-label="Aperçu du logiciel Belyah Pro">
+    <div className="bx-scene relative mx-auto w-full max-w-[900px] pb-12 pt-10 sm:pb-20" aria-label="Aperçu du logiciel Belyah Pro">
       <style>{`
         .bx-scene { perspective: 1800px; }
         .bx-scene .bx-3d { transform: rotateY(-10deg) rotateX(5deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
@@ -35,7 +35,7 @@ export default function HeroScene() {
       <div className="pointer-events-none absolute inset-[4%] -z-0 rounded-[40%] bg-gradient-to-br from-[#16807A]/30 via-[#E8C07D]/25 to-transparent blur-3xl" aria-hidden />
 
       {/* Ordinateur incliné */}
-      <div className="bx-3d relative z-10 mr-[9%] hidden sm:block">
+      <div className="bx-3d relative z-10 mr-[6%] hidden sm:block">
         <div className="rounded-t-[16px] bg-[#0F3D3E] p-[1.6%] shadow-[30px_50px_90px_-30px_rgba(15,61,62,.6)] ring-1 ring-black/20">
           <div className="aspect-[16/10] overflow-hidden rounded-[6px] bg-white">
             <img src="/images/pro/dashboard.jpg" alt="Dashboard Belyah Pro : chiffres du jour, top des prestations, paiements et clientes à relancer" className="h-full w-full object-cover object-top" />
@@ -45,7 +45,7 @@ export default function HeroScene() {
       </div>
 
       {/* Téléphone devant : prise de RDV par l'Assistant IA */}
-      <div className="bx-float relative z-20 mx-auto w-[260px] sm:absolute sm:right-0 sm:top-[6%] sm:w-[28%] sm:min-w-[220px]">
+      <div className="bx-float relative z-20 mx-auto w-[260px] sm:absolute sm:right-0 sm:top-[24%] sm:w-[28%] sm:min-w-[220px]">
         <div className="rounded-[36px] bg-[#0b1b1c] p-[7px] shadow-[0_40px_70px_-20px_rgba(0,0,0,.6)] ring-1 ring-black/40">
           <div className="overflow-hidden rounded-[30px] bg-[#ECE5DD] text-left">
             <div className="flex items-center gap-2 bg-[#075E54] px-3 pb-2 pt-5 text-white">
