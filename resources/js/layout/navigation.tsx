@@ -94,6 +94,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
                   { name: 'Segments RFM', path: '/settings/rfm' },
                   ...(agenda || has('ressources') || has('vehicules') ? [{ name: 'Occupation', path: '/settings/occupation' }] : []),
                   { name: 'Rapports', path: '/settings/reports' },
+                  { name: 'Mon offre', path: '/settings/offre' },
               ]
             : []),
         { name: has('lieux') ? 'Marques & boutiques' : 'Établissement', path: '/stores' },

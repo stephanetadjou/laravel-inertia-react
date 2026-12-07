@@ -13,6 +13,13 @@ return [
     // Pack appliqué pendant l'essai gratuit de 14 jours.
     'trial_pack' => 'equipe',
 
+    // Paiement manuel de l'abonnement (Mobile Money), validé dans /admin. Numéros dans le .env.
+    'payment_numbers' => [
+        'airtel_money' => env('BILLING_AIRTEL_NUMBER'),
+        'moov_money' => env('BILLING_MOOV_NUMBER'),
+    ],
+    'payment_name' => env('BILLING_ACCOUNT_NAME', 'Mercure Solutions'),
+
     'packs' => [
         'gratuit' => [
             'label' => 'Gratuit',
@@ -56,7 +63,7 @@ return [
         ],
         'equipe' => [
             'label' => 'Équipe',
-            'price' => 25000,
+            'price' => 24900,
             'tagline' => 'Piloter l’entreprise au quotidien',
             'users' => 5,
             'sites' => 1,
@@ -76,7 +83,7 @@ return [
         ],
         'premium' => [
             'label' => 'Premium',
-            'price' => 50000,
+            'price' => 49900,
             'tagline' => 'Plusieurs sites, l’analyse et l’IA',
             'users' => 15,
             'sites' => 5,

@@ -42,6 +42,8 @@ class Organization extends Model
         'plan',
         'status',
         'trial_ends_at',
+        'plan_ends_at',
+        'trial_reminder',
         'suspended_at',
         'suspension_reason',
         'modules',
@@ -130,11 +132,12 @@ class Organization extends Model
 
     /** Offres et prix mensuels (FCFA, Gabon) du cahier de cadrage. */
     public const PLANS = [
-        'gratuit' => ['label' => 'Gratuit', 'price' => 0],
-        'solo' => ['label' => 'Solo', 'price' => 9900],
-        'equipe' => ['label' => 'Équipe', 'price' => 25000],
-        'premium' => ['label' => 'Premium', 'price' => 50000],
-        'entreprise' => ['label' => 'Entreprise', 'price' => null],
+        // Prix pour le marché gabonais (FCFA) ; à l'année : montant fixe = 2 mois offerts.
+        'gratuit' => ['label' => 'Gratuit', 'price' => 0, 'annual' => 0],
+        'solo' => ['label' => 'Solo', 'price' => 9900, 'annual' => 99000],
+        'equipe' => ['label' => 'Équipe', 'price' => 24900, 'annual' => 249000],
+        'premium' => ['label' => 'Premium', 'price' => 49900, 'annual' => 499000],
+        'entreprise' => ['label' => 'Entreprise', 'price' => null, 'annual' => null],
     ];
 
     /** Pack en vigueur : celui de l'essai pendant l'essai, sinon l'offre souscrite. */
@@ -381,6 +384,7 @@ class Organization extends Model
             'onboarding_dismissed_at' => 'datetime',
             'history_import_closed_at' => 'datetime',
             'trial_ends_at' => 'datetime',
+            'plan_ends_at' => 'datetime',
             'suspended_at' => 'datetime',
         ];
     }

@@ -3,6 +3,7 @@ import { SidebarProvider } from '../context/SidebarContext';
 import { Link, usePage } from '@inertiajs/react';
 import AppHeader from './AppHeader';
 import ChatFab from './ChatFab';
+import TrialBanner from './TrialBanner';
 import { isConfigPath } from './navigation';
 import useIsMobile from './useIsMobile';
 import '../pages/Dashboard/dashboard.css';
@@ -42,7 +43,10 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
         <SidebarProvider>
             <div className="nx-app min-h-screen pb-20 md:pb-0 md:pl-[84px]">
                 <AppHeader />
-                <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">{blocked ? <DesktopOnly /> : children}</main>
+                <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+                    <TrialBanner />
+                    {blocked ? <DesktopOnly /> : children}
+                </main>
                 {(props as { app_brand?: string }).app_brand === 'belyah' && <ChatFab />}
             </div>
         </SidebarProvider>

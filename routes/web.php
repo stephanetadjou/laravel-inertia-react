@@ -336,6 +336,10 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');
+        Route::get('/settings/offre', [\App\Http\Controllers\OfferController::class, 'index'])->name('settings.offer');
+        Route::post('/settings/offre/essai', [\App\Http\Controllers\OfferController::class, 'trial'])->name('settings.offer.trial');
+        Route::post('/settings/offre/paiement', [\App\Http\Controllers\OfferController::class, 'pay'])->name('settings.offer.pay');
+        Route::delete('/settings/offre/paiement', [\App\Http\Controllers\OfferController::class, 'cancel'])->name('settings.offer.cancel');
         Route::get('/settings/reports', [ReportController::class, 'settings'])->name('settings.reports');
         Route::put('/settings/reports', [ReportController::class, 'update'])->name('settings.reports.update');
         Route::post('/settings/reports/test', [ReportController::class, 'test'])->middleware('throttle:5,1')->name('settings.reports.test');
@@ -493,5 +497,6 @@ Route::middleware(['auth', 'platform-admin'])->prefix('admin')->name('admin.')->
     Route::get('/leads/export', [Admin\LeadController::class, 'export'])->name('leads.export');
     Route::put('/leads/{lead}', [Admin\LeadController::class, 'update'])->name('leads.update');
     Route::put('/organizations/{organization}/stores/{store}/whatsapp', [Admin\OrganizationController::class, 'manageWhatsApp'])->name('organizations.stores.whatsapp');
+    Route::post('/payments/{payment}/validate', [Admin\OrganizationController::class, 'validatePayment'])->name('payments.validate');
     Route::post('/organizations/{organization}/credits', [Admin\OrganizationController::class, 'credits'])->name('organizations.credits');
 });

@@ -74,6 +74,11 @@ class OrganizationController extends Controller
                 'purchases_count' => Purchase::whereIn('store_id', $storeIds)->count(),
                 'appointments_count' => Appointment::whereIn('store_id', $storeIds)->count(),
             ],
+            // Abonnement : paiements Mobile Money à valider et payés.
+            'payments' => \App\Models\SubscriptionPayment::where('organization_id', $organization->id)->whereIn('status', ['pending', 'paid'])->latest()->limit(12)->get()
+                ->map(fn ($p) => ['id' => $p->id, 'reference' => $p->reference, 'plan' => \App\Models\Organization::PLANS[$p->plan]['label'] ?? $p->plan, 'cycle' => $p->cycle === 'year' ? 'Annuel' : 'Mensuel',
+                    'amount' => $p->amount, 'method' => \App\Models\SubscriptionPayment::METHODS[$p->method] ?? null, 'status' => $p->status,
+                    'at' => $p->created_at?->format('d/m/Y H:i'), 'ends' => $p->period_ends_at?->format('d/m/Y')]),
             'users' => $organization->users()->with('role:id,name')->orderBy('name')->get()->map(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -160,6 +165,17 @@ class OrganizationController extends Controller
         PlatformLog::record('organization.brand_changed', 'Marque '.Organization::BRANDS[$data['brand']], ['from' => $previous, 'to' => $data['brand']], $organization);
 
         return back()->with('success', 'Marque '.Organization::BRANDS[$data['brand']].' enregistrée.');
+    }
+
+    /** Paiement Mobile Money reçu : l'offre s'active pour la période payée. */
+    public function validatePayment(Request $request, \App\Models\SubscriptionPayment $payment): RedirectResponse
+    {
+        if ($payment->status !== 'pending') {
+            return back()->with('error', 'Ce paiement n’est plus en attente.');
+        }
+        \App\Services\Billing::validate($payment, $request->user());
+
+        return back()->with('success', 'Paiement '.$payment->reference.' validé : offre active jusqu’au '.$payment->fresh()->period_ends_at->format('d/m/Y').'.');
     }
 
     public function changePlan(Request $request, Organization $organization): RedirectResponse

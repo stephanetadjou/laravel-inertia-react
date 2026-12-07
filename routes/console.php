@@ -30,3 +30,10 @@ Schedule::command('tunnels:relances')->hourlyAt(20)->between('08:00', '20:00')->
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Abonnement : rappels de fin d'essai (J-3, J-1, J0) et retour à l'offre gratuite à l'échéance.
+Artisan::command('billing:daily', function () {
+    $r = \App\Services\Billing::daily();
+    $this->info("Rappels : {$r['reminded']} · fins : {$r['ended']}");
+})->purpose('Rappels de fin d’essai et retour à l’offre gratuite');
+Schedule::command('billing:daily')->dailyAt('08:00')->withoutOverlapping();

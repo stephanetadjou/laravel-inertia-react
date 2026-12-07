@@ -24,6 +24,7 @@ interface PageProps {
     users: { id: number; name: string; email: string; role: string | null; created_at: string | null }[];
     stores: ManagedStore[];
     platform_whatsapp_ready: boolean;
+    payments: { id: number; reference: string; plan: string; cycle: string; amount: number; method: string | null; status: string; at: string | null; ends: string | null }[];
     credits: { balance: number | null; cost: number; custom_cost: number | null; movements: { id: number; amount: number; balance_after: number; reason: string; user: string | null; at: string | null }[] };
     logs: PlatformLogRow[];
     options: { plans: Option[]; brands: Option[] };
@@ -45,6 +46,44 @@ interface ManagedStore {
 const fcfa = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n)} FCFA`;
 
 /* Crédits de messages : recharge manuelle, coût d'un message marketing, historique. */
+/** Abonnement : paiements Mobile Money à valider (référence BY-…) et déjà payés. */
+function PaymentsPanel({ payments }: { payments: PageProps['payments'] }) {
+    return (
+        <article className="mdash-panel c12">
+            <div className="mdash-ph">
+                <h2>Paiements de l’abonnement</h2>
+            </div>
+            {payments.length === 0 ? (
+                <p className="py-4 text-sm text-gray-500">Aucune demande de paiement.</p>
+            ) : (
+                <ul className="divide-y divide-gray-100 text-sm">
+                    {payments.map((p) => (
+                        <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                            <b className="mono">{p.reference}</b>
+                            <span>
+                                {p.plan} · {p.cycle} · {fcfa(p.amount)}
+                                {p.method ? ` · ${p.method}` : ''}
+                            </span>
+                            <span className="text-gray-500">{p.at}</span>
+                            {p.status === 'pending' ? (
+                                <button
+                                    type="button"
+                                    className="mdash-btn brand sm ml-auto"
+                                    onClick={() => confirm(`Confirmer la réception de ${fcfa(p.amount)} (réf. ${p.reference}) ?`) && router.post(`/admin/payments/${p.id}/validate`, {}, { preserveScroll: true })}
+                                >
+                                    Paiement reçu
+                                </button>
+                            ) : (
+                                <span className="mdash-pill info ml-auto">Payé · jusqu’au {p.ends}</span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </article>
+    );
+}
+
 function CreditsPanel({ organizationId, credits }: { organizationId: number; credits: PageProps['credits'] }) {
     const form = useForm({ amount: '', reason: '', cost: String(credits.cost) });
     const save: FormEventHandler = (e) => {
@@ -163,7 +202,7 @@ function ManagedWhatsAppRow({ organizationId, store }: { organizationId: number;
 }
 
 function OrganizationShow() {
-    const { organization: o, users, stores, platform_whatsapp_ready, credits, logs, options, errors } = usePage<PageProps>().props;
+    const { organization: o, users, stores, platform_whatsapp_ready, credits, payments, logs, options, errors } = usePage<PageProps>().props;
     const base = `/admin/organizations/${o.id}`;
     const [days, setDays] = useState(14);
     const suspendForm = useForm({ reason: '' });
@@ -284,6 +323,7 @@ function OrganizationShow() {
                     </div>
                 </Panel>
 
+                <PaymentsPanel payments={payments} />
                 <CreditsPanel organizationId={o.id} credits={credits} />
 
                 <Panel title="WhatsApp géré par ClientlyX" sub="Compte WhatsApp du client partagé avec le portefeuille ClientlyX" className="c12">
