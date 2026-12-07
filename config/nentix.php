@@ -31,7 +31,7 @@ return [
             'automation' => false,
             // Cartes digitales : nombre (null = illimité), mention « Créé avec ClientlyX »,
             // période maximale des statistiques (jours), impression 85 × 55 mm.
-            'cards' => 3,
+            'cards' => 1,
             'card_branding' => true,
             // Tunnels de vente actifs (0 = non inclus, null = illimité).
             // Devis créés par mois calendaire (null = illimité).
@@ -39,7 +39,7 @@ return [
             'funnels' => 0,
             'card_stats_days' => 7,
             'card_print' => false,
-            'highlights' => ['Fiches clients et historique', 'Agenda et ventes simples', 'Relances à la main par lien WhatsApp', '3 cartes digitales avec QR code'],
+            'highlights' => ['Fiches clients et historique', 'Agenda et ventes simples', 'Relances à la main par lien WhatsApp', '1 carte digitale avec QR code'],
         ],
         'solo' => [
             'label' => 'Solo',
@@ -51,7 +51,7 @@ return [
             'automation' => true,
             // Cartes digitales : nombre (null = illimité), mention « Créé avec ClientlyX »,
             // période maximale des statistiques (jours), impression 85 × 55 mm.
-            'cards' => 10,
+            'cards' => 3,
             'card_branding' => true,
             // Tunnels de vente actifs (0 = non inclus, null = illimité).
             // Devis créés par mois calendaire (null = illimité).
@@ -59,7 +59,7 @@ return [
             'funnels' => 1,
             'card_stats_days' => 30,
             'card_print' => false,
-            'highlights' => ['Le module de votre secteur', 'Rappels et réponses automatiques WhatsApp', 'Relance par cycle de prestation', '10 cartes digitales'],
+            'highlights' => ['Le module de votre secteur', 'Rappels et réponses automatiques WhatsApp', 'Relance par cycle de prestation', '3 cartes digitales'],
         ],
         'equipe' => [
             'label' => 'Équipe',

@@ -38,13 +38,14 @@ class BelyahBridgeController extends Controller
         if (Auth::id() === $user->id) {
             return redirect()->route('dashboard.index');
         }
+        $brand = $user->organization?->brandKey() === 'belyah' ? ['marque' => 'belyah'] : [];
         if ($user->hasLoginAccess()) {
-            return redirect()->route('login')->with('success', 'Connectez-vous avec votre e-mail ou votre numéro et votre mot de passe.');
+            return redirect()->route('login', $brand)->with('success', 'Connectez-vous avec votre e-mail ou votre numéro et votre mot de passe.');
         }
 
         $request->session()->put(self::SESSION_KEY, $user->id);
 
-        return redirect()->route('belyah.access');
+        return redirect()->route('belyah.access', $brand);
     }
 
     public function create(Request $request): Response|RedirectResponse

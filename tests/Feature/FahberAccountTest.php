@@ -386,7 +386,7 @@ it('asks for an email or number and a password before opening Belyah Pro, then s
     $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)
         ->assertOk()->assertJsonPath('has_access', false)->json('url');
     expect($org->fresh()->status)->not->toBe(Organization::STATUS_TRIAL);
-    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('belyah.access'));
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('belyah.access', ['marque' => 'belyah']));
     $this->assertGuest();
     $this->get('/acces')->assertOk();
     $this->post('/acces', ['login' => '077 45 45 45', 'password' => 'Belyah-2026!', 'password_confirmation' => 'Belyah-2026!'])
@@ -404,7 +404,7 @@ it('asks for an email or number and a password before opening Belyah Pro, then s
     // Session fermée : page de connexion, avec le numéro et le mot de passe.
     auth()->logout();
     $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)->json('url');
-    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('login'));
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('login', ['marque' => 'belyah']));
     $this->assertGuest();
     $this->get('/acces')->assertForbidden();
     $this->post('/login', ['email' => '077454545', 'password' => 'Belyah-2026!'])->assertRedirect(route('dashboard.index'));

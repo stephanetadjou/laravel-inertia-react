@@ -389,7 +389,7 @@ function QrSupports({ color, name, seed, t, person, link, lang, typed, setTyped,
               </a>
               <a href={soloUrl} className="block rounded-2xl bg-navy p-4 text-white hover:brightness-110">
                 <span className="flex items-baseline justify-between gap-2"><b className="font-display text-[17px]">{t('Offre Solo', 'Solo plan')}</b><b className="font-display text-xl">9 900 <span className="text-[12px] font-medium text-white/70">{t('FCFA / mois', 'FCFA / month')}</span></b></span>
-                <span className="mt-1 block text-[13.5px] text-white/75">{t('Téléchargements illimités, rappels WhatsApp, assistant IA, 10 cartes. Cameroun : 7 500 FCFA / mois.', 'Unlimited downloads, WhatsApp reminders, AI assistant, 10 cards. Cameroon: 7 500 FCFA / month.')}</span>
+                <span className="mt-1 block text-[13.5px] text-white/75">{t('Téléchargements illimités, rappels WhatsApp, assistant IA, 3 cartes. Cameroun : 7 500 FCFA / mois.', 'Unlimited downloads, WhatsApp reminders, AI assistant, 3 cards. Cameroon: 7 500 FCFA / month.')}</span>
               </a>
             </div>
             <button type="button" onClick={() => setPaywall(false)} className="mt-2 h-11 w-full rounded-full font-semibold text-navy hover:bg-soft">{t('Continuer avec le lien gratuit', 'Keep the free link')}</button>
