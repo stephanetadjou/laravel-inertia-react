@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const FAQ: [string, string][] = [
   ['La vitrine est-elle vraiment gratuite ?', 'Oui, pour toujours. C’est votre carte de visite en ligne sur Belyah : vos prestations, vos prix, vos photos, et le chat avec vos clientes. Vous la mettez à jour quand vous voulez.'],
-  ['Quand l’assistant IA WhatsApp est-il actif ?', 'À partir de l’offre Équipe, une fois votre numéro WhatsApp connecté à Belyah avec notre équipe. Il répond alors à vos clientes 24 h/24 et prend leurs rendez-vous. En Vitrine et Solo, vous écrivez à vos clientes en un clic depuis Belyah, sans connexion.'],
+  ['Quand l’assistant IA WhatsApp est-il actif ?', 'À partir de l’offre Équipe, une fois votre numéro WhatsApp connecté à Belyah avec notre équipe. Il répond alors à vos clientes 24 h/24 et prend leurs rendez-vous. En Solo, le numéro connecté envoie déjà les rappels automatiques de la veille.'],
   ['Faut-il un compte WhatsApp spécial ?', 'Non. Il suffit d’un numéro WhatsApp Business. Pour les rappels automatiques et l’assistant, nous le connectons avec vous par la connexion officielle de Meta, et vous gardez votre application. Un compte Meta à votre nom n’est utile que pour les grands groupes (offre Entreprise). Tout est expliqué sur la page WhatsApp.'],
   ['Comment payer ?', 'Dans Belyah › Paramètres › Mon offre, choisissez votre offre : vous recevez une référence de paiement. Envoyez le montant par Airtel Money ou Moov Money en indiquant cette référence ; votre offre est activée dès que nous avons reçu le paiement. Au mois ou à l’année (2 mois offerts), sans engagement.'],
 ];
