@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import ContactForm from '@/components/pro/ContactForm';
 import { demoUrl } from '@/components/pro/ProChrome';
+import LineIcon, { type IconName } from '@/components/pro/LineIcon';
 import { WHATSAPP_DISPLAY } from '@/lib/pro';
 
 export const metadata: Metadata = {
@@ -8,11 +9,11 @@ export const metadata: Metadata = {
   description: 'Une question, une démo ? L’équipe Belyah vous répond sur WhatsApp, à Libreville et partout au Gabon.',
 };
 
-const INFOS: [string, string, React.ReactNode][] = [
-  ['💬', 'WhatsApp', <a key="w" href={demoUrl} target="_blank" rel="noreferrer" className="font-semibold text-green-text hover:underline">{WHATSAPP_DISPLAY}</a>],
-  ['📍', 'Où nous trouver', 'Libreville, Gabon · accompagnement à distance partout en Afrique francophone'],
-  ['🕘', 'Horaires', 'Du lundi au samedi, de 8 h à 19 h'],
-  ['⚡', 'Délai de réponse', 'En général dans la journée'],
+const INFOS: [IconName, string, React.ReactNode][] = [
+  ['whatsapp', 'WhatsApp', <a key="w" href={demoUrl} target="_blank" rel="noreferrer" className="font-semibold text-green-text hover:underline">{WHATSAPP_DISPLAY}</a>],
+  ['pin', 'Où nous trouver', 'Libreville, Gabon · accompagnement à distance partout en Afrique francophone'],
+  ['clock', 'Horaires', 'Du lundi au samedi, de 8 h à 19 h'],
+  ['bolt', 'Délai de réponse', 'En général dans la journée'],
 ];
 
 export default function Page() {
@@ -26,12 +27,12 @@ export default function Page() {
           <ul className="mt-8 space-y-5">
             {INFOS.map(([icon, title, text]) => (
               <li key={title} className="flex gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-xl ring-1 ring-line" aria-hidden>{icon}</span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#E8F4F2] text-green-text"><LineIcon name={icon} /></span>
                 <span><b className="block text-navy">{title}</b><span className="text-muted">{text}</span></span>
               </li>
             ))}
           </ul>
-          <a href={demoUrl} target="_blank" rel="noreferrer" className="mt-8 inline-flex h-[52px] items-center justify-center rounded-full bg-[#25D366] px-7 font-semibold text-white hover:brightness-95">Écrire sur WhatsApp</a>
+          <a href={demoUrl} target="_blank" rel="noreferrer" className="mt-8 inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-green px-7 font-semibold text-white hover:brightness-95"><LineIcon name="whatsapp" /> Écrire sur WhatsApp</a>
         </div>
         <ContactForm />
       </div>

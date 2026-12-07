@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import LineIcon, { type IconName } from '@/components/pro/LineIcon';
 import { demoUrl } from '@/components/pro/ProChrome';
 
 export const metadata: Metadata = {
@@ -7,11 +8,11 @@ export const metadata: Metadata = {
   description: 'Belyah est née à Libreville pour aider les salons, instituts, spas et coachs africains à remplir leur agenda et fidéliser leurs clientes.',
 };
 
-const VALUES: [string, string, string][] = [
-  ['🌍', 'Pensé pour l’Afrique', 'Airtel Money et Moov Money, WhatsApp au cœur de tout, des prix en FCFA adaptés aux petites structures.'],
-  ['🤝', 'Proche des pros', 'Un accompagnement humain sur WhatsApp, pour démarrer en quelques minutes, sans formation compliquée.'],
-  ['✨', 'Simple et utile', 'Seulement ce qui fait gagner des clientes et du temps : réservation, rappels, fiches clientes, fidélité, caisse.'],
-  ['🔒', 'Vos données restent à vous', 'Vos clientes et vos chiffres vous appartiennent. Nous ne les vendons jamais.'],
+const VALUES: [IconName, string, string][] = [
+  ['globe', 'Pensé pour l’Afrique', 'Airtel Money et Moov Money, WhatsApp au cœur de tout, des prix en FCFA adaptés aux petites structures.'],
+  ['hands', 'Proche des pros', 'Un accompagnement humain sur WhatsApp, pour démarrer en quelques minutes, sans formation compliquée.'],
+  ['sparkles', 'Simple et utile', 'Seulement ce qui fait gagner des clientes et du temps : réservation, rappels, fiches clientes, fidélité, caisse.'],
+  ['lock', 'Vos données restent à vous', 'Vos clientes et vos chiffres vous appartiennent. Nous ne les vendons jamais.'],
 ];
 
 export default function Page() {
@@ -24,6 +25,14 @@ export default function Page() {
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
             Belyah est née à Libreville d’un constat simple : les salons, instituts, spas et coachs perdent des clientes faute de temps. Rendez-vous pris au téléphone, oublis, relances jamais faites… Nous avons construit l’outil qui s’en occupe pour eux.
           </p>
+        </div>
+        <div className="mx-auto grid max-w-wide grid-cols-2 gap-3 px-4 pb-14 sm:grid-cols-4">
+          {[['/images/accueil/eclat.jpg', 'Beauté'], ['/images/accueil/energie.jpg', 'Sport'], ['/images/accueil/vitalite.jpg', 'Bien-être'], ['/images/accueil/image.jpg', 'Image']].map(([src, label]) => (
+            <figure key={src} className="relative overflow-hidden rounded-2xl">
+              <img src={src} alt={`Une professionnelle de l’univers ${label}`} className="aspect-[4/5] w-full object-cover object-[92%_center]" loading="lazy" />
+              <figcaption className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-navy">{label}</figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
@@ -39,7 +48,7 @@ export default function Page() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {VALUES.map(([icon, title, text]) => (
             <li key={title} className="rounded-2xl border border-line bg-white p-6">
-              <span className="text-3xl" aria-hidden>{icon}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#E8F4F2] text-green-text"><LineIcon name={icon} className="h-6 w-6" /></span>
               <b className="mt-3 block font-display text-xl text-navy">{title}</b>
               <p className="mt-1 text-muted">{text}</p>
             </li>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Brand } from '@/components/Chrome';
+import LineIcon from '@/components/pro/LineIcon';
 import { APP_URL, TRIAL_URL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
 
@@ -95,9 +96,9 @@ export function ProFooter() {
         </ul>
         <ul className="space-y-2">
           <li className="font-semibold text-white">Contact</li>
-          <li><a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sun">💬 WhatsApp {WHATSAPP_DISPLAY}</a></li>
-          <li>📍 Libreville, Gabon</li>
-          <li>🕘 Lun.–sam., 8 h–19 h</li>
+          <li><a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-sun"><LineIcon name="whatsapp" className="h-4 w-4" /> WhatsApp {WHATSAPP_DISPLAY}</a></li>
+          <li className="inline-flex items-center gap-2"><LineIcon name="pin" className="h-4 w-4" /> Libreville, Gabon</li>
+          <li className="flex items-center gap-2"><LineIcon name="clock" className="h-4 w-4" /> Lun.–sam., 8 h–19 h</li>
           <li><Link href="/pro/contact/" className="font-semibold text-sun hover:underline">Nous écrire →</Link></li>
         </ul>
       </div>
