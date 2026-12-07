@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppShots } from '@/components/ProSection';
+import HeroScene from '@/components/pro/HeroScene';
 import { demoUrl } from '@/components/pro/ProChrome';
 import { TRIAL_URL } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
@@ -66,6 +67,7 @@ export default function Page() {
               <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
             ))}
           </ul>
+          <HeroScene />
           <div className="mt-6 w-full rounded-2xl border border-line bg-white p-6 text-left sm:p-8">
             <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[0.14em] text-muted">Les 5 fonctions essentielles</p>
             <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
