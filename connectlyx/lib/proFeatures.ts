@@ -19,7 +19,7 @@ export type ProFeature = {
 export const PRO_FEATURES: ProFeature[] = [
   {
     slug: 'vitrine-reservation',
-    image: '/images/pro/vitrine.jpg',
+    image: '/images/pro/vitrine-reservation.jpg',
     icon: '🏪',
     title: 'Vitrine et réservation en ligne',
     short: 'Votre page pro en 5 minutes, réservable 24 h/24.',
