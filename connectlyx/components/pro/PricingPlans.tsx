@@ -5,7 +5,7 @@
  * 99 000 / 249 000 / 499 000 FCFA par an, soit 2 mois offerts). Interrupteur Mensuel / Annuel.
  */
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const fmt = (n: number) => n.toLocaleString('fr-FR').replace(/ | /g, ' ');
 
@@ -22,6 +22,7 @@ const PLANS = [
 
 export default function PricingPlans({ demoUrl }: { demoUrl: string }) {
   const [annual, setAnnual] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('periode') === 'annuel') setAnnual(true); }, []);
 
   return (
     <>
@@ -45,8 +46,13 @@ export default function PricingPlans({ demoUrl }: { demoUrl: string }) {
               <p className="mt-4"><span className="font-display text-4xl font-bold">Gratuit</span> <span className="text-sm text-muted">pour toujours</span></p>
             ) : annual ? (
               <>
-                <p className="mt-4"><span className="font-display text-4xl font-bold">{fmt(p.year)}</span> <span className="text-sm text-muted">FCFA / an</span></p>
-                <p className="mt-1 text-sm"><span className="text-muted line-through">{fmt(p.month * 12)}</span> <b className="text-green-text">−{fmt(p.month * 12 - p.year)} F</b></p>
+                <p className="mt-4 flex items-center gap-2">
+                  <span className="text-lg text-muted line-through">{fmt(p.month * 12)}</span>
+                  <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-navy">−{Math.round((1 - p.year / (p.month * 12)) * 100)} %</span>
+                </p>
+                <p><span className="font-display text-4xl font-bold">{fmt(p.year)}</span> <span className="text-sm text-muted">FCFA / an</span></p>
+                <p className="mt-1 text-sm text-muted">soit {fmt(Math.round(p.year / 12 / 50) * 50)} F / mois</p>
+                <p className="mt-2 rounded-lg bg-[#E8F4F2] px-3 py-1.5 text-sm font-semibold text-green-text">🎁 Vous économisez {fmt(p.month * 12 - p.year)} F, 2 mois offerts</p>
               </>
             ) : (
               <>
