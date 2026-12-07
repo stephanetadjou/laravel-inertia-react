@@ -18,7 +18,7 @@ La grille Vitrine / Pro / Business proposée le 04/12 est remplacée par celle d
 
 | | Gratuit (vitrine) | Solo | Équipe | Premium | Entreprise |
 |---|---|---|---|---|---|
-| Prix / mois | 0 | 9 900 FCFA | 25 000 FCFA | 50 000 FCFA | sur devis |
+| Prix / mois | 0 | 9 900 FCFA | 24 900 FCFA | 49 900 FCFA | sur devis |
 | Vitrine | carte de visite, chat manuel | ✓ | ✓ | ✓ | ✓ |
 | Rappels automatiques | non | ✓ | ✓ | ✓ | ✓ |
 | Assistant IA WhatsApp | non | non | ✓ | ✓ | ✓ |
