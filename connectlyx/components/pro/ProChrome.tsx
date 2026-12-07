@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Brand } from '@/components/Chrome';
-import { APP_URL, TRIAL_URL, WHATSAPP_NUMBER } from '@/lib/pro';
+import { APP_URL, TRIAL_URL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
 
 /* En-tête et pied du site pro (belyah.com/pro) : fonctionnalités, carte digitale, connexion. */
@@ -47,6 +47,7 @@ export function ProHeader() {
           </div>
           <Link href="/pro/carte-digitale/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Carte digitale</Link>
           <Link href="/pro/tarifs/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Tarifs</Link>
+          <Link href="/pro/contact/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Contact</Link>
           <Link href="/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">La marketplace</Link>
           <a href={`${APP_URL}/login`} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Se connecter</a>
           <a href={TRIAL_URL} className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Essai gratuit</a>
@@ -63,6 +64,7 @@ export function ProHeader() {
         ))}
         <li className="shrink-0"><Link href="/pro/carte-digitale/" className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">🪪 Carte</Link></li>
         <li className="shrink-0"><Link href="/pro/tarifs/" className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">Tarifs</Link></li>
+        <li className="shrink-0"><Link href="/pro/contact/" className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">Contact</Link></li>
         <li className="shrink-0"><a href={`${APP_URL}/login`} className="inline-flex rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">Se connecter</a></li>
       </ul>
     </header>
@@ -72,7 +74,7 @@ export function ProHeader() {
 export function ProFooter() {
   return (
     <footer className="bg-navy-deep text-white/75">
-      <div className="mx-auto grid max-w-wide gap-8 px-4 py-12 text-sm md:grid-cols-[1.3fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-wide gap-8 px-4 py-12 text-sm md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <Brand light />
           <p className="max-w-sm"><b className="block text-white">La beauté qui donne le sourire.</b>Le logiciel des pros de la beauté, du sport, du bien-être et de l’image, pensé pour l’Afrique.</p>
@@ -89,6 +91,14 @@ export function ProFooter() {
           <li><Link href="/ajouter/" className="hover:text-sun">Créer ma vitrine gratuite</Link></li>
           <li><a href={`${APP_URL}/login`} className="hover:text-sun">Se connecter à Belyah Pro</a></li>
           <li><a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sun">Demander une démo</a></li>
+          <li><Link href="/pro/a-propos/" className="hover:text-sun">À propos</Link></li>
+        </ul>
+        <ul className="space-y-2">
+          <li className="font-semibold text-white">Contact</li>
+          <li><a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sun">💬 WhatsApp {WHATSAPP_DISPLAY}</a></li>
+          <li>📍 Libreville, Gabon</li>
+          <li>🕘 Lun.–sam., 8 h–19 h</li>
+          <li><Link href="/pro/contact/" className="font-semibold text-sun hover:underline">Nous écrire →</Link></li>
         </ul>
       </div>
       <p className="border-t border-white/10 py-4 text-center text-xs text-white/50">© {new Date().getFullYear()} Belyah, une solution de Mercure Solutions · propulsé par ClientlyX</p>
