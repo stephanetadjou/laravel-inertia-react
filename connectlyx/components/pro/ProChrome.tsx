@@ -92,6 +92,7 @@ export function ProFooter() {
           <li><Link href="/ajouter/" className="hover:text-sun">Créer ma vitrine gratuite</Link></li>
           <li><a href={`${APP_URL}/login`} className="hover:text-sun">Se connecter à Belyah Pro</a></li>
           <li><a href={demoUrl} target="_blank" rel="noreferrer" className="hover:text-sun">Demander une démo</a></li>
+          <li><Link href="/pro/whatsapp/" className="hover:text-sun">WhatsApp et Belyah</Link></li>
           <li><Link href="/pro/a-propos/" className="hover:text-sun">À propos</Link></li>
         </ul>
         <ul className="space-y-2">
