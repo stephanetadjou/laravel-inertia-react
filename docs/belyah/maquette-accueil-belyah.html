@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Maquette – Accueil Belyah Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Segoe UI,sans-serif;background:#F4F8F7;color:#0F3D3E;display:flex;min-height:100vh}
+.rail{width:64px;background:#0F3D3E;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0}
+.rail i{width:36px;height:36px;background:#16807A;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);opacity:.8}
+.rail i.on{background:#E8C07D;opacity:1}.rail i.d{background:#25D366;opacity:1}
+main{flex:1;padding:16px 22px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.head h1{font-size:24px;font-weight:800}.head p{color:#55706b;font-size:13px;margin-top:3px}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid #dde7e4;border-radius:10px;background:#fff;padding:3px}
+.seg b{padding:6px 14px;border-radius:8px;font-size:13px;color:#55706b;font-weight:600}.seg b.on{background:#0F3D3E;color:#fff}
+.date{border:1px solid #dde7e4;border-radius:10px;background:#fff;padding:8px 10px;font-size:13px}
+.btn{background:#16807A;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid #dde7e4;border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.kpi .ic{width:46px;height:46px;border-radius:50%;flex-shrink:0}
+.kpi small{font-size:11px;font-weight:700;text-transform:uppercase;display:block}
+.kpi b{font-size:24px;font-weight:800;display:block}.kpi em{font-style:normal;font-size:11px;color:#16807A}
+.row{display:grid;gap:14px}.r3{grid-template-columns:1.1fr 1fr 1fr}.r2{grid-template-columns:1fr 1fr}
+.p{background:#fff;border:1px solid #dde7e4;border-radius:10px;overflow:hidden}
+.p h2{background:#0F3D3E;color:#fff;font-size:13px;text-transform:uppercase;padding:9px 14px;display:flex;justify-content:space-between}
+.p h2 a{color:#E8C07D;font-size:12px;text-transform:none;text-decoration:none}
+.p .b{padding:14px}
+.hb{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;font-size:13px;margin-bottom:10px}
+.hb span{text-align:right}.hb i{display:inline-block;height:20px;background:#16807A;vertical-align:middle;margin-right:6px}
+.vb{display:flex;align-items:flex-end;justify-content:space-around;height:140px;border-bottom:1px solid #dde7e4}
+.vb div{display:flex;flex-direction:column;align-items:center;width:60px}.vb i{width:100%;display:block}
+.lbl{display:flex;justify-content:space-around;font-size:11px;margin-top:6px}
+li{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eef3f2;font-size:13px}
+.pill{background:#E8F4F2;color:#16807A;border-radius:99px;padding:2px 9px;font-weight:700;font-size:12px}
+.pill.r{background:#FDE8EC;color:#C0244A}
+.t{font-weight:800;width:52px}
+.vit{display:flex;gap:24px;align-items:center;padding:12px 14px;font-size:13px}.vit b{font-size:20px;display:block}
+.heat{display:grid;grid-template-columns:40px repeat(7,1fr);gap:3px;font-size:10px}
+.heat span{height:16px;border-radius:3px}
+.note{background:#FFF8E8;border:1px dashed #E8C07D;border-radius:10px;padding:10px 14px;font-size:12px}
+.tag{position:relative}.tag::after{content:attr(data-n);position:absolute;top:-8px;left:-8px;background:#C0244A;color:#fff;font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.fab{position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;background:#25D366;box-shadow:0 6px 18px #0003}
+.dd{border:1px solid #dde7e4;border-radius:10px;background:#fff;padding:8px 12px;font-size:13px;font-weight:600}.dd::after{content:" ▾";color:#16807A}
+.kpi{flex-direction:column;align-items:stretch}.kpi .top{display:flex;gap:12px;align-items:center}.kpi svg{width:100%;height:30px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#E8F4F2;text-align:left;padding:7px 10px}td{padding:7px 10px;border-bottom:1px solid #eef3f2}.n{text-align:right}tfoot td{background:#0F3D3E;color:#fff;font-weight:800}
+</style></head><body>
+<nav class="rail"><i class="on"></i><i></i><i></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></nav>
+<main>
+<div class="note">Maquette – les pastilles rouges numérotées correspondent aux 7 blocs de la proposition. Données fictives.</div>
+
+<div class="head tag" data-n="1">
+ <div><h1>Bonsoir, Salon Kalia Beauté</h1><p>📅 Samedi 5 décembre 2026 · 3 RDV restants aujourd'hui</p></div>
+ <div class="ctl"><span class="seg"><b class="on">Jour</b><b>Semaine</b><b>Mois</b></span><span class="dd">📅 5 décembre 2026</span><span class="dd">Tous les établissements</span><span class="dd">Prestations + produits</span><span class="btn">+ Nouveau RDV</span></div>
+</div>
+
+<section class="kpis tag" data-n="2">
+ <div class="kpi"><div class="top"><span class="ic" style="background:#0F3D3E"></span><span><small>CA encaissé</small><b>186 500</b><em>▲ 12 % vs sam. dernier</em></span></div><svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline fill="none" stroke="#0F3D3E" stroke-width="2" points="0,22 20,18 40,20 60,12 80,15 100,8 120,10 140,4"/></svg></div>
+ <div class="kpi"><div class="top"><span class="ic" style="background:#16807A"></span><span><small>Ventes</small><b>14</b><em>▲ 2</em></span></div><svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline fill="none" stroke="#16807A" stroke-width="2" points="0,20 20,22 40,14 60,16 80,10 100,12 120,6 140,8"/></svg></div>
+ <div class="kpi"><div class="top"><span class="ic" style="background:#7C5CC4"></span><span><small>Panier moyen</small><b>13 320</b><em>▼ 4 %</em></span></div><svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline fill="none" stroke="#7C5CC4" stroke-width="2" points="0,10 20,14 40,12 60,18 80,14 100,16 120,20 140,18"/></svg></div>
+ <div class="kpi"><div class="top"><span class="ic" style="background:#0E7BD6"></span><span><small>RDV du jour</small><b>9 / 12</b><em>honorés / prévus</em></span></div><svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline fill="none" stroke="#0E7BD6" stroke-width="2" points="0,24 20,18 40,20 60,10 80,12 100,6 120,8 140,6"/></svg></div>
+ <div class="kpi"><div class="top"><span class="ic" style="background:#C9973F"></span><span><small>Clientes à relancer</small><b>7</b><em>Voir →</em></span></div><svg viewBox="0 0 140 28" preserveAspectRatio="none"><polyline fill="none" stroke="#C9973F" stroke-width="2" points="0,6 20,8 40,10 60,8 80,14 100,12 120,18 140,20"/></svg></div>
+</section>
+
+<section class="row r2 tag" data-n="3b">
+ <article class="p"><h2>📈 Évolution des ventes (7 jours) <span style="font-size:11px;text-transform:none">■ CA &nbsp; ● Ventes</span></h2><div class="b">
+  <svg viewBox="0 0 420 170" width="100%"><g fill="#16807A">
+  <rect x="20" y="60" width="36" height="90"/><rect x="78" y="50" width="36" height="100"/><rect x="136" y="35" width="36" height="115"/><rect x="194" y="55" width="36" height="95"/><rect x="252" y="30" width="36" height="120"/><rect x="310" y="40" width="36" height="110"/><rect x="368" y="70" width="36" height="80" fill="#eee"/></g>
+  <polyline fill="none" stroke="#E8C07D" stroke-width="3" points="38,80 96,72 154,55 212,78 270,50 328,62 386,110"/>
+  <g font-size="11" fill="#55706b" text-anchor="middle"><text x="38" y="165">Dim</text><text x="96" y="165">Lun</text><text x="154" y="165">Mar</text><text x="212" y="165">Mer</text><text x="270" y="165">Jeu</text><text x="328" y="165">Ven</text><text x="386" y="165">Sam</text></g></svg>
+ </div></article>
+ <article class="p"><h2>👩 Ventes par intervenante</h2><div class="b" style="padding:0"><table>
+  <thead><tr><th>Intervenante</th><th class="n">CA</th><th class="n">Ventes</th><th class="n">Panier</th><th class="n">Part</th></tr></thead>
+  <tbody><tr><td>Mireille</td><td class="n">72 000</td><td class="n">5</td><td class="n">14 400</td><td class="n">38,6 %</td></tr>
+  <tr><td>Ornella</td><td class="n">61 500</td><td class="n">5</td><td class="n">12 300</td><td class="n">33,0 %</td></tr>
+  <tr><td>Sandrine</td><td class="n">53 000</td><td class="n">4</td><td class="n">13 250</td><td class="n">28,4 %</td></tr></tbody>
+  <tfoot><tr><td>Total</td><td class="n">186 500</td><td class="n">14</td><td class="n">13 320</td><td class="n">100 %</td></tr></tfoot></table></div></article>
+</section>
+
+<section class="row r3 tag" data-n="3">
+ <article class="p"><h2>🏆 Top 5 des prestations</h2><div class="b">
+  <div class="hb"><span>Tresses</span><span><i style="width:70%"></i>58 000</span></div>
+  <div class="hb"><span>Manucure gel</span><span><i style="width:48%"></i>36 000</span></div>
+  <div class="hb"><span>Soin visage</span><span><i style="width:36%"></i>27 000</span></div>
+  <div class="hb"><span>Pédicure</span><span><i style="width:26%"></i>18 000</span></div>
+  <div class="hb"><span>Brushing</span><span><i style="width:16%"></i>12 000</span></div>
+ </div></article>
+ <article class="p"><h2>◔ Prestations et produits</h2><div class="b" style="display:flex;align-items:center;gap:18px;justify-content:center">
+  <svg viewBox="0 0 200 200" width="150"><circle cx="100" cy="100" r="70" fill="none" stroke="#E8C07D" stroke-width="34"/><circle cx="100" cy="100" r="70" fill="none" stroke="#0F3D3E" stroke-width="34" stroke-dasharray="352 440" transform="rotate(-90 100 100)"/><text x="100" y="105" text-anchor="middle" font-weight="700" font-size="18" fill="#0F3D3E">186 500</text></svg>
+  <ul style="font-size:13px"><li>■ Prestations 80 %</li><li style="color:#C9973F">■ Produits 20 %</li></ul>
+ </div></article>
+ <article class="p"><h2>💳 Moyens de paiement</h2><div class="b">
+  <div class="vb"><div><b>7</b><i style="height:100px;background:#0F3D3E"></i></div><div><b>5</b><i style="height:72px;background:#16807A"></i></div><div><b>2</b><i style="height:30px;background:#E8C07D"></i></div></div>
+  <div class="lbl"><span>Espèces</span><span>Mobile Money</span><span>Carte</span></div>
+ </div></article>
+</section>
+
+<section class="row r2 tag" data-n="4">
+ <article class="p"><h2>⚡ Agir maintenant <a href="#">Tout voir →</a></h2><div class="b"><ul>
+  <li>💬 Discussions à traiter <span class="pill r">3</span></li>
+  <li>📥 Demandes de RDV en ligne à confirmer <span class="pill r">2</span></li>
+  <li>🔔 Rappels de RDV de demain à envoyer <span class="pill">5</span></li>
+  <li>🎂 Anniversaires de la semaine <span class="pill">2</span></li>
+  <li>💤 Clientes qui ne sont pas revenues depuis 60 j <span class="pill">7</span></li>
+ </ul></div></article>
+ <article class="p"><h2>📅 Prochains RDV d'aujourd'hui <a href="#">Agenda →</a></h2><div class="b"><ul>
+  <li><span class="t">16:00</span><span style="flex:1">Awa M. · Tresses</span><span class="pill">Confirmé</span></li>
+  <li><span class="t">17:00</span><span style="flex:1">Grâce N. · Manucure gel</span><span class="pill r">À confirmer</span></li>
+  <li><span class="t">18:30</span><span style="flex:1">Linda O. · Soin visage</span><span class="pill">Confirmé</span></li>
+ </ul></div></article>
+</section>
+
+<section class="p tag" data-n="5"><h2>🪟 Ma vitrine cette semaine <a href="#">Statistiques →</a></h2>
+ <div class="vit"><span><b>412</b>vues</span><span><b>38</b>clics WhatsApp</span><span><b>21</b>clics Réserver</span><span><b>6</b>RDV pris en ligne</span><span style="margin-left:auto" class="pill">Vitrine complète ✓</span></div>
+</section>
+
+<section class="row r2 tag" data-n="6">
+ <article class="p"><h2>▦ Occupation de la semaine · 58 %</h2><div class="b">
+  <div class="heat"><span></span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+   <span>Matin</span><span style="background:#9ED3CC"></span><span style="background:#5DB3A9"></span><span style="background:#E8F4F2"></span><span style="background:#5DB3A9"></span><span style="background:#16807A"></span><span style="background:#0F3D3E"></span><span style="background:#eee"></span>
+   <span>Midi</span><span style="background:#E8F4F2"></span><span style="background:#9ED3CC"></span><span style="background:#E8F4F2"></span><span style="background:#9ED3CC"></span><span style="background:#5DB3A9"></span><span style="background:#16807A"></span><span style="background:#eee"></span>
+   <span>Soir</span><span style="background:#5DB3A9"></span><span style="background:#16807A"></span><span style="background:#9ED3CC"></span><span style="background:#16807A"></span><span style="background:#0F3D3E"></span><span style="background:#0F3D3E"></span><span style="background:#eee"></span>
+  </div></div></article>
+ <article class="p"><h2>🎯 À optimiser</h2><div class="b"><ul>
+  <li>Mercredi matin creux (15 %) <span class="pill">Bon plan suggéré</span></li>
+  <li>Samedi soir complet <span class="pill r">Saturé</span></li>
+  <li><a href="#" style="color:#16807A;font-weight:700">Voir la performance complète →</a><span></span></li>
+ </ul></div></article>
+</section>
+</main>
+<span class="fab"></span>
+</body></html>
