@@ -25,6 +25,8 @@ interface Available {
     description: string;
     pack: string;
     allowed: boolean;
+    group?: string;
+    soon?: boolean;
 }
 
 interface PageProps {
@@ -124,8 +126,11 @@ function AppsAll() {
                             </Link>
                         )}
                     </div>
+                    {[...new Set(available.map((m) => m.group ?? ''))].map((g) => (
+                    <div key={g} className="mb-5">
+                    {g && <h3 className="mb-2 text-[13px] font-bold text-[var(--color-brand-text)]">{g}</h3>}
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {available.map((m) => (
+                        {available.filter((m) => (m.group ?? '') === g).map((m) => (
                             <div key={m.key} className="flex flex-col gap-1 rounded-2xl border border-dashed border-gray-300 bg-white/60 p-4 dark:border-gray-700 dark:bg-white/5">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-[14.5px] font-semibold text-gray-900 dark:text-white">{m.label}</span>
@@ -135,8 +140,8 @@ function AppsAll() {
                                 </div>
                                 <p className="text-[13px] text-gray-500">{m.description}</p>
                                 <div className="mt-1 flex items-center justify-between gap-2">
-                                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">Disponible</span>
-                                    {canManage && (
+                                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">{m.soon ? 'Bientôt' : 'Disponible'}</span>
+                                    {canManage && !m.soon && (
                                         <Link href="/settings/modules" className="text-[13px] font-semibold text-brand-text hover:underline">
                                             Ajouter →
                                         </Link>
@@ -145,6 +150,8 @@ function AppsAll() {
                             </div>
                         ))}
                     </div>
+                    </div>
+                    ))}
                 </section>
             )}
         </>

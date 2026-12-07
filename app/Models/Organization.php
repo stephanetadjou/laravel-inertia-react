@@ -152,6 +152,42 @@ class Organization extends Model
     /** Modules actifs d'office pour les pros Belyah : les 10 entrées du menu (Agenda, Campagnes, Carte digitale…). */
     public const BELYAH_MODULES = ['rdv', 'catalogue', 'carte_digitale'];
 
+    /**
+     * Belyah Pro : les seuls modules proposés aux pros du bien-être, rangés par besoin, avec une
+     * description en vocabulaire salon. Les autres modules ne sont jamais visibles ni activables.
+     * « bons_cadeaux » n'existe pas encore : affiché « bientôt ».
+     */
+    public const BELYAH_CATALOG = [
+        'Fidéliser' => [
+            'fidelite' => ['Fidélité', 'Des points à chaque passage et des récompenses qui font revenir vos clientes.'],
+            'bons_cadeaux' => ['Bons cadeaux', 'Vendez des bons cadeaux à offrir (Saint-Valentin, fêtes, anniversaires).'],
+            'relance_cycle' => ['Relance après prestation', 'Rappel automatique quand une cliente devrait revenir (retouche, entretien, cure).'],
+        ],
+        'Vendre plus' => [
+            'abonnements' => ['Abonnements et cures', 'Vendez des cures de 10 séances, des forfaits mensuels ou des abonnements de salle.'],
+            'seances_groupe' => ['Cours collectifs', 'Yoga, fitness, danse : planning des cours, inscriptions et présences.'],
+            'tranches' => ['Paiement en plusieurs fois', 'Laissez vos clientes payer une cure ou un forfait en plusieurs tranches.'],
+            'produits' => ['Vente de produits', 'Vendez vos soins et cosmétiques en plus des prestations.'],
+            'stock' => ['Stock', 'Suivez vos produits et soyez prévenue avant la rupture.'],
+            'caisse' => ['Caisse', 'Encaissez et faites votre clôture du jour.'],
+        ],
+        'Gagner du temps' => [
+            'assistant' => ['Assistant IA', 'Répond à vos clientes sur WhatsApp et prend les rendez-vous, même la nuit.'],
+            'rappels_rdv' => ['Rappels de RDV', 'Rappel WhatsApp la veille : moins de rendez-vous oubliés.'],
+            'campagnes' => ['Campagnes WhatsApp', 'Envoyez vos offres aux clientes qui ont donné leur accord.'],
+        ],
+        'Gérer' => [
+            'factures' => ['Devis et factures', 'Devis pour une mariée ou un événement, factures et acomptes.'],
+            'depenses' => ['Dépenses', 'Notez vos achats et charges pour connaître votre vrai bénéfice.'],
+        ],
+    ];
+
+    /** @return list<string> modules qu'une organisation Belyah peut avoir (base comprise) */
+    public static function belyahAllowedModules(): array
+    {
+        return array_values(array_unique([...self::BELYAH_MODULES, ...collect(self::BELYAH_CATALOG)->flatMap(fn ($g) => array_keys($g))->reject(fn ($k) => $k === 'bons_cadeaux')->all()]));
+    }
+
     /** Marque Belyah Pro avec ses modules par défaut (ceux du secteur sont gardés) et les campagnes. */
     public function applyBelyahDefaults(): void
     {

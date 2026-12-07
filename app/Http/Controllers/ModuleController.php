@@ -22,12 +22,16 @@ class ModuleController extends Controller
     {
         $organization = $request->user()->organization;
         $sector = Organization::SECTORS[$organization->sector] ?? null;
+        $belyah = $organization->isBelyah() ? collect(Organization::BELYAH_CATALOG)->collapse()->all() : [];
 
         return Inertia::render('Settings/Modules', [
-            'modules' => collect(Organization::MODULES)->map(fn ($module, $key) => [
+            // Belyah Pro : seulement les modules du bien-être, décrits en vocabulaire salon.
+            'modules' => collect(Organization::MODULES)
+                ->when($organization->isBelyah(), fn ($all) => $all->only(Organization::belyahAllowedModules()))
+                ->map(fn ($module, $key) => [
                 'key' => $key,
-                'label' => $module['label'],
-                'description' => $module['description'],
+                'label' => $belyah[$key][0] ?? $module['label'],
+                'description' => $belyah[$key][1] ?? $module['description'],
                 'enabled' => $organization->hasModule($key),
                 'suggested' => $key === 'carte_digitale' || in_array($key, [
                     ...($sector['modules'] ?? []), ...($sector['suggested'] ?? []),
@@ -49,6 +53,10 @@ class ModuleController extends Controller
         ]);
 
         $organization = $request->user()->organization;
+        if ($organization->isBelyah()) {
+            // Belyah Pro : jamais de module hors du bien-être ; la base reste toujours active.
+            $data['enabled'] = array_values(array_unique([...array_intersect($data['enabled'], Organization::belyahAllowedModules()), ...Organization::BELYAH_MODULES]));
+        }
         $organization->setModules($data['enabled'], $data['settings'] ?? [], reviewed: true);
         // Carte digitale décochée : le menu disparaît, les cartes déjà partagées restent en ligne.
         $organization->modules = [...$organization->modules, 'card_off' => ! in_array('carte_digitale', $data['enabled'], true)];

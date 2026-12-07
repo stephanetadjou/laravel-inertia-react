@@ -56,6 +56,13 @@ const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
     'cards',
 ];
 
+const BELYAH_OPTIONAL = [
+    { key: 'fidelite', module: 'fidelite', name: 'Fidélité', path: '/fidelite' },
+    { key: 'abonnements', module: 'abonnements', name: 'Cures', path: '/plans' },
+    { key: 'cours', module: 'seances_groupe', name: 'Cours', path: '/classes' },
+    { key: 'assistant', module: 'assistant', name: 'Assistant IA', path: '/assistant' },
+];
+
 function BelyahRail({ sections, current }: { sections: NavSection[]; current?: string }) {
     const find = (k: string) => sections.find((s) => s.key === k);
     // Discussions à traiter : nombre publié par le bouton chat flottant (ChatFab).
@@ -66,7 +73,16 @@ function BelyahRail({ sections, current }: { sections: NavSection[]; current?: s
         return () => window.removeEventListener('bx-chat-todo', on);
     }, []);
     const listed = BELYAH_RAIL.flatMap((e) => (typeof e === 'string' ? [e] : e.keys));
-    const others = sections.filter((s) => !listed.includes(s.key) && s.key !== 'settings' && s.key !== 'home');
+    void listed;
+    // Modules en option : ajoutés au menu seulement quand ils sont activés (rien d'autre de ClientlyX).
+    const { url } = usePage();
+    const mods = ((usePage().props as { auth?: { organization?: { modules?: string[] } | null } }).auth?.organization?.modules ?? []) as string[];
+    const base = find('customers');
+    const others: NavSection[] = base
+        ? BELYAH_OPTIONAL.filter((o) => mods.includes(o.module)).map((o) => ({ ...base, key: o.key, name: o.name, path: o.path, tabs: [] }))
+        : [];
+    const onOptional = others.find((o) => url.startsWith(o.path) || (o.key === 'abonnements' && url.startsWith('/subscriptions')));
+    if (onOptional) current = onOptional.key;
     const settings = find('settings');
     const link = (s: NavSection) =>
         s.key === 'discussions' ? (

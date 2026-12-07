@@ -44,12 +44,26 @@ class AppsController extends Controller
     public function all(Request $request): Response
     {
         $organization = $request->user()->organization;
+        if ($organization->isBelyah()) {
+            return Inertia::render('Apps/All', ['badges' => $this->badges($request), 'available' => $this->belyahCatalog($organization), 'canManage' => $request->user()->canManageOrganization()]);
+        }
         $available = collect(ModuleRegistry::all())
             ->filter(fn ($m) => ! $organization->hasModule($m['key']) && $m['key'] !== 'socle')
             ->map(fn ($m) => ['key' => $m['key'], 'label' => $m['label'], 'description' => $m['description'], 'pack' => Organization::PLANS[$m['pack']]['label'] ?? $m['pack'], 'allowed' => $organization->packAllows($m['key'])])
             ->values();
 
         return Inertia::render('Apps/All', ['badges' => $this->badges($request), 'available' => $available, 'canManage' => $request->user()->canManageOrganization()]);
+    }
+
+    /** Belyah Pro : le catalogue bien-être non encore activé, rangé par besoin. @return list<array<string, mixed>> */
+    private function belyahCatalog(Organization $organization): array
+    {
+        return collect(Organization::BELYAH_CATALOG)->flatMap(fn ($modules, $group) => collect($modules)
+            ->reject(fn ($m, $key) => $organization->hasModule($key))
+            ->map(fn ($m, $key) => [
+                'key' => $key, 'label' => $m[0], 'description' => $m[1], 'group' => $group, 'soon' => $key === 'bons_cadeaux',
+                'pack' => Organization::PLANS[ModuleRegistry::get($key)['pack'] ?? 'gratuit']['label'] ?? '', 'allowed' => $organization->packAllows($key),
+            ])->values())->values()->all();
     }
 
     /** @return array<string, array<string, mixed>> */
