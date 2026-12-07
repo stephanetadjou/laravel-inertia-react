@@ -55,7 +55,7 @@ class BelyahBridgeController extends Controller
         return Inertia::render('Auth/Access', ['name' => $user->name, 'business' => $user->organization?->name]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->pending($request) ?? abort(403, 'Ouvrez « Gérer mon activité » depuis votre espace Belyah.');
         $data = $request->validate([
@@ -80,7 +80,10 @@ class BelyahBridgeController extends Controller
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('settings.offer')->with('success', 'Votre accès est créé : choisissez l’essai gratuit ou votre offre.');
+        $request->session()->flash('success', 'Votre accès est créé : choisissez l’essai gratuit ou votre offre.');
+
+        // Rechargement complet : la page s'affiche avec la marque de l'entreprise (titre, logo, icône).
+        return Inertia::location(route('settings.offer'));
     }
 
     private function pending(Request $request): ?User

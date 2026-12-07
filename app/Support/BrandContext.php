@@ -19,6 +19,12 @@ class BrandContext
             return $org->brandKey();
         }
 
+        return self::fromHost($request);
+    }
+
+    /** Marque lue sans compte connecté : adresse du site, ou ?marque=belyah. */
+    public static function fromHost(Request $request): string
+    {
         return str_contains(strtolower((string) $request->getHost()), 'belyah') || $request->query('marque') === 'belyah' ? 'belyah' : 'clientlyx';
     }
 
