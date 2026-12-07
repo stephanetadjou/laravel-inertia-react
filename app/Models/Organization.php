@@ -93,6 +93,9 @@ class Organization extends Model
             if (blank($organization->slug)) {
                 $organization->slug = static::uniqueSlug((string) $organization->name);
             }
+            if (blank($organization->client_code)) {
+                $organization->client_code = static::newClientCode();
+            }
         });
     }
 
@@ -124,9 +127,6 @@ class Organization extends Model
 
     public const STATUS_SUSPENDED = 'suspended';
 
-    /** Essai de Belyah Pro ouvert au premier « Gérer mon activité » d'une vitrine gratuite. */
-    public const BELYAH_TRIAL_DAYS = 14;
-
     public const STATUSES = [
         self::STATUS_TRIAL => 'Essai',
         self::STATUS_ACTIVE => 'Active',
@@ -142,6 +142,16 @@ class Organization extends Model
         'premium' => ['label' => 'Premium', 'price' => 49900, 'annual' => 499000],
         'entreprise' => ['label' => 'Entreprise', 'price' => null, 'annual' => null],
     ];
+
+    /** Code client fixe (ex. BY48215), à indiquer dans le motif de chaque paiement Mobile Money. */
+    public static function newClientCode(): string
+    {
+        do {
+            $code = 'BY'.random_int(10000, 99999);
+        } while (static::where('client_code', $code)->exists());
+
+        return $code;
+    }
 
     /** Pack en vigueur : celui de l'essai pendant l'essai, sinon l'offre souscrite. */
     /** Marques du logiciel : un même code, un habillage par marque. */

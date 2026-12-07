@@ -12,7 +12,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'organization_id', 'role_id', 'brand_id', 'store_id', 'referral_code', 'locale'])]
+#[Fillable(['name', 'email',
+    'phone', 'password', 'organization_id', 'role_id', 'brand_id', 'store_id', 'referral_code', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -127,5 +128,19 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_platform_admin' => 'boolean',
         ];
+    }
+
+    /** E-mail technique d'un compte créé depuis une vitrine Belyah (connexion WhatsApp), sans accès choisi. */
+    public const PLACEHOLDER_EMAIL_DOMAIN = '@comptes.fahber.invalid';
+
+    public function hasRealEmail(): bool
+    {
+        return ! str_ends_with((string) $this->email, self::PLACEHOLDER_EMAIL_DOMAIN);
+    }
+
+    /** Le pro a choisi ses identifiants (e-mail ou numéro + mot de passe) pour ouvrir le logiciel. */
+    public function hasLoginAccess(): bool
+    {
+        return $this->hasRealEmail() || filled($this->phone);
     }
 }

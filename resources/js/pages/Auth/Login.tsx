@@ -33,11 +33,12 @@ export default function Login() {
                     <form onSubmit={submit} className="space-y-5">
                         <div>
                             <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Email
+                                {t('E-mail ou numéro')}
                             </label>
                             <input
                                 id="email"
-                                type="email"
+                                type="text"
+                                autoComplete="username"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-800 focus:border-brand-300 focus:outline-hidden dark:border-gray-700 dark:bg-white/[0.03] dark:text-white/90"

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Organization;
+use App\Models\PlatformLog;
 use App\Models\SubscriptionPayment;
 use App\Services\Billing;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,9 @@ class OfferController extends Controller
                 'trial_ends_at' => $organization->trial_ends_at?->toDateString(),
                 'trial_days_left' => $organization->status === Organization::STATUS_TRIAL && $organization->trial_ends_at ? max(0, (int) ceil(now()->diffInHours($organization->trial_ends_at, false) / 24)) : null,
                 'plan_ends_at' => $organization->plan_ends_at?->toDateString(),
-                'email' => $request->user()->email,
+                'email' => $request->user()->hasRealEmail() ? $request->user()->email : null,
+                'email_optional' => filled($request->user()->phone),
+                'client_code' => $organization->client_code,
             ],
             'plans' => collect(['gratuit', ...self::PAID])->map(fn ($key) => [
                 'key' => $key,
@@ -55,13 +58,14 @@ class OfferController extends Controller
 
     public function trial(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email:rfc', 'max:190']]);
+        // Accès créé avec un numéro : l'e-mail (reçus et rapports) est facultatif.
+        $data = $request->validate(['email' => [filled($request->user()->phone) ? 'nullable' : 'required', 'email:rfc', 'max:190']]);
         $organization = $request->user()->organization;
         if ($organization->status === Organization::STATUS_TRIAL || ($organization->plan ?: 'gratuit') !== 'gratuit' || self::hadTrial($organization)) {
             return back()->with('error', 'Votre essai ou votre offre est déjà en cours.');
         }
 
-        Billing::startTrial($organization, $request->user(), $data['email']);
+        Billing::startTrial($organization, $request->user(), ($data['email'] ?? null) ?: $request->user()->email);
 
         return back()->with('success', 'Essai de '.Organization::TRIAL_DAYS.' jours démarré : tous les outils sont débloqués.');
     }
@@ -76,13 +80,13 @@ class OfferController extends Controller
 
         $payment = Billing::request($request->user()->organization, $data['plan'], $data['cycle'], $data['method'] ?? null);
 
-        return back()->with('success', 'Demande enregistrée : payez '.number_format($payment->amount, 0, ',', ' ').' F avec la référence '.$payment->reference.'.');
+        return back()->with('success', 'Demande enregistrée : payez '.number_format($payment->amount, 0, ',', ' ').' F en indiquant votre code client '.$request->user()->organization->client_code.'.');
     }
 
     /** Un seul essai par entreprise. */
     private static function hadTrial(Organization $organization): bool
     {
-        return \App\Models\PlatformLog::where('organization_id', $organization->id)->whereIn('action', ['organization.trial_started', 'organization.downgraded'])->exists();
+        return PlatformLog::where('organization_id', $organization->id)->whereIn('action', ['organization.trial_started', 'organization.downgraded'])->exists();
     }
 
     public function cancel(Request $request): RedirectResponse

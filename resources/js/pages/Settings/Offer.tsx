@@ -27,7 +27,7 @@ interface Payment {
     period_ends_at?: string | null;
 }
 interface Props {
-    current: { plan: string; pack: string; status: string; trial_ends_at: string | null; trial_days_left: number | null; plan_ends_at: string | null; email: string | null };
+    current: { plan: string; pack: string; status: string; trial_ends_at: string | null; trial_days_left: number | null; plan_ends_at: string | null; email: string | null; email_optional?: boolean; client_code?: string | null };
     plans: Plan[];
     trialPack: string;
     trialDays: number;
@@ -56,6 +56,11 @@ function OfferPage() {
             <header>
                 <h1 className="text-2xl font-extrabold text-[#0F3D3E]">Mon offre</h1>
                 <p className="text-sm text-gray-500">Choisissez la formule qui correspond à votre activité. Vous gardez toujours vos données.</p>
+                {current.client_code && (
+                    <p className="mt-1 text-sm text-gray-600">
+                        Votre code client : <b className="mono rounded bg-gray-100 px-1.5">{current.client_code}</b> (à indiquer dans le motif de chaque paiement Mobile Money)
+                    </p>
+                )}
             </header>
 
             {flash?.success && <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{flash.success}</p>}
@@ -93,9 +98,9 @@ function OfferPage() {
                                 Essayez gratuitement l’offre {trialPack} pendant {trialDays} jours : agenda complet, rappels automatiques, assistant IA, cures…
                             </p>
                             <label className="text-xs font-semibold text-gray-600" htmlFor="trial-email">
-                                Votre email (reçus et rapports)
+                                Votre email (reçus et rapports){current.email_optional ? ' · facultatif' : ''}
                             </label>
-                            <input id="trial-email" type="email" required value={trial.data.email} onChange={(e) => trial.setData('email', e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" placeholder="vous@exemple.com" />
+                            <input id="trial-email" type="email" required={!current.email_optional} value={trial.data.email} onChange={(e) => trial.setData('email', e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-gray-300 px-3 text-sm" placeholder="vous@exemple.com" />
                             {trial.errors.email && <p className="mt-1 text-xs text-rose-600">{trial.errors.email}</p>}
                         </div>
                         <button type="submit" disabled={trial.processing} className="h-10 rounded-lg bg-[#16807A] px-5 text-sm font-bold text-white hover:bg-[#0F3D3E] disabled:opacity-50">
@@ -123,7 +128,7 @@ function OfferPage() {
                             ({accountName}).
                         </li>
                         <li>
-                            Indiquez la référence <b className="mono rounded bg-amber-100 px-1.5">{pending.reference}</b> dans le motif du paiement.
+                            Indiquez votre code client <b className="mono rounded bg-amber-100 px-1.5">{current.client_code ?? pending.reference}</b> dans le motif du paiement (demande {pending.reference}).
                         </li>
                         <li>Votre offre s’active dès que l’équipe a reçu le paiement (en général sous quelques heures).</li>
                     </ol>

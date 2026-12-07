@@ -270,6 +270,11 @@ function OrganizationShow() {
                             </select>
                         </label>
 
+                        {o.client_code && (
+                                <span className="block font-medium">
+                                    Code client : <span className="mono">{o.client_code}</span>
+                                </span>
+                        )}
                         {o.status !== 'active' && (
                             <div>
                                 <span className="mb-1 block font-medium">

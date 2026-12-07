@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\PhoneNormalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,10 +19,16 @@ class AuthenticatedSessionController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $data = $request->validate([
+            'email' => ['required', 'string', 'max:190'],
             'password' => ['required', 'string'],
-        ]);
+        ], ['email.required' => 'Indiquez votre e-mail ou votre numéro.']);
+
+        // E-mail, ou numéro choisi à la création de l'accès Belyah Pro.
+        $login = trim($data['email']);
+        $credentials = str_contains($login, '@')
+            ? ['email' => $login, 'password' => $data['password']]
+            : ['phone' => PhoneNormalizer::normalize($login) ?? '-', 'password' => $data['password']];
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([

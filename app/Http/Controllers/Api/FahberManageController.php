@@ -238,8 +238,8 @@ class FahberManageController extends Controller
 
     /** Réponse de l'équipe : elle apparaît dans la discussion du client. */
     /**
-     * « Gérer mon activité » : lien à usage unique (2 min) qui ouvre Belyah Pro
-     * déjà connecté. Premier passage d'une vitrine gratuite : essai de 14 jours.
+     * « Gérer mon activité » : lien à usage unique (2 min) vers Belyah Pro.
+     * Sans accès choisi : page « Créer mon accès » ; sinon page de connexion.
      */
     public function bridge(Request $request, string $slug): JsonResponse
     {
@@ -248,17 +248,10 @@ class FahberManageController extends Controller
             ?? $o->users()->orderBy('id')->first()
             ?? abort(404, 'Aucun accès au logiciel pour cette entreprise.');
 
-        if (($o->plan ?? 'gratuit') === 'gratuit' && $o->trial_ends_at === null) {
-            $o->forceFill(['status' => Organization::STATUS_TRIAL, 'trial_ends_at' => now()->addDays(Organization::BELYAH_TRIAL_DAYS)])->save();
-        }
-
         $token = Str::random(48);
         Cache::put(BelyahBridgeController::CACHE_PREFIX.hash('sha256', $token), $owner->id, now()->addMinutes(BelyahBridgeController::MINUTES));
 
-        return response()->json([
-            'url' => route('belyah.bridge', $token),
-            'trial_ends_at' => $o->status === Organization::STATUS_TRIAL ? $o->trial_ends_at?->toDateString() : null,
-        ]);
+        return response()->json(['url' => route('belyah.bridge', $token), 'has_access' => $owner->hasLoginAccess()]);
     }
 
     public function reply(Request $request, string $slug, int $accountId): JsonResponse

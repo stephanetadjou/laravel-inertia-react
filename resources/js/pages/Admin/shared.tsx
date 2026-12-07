@@ -17,6 +17,7 @@ export interface AdminOrganization {
     trial_expired: boolean;
     created_at: string | null;
     trial_ends_at: string | null;
+    client_code?: string | null;
     users_count: number;
     customers_count: number;
     last_activity: string | null;

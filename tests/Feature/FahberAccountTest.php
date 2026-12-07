@@ -9,6 +9,7 @@ use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
 use App\Modules\CarteDigitale\Models\DigitalCard;
+use App\Services\Billing;
 use App\Services\FahberChat;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\UploadedFile;
@@ -373,30 +374,55 @@ it('comprend une recherche en langage courant sans IA', function () {
     $this->getJson('/api/public/v1/marketplace/ask')->assertUnprocessable();
 });
 
-it('opens Belyah Pro already signed in and starts a 14-day trial once', function () {
+it('asks for an email or number and a password before opening Belyah Pro, then sends to the login page', function () {
     $token = fahberLogin($this);
     $auth = ['Authorization' => "Bearer {$token}"];
     $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => 'Salon Pont', 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077343434', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 10000]]], $auth)->assertCreated();
     $org = Organization::where('name', 'Salon Pont')->first();
+    $owner = $org->users()->first();
+    expect($owner->hasLoginAccess())->toBeFalse()->and($org->client_code)->toStartWith('BY');
 
+    // Premier passage : pas d'essai automatique, page « Créer mon accès ».
     $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)
-        ->assertOk()->assertJsonPath('trial_ends_at', now()->addDays(14)->toDateString())->json('url');
-    expect($org->fresh()->status)->toBe(Organization::STATUS_TRIAL);
+        ->assertOk()->assertJsonPath('has_access', false)->json('url');
+    expect($org->fresh()->status)->not->toBe(Organization::STATUS_TRIAL);
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('belyah.access'));
+    $this->assertGuest();
+    $this->get('/acces')->assertOk();
+    $this->post('/acces', ['login' => '077 45 45 45', 'password' => 'Belyah-2026!', 'password_confirmation' => 'Belyah-2026!'])
+        ->assertRedirect(route('settings.offer'));
+    $this->assertAuthenticatedAs($owner);
+    expect($owner->fresh()->phone)->toBe('24177454545');
 
+    // Lien à usage unique.
+    $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('login'));
+
+    // Session ouverte : directement au logiciel.
+    $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)->assertJsonPath('has_access', true)->json('url');
     $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('dashboard.index'));
-    $this->assertAuthenticatedAs($org->users()->first());
 
-    // Lien à usage unique ; un second passage ne relance pas l'essai.
+    // Session fermée : page de connexion, avec le numéro et le mot de passe.
     auth()->logout();
+    $url = $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)->json('url');
     $this->get(parse_url($url, PHP_URL_PATH))->assertRedirect(route('login'));
     $this->assertGuest();
-    $org->forceFill(['trial_ends_at' => now()->addDay()])->save();
-    $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], $auth)->assertOk();
-    expect($org->fresh()->trial_ends_at->toDateString())->toBe(now()->addDay()->toDateString());
+    $this->get('/acces')->assertForbidden();
+    $this->post('/login', ['email' => '077454545', 'password' => 'Belyah-2026!'])->assertRedirect(route('dashboard.index'));
+    $this->assertAuthenticatedAs($owner);
 
     // Une entreprise d'un autre compte : refusé.
     $other = fahberLogin($this, '077000222', 'Autre');
     $this->postJson("/api/public/v1/marketplace/me/businesses/{$org->slug}/manage/bridge", [], ['Authorization' => "Bearer {$other}"])->assertForbidden();
+});
+
+it('uses the fixed client code in Mobile Money payment references', function () {
+    $org = Organization::factory()->create();
+    $first = Billing::request($org, 'solo', 'month', null);
+    $second = Billing::request($org, 'equipe', 'month', null);
+
+    expect($org->client_code)->toMatch('/^BY\d{5}$/')
+        ->and($first->reference)->toBe($org->client_code.'-1')
+        ->and($second->reference)->toBe($org->client_code.'-2');
 });
 
 it('falls back to the subscribed plan once the trial has ended', function () {

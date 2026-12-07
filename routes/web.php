@@ -92,6 +92,8 @@ Route::get('/rdv/{organization:slug}/c/{token}', [BookingController::class, 'con
 Route::post('/rdv/{organization:slug}/c/{token}/annuler', [BookingController::class, 'cancel'])->middleware('throttle:booking-submit')->name('booking.cancel');
 
 // Pont belyah.com → Belyah Pro (lien à usage unique, hors « guest » : il remplace une autre session ouverte).
+Route::get('/acces', [BelyahBridgeController::class, 'create'])->name('belyah.access');
+Route::post('/acces', [BelyahBridgeController::class, 'store'])->middleware('throttle:10,1')->name('belyah.access.store');
 Route::get('/pont/{token}', BelyahBridgeController::class)->middleware('throttle:10,1')->name('belyah.bridge');
 
 Route::middleware('guest')->group(function () {

@@ -8,7 +8,6 @@ use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Support\BrandContext;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
 /**
  * Abonnement : essai de 14 jours (pack de l'essai : config nentix.trial_pack), demande de paiement
@@ -49,8 +48,11 @@ class Billing
     {
         SubscriptionPayment::where('organization_id', $organization->id)->where('status', 'pending')->update(['status' => 'cancelled']);
 
+        // Référence = code client fixe de l'entreprise + numéro de la demande (ex. BY48215-3).
+        $code = $organization->client_code ?: tap(Organization::newClientCode(), fn ($c) => $organization->forceFill(['client_code' => $c])->save());
+        $n = SubscriptionPayment::where('organization_id', $organization->id)->count() + 1;
         do {
-            $reference = 'BY-'.strtoupper(Str::random(6));
+            $reference = $code.'-'.$n++;
         } while (SubscriptionPayment::where('reference', $reference)->exists());
 
         return SubscriptionPayment::create([
@@ -118,7 +120,7 @@ class Billing
         $brand = BrandContext::name($organization->isBelyah() ? 'belyah' : 'clientlyx');
         $when = $daysLeft <= 0 ? 'se termine aujourd’hui' : "se termine dans {$daysLeft} jour".($daysLeft > 1 ? 's' : '');
         $lines = [
-            "Bonjour,", '',
+            'Bonjour,', '',
             "Votre essai {$brand} pour {$organization->name} {$when}.",
             'Ensuite, vous gardez toutes vos données et votre vitrine reste en ligne ; les rappels automatiques et l’assistant IA se mettent en pause.',
             '', 'Choisir mon offre : '.url('/settings/offre'), '',

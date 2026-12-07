@@ -44,7 +44,7 @@ it('crée une demande de paiement annuelle et l’active à la validation', func
 
     $this->actingAs($user)->post('/settings/offre/paiement', ['plan' => 'equipe', 'cycle' => 'year'])->assertRedirect();
     $payment = SubscriptionPayment::firstOrFail();
-    expect($payment->amount)->toBe(249000)->and($payment->status)->toBe('pending')->and($payment->reference)->toStartWith('BY-');
+    expect($payment->amount)->toBe(249000)->and($payment->status)->toBe('pending')->and($payment->reference)->toBe($user->organization->client_code.'-1');
 
     Billing::validate($payment, $admin);
     $org = $user->organization->fresh();

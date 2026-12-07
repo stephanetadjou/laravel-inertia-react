@@ -18,6 +18,7 @@ use App\Models\Organization;
 use App\Models\Plan;
 use App\Models\Store;
 use App\Models\Task;
+use App\Models\User;
 use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\FahberAuth;
 use App\Services\FahberChat;
@@ -27,6 +28,7 @@ use App\Services\MarketplaceSearchAi;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
+use App\Support\BrandContext;
 use App\Support\FahberUniverses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -676,7 +678,7 @@ class MarketplaceController extends Controller
             'items.required' => 'Ajoutez au moins un service ou un produit.',
             'items.min' => 'Ajoutez au moins un service ou un produit.',
             'items.*.name.required' => 'Indiquez le nom du service.',
-            'email.unique' => 'Un compte '.\App\Support\BrandContext::name(\App\Support\BrandContext::current()).' existe déjà avec cet email : connectez-vous pour compléter votre vitrine.',
+            'email.unique' => 'Un compte '.BrandContext::name(BrandContext::current()).' existe déjà avec cet email : connectez-vous pour compléter votre vitrine.',
             'terms.accepted' => 'Acceptez les conditions pour créer votre entreprise.',
             'website.url' => 'Adresse du site invalide (ex. : https://monsite.com).',
         ]);
@@ -705,7 +707,7 @@ class MarketplaceController extends Controller
         $withEmail = filled($data['email'] ?? null);
         if ($account) {
             $data['name'] = ($data['name'] ?? null) ?: $account->name;
-            $data['email'] = $withEmail ? $data['email'] : 'wa'.$account->phone.'.'.Str::lower(Str::random(8)).'@comptes.fahber.invalid';
+            $data['email'] = $withEmail ? $data['email'] : 'wa'.$account->phone.'.'.Str::lower(Str::random(8)).User::PLACEHOLDER_EMAIL_DOMAIN;
             $data['password'] = ($data['password'] ?? null) ?: Str::random(32);
         }
 
