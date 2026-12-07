@@ -46,28 +46,33 @@ export default function Page() {
     <>
       {/* 1. Premier écran sur le principe de ClientlyX : promesse centrée, boutons, puis les fonctions essentielles. */}
       <section className="bg-soft">
-        <div className="mx-auto flex max-w-wide flex-col items-center gap-6 px-4 pb-14 pt-14 text-center sm:pt-20">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
-            <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
-          </span>
-          <h1 className="max-w-4xl text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.4rem] lg:text-[4rem]">
-            Plus de clientes. <span className="text-muted">Moins de gestion.</span>
-          </h1>
-          <p className="max-w-2xl text-lg text-muted">
-            Vitrine et réservation en ligne, agenda, rappels et assistant WhatsApp, fiches clientes, fidélité, caisse et analyses : Belyah fait grandir votre activité, pour les pros de la beauté, du sport, du bien-être et de l’image en Afrique.
-          </p>
-          <div className="flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Link href="/ajouter/" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
-            <a href={TRIAL_URL} className="inline-flex h-[52px] items-center justify-center rounded-full bg-green px-7 font-semibold text-white hover:brightness-95">Essayer le logiciel</a>
-            <Link href="/pro/carte-digitale/" className="inline-flex h-[52px] items-center justify-center rounded-full bg-sun px-7 font-semibold text-navy hover:brightness-95">Créer ma carte digitale</Link>
-            <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[52px] items-center justify-center rounded-full border border-line bg-white px-7 font-semibold text-navy hover:border-navy/40">Demander une démo</a>
+        <div className="mx-auto max-w-wide px-4 pb-14 pt-12 sm:pt-16">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
+            <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-navy ring-1 ring-line">
+                <span className="h-2 w-2 rounded-full bg-green" /> Lancement à Libreville le 15 décembre 2026
+              </span>
+              <h1 className="text-balance font-display text-[2.4rem] font-bold leading-[1.05] text-navy sm:text-[3.2rem] xl:text-[3.8rem]">
+                Plus de clientes. <span className="text-muted">Moins de gestion.</span>
+              </h1>
+              <p className="max-w-xl text-lg text-muted">
+                Réservation en ligne, assistant IA sur WhatsApp, rappels, fiches clientes, fidélité et caisse : Belyah fait grandir votre salon, institut, spa ou studio.
+              </p>
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
+                <a href={demoUrl} target="_blank" rel="noreferrer" className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-green px-7 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(22,128,122,.7)] hover:brightness-95">▶ Demander une démo</a>
+                <Link href="/ajouter/" className="inline-flex h-[54px] items-center justify-center gap-2 rounded-full bg-navy px-7 font-semibold text-white hover:bg-navy-deep">Créer mon compte gratuit <span aria-hidden>→</span></Link>
+              </div>
+              <p className="text-sm text-muted">
+                Ou <a href={TRIAL_URL} className="font-semibold text-ink underline-offset-4 hover:underline">essayer le logiciel</a> · <Link href="/pro/carte-digitale/" className="font-semibold text-ink underline-offset-4 hover:underline">créer ma carte digitale</Link>
+              </p>
+              <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted lg:justify-start">
+                {['Vitrine gratuite', 'Sans carte bancaire', 'Prête en 5 minutes', 'Accompagnement sur WhatsApp'].map((t) => (
+                  <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
+                ))}
+              </ul>
+            </div>
+            <HeroScene />
           </div>
-          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
-            {['Vitrine gratuite', 'Sans carte bancaire', 'Prête en 5 minutes', 'Accompagnement sur WhatsApp'].map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>
-            ))}
-          </ul>
-          <HeroScene />
           <div className="mt-6 w-full rounded-2xl border border-line bg-white p-6 text-left sm:p-8">
             <p className="mb-6 text-center text-[13px] font-bold uppercase tracking-[0.14em] text-muted">Les 5 fonctions essentielles</p>
             <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
