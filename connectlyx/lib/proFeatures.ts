@@ -19,6 +19,7 @@ export type ProFeature = {
 export const PRO_FEATURES: ProFeature[] = [
   {
     slug: 'vitrine-reservation',
+    image: '/images/pro/vitrine.jpg',
     icon: '🏪',
     title: 'Vitrine et réservation en ligne',
     short: 'Votre page pro en 5 minutes, réservable 24 h/24.',
@@ -62,6 +63,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'assistant-ia',
+    image: '/images/pro/discussions.jpg',
     icon: '🤖',
     title: 'Assistant IA sur WhatsApp',
     short: 'Il répond à vos clientes et prend les rendez-vous, même la nuit.',
@@ -83,6 +85,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'clients-fidelite',
+    image: '/images/pro/clientes.jpg',
     icon: '👥',
     title: 'Fiches clients et fidélité',
     short: 'Chaque cliente connue, chaque cliente relancée au bon moment.',
@@ -104,6 +107,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'caisse-statistiques',
+    image: '/images/pro/dashboard.jpg',
     icon: '💰',
     title: 'Caisse, ventes et rapports',
     short: 'Ce que vous encaissez, ce qui marche, chaque soir sur votre téléphone.',
@@ -125,6 +129,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'analyse-clients-rfm',
+    image: '/images/pro/a-faire.jpg',
     icon: '📊',
     title: 'Analyse clients (RFM)',
     short: 'Savoir qui sont vos meilleures clientes, et celles que vous perdez.',
@@ -146,6 +151,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'campagnes-ciblees',
+    image: '/images/pro/accueil.jpg',
     icon: '📣',
     title: 'Campagnes ciblées',
     short: 'Le bon message aux bonnes clientes, sur WhatsApp.',
@@ -167,6 +173,7 @@ export const PRO_FEATURES: ProFeature[] = [
   },
   {
     slug: 'rapports',
+    image: '/images/pro/ventes-detaillees.jpg',
     icon: '📈',
     title: 'Rapports quotidiens et mensuels',
     short: 'Votre activité résumée, sans ouvrir l’ordinateur.',
