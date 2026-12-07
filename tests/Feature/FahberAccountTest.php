@@ -8,6 +8,7 @@ use App\Models\MarketplaceAccount;
 use App\Models\Organization;
 use App\Models\Store;
 use App\Models\Task;
+use App\Models\User;
 use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\Billing;
 use App\Services\FahberChat;
@@ -460,4 +461,21 @@ it('lists published showcases for search engines and gives public figures', func
 
     $this->getJson('/api/public/v1/marketplace/stats')->assertOk()
         ->assertJsonPath('pros', 1)->assertJsonPath('appointments', 0)->assertJsonPath('cities', 1);
+});
+
+it('limits a WhatsApp number to 3 showcases unless the platform admin raises it', function () {
+    $token = fahberLogin($this);
+    $auth = ['Authorization' => "Bearer {$token}"];
+    $create = fn (string $name) => $this->postJson('/api/public/v1/marketplace/businesses', ['organization_name' => $name, 'sector' => 'beaute', 'country' => 'GA', 'city' => 'Libreville', 'whatsapp' => '077616161', 'terms' => true, 'items' => [['type' => 'service', 'name' => 'Tresses', 'price' => 10000]]], $auth);
+
+    foreach (['Salon Un', 'Salon Deux', 'Salon Trois'] as $name) {
+        $create($name)->assertCreated();
+    }
+    $create('Salon Quatre')->assertStatus(422)->assertJsonPath('code', 'business_limit');
+    $this->getJson('/api/public/v1/marketplace/me', $auth)->assertJsonPath('account.can_create_business', false)->assertJsonPath('account.business_limit', 3);
+
+    $admin = User::factory()->create(['is_platform_admin' => true]);
+    $org = Organization::where('name', 'Salon Un')->first();
+    $this->actingAs($admin)->put("/admin/organizations/{$org->id}/business-limit", ['limit' => 5])->assertRedirect();
+    $create('Salon Quatre')->assertCreated();
 });

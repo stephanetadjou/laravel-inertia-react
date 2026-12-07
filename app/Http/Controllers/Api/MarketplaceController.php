@@ -405,6 +405,9 @@ class MarketplaceController extends Controller
                 'listed' => (bool) $o->marketplace_listed,
                 'role' => $o->pivot->role,
             ])->values(),
+            // Vitrines par numéro WhatsApp (3 par défaut, levée dans /admin).
+            'business_limit' => $account->businessLimit(),
+            'can_create_business' => $account->canCreateBusiness(),
         ];
     }
 
@@ -673,6 +676,13 @@ class MarketplaceController extends Controller
     public function store(Request $request, MarketplaceSignup $signup): JsonResponse
     {
         $account = FahberAuth::account($request);
+        if ($account && ! $account->canCreateBusiness()) {
+            return response()->json([
+                'message' => 'Vous avez déjà '.$account->businessLimit().' vitrines. Vous gérez plusieurs établissements ? Passez à l’offre Premium, ou écrivez-nous sur WhatsApp.',
+                'code' => 'business_limit',
+                'errors' => ['form' => ['Vous avez déjà '.$account->businessLimit().' vitrines. Vous gérez plusieurs établissements ? Passez à l’offre Premium, ou écrivez-nous sur WhatsApp.']],
+            ], 422);
+        }
         $data = $request->validate([
             'organization_name' => ['required', 'string', 'max:120'],
             // Depuis Belyah : un univers et un métier ; le secteur du SaaS s'en déduit.

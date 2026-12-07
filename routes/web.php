@@ -497,6 +497,7 @@ Route::middleware(['auth', 'platform-admin'])->prefix('admin')->name('admin.')->
     Route::post('/organizations/{organization}/trial', [Admin\OrganizationController::class, 'extendTrial'])->name('organizations.trial');
     Route::put('/organizations/{organization}/plan', [Admin\OrganizationController::class, 'changePlan'])->name('organizations.plan');
     Route::put('/organizations/{organization}/brand', [Admin\OrganizationController::class, 'changeBrand'])->name('organizations.brand');
+    Route::put('/organizations/{organization}/business-limit', [Admin\OrganizationController::class, 'businessLimit'])->name('organizations.business-limit');
     Route::post('/organizations/{organization}/activate', [Admin\OrganizationController::class, 'activate'])->name('organizations.activate');
     Route::post('/organizations/{organization}/suspend', [Admin\OrganizationController::class, 'suspend'])->name('organizations.suspend');
     Route::post('/organizations/{organization}/reactivate', [Admin\OrganizationController::class, 'reactivate'])->name('organizations.reactivate');

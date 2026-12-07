@@ -143,6 +143,12 @@ class Organization extends Model
         'entreprise' => ['label' => 'Entreprise', 'price' => null, 'annual' => null],
     ];
 
+    /** Compte Belyah (numéro WhatsApp) qui a créé la vitrine, s'il existe. */
+    public function marketplaceOwner(): ?MarketplaceAccount
+    {
+        return MarketplaceAccount::whereHas('organizations', fn ($q) => $q->where('organizations.id', $this->id)->where('marketplace_account_organization.role', 'owner'))->orderBy('id')->first();
+    }
+
     /** Code client fixe (ex. BY48215), à indiquer dans le motif de chaque paiement Mobile Money. */
     public static function newClientCode(): string
     {

@@ -13,7 +13,7 @@ const BASE = `${API_URL}/api/public/v1/marketplace`;
 const KEY = 'fahber.session';
 
 export interface AccountBusiness { slug: string; name: string; sector_label: string; city: string | null; logo_url: string | null; listed: boolean; role: string }
-export interface Account { name: string; phone: string; businesses: AccountBusiness[] }
+export interface Account { name: string; phone: string; businesses: AccountBusiness[]; business_limit?: number; can_create_business?: boolean }
 
 type Errors = Record<string, string>;
 const errorsOf = (json: { errors?: Record<string, string[] | string>; message?: string }, fallback: string): Errors => {

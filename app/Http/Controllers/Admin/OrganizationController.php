@@ -75,6 +75,12 @@ class OrganizationController extends Controller
                 'stores_count' => $storeIds->count(),
                 'purchases_count' => Purchase::whereIn('store_id', $storeIds)->count(),
                 'appointments_count' => Appointment::whereIn('store_id', $storeIds)->count(),
+                // Compte Belyah propriétaire (numéro WhatsApp) : vitrines créées et limite.
+                'belyah_owner' => ($owner = $organization->marketplaceOwner()) ? [
+                    'phone' => $owner->phone, 'name' => $owner->name,
+                    'businesses' => $owner->organizations()->wherePivot('role', 'owner')->count(),
+                    'limit' => $owner->businessLimit(), 'custom' => $owner->business_limit !== null,
+                ] : null,
             ],
             // Abonnement : paiements Mobile Money à valider et payés.
             'payments' => SubscriptionPayment::where('organization_id', $organization->id)->whereIn('status', ['pending', 'paid'])->latest()->limit(12)->get()
@@ -154,6 +160,17 @@ class OrganizationController extends Controller
     }
 
     /** Marque de l'entreprise (habillage Belyah Pro ou ClientlyX). */
+    /** Lever (ou rétablir) la limite de vitrines du compte Belyah propriétaire. */
+    public function businessLimit(Request $request, Organization $organization): RedirectResponse
+    {
+        $data = $request->validate(['limit' => ['nullable', 'integer', 'min:1', 'max:500']]);
+        $owner = $organization->marketplaceOwner() ?? abort(404, 'Aucun compte Belyah propriétaire.');
+        $owner->forceFill(['business_limit' => $data['limit'] ?? null])->save();
+        PlatformLog::record('organization.business_limit', 'Limite de vitrines : '.$owner->businessLimit(), ['phone' => $owner->phone, 'limit' => $data['limit'] ?? null], $organization);
+
+        return back()->with('success', 'Ce compte peut créer '.$owner->businessLimit().' vitrines.');
+    }
+
     public function changeBrand(Request $request, Organization $organization): RedirectResponse
     {
         $data = $request->validate(['brand' => ['required', Rule::in(array_keys(Organization::BRANDS))]]);

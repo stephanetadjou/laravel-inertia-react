@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { OtpLogin } from '@/components/OtpLogin';
 import { MODES, type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
+import { WHATSAPP_NUMBER } from '@/lib/pro';
 import { ColorPicker } from '@/components/ColorPicker';
 
 /*
@@ -58,6 +59,16 @@ export function CreateWizard() {
 
   if (account === undefined) return <div className="mx-auto mt-6 h-72 max-w-xl animate-pulse rounded-2xl bg-soft" />;
   if (account === null) return <OtpLogin title="D’abord, qui êtes-vous ?" />;
+  // Limite de vitrines par numéro WhatsApp (contre les fausses vitrines et les doublons).
+  if (account.can_create_business === false) {
+    return (
+      <div className="mx-auto mt-6 max-w-xl rounded-2xl bg-white p-6 text-center ring-1 ring-line">
+        <h1 className="font-display text-xl font-bold text-navy">Vous avez déjà {account.business_limit} vitrines</h1>
+        <p className="mt-2 text-muted">Vous gérez plusieurs établissements ? Passez à l’offre Premium pour les réunir dans un seul compte, ou écrivez-nous sur WhatsApp.</p>
+        <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je gère plusieurs établissements et je voudrais créer une nouvelle vitrine sur Belyah.')}`} target="_blank" rel="noreferrer" className="cx-btn mt-4 inline-flex">Écrire sur WhatsApp</a>
+      </div>
+    );
+  }
 
   if (done) {
     const url = `${window.location.origin}/entreprise/?s=${encodeURIComponent(done)}`;

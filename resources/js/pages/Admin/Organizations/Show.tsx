@@ -20,6 +20,7 @@ interface PageProps {
         stores_count: number;
         purchases_count: number;
         appointments_count: number;
+        belyah_owner: { phone: string; name: string; businesses: number; limit: number; custom: boolean } | null;
     };
     users: { id: number; name: string; email: string; role: string | null; created_at: string | null }[];
     stores: ManagedStore[];
@@ -255,6 +256,24 @@ function OrganizationShow() {
                             </select>
                             <span className="mt-1 block text-xs text-gray-500">Belyah Pro : pros du bien-être venus de belyah.com. ClientlyX : toutes les autres PME.</span>
                         </label>
+                        {o.belyah_owner && (
+                            <label className="block">
+                                <span className="mb-1 block font-medium">Vitrines Belyah du compte {o.belyah_owner.name} (+{o.belyah_owner.phone})</span>
+                                <select
+                                    className={fieldClasses()}
+                                    value={o.belyah_owner.custom ? String(o.belyah_owner.limit) : ''}
+                                    onChange={(e) => router.put(`${base}/business-limit`, { limit: e.target.value === '' ? null : Number(e.target.value) }, { preserveScroll: true })}
+                                >
+                                    <option value="">3 (par défaut)</option>
+                                    {[5, 10, 20, 50].map((n) => (
+                                        <option key={n} value={n}>
+                                            {n}
+                                        </option>
+                                    ))}
+                                </select>
+                                <span className="mt-1 block text-xs text-gray-500">{o.belyah_owner.businesses} vitrine(s) créée(s) avec ce numéro WhatsApp. À lever pour un groupe ou une agence.</span>
+                            </label>
+                        )}
                         <label className="block">
                             <span className="mb-1 block font-medium">Plan</span>
                             <select
