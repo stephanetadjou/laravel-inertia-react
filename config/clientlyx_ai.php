@@ -33,6 +33,9 @@ return [
     // Pendant l'essai de 14 jours (toutes offres).
     'trial_questions' => 50,
 
+    // Messages WhatsApp automatiques (rappels, relances, robot) pendant tout l'essai.
+    'trial_auto_messages' => 25,
+
     'monthly_questions' => [
         'gratuit' => 0,
         'solo' => 300,

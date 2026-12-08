@@ -222,6 +222,12 @@ class Organization extends Model
         return $this->brandKey() === 'belyah';
     }
 
+    /** Essai en cours (14 jours, pas encore terminé). */
+    public function onActiveTrial(): bool
+    {
+        return $this->status === self::STATUS_TRIAL && $this->trial_ends_at?->isFuture() === true;
+    }
+
     public function pack(): string
     {
         if ($this->status === self::STATUS_TRIAL && ($this->trial_ends_at === null || $this->trial_ends_at->isFuture())) {
