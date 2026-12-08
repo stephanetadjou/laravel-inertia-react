@@ -173,7 +173,7 @@ export function HomeFeed() {
             </p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
             <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
-              Trouvez et réservez les pros africains de la beauté, du bien-être et du sport <span className="text-[#16807A]">près de chez vous.</span>
+              Beauté, bien-être, sport : trouvez votre pro près de chez vous. <span className="text-[#16807A]">Réservez en 1 minute.</span>
             </h1>
             <p className="mt-3 text-base text-ink/75 md:text-lg">
               Coiffure, ongles, massage, coach, photo : comparez les prix, voyez les créneaux libres et réservez près de chez vous.
