@@ -47,6 +47,7 @@ export function ProHeader() {
             </div>
           </div>
           <Link href="/pro/carte-digitale/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Carte digitale</Link>
+          <Link href="/pro/whatsapp/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">WhatsApp</Link>
           <Link href="/pro/tarifs/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Tarifs</Link>
           <Link href="/pro/contact/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">Contact</Link>
           <Link href="/" className="rounded-lg px-3 py-2 font-semibold text-white/85 hover:text-white">La marketplace</Link>
