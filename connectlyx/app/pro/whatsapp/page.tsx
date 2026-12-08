@@ -16,8 +16,14 @@ const OPTIONS = [
     no: ['Pas d’envoi automatique : c’est vous qui appuyez sur Envoyer', 'Pas d’assistant IA'],
   },
   {
-    tag: 'Solo, Équipe et Premium', title: 'Numéro connecté par Belyah', sub: 'Recommandé : les messages partent tout seuls', highlight: true,
-    how: 'Nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
+    tag: 'Disponible dès maintenant', title: 'Le numéro WhatsApp de Belyah', sub: 'Recommandé : rien à connecter', highlight: true,
+    how: 'Vos clientes écrivent au numéro WhatsApp de Belyah ou depuis votre vitrine. Belyah répond à partir des informations de votre salon, l’assistant IA réserve, et vous êtes prévenu sur votre WhatsApp dès qu’une demande vous concerne.',
+    yes: ['Réponses automatiques : prestations, prix, horaires, adresse', 'Assistant IA qui propose et réserve les créneaux 24 h/24', 'Rappels la veille au nom de votre salon', 'Alerte sur votre WhatsApp : nouvelle réservation, question sans réponse, cliente qui veut vous parler', 'Tout dans Belyah › Discussions, avec la fiche cliente'],
+    no: ['Vos clientes écrivent au numéro Belyah, pas au vôtre'],
+  },
+  {
+    tag: 'Bientôt · Solo, Équipe et Premium', title: 'Votre numéro connecté par Belyah', sub: 'Connexion en 5 minutes, en cours d’ouverture',
+    how: 'Nous finalisons la vérification de Belyah chez Meta. Ensuite, vous relierez votre propre numéro en 5 minutes, sans rien recopier : nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
     yes: ['Rappels automatiques la veille avec « Je confirme » / « Déplacer »', 'Assistant IA qui répond et prend les rendez-vous 24 h/24 (dès Solo)', 'Toutes les conversations dans Belyah › Discussions', 'Fiche cliente créée au premier message'],
     no: ['Les messages envoyés à l’initiative du salon (rappels, relances) sont facturés par Meta, selon ses tarifs'],
   },
@@ -50,13 +56,14 @@ const TRADES = [
     uses: ['Devis envoyé et relancé à 24 h puis 72 h', 'Rappel de la séance photo ou de l’essayage', 'Demande d’avis et livraison des photos annoncée'] },
 ];
 
-const COMPARE: [string, string, string, string][] = [
-  ['Qui paie Meta ?', 'Personne', 'Compris dans votre offre', 'Vous, directement à Meta'],
-  ['Messages automatiques inclus', '—', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Illimités (facturés par Meta)'],
-  ['Réponses de l’assistant IA', '—', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
-  ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', 'Sans plafond Belyah'],
-  ['Mise en place', 'Rien à faire', '15 minutes avec notre équipe', '1 à 2 heures, plus la vérification Meta'],
-  ['Pour qui ?', 'Démarrer gratuitement', 'La plupart des salons', 'Chaînes, groupes, prestataires'],
+const COMPARE: [string, string, string, string, string][] = [
+  ['Numéro utilisé', 'Le vôtre, à la main', 'Le numéro Belyah', 'Le vôtre', 'Le vôtre'],
+  ['Qui paie Meta ?', 'Personne', 'Compris dans votre offre', 'Compris dans votre offre', 'Vous, directement à Meta'],
+  ['Messages automatiques inclus', '—', 'Selon votre offre', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Illimités (facturés par Meta)'],
+  ['Réponses de l’assistant IA', '—', 'Selon votre offre', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
+  ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', '25 messages automatiques et 50 réponses IA', 'Sans plafond Belyah'],
+  ['Mise en place', 'Rien à faire', 'Rien à faire', '5 minutes, bientôt disponible', '1 à 2 heures, plus la vérification Meta'],
+  ['Pour qui ?', 'Démarrer gratuitement', 'Tous les salons, dès aujourd’hui', 'Salons qui veulent leur numéro', 'Chaînes, groupes, prestataires'],
 ];
 
 const GUIDE_BELYAH = [
@@ -87,11 +94,11 @@ const FAQ = [
 ];
 
 const STEPS = [
-  ['Choisissez votre offre', 'Solo pour les rappels automatiques et l’assistant IA, Équipe ou Premium pour plus de réponses et d’utilisateurs.'],
-  ['Préparez votre numéro', 'Un numéro WhatsApp Business actif, de préférence celui que vos clientes connaissent déjà.'],
-  ['Connexion avec notre équipe', 'Nous vous guidons sur WhatsApp, en 15 minutes environ : validation chez Meta et test d’envoi.'],
-  ['C’est parti', 'Les rappels partent la veille, l’assistant répond, et tout s’affiche dans Discussions.'],
-];
+  ['Créez votre vitrine', 'Gratuite sur Belyah : vos clientes vous trouvent et vous écrivent depuis votre page.'],
+  ['Complétez vos informations', 'Prestations, prix, horaires, adresse : Belyah et l’assistant s’en servent pour répondre à votre place.'],
+  ['Choisissez votre offre', 'Dès Solo : rappels automatiques et assistant IA par le numéro Belyah. Essai gratuit de 14 jours.'],
+  ['Recevez les alertes', 'Une demande pour vous ? Vous êtes prévenu sur votre WhatsApp et vous répondez dans Discussions.'],
+]
 
 export default function Page() {
   return (
@@ -105,7 +112,7 @@ export default function Page() {
       </section>
 
       <section className="mx-auto max-w-wide px-4 py-12">
-        <ul className="grid gap-5 lg:grid-cols-3">
+        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {OPTIONS.map((o) => (
             <li key={o.title} className={`relative flex flex-col rounded-3xl border bg-white p-6 shadow-card ${o.highlight ? 'border-2 border-green' : 'border-line'}`}>
               {o.highlight && <span className="absolute -top-3 left-6 rounded-full bg-green px-3 py-1 text-xs font-bold text-white">Recommandé</span>}
@@ -159,14 +166,14 @@ export default function Page() {
         <div className="mx-auto max-w-wide px-4 py-14">
           <h2 className="text-center font-display text-3xl font-bold text-navy md:text-4xl">Avec ou sans votre propre API</h2>
           <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-navy text-white">
-                <tr><th className="p-4" /><th className="p-4">Sans connexion</th><th className="p-4">Numéro connecté par Belyah</th><th className="p-4">Votre propre compte Meta</th></tr>
+                <tr><th className="p-4" /><th className="p-4">Sans connexion</th><th className="p-4">Numéro Belyah</th><th className="p-4">Votre numéro connecté (bientôt)</th><th className="p-4">Votre propre compte Meta</th></tr>
               </thead>
               <tbody>
-                {COMPARE.map(([label, a, b, c]) => (
+                {COMPARE.map(([label, a, r, b, c]) => (
                   <tr key={label} className="border-t border-line">
-                    <th className="p-4 font-semibold text-navy">{label}</th><td className="p-4 text-muted">{a}</td><td className="p-4 text-ink">{b}</td><td className="p-4 text-muted">{c}</td>
+                    <th className="p-4 font-semibold text-navy">{label}</th><td className="p-4 text-muted">{a}</td><td className="p-4 font-semibold text-green-text">{r}</td><td className="p-4 text-ink">{b}</td><td className="p-4 text-muted">{c}</td>
                   </tr>
                 ))}
               </tbody>
@@ -179,7 +186,7 @@ export default function Page() {
       <section className="bg-soft">
         <div className="mx-auto grid max-w-wide gap-6 px-4 py-14 lg:grid-cols-2">
           <div className="rounded-3xl border-2 border-green bg-white p-6 shadow-card">
-            <span className="w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">Guide · Numéro connecté par Belyah</span>
+            <span className="w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">Guide · Votre numéro connecté (bientôt)</span>
             <h3 className="mt-3 font-display text-2xl font-bold text-navy">Connexion en 5 minutes</h3>
             <ol className="mt-4 space-y-3 text-sm">
               {GUIDE_BELYAH.map((g, i) => <li key={g} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green font-bold text-white">{i + 1}</span><span className="pt-1">{g}</span></li>)}
@@ -196,7 +203,7 @@ export default function Page() {
       </section>
       <section className="bg-white">
         <div className="mx-auto max-w-wide px-4 py-14">
-          <h2 className="text-center font-display text-3xl font-bold text-navy md:text-4xl">Connecter votre numéro, étape par étape</h2>
+          <h2 className="text-center font-display text-3xl font-bold text-navy md:text-4xl">Démarrer avec WhatsApp, étape par étape</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {STEPS.map(([t, d], i) => (
               <li key={t} className="rounded-2xl border border-line p-5">
