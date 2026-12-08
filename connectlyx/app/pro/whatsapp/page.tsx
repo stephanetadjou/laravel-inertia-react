@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LineIcon from '@/components/pro/LineIcon';
+import RelayPreview from '@/components/pro/RelayPreview';
 import { demoUrl } from '@/components/pro/ProChrome';
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ const OPTIONS = [
     how: 'Vos clientes écrivent au numéro Belyah ou depuis votre vitrine : Belyah et l’assistant IA répondent et réservent à partir des informations de votre salon.',
     yes: ['Vous gardez votre WhatsApp Business comme avant', 'Vous voyez toutes les conversations de l’assistant IA dans Belyah', 'Vous pouvez répondre vous-même à tout moment, depuis Belyah', 'Rappels la veille au nom de votre salon', 'Alerte sur votre WhatsApp quand une demande vous concerne'],
     no: [],
+    preview: true,
   },
   {
     tag: 'Dès Solo · offerte aux premiers salons', title: 'Votre numéro, connexion assistée', sub: 'L’assistant IA sur votre propre WhatsApp',
@@ -146,6 +148,7 @@ export default function Page() {
                 {o.yes.map((t) => <li key={t} className="flex gap-2"><span className="font-bold text-green-text" aria-hidden>✓</span>{t}</li>)}
                 {o.no.map((t) => <li key={t} className="flex gap-2 text-muted"><span aria-hidden>–</span>{t}</li>)}
               </ul>
+              {'preview' in o && o.preview && <div className="mt-auto"><RelayPreview /></div>}
             </li>
           ))}
         </ul>
