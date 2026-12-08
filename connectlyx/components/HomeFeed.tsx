@@ -161,51 +161,50 @@ export function HomeFeed() {
   const stories = deals.slice(0, 10);
   const [swipe, setSwipe] = useState<number | null>(null);
 
+  const search = (
+    <>
+      <HomeSearch biz={biz} />
+    </>
+  );
+
   return (
     <>
       {/* Accueil : le slogan, la recherche en trois parties, puis les 4 univers. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#EEF6F4] to-white">
-        <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20">
-          <div className="min-w-0">
+      <section className="relative bg-gradient-to-b from-[#EEF6F4] to-white">
+        <div className="relative mx-auto max-w-page px-4 pb-6 pt-8 md:pb-12 md:pt-20 lg:grid lg:grid-cols-[1.35fr_1fr] lg:items-stretch lg:gap-10 lg:gap-y-6 lg:pb-8 lg:pt-8">
+          <div className="mx-auto min-w-0 max-w-5xl text-center lg:mx-0 lg:flex lg:flex-col lg:text-left">
             <p className="text-xs font-medium text-blue md:text-sm">
               {geo.pos ? `📍 Près de vous${geo.zone ? ` · ${geo.zone}` : ''}` : '📍 Libreville'}{visits ? ` · ${visits} visites aujourd’hui` : ''}
               {geo.pos && <Link href="/explorer/" className="ml-2 underline decoration-blue/30 underline-offset-2">changer de zone</Link>}
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
-            <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
-              Beauté, bien-être, coach : trouvez votre pro près de chez vous. <span className="text-[#16807A]">Réservez en 1 minute.</span>
+            <p className="mt-3 inline-flex items-center gap-2 self-center rounded-full bg-sun/25 lg:self-start px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
+            <h1 className="mt-2 text-balance font-display text-[1.9rem] font-extrabold leading-[1.08] tracking-tight text-ink md:text-[2.9rem] lg:text-[3rem] xl:text-[3.4rem]">
+              <span className="md:block">Beauté, bien-être, coach :</span> <span className="md:block md:whitespace-nowrap lg:whitespace-normal">trouvez votre pro près de chez vous.</span> <span className="text-[#16807A] md:block">Réservez en 1 minute.</span>
             </h1>
-            <p className="mt-3 text-base text-ink/75 md:text-lg">
+            <p className="mx-auto mt-3 max-w-2xl text-balance lg:mx-0 text-base text-ink/75 md:text-lg">
               Coiffure, ongles, massage, coach, photo : comparez les prix, voyez les créneaux libres et réservez près de chez vous.
             </p>
-            <HomeSearch biz={biz} />
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('zuri:open', { detail: { mode: 'conseils' } }))} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-card ring-1 ring-line hover:bg-green-soft">
-                💡 Conseils de pros : posez votre question à Zuri
-              </button>
-              <Link href="/conseils/" className="text-sm font-semibold text-green-text underline-offset-2 hover:underline">Tous les conseils →</Link>
-            </div>
+            <div className="lg:mt-auto lg:pt-6">{search}</div>
           </div>
-        </div>
 
-        <div className="relative mx-auto max-w-page px-4 pb-8">
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5">
+          <div className="relative mt-6 lg:mt-0 lg:flex lg:items-end">
+          <ul className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 lg:gap-3">
             {UNIVERSES.map((u) => (
-              <li key={u.key} className="group relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float sm:aspect-[760/504]">
+              <li key={u.key} className="group relative aspect-[4/3] overflow-hidden rounded-3xl shadow-card ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-float sm:aspect-[760/504] lg:aspect-[16/10]">
                 <img src={u.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03] ${u.flip ? '-scale-x-100' : ''}`} style={{ objectPosition: u.pos }} />
                 <span className={`absolute inset-0 bg-gradient-to-r ${u.shade}`} aria-hidden />
-                <div className="relative flex h-full max-w-[72%] flex-col p-5 text-white md:max-w-[62%] md:p-7">
-                  <span className={`grid h-12 w-12 place-items-center rounded-full ${u.dot} shadow-lg md:h-16 md:w-16`} aria-hidden>
-                    <svg viewBox="0 0 24 24" className="h-6 w-6 md:h-8 md:w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={u.icon} /></svg>
+                <div className="relative flex h-full max-w-[72%] flex-col p-5 text-white md:max-w-[62%] md:p-7 lg:max-w-full lg:p-4">
+                  <span className={`grid h-12 w-12 place-items-center rounded-full ${u.dot} shadow-lg md:h-16 md:w-16 lg:h-10 lg:w-10`} aria-hidden>
+                    <svg viewBox="0 0 24 24" className="h-6 w-6 md:h-8 md:w-8 lg:h-5 lg:w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={u.icon} /></svg>
                   </span>
-                  <Link href={`/explorer/?activite=${u.key}`} className="mt-3 after:absolute after:inset-0 md:mt-4">
-                    <h3 className="font-display text-3xl font-extrabold leading-none drop-shadow md:text-5xl">{u.label}</h3>
-                    <p className="mt-2 text-base font-semibold drop-shadow md:text-xl">{u.text}</p>
+                  <Link href={`/explorer/?activite=${u.key}`} className="mt-3 after:absolute after:inset-0 md:mt-4 lg:mt-2">
+                    <h3 className="font-display text-3xl font-extrabold leading-none drop-shadow md:text-5xl lg:text-3xl">{u.label}</h3>
+                    <p className="mt-2 text-base font-semibold drop-shadow md:text-xl lg:mt-1 lg:text-sm">{u.text}</p>
                   </Link>
-                  <ul className="relative mt-auto flex flex-wrap gap-1 pt-3 md:gap-1.5">
-                    {u.metiers.map(([label, q]) => (
-                      <li key={label}>
-                        <Link href={`/explorer/?activite=${u.key}&q=${encodeURIComponent(q)}`} className="block rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-white md:px-3 md:text-sm">{label}</Link>
+                  <ul className="relative mt-auto flex flex-wrap gap-1 pt-3 md:gap-1.5 lg:pt-2">
+                    {u.metiers.map(([label, q], i) => (
+                      <li key={label} className={i >= 3 ? 'lg:hidden' : undefined}>
+                        <Link href={`/explorer/?activite=${u.key}&q=${encodeURIComponent(q)}`} className="block rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:bg-white md:px-3 md:text-sm lg:px-2 lg:py-0.5 lg:text-[11px]">{label}</Link>
                       </li>
                     ))}
                   </ul>
@@ -213,6 +212,10 @@ export function HomeFeed() {
               </li>
             ))}
           </ul>
+          </div>
+        </div>
+
+        <div className="relative mx-auto max-w-page px-4 pb-8">
           <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5 text-xs text-ink/80 md:grid-cols-4 md:text-sm">
             {TRUST.map(([icon, t1, t2]) => (
               <li key={t1} className="flex items-center gap-3">

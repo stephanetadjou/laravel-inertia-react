@@ -20,7 +20,8 @@ import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice
  * réservation et contact.
  */
 
-export function BusinessPage() {
+/** mini : mini-site du pro (/v/), sans le menu Belyah. */
+export function BusinessPage({ mini = false }: { mini?: boolean }) {
   const query = useSearchParams();
   const slug = query.get('s') ?? '';
   const [b, setB] = useState<BusinessDetail | null | undefined>(undefined);
@@ -71,6 +72,11 @@ export function BusinessPage() {
   if (error) return <Notice text="La fiche est momentanément indisponible. Réessayez dans un instant." />;
   if (b === undefined) return <div className="h-[460px] animate-pulse bg-soft" />;
   if (b === null) return <Notice text="Cette entreprise n’est pas (ou plus) sur Belyah." />;
+  // Mini-site réservé aux offres payantes : sinon, la vitrine Belyah classique.
+  if (mini && !b.mini_site) {
+    if (typeof window !== 'undefined') window.location.replace(`/entreprise/?s=${encodeURIComponent(b.slug)}`);
+    return <div className="h-[460px] animate-pulse bg-soft" />;
+  }
 
   // Assistant IA Belyah s'il est en place, sinon le WhatsApp de l'entreprise.
   setFahberAssistant(b.assistant_number, b.slug);
@@ -99,7 +105,7 @@ export function BusinessPage() {
     <div style={{ ['--cx-theme' as string]: theme }}>
       {/* En-tête façon Planity : nom, adresse et activité, actions à droite ; puis la mosaïque de photos. */}
       <section className="mx-auto max-w-wide px-4 pt-5">
-        <Link href="/explorer/" className="text-sm text-muted hover:text-ink">← Tous les pros</Link>
+        {!mini && <Link href="/explorer/" className="text-sm text-muted hover:text-ink">← Tous les pros</Link>}
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <Avatar name={b.name} url={b.logo_url} size="h-14 w-14 text-lg" />
@@ -220,10 +226,17 @@ export function BusinessPage() {
       {gallery !== false && <Gallery b={b} items={catalog} start={gallery} onClose={() => setGallery(false)} />}
 
       {/* Barre d'action sur téléphone */}
-      <div className="sticky bottom-14 z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden">
+      <div className={`sticky ${mini ? 'bottom-0' : 'bottom-14'} z-20 flex gap-2 border-t border-line bg-white p-3 sm:hidden`}>
         <a href={cta.href} className="cx-btn flex-1">{cta.label}</a>
         <a href={chatUrl(b)} className="cx-btn-ghost">💬 Discuter</a>
       </div>
+
+      {/* Mini-site : seule trace de Belyah, en bas (à masquer plus tard sur les offres payantes). */}
+      {mini && b.mini_branding !== false && (
+        <p className="py-5 text-center text-xs text-muted">
+          Propulsé par <Link href="/" className="font-semibold text-green-text hover:underline">Belyah</Link> · la beauté qui donne le sourire
+        </p>
+      )}
     </div>
   );
 }

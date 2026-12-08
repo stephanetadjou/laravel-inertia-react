@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\CatalogItem;
 use App\Models\MarketplaceTip;
 use App\Models\Organization;
 use App\Services\FahberAuth;
@@ -38,7 +39,9 @@ class TipController extends Controller
             'title' => $t->title, 'summary' => $t->summary, 'steps' => $t->steps ?? [],
             'image_url' => $t->image_url, 'reading_minutes' => (int) $t->reading_minutes,
             'published_at' => $t->published_at?->toDateString(), 'views' => (int) $t->views,
-            'author' => $o ? ['name' => $o->name, 'slug' => $o->slug, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo)] : null,
+            'author' => $o ? ['name' => $o->name, 'slug' => $o->slug, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
+                // Image principale du pro (première photo du catalogue) : image du conseil par défaut.
+                'cover_url' => MarketplaceController::publicUrl(CatalogItem::where('organization_id', $o->id)->where('active', true)->whereNotNull('image_path')->orderBy('id')->value('image_path'))] : null,
         ];
     }
 

@@ -168,6 +168,9 @@ class MarketplaceController extends Controller
         return response()->json([
             ...collect($this->summary($organization))->except(['keywords', 'all_services'])->all(),
             'problem' => $organization->marketplace_problem,
+            // Mini-site sans le menu Belyah (/v/) : offres payantes seulement ; « Propulsé par Belyah » selon l'offre.
+            'mini_site' => $organization->pack() !== 'gratuit',
+            'mini_branding' => (bool) config('nentix.packs.'.$organization->pack().'.card_branding', true),
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
             'website' => $organization->marketplace_website,

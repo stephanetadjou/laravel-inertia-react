@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TipHit, TipProLink } from '@/components/TipHit';
 import { EMPTY, SITE, TRADES, formatFcfa, practises, seoBusinesses, type SeoBusiness } from '@/lib/seo';
-import { authorName, getTips, type Tip, tipUrl } from '@/lib/tips';
+import { authorName, getTips, type Tip, tipImage, tipUrl } from '@/lib/tips';
 import { sectorHref, UNIVERSES } from '@/lib/universes';
 
 /*
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const t = await find((await params).slug);
   if (!t) return { title: 'Conseil', robots: { index: false } };
 
-  return { title: t.title, description: t.summary.slice(0, 160), alternates: { canonical: tipUrl(t.slug) }, openGraph: { title: t.title, description: t.summary, type: 'article' } };
+  return { title: t.title, description: t.summary.slice(0, 160), alternates: { canonical: tipUrl(t.slug) }, openGraph: { title: t.title, description: t.summary, type: 'article', images: [tipImage(t)] } };
 }
 
 /** Pros du métier du conseil (l'auteur d'abord), sinon ceux de l'univers. */
@@ -67,6 +67,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <p className="mt-2 text-sm text-muted">
         Par {t.author ? <Link href={`/entreprise/?s=${encodeURIComponent(t.author.slug)}`} className="font-semibold text-green-text hover:underline">{t.author.name}</Link> : <b>Belyah</b>} · {t.reading_minutes} min de lecture
       </p>
+      <img src={tipImage(t)} alt="" className="mt-5 aspect-[16/9] w-full rounded-3xl object-cover" />
       <p className="mt-5 text-lg text-ink">{t.summary}</p>
 
       <ol className="mt-6 space-y-4">

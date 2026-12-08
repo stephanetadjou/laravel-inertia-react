@@ -59,9 +59,9 @@ export function HomeSearch({ biz }: { biz: Business[] }) {
 
   const seg = 'flex min-w-0 flex-1 items-center gap-2.5 rounded-full px-4 py-3 text-left text-sm transition md:py-3.5';
   return (
-    <form ref={box} onSubmit={(e) => { e.preventDefault(); go(); }} className="relative mt-6 md:max-w-[760px]">
+    <form ref={box} onSubmit={(e) => { e.preventDefault(); go(); }} className="relative z-20 mx-auto mt-6 text-left md:max-w-[760px] lg:mt-0 lg:max-w-none">
       <div className="flex flex-col gap-1 rounded-[28px] bg-white p-1.5 shadow-float ring-1 ring-line md:flex-row md:items-center md:rounded-full">
-        <label className={`${seg} ${open === 'what' ? 'bg-blue-soft' : 'hover:bg-soft'}`}>
+        <label className={`${seg} md:flex-[1.6] ${open === 'what' ? 'bg-blue-soft' : 'hover:bg-soft'}`}>
           <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-blue" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input id="home-q" value={q} onChange={(e) => { setQ(e.target.value); setOpen('what'); }} onFocus={() => setOpen('what')} placeholder="Toutes les prestations" autoComplete="off" className="w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-ink/60" />
         </label>

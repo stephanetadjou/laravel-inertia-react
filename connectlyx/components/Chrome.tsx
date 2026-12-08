@@ -60,6 +60,7 @@ function UniverseMenu() {
           </li>
         ))}
         <li><Link href="/bons-plans/" className="inline-block px-3 py-3 text-[15px] font-semibold text-ink/80 hover:text-ink">🔥 Bons plans</Link></li>
+        <li><Link href="/conseils/" className="inline-block px-3 py-3 text-[15px] font-semibold text-ink/80 hover:text-ink">💡 Conseils &amp; Astuces</Link></li>
       </ul>
     </nav>
   );
@@ -129,6 +130,7 @@ export function Header() {
           </li>
         ))}
         <li className="shrink-0"><Link href="/bons-plans/" className="inline-flex rounded-full bg-soft px-3 py-1.5 text-sm font-semibold text-ink">🔥 Bons plans</Link></li>
+        <li className="shrink-0"><Link href="/conseils/" className="inline-flex rounded-full bg-soft px-3 py-1.5 text-sm font-semibold text-ink">💡 Conseils</Link></li>
       </ul>
     </header>
   );

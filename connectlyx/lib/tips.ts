@@ -3,7 +3,7 @@
  * un pro, classés par univers, métier et thème. Lus au build pour les pages
  * /conseils/ (lisibles par Google) et à la demande par Zuri.
  */
-import { API_URL } from '@/lib/api';
+import { API_URL, sectorCover } from '@/lib/api';
 
 export interface Tip {
   id: number;
@@ -20,7 +20,7 @@ export interface Tip {
   reading_minutes: number;
   published_at: string | null;
   views: number;
-  author: { name: string; slug: string; logo_url: string | null } | null;
+  author: { name: string; slug: string; logo_url: string | null; cover_url?: string | null } | null;
 }
 
 export interface TipsData {
@@ -53,3 +53,6 @@ export function tipHit(slug: string, kind: 'view' | 'click' = 'view'): void {
 
 export const tipUrl = (slug: string) => `/conseils/${slug}/`;
 export const authorName = (t: Tip) => t.author?.name ?? 'Belyah';
+
+/** Image du conseil : la sienne, sinon l'image principale du pro, sinon celle de l'univers. */
+export const tipImage = (t: Tip) => t.image_url || t.author?.cover_url || t.author?.logo_url || sectorCover(t.univers);

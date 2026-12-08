@@ -58,6 +58,9 @@ export interface Item {
 export type Plan = { id: number; name: string; period: string; period_label: string; price: number; sessions_count: number | null; description: string | null; label: string };
 
 export interface BusinessDetail extends Business {
+  mini_site?: boolean; // mini-site /v/ autorisé (offre payante)
+  mini_branding?: boolean; // « Propulsé par Belyah » affiché
+
   problem: string | null;
   plans?: Plan[];
   events?: CxEvent[];
