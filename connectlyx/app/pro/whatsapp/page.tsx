@@ -22,8 +22,8 @@ const OPTIONS = [
     no: [],
   },
   {
-    tag: 'Dès Solo · 15 000 FCFA une fois', title: 'Votre numéro, connexion assistée', sub: 'L’assistant IA sur votre propre WhatsApp',
-    how: 'Notre équipe relie votre numéro à Belyah avec vous, en 45 minutes environ (bientôt en 5 minutes, sans aide) : nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
+    tag: 'Dès Solo · offerte aux premiers salons', title: 'Votre numéro, connexion assistée', sub: 'L’assistant IA sur votre propre WhatsApp',
+    how: 'Notre équipe relie votre propre numéro et votre compte Meta à Belyah avec vous, en 45 minutes environ, par la connexion officielle de Meta. Vos clientes écrivent à votre numéro habituel et l’assistant leur répond.',
     yes: ['Rappels automatiques la veille avec « Je confirme » / « Déplacer »', 'Assistant IA qui répond et prend les rendez-vous 24 h/24 (dès Solo)', 'Toutes les conversations dans Belyah › Discussions', 'Fiche cliente créée au premier message'],
     no: ['Les messages envoyés à l’initiative du salon (rappels, relances) sont facturés par Meta, selon ses tarifs'],
   },
@@ -41,7 +41,7 @@ const PRINCIPLES = [
   ['📝', 'Des modèles approuvés', 'En dehors de ces 24 h (rappel la veille, relance), WhatsApp impose un « modèle » validé par Meta. Belyah vous fournit des modèles prêts à faire approuver.'],
   ['✅', 'Le consentement d’abord', 'Un message promotionnel ne part qu’aux clientes qui ont accepté de vous recevoir. Leur accord est daté sur leur fiche.'],
   ['🛑', '« Stop » respecté', 'Une cliente qui répond « Stop » ne reçoit plus vos promotions, automatiquement. Les rappels de ses rendez-vous continuent.'],
-  ['📱', 'Votre téléphone garde la main', 'Avec la coexistence, votre numéro reste dans l’application WhatsApp Business. Vous voyez et répondez aux messages des deux côtés.'],
+  ['📱', 'Votre téléphone garde la main', 'Avec le numéro Belyah, rien ne change sur votre téléphone. Avec votre propre numéro, vous choisissez de garder ou non l’application WhatsApp Business (voir plus bas).'],
   ['🙋🏾', 'Un humain quand il faut', 'L’assistant passe la main à votre équipe dès qu’une question le dépasse, et vous pouvez « Prendre la main » sur une discussion à tout moment.'],
 ];
 
@@ -62,7 +62,7 @@ const COMPARE: [string, string, string, string, string][] = [
   ['Messages automatiques inclus', '—', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Sans quota Belyah (facturés par Meta)', 'Illimités (facturés par Meta)'],
   ['Réponses de l’assistant IA', '—', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
   ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', 'Après l’essai seulement', 'Sans plafond Belyah'],
-  ['Mise en place', 'Rien à faire', 'Rien à faire', '45 min avec notre équipe · 15 000 FCFA une fois (offert en Premium et à l’année)', '1 à 2 heures, plus la vérification Meta'],
+  ['Mise en place', 'Rien à faire', 'Rien à faire', '45 min avec notre équipe · offerte aux premiers salons, puis 15 000 FCFA une fois (offerte en Premium et à l’année)', '1 à 2 heures, plus la vérification Meta'],
   ['Pour qui ?', 'Démarrer gratuitement', 'Tous les salons, dès aujourd’hui', 'Salons qui veulent leur numéro', 'Chaînes, groupes, prestataires'],
 ];
 
@@ -86,9 +86,31 @@ const GUIDE_OWN = [
   ['Modèles et test', 'Synchronisez vos modèles depuis Belyah, faites approuver ceux qui manquent, puis « Envoyer un message de test ».'],
 ];
 
+
+const ASSISTED = [
+  ['Demandez la connexion', 'Dans Belyah › Paramètres › WhatsApp, bouton « Me faire aider par Belyah », ou sur WhatsApp. Nous fixons un rendez-vous de 45 minutes, à distance ou au salon.'],
+  ['Préparez ces 5 éléments', 'Un compte Facebook personnel actif ; le numéro à connecter et le téléphone qui le reçoit (code par SMS ou appel) ; le nom exact du salon ; votre logo ; une carte bancaire pour les messages facturés par Meta.'],
+  ['Choisissez : garder l’application ou non', 'Voir ci-dessous. C’est le seul vrai choix à faire avant le rendez-vous.'],
+  ['Création du compte Meta, ensemble', 'Portefeuille Meta de votre salon, application, numéro vérifié par code, jeton permanent : nous le faisons avec vous, écran par écran.'],
+  ['Branchement sur Belyah', 'Nous collons les identifiants dans Belyah (chiffrés), branchons l’adresse de réception des messages et envoyons un message de test sur votre téléphone.'],
+  ['Modèles et mise en route', 'Nous faisons approuver vos modèles de rappel, puis l’assistant et les rappels partent de votre numéro. Vous suivez tout dans Discussions et répondez quand vous voulez.'],
+];
+
+const COEXIST: { title: string; tag: string; points: string[]; when: string }[] = [
+  { title: 'Un second numéro pour Belyah', tag: 'Le plus simple aujourd’hui',
+    points: ['Une nouvelle puce (Airtel ou Moov) dédiée à Belyah et à l’assistant', 'Votre numéro actuel reste dans l’application, rien ne change', 'Vous l’annoncez sur votre vitrine, vos statuts et vos cartes'],
+    when: 'Vous voulez l’assistant sur un numéro au nom du salon sans toucher à votre WhatsApp actuel.' },
+  { title: 'Votre numéro, uniquement dans Belyah', tag: 'Sans coexistence',
+    points: ['Votre numéro quitte l’application WhatsApp Business : il ne fonctionne plus que par Belyah', 'Vous répondez depuis Belyah (ordinateur ou téléphone), à plusieurs si besoin', 'Pensez à sauvegarder vos discussions avant : l’historique de l’application ne suit pas'],
+    when: 'Vous travaillez en équipe et voulez tout au même endroit, avec l’assistant sur le numéro que vos clientes connaissent.' },
+  { title: 'Votre numéro, dans l’application ET dans Belyah', tag: 'Coexistence · bientôt',
+    points: ['Votre numéro reste dans l’application WhatsApp Business et fonctionne aussi dans Belyah', 'Vous répondez des deux côtés, l’assistant répond quand vous n’êtes pas là', 'Disponible avec la connexion en 5 minutes, dès que Belyah aura terminé sa vérification chez Meta'],
+    when: 'Vous voulez garder vos habitudes sur votre numéro actuel : nous pouvons commencer avec le numéro Belyah et basculer dès que c’est ouvert.' },
+];
+
 const FAQ = [
   ['Mon numéro risque-t-il d’être bloqué ?', 'Non : Belyah utilise uniquement l’API officielle de Meta. Pas de QR code WhatsApp Web, pas d’outil pirate.'],
-  ['Puis-je garder mon numéro actuel ?', 'Oui. Avec la coexistence, il reste dans l’application WhatsApp Business de votre téléphone.'],
+  ['Puis-je garder mon numéro actuel ?', 'Oui. Vous pouvez le relier à Belyah (connexion assistée). Pour le garder aussi dans l’application WhatsApp Business, il faut la coexistence : voir « Garder ou non l’application » plus haut.'],
   ['Que se passe-t-il quand j’atteins mon quota ?', 'Les messages automatiques s’arrêtent jusqu’au mois suivant, vous êtes prévenu, et tout reste possible à la main avec les liens WhatsApp.'],
   ['Et si je n’ai pas d’API ?', 'Belyah fonctionne quand même : la réservation, la discussion sur votre vitrine et les relances préparées en un clic restent disponibles.'],
 ];
@@ -180,6 +202,43 @@ export default function Page() {
             </table>
           </div>
           <p className="mt-4 text-center text-sm text-muted">Votre propre clé IA (Anthropic, OpenAI ou Gemini) peut aussi être branchée dans Discussions › Agents IA : le fournisseur vous facture directement.</p>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-wide px-4 py-14">
+          <span className="mx-auto block w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">Offerte aux premiers salons · dès Solo</span>
+          <h2 className="mt-3 text-center font-display text-3xl font-bold text-navy md:text-4xl">Connexion assistée de votre numéro : les étapes</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted">Pour avoir l’assistant IA et les rappels sur votre propre numéro, sans attendre. Ensuite : 15 000 FCFA une fois, toujours offerte en Premium et avec l’abonnement annuel.</p>
+          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {ASSISTED.map(([t, d], i) => (
+              <li key={t} className="rounded-2xl border border-line p-5">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-green font-display font-bold text-white">{i + 1}</span>
+                <b className="mt-3 block text-navy">{t}</b>
+                <p className="mt-1 text-sm text-muted">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-soft">
+        <div className="mx-auto max-w-wide px-4 py-14">
+          <h2 className="text-center font-display text-3xl font-bold text-navy md:text-4xl">Garder ou non l’application WhatsApp Business ?</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-muted">Un même numéro ne peut être à la fois dans l’application et dans Belyah qu’avec la « coexistence » de Meta. Trois choix possibles :</p>
+          <ul className="mt-8 grid gap-5 lg:grid-cols-3">
+            {COEXIST.map((c) => (
+              <li key={c.title} className="flex flex-col rounded-3xl border border-line bg-white p-6 shadow-card">
+                <span className="w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">{c.tag}</span>
+                <b className="mt-3 font-display text-xl text-navy">{c.title}</b>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {c.points.map((p) => <li key={p} className="flex gap-2"><span className="font-bold text-green-text" aria-hidden>✓</span>{p}</li>)}
+                </ul>
+                <p className="mt-auto pt-4 text-sm text-ink"><b>Pour vous si :</b> {c.when}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">Vous hésitez ? Commencez avec le numéro Belyah : rien à changer, et vous pourrez relier votre numéro plus tard.</p>
         </div>
       </section>
 

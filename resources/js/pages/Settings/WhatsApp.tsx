@@ -414,7 +414,7 @@ function WhatsAppSettings() {
                         <div className="mt-4 space-y-6">
                             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#E8F4F2] p-4">
                                 <p className="max-w-2xl text-gray-700">
-                                    Notre équipe relie votre numéro à Belyah avec vous (45 minutes environ). Dès Solo, après l’essai : <b>15 000 FCFA une fois</b>, offerte en Premium et avec l’abonnement annuel. Vos messages sont ensuite facturés directement par Meta.
+                                    Notre équipe relie votre numéro à Belyah avec vous (45 minutes environ). Dès Solo, après l’essai : <b>offerte aux premiers salons</b>, puis 15 000 FCFA une fois (toujours offerte en Premium et à l’année). Vos messages sont ensuite facturés directement par Meta. Sans coexistence, votre numéro quitte l’application WhatsApp Business : choisissez un second numéro si vous voulez garder l’application.
                                 </p>
                                 <HelpButton help={help} step="la connexion assistée de mon numéro" className="mdash-btn sm" />
                             </div>
