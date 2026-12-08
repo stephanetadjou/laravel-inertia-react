@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { ProTips } from '@/components/ProTips';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -169,6 +170,8 @@ export function BusinessPage() {
           )}
 
           {(b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
+
+          <ProTips slug={b.slug} name={b.name} />
 
           {b.description && (
             <section>

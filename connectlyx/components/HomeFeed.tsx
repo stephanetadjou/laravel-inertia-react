@@ -173,12 +173,18 @@ export function HomeFeed() {
             </p>
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-sun/25 px-3 py-1 text-xs font-bold text-ink md:text-sm">✨ Belyah · la beauté qui donne le sourire</p>
             <h1 className="mt-2 text-balance font-display text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-ink md:text-[4rem] lg:text-[4.6rem]">
-              Réservez un <span className="text-[#16807A]">professionnel</span>
+              Trouvez votre pro beauté et bien-être. <span className="text-[#16807A]">Réservez en 1 minute.</span>
             </h1>
             <p className="mt-3 text-base text-ink/75 md:text-lg">
-              Votre meilleure version commence quand vous prenez soin de vous. Nos experts sont disponibles pour votre bien-être.
+              Coiffure, ongles, massage, coach, photo : comparez les prix, voyez les créneaux libres et réservez près de chez vous.
             </p>
             <HomeSearch biz={biz} />
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('zuri:open', { detail: { mode: 'conseils' } }))} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-ink shadow-card ring-1 ring-line hover:bg-green-soft">
+                💡 Conseils de pros : posez votre question à Zuri
+              </button>
+              <Link href="/conseils/" className="text-sm font-semibold text-green-text underline-offset-2 hover:underline">Tous les conseils →</Link>
+            </div>
           </div>
         </div>
 

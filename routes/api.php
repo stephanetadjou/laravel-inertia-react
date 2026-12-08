@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\FahberManageController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MarketplaceController;
+use App\Http\Controllers\Api\TipController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -25,6 +26,8 @@ Route::prefix('public/v1')->group(function () {
         Route::get('/deals', [MarketplaceController::class, 'deals'])->name('api.marketplace.deals');
         Route::post('/deals/{id}/hit', [MarketplaceController::class, 'dealHit'])->whereNumber('id')->middleware('throttle:120,1,fx-deal')->name('api.marketplace.deals.hit');
         Route::get('/feed', [MarketplaceController::class, 'feed'])->name('api.marketplace.feed');
+        Route::get('/tips', [TipController::class, 'index'])->name('api.marketplace.tips');
+        Route::post('/tips/{slug}/hit', [TipController::class, 'hit'])->middleware('throttle:60,1,fx-tip')->name('api.marketplace.tips.hit');
         Route::get('/ask', [MarketplaceController::class, 'ask'])->middleware('throttle:30,1,fx-ask')->name('api.marketplace.ask');
         // Compte ConnectlyX : connexion par code WhatsApp, entreprises du compte.
         Route::post('/auth/code', [MarketplaceController::class, 'sendCode'])->middleware('throttle:6,1,fx-code')->name('api.marketplace.auth.code');
@@ -42,6 +45,9 @@ Route::prefix('public/v1')->group(function () {
         // Espace « Gérer » : le gérant règle sa vitrine depuis l’app.
         Route::prefix('/me/businesses/{slug}/manage')->middleware('throttle:60,1,fx-manage')->group(function () {
             Route::get('/', [FahberManageController::class, 'show'])->name('api.marketplace.manage');
+            Route::get('/tips', [TipController::class, 'mine'])->name('api.marketplace.manage.tips');
+            Route::post('/tips', [TipController::class, 'save'])->middleware('throttle:20,1,fx-tip-save')->name('api.marketplace.manage.tips.save');
+            Route::delete('/tips/{id}', [TipController::class, 'destroy'])->whereNumber('id')->name('api.marketplace.manage.tips.delete');
             Route::post('/bridge', [FahberManageController::class, 'bridge'])->middleware('throttle:10,1,fx-bridge')->name('api.marketplace.manage.bridge');
             Route::post('/profile', [FahberManageController::class, 'profile'])->name('api.marketplace.manage.profile');
             Route::post('/items', [FahberManageController::class, 'item'])->name('api.marketplace.manage.item');

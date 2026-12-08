@@ -26,11 +26,11 @@ const body = localFont({
   display: 'swap',
 });
 
-const description = 'Votre meilleure version commence quand vous prenez soin de vous. Beauté, forme, santé et image : réservez les pros près de chez vous, avec leurs prix, leurs créneaux libres et leurs bons plans.';
+const description = 'Coiffure, tresses, ongles, massage, coach, photographe : comparez les prix, voyez les créneaux libres et réservez en 1 minute près de chez vous. Et des conseils gratuits de pros.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://belyah.com'),
-  title: { default: 'Belyah · La beauté qui donne le sourire', template: '%s · Belyah' },
+  title: { default: 'Belyah · Réservez les pros de la beauté et du bien-être près de chez vous', template: '%s · Belyah' },
   description,
   openGraph: { type: 'website', locale: 'fr_FR', siteName: 'Belyah', description },
 };

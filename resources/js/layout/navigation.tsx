@@ -306,6 +306,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
                 { name: 'Tableau de bord', path: '/admin/dashboard' },
                 { name: 'Entreprises', path: '/admin/organizations' },
                 { name: 'Demandes de démo', path: '/admin/leads' },
+                { name: 'Conseils à relire', path: '/admin/tips' },
             ],
         });
     }
