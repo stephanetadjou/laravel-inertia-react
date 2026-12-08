@@ -16,10 +16,10 @@ const OPTIONS = [
     no: ['Pas d’envoi automatique : c’est vous qui appuyez sur Envoyer', 'Pas d’assistant IA'],
   },
   {
-    tag: 'Disponible dès maintenant', title: 'Le numéro WhatsApp de Belyah', sub: 'Recommandé : rien à connecter', highlight: true,
-    how: 'Vos clientes écrivent au numéro WhatsApp de Belyah ou depuis votre vitrine. Belyah répond à partir des informations de votre salon, l’assistant IA réserve, et vous êtes prévenu sur votre WhatsApp dès qu’une demande vous concerne.',
-    yes: ['Vous continuez à utiliser votre WhatsApp Business comme avant : rien ne change sur votre téléphone', 'Réponses automatiques : prestations, prix, horaires, adresse', 'Assistant IA qui propose et réserve les créneaux 24 h/24', 'Rappels la veille au nom de votre salon', 'Alerte sur votre WhatsApp : nouvelle réservation, question sans réponse, cliente qui veut vous parler', 'Tout dans Belyah › Discussions, avec la fiche cliente'],
-    no: ['Seuls les messages reçus par Belyah (vitrine, numéro Belyah) sont traités automatiquement ; ceux de votre numéro restent sur votre téléphone'],
+    tag: 'Disponible dès maintenant', title: 'Le numéro WhatsApp de Belyah', sub: 'Rien à connecter', highlight: true,
+    how: 'Vos clientes écrivent au numéro Belyah ou depuis votre vitrine : Belyah et l’assistant IA répondent et réservent à partir des informations de votre salon.',
+    yes: ['Vous gardez votre WhatsApp Business comme avant', 'Vous voyez toutes les conversations de l’assistant IA dans Belyah', 'Vous pouvez répondre vous-même à tout moment, depuis Belyah', 'Rappels la veille au nom de votre salon', 'Alerte sur votre WhatsApp quand une demande vous concerne'],
+    no: [],
   },
   {
     tag: 'Bientôt · Solo, Équipe et Premium', title: 'Votre numéro connecté par Belyah', sub: 'Connexion en 5 minutes, en cours d’ouverture',
