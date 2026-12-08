@@ -25,11 +25,11 @@ La grille Vitrine / Pro / Business proposée le 04/12 est remplacée par celle d
 | Messages automatiques inclus | non | 300 / mois | 1 000 / mois | 3 000 / mois | ✓ |
 | Essai 14 jours (pack Équipe) | 25 messages automatiques, 50 réponses de l’assistant | | | | |
 | Cartes digitales | 1 | 3 | 30 | illimité | illimité |
-| Connexion assistée du numéro du pro | non | 15 000 FCFA une fois | 15 000 FCFA une fois | offerte | offerte |
+| Connexion assistée du numéro du pro | non | offerte aux premiers salons, puis 15 000 FCFA une fois | idem | offerte | offerte |
 
 **WhatsApp au lancement (15/12/2026) : deux options, même abonnement.**
 - **Numéro Belyah (relais, par défaut)** : les clientes écrivent au numéro Belyah ou depuis la vitrine ; réponses automatiques, assistant IA, rappels au nom du salon, alerte au pro ; le pro garde son WhatsApp Business et voit / reprend les conversations dans Discussions. Belyah paie Meta : quotas de messages et de réponses IA de l'offre. Limite Meta partagée par tous les salons tant que Mercure Solutions n'est pas vérifiée (250 destinataires / 24 h) : priorité aux rappels.
-- **Connexion assistée (numéro du pro)** : le pro crée son compte Meta avec l'équipe (environ 45 min, guide de Paramètres › WhatsApp) ; pas besoin des documents de Mercure. Dès Solo, après l'essai ; 15 000 FCFA une fois, offerte en Premium et avec l'abonnement annuel. Messages facturés par Meta au pro : pas de quota de messages Belyah (`Store::usesOwnWhatsAppAccount`). Réponses IA : même quota que l'offre.
+- **Connexion assistée (numéro du pro)** : le pro crée son compte Meta avec l'équipe (environ 45 min, guide de Paramètres › WhatsApp) ; pas besoin des documents de Mercure. Dès Solo, après l'essai ; offerte aux premiers salons (nombre à fixer), puis 15 000 FCFA une fois, toujours offerte en Premium et avec l'abonnement annuel. Sans coexistence (réservée pour l'instant à la connexion en 5 minutes), le numéro quitte l'application WhatsApp Business : proposer un second numéro dédié, ou le numéro seulement dans Belyah. Messages facturés par Meta au pro : pas de quota de messages Belyah (`Store::usesOwnWhatsAppAccount`). Réponses IA : même quota que l'offre.
 - Après la vérification de Mercure Solutions : connexion en 5 minutes (inscription intégrée Meta), sans aide de l'équipe.
 
 Essai gratuit de 14 jours de Belyah Pro (pack Équipe), démarré dans Mon offre après la création de l'accès, sans carte bancaire.
