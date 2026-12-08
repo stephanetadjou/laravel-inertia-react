@@ -29,10 +29,13 @@ return [
     ],
 
     // Réponses IA par mois et par entreprise (null = illimité). L'IA est
-    // comprise à partir d'Équipe ; Haiku 5.5 ≈ 0,25 F la réponse.
+    // comprise à partir de Solo ; Haiku 5.5 ≈ 0,25 F la réponse.
+    // Pendant l'essai de 14 jours (toutes offres).
+    'trial_questions' => 50,
+
     'monthly_questions' => [
         'gratuit' => 0,
-        'solo' => 0,
+        'solo' => 300,
         'equipe' => 1500,
         'premium' => 5000,
         'entreprise' => null,

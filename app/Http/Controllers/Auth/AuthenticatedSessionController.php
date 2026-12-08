@@ -51,11 +51,13 @@ class AuthenticatedSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        // Garder l'habillage de la marque (Belyah Pro) sur la page de connexion.
+        $brand = BrandContext::current($request);
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login', $brand === 'belyah' && BrandContext::fromHost($request) !== 'belyah' ? ['marque' => 'belyah'] : []);
     }
 }

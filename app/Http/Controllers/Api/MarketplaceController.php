@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\OfferController;
 use App\Jobs\AlertFahberManagerJob;
 use App\Models\Appointment;
 use App\Models\BookableResource;
@@ -415,10 +416,14 @@ class MarketplaceController extends Controller
                 'logo_url' => self::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
                 'role' => $o->pivot->role,
+                // Abonné (offre payante) : « Gérer » ouvre directement le logiciel.
+                'subscribed' => filled($o->plan) && $o->plan !== 'gratuit',
             ])->values(),
             // Vitrines par numéro WhatsApp (3 par défaut, levée dans /admin).
             'business_limit' => $account->businessLimit(),
             'can_create_business' => $account->canCreateBusiness(),
+            // Un seul essai de Belyah Pro par compte (toutes vitrines confondues).
+            'trial_available' => ($first = $account->organizations()->first()) === null || ! OfferController::hadTrial($first),
         ];
     }
 

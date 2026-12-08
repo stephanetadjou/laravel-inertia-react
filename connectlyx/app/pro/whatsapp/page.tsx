@@ -18,7 +18,7 @@ const OPTIONS = [
   {
     tag: 'Solo, Équipe et Premium', title: 'Numéro connecté par Belyah', sub: 'Recommandé : les messages partent tout seuls', highlight: true,
     how: 'Nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
-    yes: ['Rappels automatiques la veille avec « Je confirme » / « Déplacer »', 'Assistant IA qui répond et prend les rendez-vous 24 h/24 (à partir d’Équipe)', 'Toutes les conversations dans Belyah › Discussions', 'Fiche cliente créée au premier message'],
+    yes: ['Rappels automatiques la veille avec « Je confirme » / « Déplacer »', 'Assistant IA qui répond et prend les rendez-vous 24 h/24 (dès Solo)', 'Toutes les conversations dans Belyah › Discussions', 'Fiche cliente créée au premier message'],
     no: ['Les messages envoyés à l’initiative du salon (rappels, relances) sont facturés par Meta, selon ses tarifs'],
   },
   {
@@ -30,7 +30,7 @@ const OPTIONS = [
 ];
 
 const STEPS = [
-  ['Choisissez votre offre', 'Solo pour les rappels automatiques, Équipe ou Premium pour l’assistant IA en plus.'],
+  ['Choisissez votre offre', 'Solo pour les rappels automatiques et l’assistant IA, Équipe ou Premium pour plus de réponses et d’utilisateurs.'],
   ['Préparez votre numéro', 'Un numéro WhatsApp Business actif, de préférence celui que vos clientes connaissent déjà.'],
   ['Connexion avec notre équipe', 'Nous vous guidons sur WhatsApp, en 15 minutes environ : validation chez Meta et test d’envoi.'],
   ['C’est parti', 'Les rappels partent la veille, l’assistant répond, et tout s’affiche dans Discussions.'],

@@ -338,6 +338,10 @@ class Assistant
 
     public static function monthlyQuota(Organization $organization): ?int
     {
+        // Essai de 14 jours : plafond réduit, quelle que soit l'offre essayée.
+        if ($organization->status === Organization::STATUS_TRIAL && $organization->trial_ends_at?->isFuture()) {
+            return (int) config('clientlyx_ai.trial_questions', 50);
+        }
         $quotas = config('clientlyx_ai.monthly_questions', []);
 
         return array_key_exists($organization->pack(), $quotas) ? $quotas[$organization->pack()] : 0;

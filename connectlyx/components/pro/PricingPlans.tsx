@@ -13,9 +13,9 @@ const PLANS = [
   { name: 'Vitrine', month: 0, year: 0, who: 'Votre carte de visite en ligne', cta: 'Créer ma vitrine', highlight: false,
     items: ['Vitrine sur Belyah avec prestations et prix', 'Mise à jour complète de votre vitrine', 'Chat avec vos clientes sur le site', '1 carte de visite digitale avec QR code', '1 utilisateur'] },
   { name: 'Solo', month: 9900, year: 99000, who: 'Indépendants, coachs, petits salons', cta: 'Essayer 14 jours gratuits', highlight: false,
-    items: ['Tout Vitrine, plus :', 'Agenda et réservation en ligne 24 h/24', 'Rappels WhatsApp automatiques la veille', '300 messages WhatsApp inclus / mois', 'Fiches clientes et actions du jour', '3 cartes digitales', '1 utilisateur'] },
+    items: ['Tout Vitrine, plus :', 'Agenda et réservation en ligne 24 h/24', 'Rappels WhatsApp automatiques la veille', '300 messages WhatsApp inclus / mois', 'Assistant IA qui répond sur WhatsApp, 24 h/24', '300 réponses de l’assistant / mois', 'Fiches clientes et actions du jour', '3 cartes digitales', '1 utilisateur'] },
   { name: 'Équipe', month: 24900, year: 249000, who: 'Salons et instituts avec une équipe', cta: 'Essayer 14 jours gratuits', highlight: true,
-    items: ['Tout Solo, plus :', 'Agenda de chaque intervenant', '1 000 messages WhatsApp inclus / mois', 'Assistant IA qui répond sur WhatsApp, 24 h/24', '1 500 réponses de l’assistant / mois', 'Caisse, encaissements et rapport du soir', 'Fidélité et formules', '30 cartes digitales', '5 utilisateurs'] },
+    items: ['Tout Solo, plus :', 'Agenda de chaque intervenant', '1 000 messages WhatsApp inclus / mois', '1 500 réponses de l’assistant / mois', 'Caisse, encaissements et rapport du soir', 'Fidélité et formules', '30 cartes digitales', '5 utilisateurs'] },
   { name: 'Premium', month: 49900, year: 499000, who: 'Grands salons, spas, salles de sport', cta: 'Nous contacter', highlight: false,
     items: ['Tout Équipe, plus :', 'Plusieurs établissements', '3 000 messages WhatsApp inclus / mois', '5 000 réponses de l’assistant / mois', 'Analyses et rapports avancés', 'Cartes digitales illimitées', '15 utilisateurs', 'Accompagnement prioritaire'] },
 ];

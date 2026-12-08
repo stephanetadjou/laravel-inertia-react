@@ -23,8 +23,12 @@ export function Profile() {
   useEffect(() => {
     const keep = new URLSearchParams(window.location.search).has('compte');
     setStay(keep);
-    if (one && !keep) router.replace(`/gerer/?s=${encodeURIComponent(one)}`);
-  }, [one, router]);
+    if (!one || keep) return;
+    const b = account!.businesses[0];
+    // Abonné : directement dans le logiciel ; sinon l'espace Gérer du site.
+    if (b.subscribed) openSaas(b.slug).then((ok) => ok || router.replace(`/gerer/?s=${encodeURIComponent(one)}`));
+    else router.replace(`/gerer/?s=${encodeURIComponent(one)}`);
+  }, [one, router]); // eslint-disable-line react-hooks/exhaustive-deps
   if (one && !stay) return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-2xl bg-soft" />;
 
   if (account === undefined) return <div className="mx-auto mt-10 h-64 max-w-md animate-pulse rounded-2xl bg-soft" />;
@@ -70,7 +74,9 @@ export function Profile() {
               </span>
             </div>
             <LocateButton slug={b.slug} />
-            <Link href={`/gerer/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn px-3 py-1.5 text-sm">Gérer</Link>
+            {b.subscribed
+              ? <button type="button" onClick={() => openSaas(b.slug)} className="cx-btn px-3 py-1.5 text-sm" title="Ouvre votre logiciel">Gérer</button>
+              : <Link href={`/gerer/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn px-3 py-1.5 text-sm">Gérer</Link>}
             <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="cx-btn-ghost hidden px-3 py-1.5 text-sm sm:inline-flex">
               Voir
             </Link>
@@ -148,4 +154,15 @@ function SavedDeals() {
       </div>
     </>
   );
+}
+
+/** Ouvre le logiciel (SaaS) de l'entreprise par le lien à usage unique du pont. */
+export async function openSaas(slug: string): Promise<boolean> {
+  const r = await fetch(`${API_URL}/api/public/v1/marketplace/me/businesses/${encodeURIComponent(slug)}/manage/bridge`, { method: 'POST', headers: { Accept: 'application/json', ...authHeaders() } }).catch(() => null);
+  const j = r?.ok ? await r.json() : null;
+  if (j?.url) {
+    window.location.href = j.url;
+    return true;
+  }
+  return false;
 }

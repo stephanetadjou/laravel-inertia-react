@@ -46,7 +46,7 @@ const date = (d: string | null | undefined) => (d ? new Date(`${d.slice(0, 10)}T
 function OfferPage() {
     const { current, plans, trialPack, trialDays, pending, payments, methods, accountName, canTrial, flash } = usePage<Props>().props;
     const [cycle, setCycle] = useState<'month' | 'year'>('year');
-    const trial = useForm({ email: current.email ?? '' });
+    const trial = useForm({ email: current.email ?? '', plan: 'equipe' });
     const label = (key: string) => plans.find((p) => p.key === key)?.label ?? key;
     const pay = (plan: string) => router.post('/settings/offre/paiement', { plan, cycle }, { preserveScroll: true });
 
@@ -95,8 +95,16 @@ function OfferPage() {
                     >
                         <div className="min-w-[240px] flex-1">
                             <p className="mb-2 text-sm font-semibold text-[#0F3D3E]">
-                                Essayez gratuitement l’offre {trialPack} pendant {trialDays} jours : agenda complet, rappels automatiques, assistant IA, cures…
+                                Essayez gratuitement l’offre de votre choix pendant {trialDays} jours : vous avez toutes ses fonctionnalités. Un seul essai par compte.
                             </p>
+                            <div role="radiogroup" aria-label="Offre à essayer" className="mb-3 flex flex-wrap gap-2">
+                                {plans.filter((p) => p.key !== 'gratuit').map((p) => (
+                                    <button key={p.key} type="button" role="radio" aria-checked={trial.data.plan === p.key} onClick={() => trial.setData('plan', p.key)}
+                                        className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${trial.data.plan === p.key ? 'border-[#16807A] bg-[#16807A] text-white' : 'border-gray-300 bg-white text-gray-700'}`}>
+                                        {p.label}
+                                    </button>
+                                ))}
+                            </div>
                             <label className="text-xs font-semibold text-gray-600" htmlFor="trial-email">
                                 Votre email (reçus et rapports){current.email_optional ? ' · facultatif' : ''}
                             </label>
@@ -104,7 +112,7 @@ function OfferPage() {
                             {trial.errors.email && <p className="mt-1 text-xs text-rose-600">{trial.errors.email}</p>}
                         </div>
                         <button type="submit" disabled={trial.processing} className="h-10 rounded-lg bg-[#16807A] px-5 text-sm font-bold text-white hover:bg-[#0F3D3E] disabled:opacity-50">
-                            Démarrer mon essai gratuit
+                            Essayer l’offre {label(trial.data.plan)} gratuitement
                         </button>
                     </form>
                 )}

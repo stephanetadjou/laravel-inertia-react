@@ -9,7 +9,7 @@ import { BusinessCards } from '@/components/BusinessCards';
 import { ColorPicker } from '@/components/ColorPicker';
 import { ShareShowcase } from '@/components/ShareShowcase';
 import { ManageTips } from '@/components/ManageTips';
-import { API_URL, formatPrice } from '@/lib/api';
+import { API_URL, PRO_URL, formatPrice } from '@/lib/api';
 import { authHeaders, useAccount } from '@/lib/auth';
 
 /*
@@ -90,8 +90,8 @@ export function Manage() {
   if (!d) return <p className="p-10 text-center text-muted">Cette entreprise n’est pas dans votre profil.</p>;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-4 md:grid md:grid-cols-[220px_1fr] md:gap-6 md:py-8">
-      <div>
+    <div className="mx-auto max-w-wide px-4 py-4 md:grid md:grid-cols-[250px_1fr] md:gap-8 md:py-8">
+      <div className="md:sticky md:top-24 md:self-start">
         <div className="flex items-center gap-3">
           <Avatar name={d.business.name} url={d.business.logo_url} size="h-12 w-12 text-sm" />
           <div className="min-w-0">
@@ -163,17 +163,21 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
   const s = d.stats;
   return (
     <>
-      <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
-      <h1 className="font-display text-xl font-bold">Cette semaine sur Belyah</h1>
-      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <h1 className="font-display text-2xl font-bold">Bonjour 👋</h1>
+      <p className="text-sm text-muted">Votre activité sur Belyah ces 30 derniers jours.</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[['👁', s.view ?? 0, 'vues de la vitrine'], ['💬', s.whatsapp ?? 0, 'clics WhatsApp'], ['📅', s.booking ?? 0, 'clics Réserver'], ['✉️', s.contact ?? 0, 'demandes reçues']].map(([i, n, l]) => (
           <div key={String(l)} className="rounded-2xl border border-line bg-white p-3">
             <div className="font-display text-2xl font-bold">{i} {n}</div>
-            <div className="text-xs text-muted">{l} · 30 jours</div>
+            <div className="text-xs text-muted">{l}</div>
           </div>
         ))}
       </div>
-      <h2 className="mb-2 mt-6 font-display text-lg font-bold">RDV à confirmer</h2>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
+      <div className="min-w-0">
+      <Checklist d={d} go={go} locationUrl={locationUrl} reload={reload} />
+      <h2 className="mb-2 font-display text-lg font-bold">RDV à confirmer</h2>
       {d.appointments.length === 0 && <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Rien à confirmer pour le moment.</p>}
       <div className="space-y-2">
         {d.appointments.map((a) => (
@@ -193,14 +197,83 @@ function Home({ d, send, go, locationUrl, reload }: { d: Data; send: Send; go: (
         </button>
       )}
 
-      {/* Lien de la vitrine : en bas de l'aperçu, bien visible, prêt à partager. */}
-      <section id="lien-vitrine" className="mt-8 rounded-3xl bg-navy p-5 text-white shadow-float sm:p-6">
+      </div>
+
+      {/* Colonne de droite : les liens à partager (vitrine Belyah, site sans Belyah). */}
+      <div className="space-y-4 lg:sticky lg:top-24">
+      <section id="lien-vitrine" className="rounded-3xl bg-navy p-5 text-white shadow-float sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-sun">Lien de votre vitrine</p>
         <b className="mt-1 block font-display text-xl sm:text-2xl">Partagez-le partout</b>
         <p className="mb-4 mt-1 text-sm text-white/75">En statut WhatsApp, sur Facebook, dans votre bio Instagram ou par message à vos clients : ils arrivent directement sur votre vitrine et réservent.</p>
         <ShareShowcase slug={d.business.slug} name={d.business.name} dark />
       </section>
+      <MiniSiteLink slug={d.business.slug} name={d.business.name} plan={d.business.plan} />
+      </div>
+      </div>
     </>
+  );
+}
+
+/** Le site du pro sans l'en-tête Belyah (/v/) : offres payantes ; en gratuit, l'aperçu verrouillé. */
+function MiniSiteLink({ slug, name, plan }: { slug: string; name: string; plan?: string }) {
+  const [copied, setCopied] = useState(false);
+  const paid = !!plan && plan !== 'gratuit';
+  const url = typeof window === 'undefined' ? '' : `${window.location.origin}/v/?s=${encodeURIComponent(slug)}`;
+  if (!paid) {
+    return (
+      <section className="rounded-3xl border border-line bg-white p-5 shadow-card">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">🔒 Offre Solo</p>
+        <b className="mt-1 block font-display text-lg">Votre site, sans Belyah autour</b>
+        <p className="mt-1 text-sm text-muted">Un vrai site à votre nom (accueil, prestations, galerie, conseils, contact) à mettre en bio Instagram ou sur vos cartes.</p>
+        {[
+          ['🌐 Votre site et votre vitrine', [
+            'Votre site web sans Belyah autour',
+            'Photos illimitées (3 en gratuit)',
+            'Prestations illimitées (10 en gratuit)',
+            'Bons plans illimités (1 en gratuit)',
+            'Conseils & Astuces illimités (2 par mois en gratuit)',
+            'Statistiques détaillées : vues et clics par jour',
+            'La couleur de votre marque',
+          ]],
+          ['📱 L’application ClientlyX', [
+            'Agenda et réservations en ligne',
+            'Fiche de chaque client (jusqu’à 500) : visites, achats, habitudes',
+            'Rappel WhatsApp automatique la veille du RDV',
+            'Réponses automatiques WhatsApp, même hors horaires',
+            'Relance au bon moment selon la prestation',
+            'Clients à relancer chaque jour, message prêt',
+            'Devis et factures illimités',
+            'Rapport du soir : chiffre, RDV, nouveaux clients',
+            '3 cartes de visite digitales',
+          ]],
+        ].map(([title, items]) => (
+          <div key={title as string} className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-green-text">{title as string}</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {(items as string[]).map((o) => (
+                <li key={o} className="flex gap-2"><span className="text-green-text">✓</span>{o}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p className="mt-4 text-center text-sm"><b>9 900 FCFA</b> <span className="text-muted">/ mois</span></p>
+        <a href={`${PRO_URL}/tarifs/`} className="cx-btn mt-2 w-full">Passer à l’offre Solo</a>
+      </section>
+    );
+  }
+  const copy = () => navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  return (
+    <section className="rounded-3xl border border-line bg-white p-5 shadow-card">
+      <p className="text-xs font-semibold uppercase tracking-wider text-green-text">Mon site web</p>
+      <b className="mt-1 block font-display text-lg">Votre site, sans Belyah autour</b>
+      <p className="mt-1 text-sm text-muted">Vos clients ne voient que vous : idéal en bio Instagram, sur Facebook ou vos cartes de visite.</p>
+      <p className="mt-3 truncate rounded-xl bg-soft px-3 py-2 text-sm">{url.replace(/^https?:\/\//, '')}</p>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+        <button type="button" onClick={copy} className="cx-btn py-2">{copied ? 'Copié ✓' : 'Copier'}</button>
+        <a href={url} target="_blank" rel="noreferrer" className="cx-btn-ghost py-2">Ouvrir</a>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ${name} : ${url}`)}`} target="_blank" rel="noreferrer" className="rounded-xl bg-[#25D366] py-2 text-center font-semibold text-white">WhatsApp</a>
+      </div>
+    </section>
   );
 }
 

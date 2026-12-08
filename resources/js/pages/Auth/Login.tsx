@@ -67,7 +67,7 @@ export default function Login() {
 
                         <p className="text-center text-sm text-gray-500 dark:text-gray-400">
                             {t('Nouvelle entreprise ?')}{' '}
-                            <Link href="/register" className="font-medium text-brand-text hover:underline">
+                            <Link href={typeof window !== "undefined" && window.location.search.includes("marque=belyah") ? "/register?marque=belyah" : "/register"} className="font-medium text-brand-text hover:underline">
                                 {t('Créer un compte')}
                             </Link>
                         </p>

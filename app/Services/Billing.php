@@ -22,9 +22,9 @@ class Billing
     public const REMINDERS = [3, 1, 0];
 
     /** Passage de la vitrine gratuite à l'essai : un email (vérifié par lien) est demandé. */
-    public static function startTrial(Organization $organization, User $user, string $email): void
+    public static function startTrial(Organization $organization, User $user, ?string $email, ?string $plan = null): void
     {
-        if ($user->email !== $email) {
+        if ($email && $user->email !== $email) {
             // Vérification par lien : à brancher (User n'implémente pas encore MustVerifyEmail).
             $user->forceFill(['email' => $email, 'email_verified_at' => null])->save();
         }
@@ -32,10 +32,11 @@ class Billing
         $organization->forceFill([
             'status' => Organization::STATUS_TRIAL,
             'trial_ends_at' => now()->addDays(Organization::TRIAL_DAYS),
+            'trial_plan' => $plan ?: config('nentix.trial_pack', 'equipe'),
             'trial_reminder' => null,
         ])->save();
 
-        PlatformLog::record('organization.trial_started', 'Essai démarré', ['email' => $email], $organization);
+        PlatformLog::record('organization.trial_started', 'Essai démarré', ['email' => $email, 'plan' => $plan], $organization);
     }
 
     public static function amount(string $plan, string $cycle): int

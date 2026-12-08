@@ -225,7 +225,8 @@ class Organization extends Model
     public function pack(): string
     {
         if ($this->status === self::STATUS_TRIAL && ($this->trial_ends_at === null || $this->trial_ends_at->isFuture())) {
-            return (string) config('nentix.trial_pack', 'equipe');
+            // L'essai donne les fonctionnalités de l'offre essayée.
+            return array_key_exists((string) $this->trial_plan, self::PLANS) ? (string) $this->trial_plan : (string) config('nentix.trial_pack', 'equipe');
         }
 
         return array_key_exists((string) $this->plan, self::PLANS) ? (string) $this->plan : 'solo';
@@ -286,6 +287,10 @@ class Organization extends Model
         'sport' => ['label' => 'Sport et fitness', 'sector' => 'sport', 'metiers' => [
             'Salle de sport' => 'sport', 'Coaching sportif' => 'sport', 'Yoga et Pilates' => 'sport', 'Club sportif' => 'sport',
             'Danse' => 'sport', 'Piscine et centre aquatique' => 'sport',
+        ]],
+        'image' => ['label' => 'Image, photo et style', 'sector' => 'pro', 'metiers' => [
+            'Photographe et vidéaste' => 'pro', 'Studio photo' => 'pro', 'Création de contenu' => 'pro', 'Styliste et couturier' => 'pro',
+            'Maquillage événementiel' => 'beaute', 'Coiffure de mariée' => 'beaute', 'Personal shopper' => 'pro', 'Graphiste' => 'pro',
         ]],
         'formation' => ['label' => 'Éducation et formation', 'sector' => 'formation', 'metiers' => [
             'Centre de formation professionnelle' => 'formation', 'École privée' => 'formation', 'Formation informatique' => 'formation',

@@ -7,6 +7,8 @@ import { MODES, type Option, createBusiness, getOptions } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 import { WHATSAPP_NUMBER } from '@/lib/pro';
 import { ColorPicker } from '@/components/ColorPicker';
+import { openSaas } from '@/components/Profile';
+import { PRO_URL } from '@/lib/api';
 
 /*
  * Créer son entreprise en quelques minutes : 1 univers et métier · 2 nom, ville,
@@ -65,7 +67,15 @@ export function CreateWizard() {
       <div className="mx-auto mt-6 max-w-xl rounded-2xl bg-white p-6 text-center ring-1 ring-line">
         <h1 className="font-display text-xl font-bold text-navy">Vous avez déjà {account.business_limit} vitrines</h1>
         <p className="mt-2 text-muted">Vous gérez plusieurs établissements ? Passez à l’offre Premium pour les réunir dans un seul compte, ou écrivez-nous sur WhatsApp.</p>
-        <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je gère plusieurs établissements et je voudrais créer une nouvelle vitrine sur Belyah.')}`} target="_blank" rel="noreferrer" className="cx-btn mt-4 inline-flex">Écrire sur WhatsApp</a>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {account.trial_available && account.businesses[0] ? (
+            <button type="button" onClick={() => openSaas(account.businesses[0].slug)} className="cx-btn">Essayer Belyah Pro 14 jours gratuits</button>
+          ) : (
+            <a href={`${PRO_URL}/tarifs/`} className="cx-btn">Voir les offres</a>
+          )}
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour, je gère plusieurs établissements et je voudrais créer une nouvelle vitrine sur Belyah.')}`} target="_blank" rel="noreferrer" className="cx-btn-ghost">Écrire sur WhatsApp</a>
+        </div>
+        {account.trial_available === false && <p className="mt-3 text-xs text-muted">Vous avez déjà utilisé votre essai gratuit : un seul essai par compte.</p>}
       </div>
     );
   }

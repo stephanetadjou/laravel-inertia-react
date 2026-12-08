@@ -8,6 +8,7 @@ use App\Models\SubscriptionPayment;
 use App\Services\Billing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -59,13 +60,16 @@ class OfferController extends Controller
     public function trial(Request $request): RedirectResponse
     {
         // Accès créé avec un numéro : l'e-mail (reçus et rapports) est facultatif.
-        $data = $request->validate(['email' => [filled($request->user()->phone) ? 'nullable' : 'required', 'email:rfc', 'max:190']]);
+        $data = $request->validate([
+            'email' => [filled($request->user()->phone) ? 'nullable' : 'required', 'email:rfc', 'max:190'],
+            'plan' => ['nullable', 'in:'.implode(',', self::PAID)],
+        ]);
         $organization = $request->user()->organization;
         if ($organization->status === Organization::STATUS_TRIAL || ($organization->plan ?: 'gratuit') !== 'gratuit' || self::hadTrial($organization)) {
             return back()->with('error', 'Votre essai ou votre offre est déjà en cours.');
         }
 
-        Billing::startTrial($organization, $request->user(), ($data['email'] ?? null) ?: $request->user()->email);
+        Billing::startTrial($organization, $request->user(), ($data['email'] ?? null) ?: $request->user()->email, $data['plan'] ?? null);
 
         return back()->with('success', 'Essai de '.Organization::TRIAL_DAYS.' jours démarré : tous les outils sont débloqués.');
     }
@@ -84,9 +88,15 @@ class OfferController extends Controller
     }
 
     /** Un seul essai par entreprise. */
-    private static function hadTrial(Organization $organization): bool
+    /** Un seul essai par compte Belyah : toutes les vitrines du même numéro comptent. */
+    public static function hadTrial(Organization $organization): bool
     {
-        return PlatformLog::where('organization_id', $organization->id)->whereIn('action', ['organization.trial_started', 'organization.downgraded'])->exists();
+        $ids = DB::table('marketplace_account_organization')
+            ->whereIn('marketplace_account_id', DB::table('marketplace_account_organization')->where('organization_id', $organization->id)->select('marketplace_account_id'))
+            ->pluck('organization_id')->push($organization->id)->unique();
+
+        return PlatformLog::whereIn('organization_id', $ids)->whereIn('action', ['organization.trial_started', 'organization.downgraded'])->exists()
+            || Organization::whereIn('id', $ids)->whereKeyNot($organization->id)->where('status', Organization::STATUS_TRIAL)->exists();
     }
 
     public function cancel(Request $request): RedirectResponse
