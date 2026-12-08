@@ -21,7 +21,9 @@ La grille Vitrine / Pro / Business proposée le 04/12 est remplacée par celle d
 | Prix / mois | 0 | 9 900 FCFA | 24 900 FCFA | 49 900 FCFA | sur devis |
 | Vitrine | carte de visite, chat manuel | ✓ | ✓ | ✓ | ✓ |
 | Rappels automatiques | non | ✓ | ✓ | ✓ | ✓ |
-| Assistant IA WhatsApp | non | non | ✓ | ✓ | ✓ |
+| Assistant IA WhatsApp | non | 300 réponses / mois | 1 500 / mois | 5 000 / mois | ✓ |
+| Messages automatiques inclus | non | 300 / mois | 1 000 / mois | 3 000 / mois | ✓ |
+| Essai 14 jours (pack Équipe) | 25 messages automatiques, 50 réponses de l’assistant | | | | |
 | Cartes digitales | 1 | 3 | 30 | illimité | illimité |
 
 Essai gratuit de 14 jours de Belyah Pro (pack Équipe), démarré dans Mon offre après la création de l'accès, sans carte bancaire.
