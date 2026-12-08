@@ -22,8 +22,8 @@ const OPTIONS = [
     no: [],
   },
   {
-    tag: 'Bientôt · Solo, Équipe et Premium', title: 'Votre numéro connecté par Belyah', sub: 'Connexion en 5 minutes, en cours d’ouverture',
-    how: 'Nous finalisons la vérification de Belyah chez Meta. Ensuite, vous relierez votre propre numéro en 5 minutes, sans rien recopier : nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
+    tag: 'Dès Solo · 15 000 FCFA une fois', title: 'Votre numéro, connexion assistée', sub: 'L’assistant IA sur votre propre WhatsApp',
+    how: 'Notre équipe relie votre numéro à Belyah avec vous, en 45 minutes environ (bientôt en 5 minutes, sans aide) : nous relions votre numéro WhatsApp Business à Belyah par la connexion officielle de Meta. Vous continuez à utiliser l’application WhatsApp Business sur votre téléphone : les deux fonctionnent ensemble.',
     yes: ['Rappels automatiques la veille avec « Je confirme » / « Déplacer »', 'Assistant IA qui répond et prend les rendez-vous 24 h/24 (dès Solo)', 'Toutes les conversations dans Belyah › Discussions', 'Fiche cliente créée au premier message'],
     no: ['Les messages envoyés à l’initiative du salon (rappels, relances) sont facturés par Meta, selon ses tarifs'],
   },
@@ -58,11 +58,11 @@ const TRADES = [
 
 const COMPARE: [string, string, string, string, string][] = [
   ['Numéro utilisé', 'Le vôtre, à la main', 'Le numéro Belyah', 'Le vôtre', 'Le vôtre'],
-  ['Qui paie Meta ?', 'Personne', 'Compris dans votre offre', 'Compris dans votre offre', 'Vous, directement à Meta'],
-  ['Messages automatiques inclus', '—', 'Selon votre offre', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Illimités (facturés par Meta)'],
-  ['Réponses de l’assistant IA', '—', 'Selon votre offre', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
-  ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', '25 messages automatiques et 50 réponses IA', 'Sans plafond Belyah'],
-  ['Mise en place', 'Rien à faire', 'Rien à faire', '5 minutes, bientôt disponible', '1 à 2 heures, plus la vérification Meta'],
+  ['Qui paie Meta ?', 'Personne', 'Compris dans votre offre', 'Vous, directement à Meta', 'Vous, directement à Meta'],
+  ['Messages automatiques inclus', '—', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Sans quota Belyah (facturés par Meta)', 'Illimités (facturés par Meta)'],
+  ['Réponses de l’assistant IA', '—', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
+  ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', 'Après l’essai seulement', 'Sans plafond Belyah'],
+  ['Mise en place', 'Rien à faire', 'Rien à faire', '45 min avec notre équipe · 15 000 FCFA une fois (offert en Premium et à l’année)', '1 à 2 heures, plus la vérification Meta'],
   ['Pour qui ?', 'Démarrer gratuitement', 'Tous les salons, dès aujourd’hui', 'Salons qui veulent leur numéro', 'Chaînes, groupes, prestataires'],
 ];
 
@@ -168,7 +168,7 @@ export default function Page() {
           <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[900px] text-left text-sm">
               <thead className="bg-navy text-white">
-                <tr><th className="p-4" /><th className="p-4">Sans connexion</th><th className="p-4">Numéro Belyah</th><th className="p-4">Votre numéro connecté (bientôt)</th><th className="p-4">Votre propre compte Meta</th></tr>
+                <tr><th className="p-4" /><th className="p-4">Sans connexion</th><th className="p-4">Numéro Belyah</th><th className="p-4">Votre numéro (connexion assistée)</th><th className="p-4">Votre propre compte Meta</th></tr>
               </thead>
               <tbody>
                 {COMPARE.map(([label, a, r, b, c]) => (
@@ -186,7 +186,7 @@ export default function Page() {
       <section className="bg-soft">
         <div className="mx-auto grid max-w-wide gap-6 px-4 py-14 lg:grid-cols-2">
           <div className="rounded-3xl border-2 border-green bg-white p-6 shadow-card">
-            <span className="w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">Guide · Votre numéro connecté (bientôt)</span>
+            <span className="w-fit rounded-full bg-[#E8F4F2] px-3 py-1 text-xs font-bold text-green-text">Guide · Connexion en 5 minutes (bientôt)</span>
             <h3 className="mt-3 font-display text-2xl font-bold text-navy">Connexion en 5 minutes</h3>
             <ol className="mt-4 space-y-3 text-sm">
               {GUIDE_BELYAH.map((g, i) => <li key={g} className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-green font-bold text-white">{i + 1}</span><span className="pt-1">{g}</span></li>)}

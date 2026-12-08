@@ -410,8 +410,16 @@ function WhatsAppSettings() {
                         <p className="text-gray-500">Pour de meilleures réponses, complétez vos prestations, vos horaires et Discussions › Assistant IA.</p>
                     </div>
                     <details className="mdash-panel p-6 text-sm">
-                        <summary className="cursor-pointer font-semibold text-[#0F3D3E]">Avancé : brancher votre propre numéro WhatsApp Business (compte Meta à votre nom)</summary>
-                        <div className="mt-4 space-y-6">{ownSetup}</div>
+                        <summary className="cursor-pointer font-semibold text-[#0F3D3E]">L’assistant IA sur votre propre numéro : connexion assistée</summary>
+                        <div className="mt-4 space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#E8F4F2] p-4">
+                                <p className="max-w-2xl text-gray-700">
+                                    Notre équipe relie votre numéro à Belyah avec vous (45 minutes environ). Dès Solo, après l’essai : <b>15 000 FCFA une fois</b>, offerte en Premium et avec l’abonnement annuel. Vos messages sont ensuite facturés directement par Meta.
+                                </p>
+                                <HelpButton help={help} step="la connexion assistée de mon numéro" className="mdash-btn sm" />
+                            </div>
+                            {ownSetup}
+                        </div>
                     </details>
                 </>
             ) : (
