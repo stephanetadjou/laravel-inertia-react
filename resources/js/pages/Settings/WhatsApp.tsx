@@ -405,6 +405,7 @@ function WhatsAppSettings() {
                             <li>Belyah répond tout seul à partir des informations de votre salon (prestations, prix, horaires, adresse) et l’<b>assistant IA</b> propose et réserve les créneaux.</li>
                             <li>Dès qu’une demande vous concerne (nouvelle réservation, question sans réponse, client qui veut vous parler), <b>vous êtes prévenu sur votre WhatsApp</b> et vous répondez dans Discussions.</li>
                             <li>Les rappels de la veille partent du numéro Belyah, au nom de votre salon.</li>
+                            <li>Vous continuez à utiliser <b>votre WhatsApp Business comme avant</b> : rien ne change sur votre téléphone.</li>
                         </ul>
                         <p className="text-gray-500">Pour de meilleures réponses, complétez vos prestations, vos horaires et Discussions › Assistant IA.</p>
                     </div>
