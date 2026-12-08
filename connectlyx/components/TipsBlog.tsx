@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { norm } from '@/lib/api';
 import { UNIVERSES } from '@/lib/universes';
-import { authorName, type TipsData, tipUrl } from '@/lib/tips';
+import { authorName, type TipsData, tipImage, tipUrl } from '@/lib/tips';
 
 /*
  * Page /conseils/ : tous les conseils comme un blog, filtrés par univers,
@@ -57,11 +57,14 @@ export function TipsBlog({ data }: { data: TipsData }) {
             const u = UNIVERSES.find((x) => x.key === t.univers);
 
             return (
-              <Link key={t.slug} href={tipUrl(t.slug)} className="flex flex-col rounded-3xl bg-white p-5 ring-1 ring-line transition hover:shadow-float">
+              <Link key={t.slug} href={tipUrl(t.slug)} className="flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-line transition hover:shadow-float">
+                <img src={tipImage(t)} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+                <div className="flex flex-1 flex-col p-5">
                 <span className="text-xs font-bold uppercase tracking-wide" style={{ color: u?.color }}>{t.trade_label} · {t.theme_label}</span>
                 <h2 className="mt-2 font-display text-lg font-bold leading-snug text-navy">{t.title}</h2>
                 <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted">{t.summary}</p>
                 <span className="mt-3 text-xs text-muted">Par {authorName(t)} · {t.reading_minutes} min de lecture</span>
+                </div>
               </Link>
             );
           })}

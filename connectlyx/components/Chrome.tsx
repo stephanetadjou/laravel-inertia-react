@@ -107,12 +107,10 @@ export function Header() {
                 {[
                   ['/mes-rdv/', 'Mes rendez-vous'],
                   ['/messages/', 'Messages'],
-                  ['/profil/', 'Mon profil et favoris'],
-                  ['/explorer/', 'Tout rechercher'],
+                  ['/profil/?compte=1', 'Mon profil et favoris'],
                 ].map(([href, label]) => (
                   <Link key={href} href={href} className="block rounded-xl px-3 py-2 text-[15px] font-medium text-ink/85 hover:bg-soft">{label}</Link>
                 ))}
-                <a href={`${PRO_URL}/`} className="block rounded-xl px-3 py-2 text-[15px] font-medium text-ink/85 hover:bg-soft">Espace pro</a>
                 <AccountMenuLink />
               </div>
             </details>

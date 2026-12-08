@@ -5,14 +5,20 @@ import { useEffect, useState } from 'react';
 import { getTips, type Tip, tipImage, tipUrl } from '@/lib/tips';
 
 /** Vitrine › « Conseils & Astuces » : les conseils publiés par ce pro (rien s'il n'en a pas). */
-export function ProTips({ slug }: { slug: string; name?: string }) {
+/** univers : sans conseil du pro, on montre ceux de son univers (mini-site : la page n'est jamais vide). */
+export function ProTips({ slug, univers, bare = false }: { slug: string; name?: string; univers?: string | null; bare?: boolean }) {
   const [tips, setTips] = useState<Tip[]>([]);
-  useEffect(() => { getTips().then((d) => setTips(d.tips.filter((t) => t.author?.slug === slug))); }, [slug]);
+  useEffect(() => {
+    getTips().then((d) => {
+      const own = d.tips.filter((t) => t.author?.slug === slug);
+      setTips(own.length || !univers ? own : d.tips.filter((t) => t.univers === univers).slice(0, 6));
+    });
+  }, [slug, univers]);
   if (tips.length === 0) return null;
 
   return (
     <section id="conseils">
-      <h2 className="font-display text-2xl font-bold sm:text-3xl">Conseils &amp; Astuces</h2>
+      {!bare && <h2 className="font-display text-2xl font-bold sm:text-3xl">Conseils &amp; Astuces</h2>}
       <ul className="mt-3 grid gap-4 sm:grid-cols-2">
         {tips.map((t) => (
           <li key={t.slug}>

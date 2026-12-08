@@ -11,6 +11,7 @@ import { sectorTheme } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
 import { EventsRow } from '@/components/Events';
 import { rememberChat } from '@/lib/local';
+import { clearMini, setMini } from '@/lib/miniSite';
 import { encodeQr, qrPath } from '@/lib/qrcode';
 import { type BusinessDetail, type Deal, type GroupClass, type Item, formatPrice, getBusiness, isMock, sectorCover, sendContact, setFahberAssistant, track, waLink } from '@/lib/api';
 
@@ -61,6 +62,11 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
     }
   }, [b, query]);
 
+  // Visite du mini-site (offre payante) : la suite du parcours reste sur le site du pro.
+  useEffect(() => {
+    if (mini && b?.mini_site) setMini({ slug: b.slug, name: b.name });
+  }, [mini, b]);
+
   useEffect(() => {
     if (b) track('view', b.slug);
   }, [b?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,11 +105,18 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
 
   // Couleur de l'univers (Éclat rose, Énergie vert, Vitalité bleu, Image orange) : en-tête et bandeaux.
   const theme = b.color || sectorTheme(b.univers ?? b.sector);
+  // Mini-site : une page à la fois (?p=), comme un site web classique.
+  const page = mini ? (query.get('p') || 'accueil') : '';
+  const on = (...pages: string[]) => !mini || pages.includes(page);
+  const services = mini && page === 'accueil' ? b.services.slice(0, 4) : b.services;
   const shade = { backgroundImage: `linear-gradient(90deg, ${theme} 0%, ${theme}E6 40%, ${theme}66 75%, ${theme}26 100%)` };
 
   return (
     <div style={{ ['--cx-theme' as string]: theme }}>
+       {mini && <MiniSiteTop b={b} page={page} cta={cta} wa={wa} phone={phone} place={place} cover={catalog.find((i) => i.image_url && !i.image_url.endsWith('.svg'))?.image_url || sectorCover(b.univers ?? b.sector)} />}
+
       {/* En-tête façon Planity : nom, adresse et activité, actions à droite ; puis la mosaïque de photos. */}
+      {!mini && <>
       <section className="mx-auto max-w-wide px-4 pt-5">
         {!mini && <Link href="/explorer/" className="text-sm text-muted hover:text-ink">← Tous les pros</Link>}
         <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
@@ -125,34 +138,37 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
         </div>
       </section>
 
+      </>}
+
       {/* Galerie photos en mosaïque : la grande à gauche, quatre petites, « Voir les N photos ». */}
-      <PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} />
+      {on('accueil', 'galerie') && <div className={mini ? 'pt-6' : ''}><PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} /></div>}
 
       {isMock && <p className="mx-auto mt-6 max-w-wide px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 
-      <div className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_340px]">
+      {on('accueil', 'prestations', 'a-propos', 'conseils') && <div className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-10">
           {/* Prestations : chacune avec son bouton de réservation. */}
-          {b.services.length > 0 && (
+          {on('accueil', 'prestations') && services.length > 0 && (
             <section id="catalogue" className="scroll-mt-28">
-              <h2 className="font-display text-2xl font-bold sm:text-3xl">Prestations</h2>
+              {page !== 'prestations' && <h2 className="font-display text-2xl font-bold sm:text-3xl">{mini ? 'Nos prestations phares' : 'Prestations'}</h2>}
               <p className="mt-1 text-sm text-muted">Choisissez votre prestation et réservez votre créneau en ligne.</p>
-              <ServiceList items={b.services} b={b} whatsapp={whatsapp} onDetails={details} />
+              <ServiceList items={services} b={b} whatsapp={whatsapp} onDetails={details} />
+              {services.length < b.services.length && <Link href={miniUrl(b.slug, 'prestations')} className="mt-3 inline-block font-semibold text-green-text hover:underline">Toutes les prestations et tarifs →</Link>}
             </section>
           )}
 
           {/* Bons plans du moment */}
-          {(b.deals?.length ?? 0) > 0 && (
+          {on('accueil', 'prestations') && (b.deals?.length ?? 0) > 0 && (
             <div id="bons-plans" className="-mx-4 rounded-none bg-green-soft/40 sm:mx-0 sm:rounded-3xl">
               <DealsRow deals={b.deals!} title="Bons plans du moment" sub="Offres limitées : touchez une offre pour la voir et réserver." onSelect={setDeal} />
             </div>
           )}
 
           {/* Formules : séance, pack, mois, année */}
-          <PlansSection slug={b.slug} name={b.name} plans={b.plans ?? []} sessionFrom={b.price_from} />
+          {on('prestations') && <PlansSection slug={b.slug} name={b.name} plans={b.plans ?? []} sessionFrom={b.price_from} />}
 
           {/* Séances collectives de la semaine */}
-          {(b.classes?.length ?? 0) > 0 && (
+          {on('prestations') && (b.classes?.length ?? 0) > 0 && (
             <section id="seances">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">Planning de la semaine</h2>
               <Schedule classes={b.classes!} />
@@ -160,7 +176,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
           )}
 
           {/* Véhicules (loueurs) */}
-          {fleet.length > 0 && (
+          {on('prestations') && fleet.length > 0 && (
             <section id="vehicules">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">Véhicules</h2>
               <ServiceList items={fleet} b={b} whatsapp={whatsapp} onDetails={details} />
@@ -168,19 +184,19 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
           )}
 
           {/* Produits */}
-          {b.products.length > 0 && (
+          {on('prestations') && b.products.length > 0 && (
             <section>
               <h2 className="font-display text-2xl font-bold sm:text-3xl">Produits</h2>
               <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
             </section>
           )}
 
-          {(b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
+          {on('a-propos') && (b.events?.length ?? 0) > 0 && <EventsRow events={b.events!} title={`Événements de ${b.name}`} />}
 
-          <ProTips slug={b.slug} name={b.name} />
+          {on('conseils') && <ProTips slug={b.slug} name={b.name} univers={mini ? (b.univers ?? b.sector) : null} bare={mini} />}
 
-          {b.description && (
-            <section>
+          {on('accueil', 'a-propos') && b.description && (
+            <section id="a-propos" className="scroll-mt-24">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">À propos</h2>
               <p className="mt-3 whitespace-pre-line text-ink/80">{b.description}</p>
               {b.problem && <p className="mt-3 whitespace-pre-line border-l-4 border-sun pl-4 text-ink/80">{b.problem}</p>}
@@ -201,17 +217,17 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
               </div>
             </div>
           ))}
-          <div className="rounded-2xl border border-line bg-white p-4"><p className="mb-2 text-sm font-semibold">Partager cette vitrine</p><ShareShowcase slug={b.slug} name={b.name} /></div>
+          {!mini && <div className="rounded-2xl border border-line bg-white p-4"><p className="mb-2 text-sm font-semibold">Partager cette vitrine</p><ShareShowcase slug={b.slug} name={b.name} /></div>}
           {b.website && (
             <a href={b.website} target="_blank" rel="noreferrer" className="block rounded-2xl border border-line bg-white p-4 text-sm font-semibold text-green-text hover:underline">
               {b.website.replace(/^https?:\/\//, '')} ↗
             </a>
           )}
         </aside>
-      </div>
+      </div>}
 
       {/* Contact */}
-      <section id="contact" className="scroll-mt-28 border-t border-line bg-soft">
+      {on('accueil', 'contact') && <section id="contact" className="scroll-mt-28 border-t border-line bg-soft">
         <div className="mx-auto grid max-w-wide gap-8 px-4 py-10 sm:py-14 md:grid-cols-2 md:items-start">
           <div>
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Une question, un besoin particulier ?</h2>
@@ -220,7 +236,19 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
           </div>
           <div className="rounded-2xl bg-navy p-1"><ContactForm b={b} /></div>
         </div>
-      </section>
+      </section>}
+
+      {mini && page === 'contact' && (
+        <div className="mx-auto grid max-w-wide gap-4 px-4 py-10 sm:grid-cols-2">
+          {b.stores.map((st) => (
+            <div key={st.id} className="rounded-2xl border border-line bg-white p-5 shadow-card">
+              <b className="font-display text-lg">{st.name}</b>
+              {st.city && <p className="text-sm text-muted">📍 {st.city}</p>}
+              {st.hours && <Hours hours={st.hours} pause={st.break ?? null} />}
+            </div>
+          ))}
+        </div>
+      )}
 
       {deal && <DealModal d={deal} b={b} whatsapp={whatsapp} onClose={() => setDeal(null)} />}
       {gallery !== false && <Gallery b={b} items={catalog} start={gallery} onClose={() => setGallery(false)} />}
@@ -232,11 +260,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
       </div>
 
       {/* Mini-site : seule trace de Belyah, en bas (à masquer plus tard sur les offres payantes). */}
-      {mini && b.mini_branding !== false && (
-        <p className="py-5 text-center text-xs text-muted">
-          Propulsé par <Link href="/" className="font-semibold text-green-text hover:underline">Belyah</Link> · la beauté qui donne le sourire
-        </p>
-      )}
+      {mini && <MiniSiteFooter b={b} phone={phone} />}
     </div>
   );
 }
@@ -282,11 +306,10 @@ function ServiceList({ items, b, whatsapp, onDetails }: { items: Item[]; b: Busi
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {list.map((i) => (
               <li key={i.id} className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-                {i.image_url && (
-                  <button type="button" onClick={() => onDetails(i)} className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-soft sm:h-16 sm:w-16" aria-label={`Voir ${i.name}`}>
-                    <img src={i.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  </button>
-                )}
+                {/* Chaque prestation a une image : la sienne, sinon celle de l'univers. */}
+                <button type="button" onClick={() => onDetails(i)} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-soft sm:h-20 sm:w-20" aria-label={`Voir ${i.name}`}>
+                  <img src={i.image_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
                 <div className="min-w-0 flex-1">
                   <button type="button" onClick={() => onDetails(i)} className="text-left font-semibold leading-snug hover:underline">{i.name}</button>
                   <p className="text-sm text-muted">
@@ -726,4 +749,98 @@ function reserveUrl(b: BusinessDetail, item?: number): string {
 /** Discussion dans l'app avec l'entreprise et son assistant IA. */
 function chatUrl(b: BusinessDetail): string {
   return `/discussion/?s=${encodeURIComponent(b.slug)}`;
+}
+
+/* Mini-site d'un pro (offres payantes) : menu du site, grand bandeau d'accueil, pied de page. */
+function MiniSiteTop({ b, page, cta, wa, phone, place, cover }: { b: BusinessDetail; page: string; cta: { href: string; label: string }; wa: string | null; phone: string | null; place: string; cover: string }) {
+  const [menu, setMenu] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [page]);
+  const pages = MINI_PAGES.filter(([k]) => (k !== 'prestations' || b.services.length + b.products.length > 0) );
+  const title = MINI_PAGES.find(([k]) => k === page)?.[1] ?? '';
+  return (
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-wide items-center justify-between gap-4 px-4 py-3">
+          <Link href={miniUrl(b.slug)} className="flex min-w-0 items-center gap-2.5">
+            <Avatar name={b.name} url={b.logo_url} size="h-10 w-10 text-sm" />
+            <b className="truncate font-display text-lg">{b.name}</b>
+          </Link>
+          <nav className="hidden items-center gap-6 text-sm font-semibold md:flex">
+            {pages.map(([k, label]) => (
+              <Link key={k} href={miniUrl(b.slug, k)} className={`border-b-2 py-1 ${page === k ? 'border-[var(--cx-theme)] text-ink' : 'border-transparent text-ink/70 hover:text-ink'}`}>{label}</Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/" onClick={clearMini} className="hidden text-xs font-semibold text-muted hover:text-ink lg:inline">Voir plus sur Belyah</Link>
+            <a href={cta.href} className="hidden shrink-0 rounded-full sm:inline-flex px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110" style={{ background: 'var(--cx-theme)' }}>{cta.label}</a>
+            <button type="button" onClick={() => setMenu(!menu)} className="rounded-full p-2 ring-1 ring-line md:hidden" aria-label="Menu" aria-expanded={menu}>☰</button>
+          </div>
+        </div>
+        {menu && (
+          <nav className="border-t border-line bg-white px-4 py-2 md:hidden">
+            {pages.map(([k, label]) => <Link key={k} href={miniUrl(b.slug, k)} className={`block py-2.5 font-semibold ${page === k ? 'text-ink' : 'text-ink/70'}`}>{label}</Link>)}
+            <Link href="/" onClick={clearMini} className="block border-t border-line py-2.5 text-sm font-semibold text-green-text">Voir plus sur Belyah →</Link>
+          </nav>
+        )}
+      </header>
+
+      {page === 'accueil' ? (
+        <section className="relative isolate overflow-hidden">
+          <img src={cover} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <span className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/50 to-black/10" aria-hidden />
+          <div className="mx-auto flex min-h-[420px] max-w-wide flex-col justify-center px-4 py-16 text-white sm:min-h-[520px]">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/80">{b.sector_label}</p>
+            <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.05] sm:text-6xl">{b.name}</h1>
+            {b.slogan && <p className="mt-4 max-w-2xl text-lg text-white/90 sm:text-xl">{b.slogan}</p>}
+            <p className="mt-3 text-sm text-white/80">📍 {place}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={cta.href} className="rounded-full px-6 py-3 font-semibold text-white shadow-lg hover:brightness-110" style={{ background: 'var(--cx-theme)' }}>{cta.label}</a>
+              {wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-full bg-white px-6 py-3 font-semibold text-ink hover:bg-white/90">WhatsApp</a>}
+              {phone && <a href={`tel:${phone}`} className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/60 hover:bg-white/10">☎ Appeler</a>}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="relative isolate overflow-hidden">
+          <img src={cover} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <span className="absolute inset-0 -z-10 bg-black/60" aria-hidden />
+          <div className="mx-auto max-w-wide px-4 py-12 text-white sm:py-16">
+            <p className="text-sm text-white/70"><Link href={miniUrl(b.slug)} className="hover:underline">Accueil</Link> › {title}</p>
+            <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">{title}</h1>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+const MINI_PAGES: [string, string][] = [['accueil', 'Accueil'], ['prestations', 'Prestations'], ['galerie', 'Galerie'], ['a-propos', 'À propos'], ['conseils', 'Conseils & Astuces'], ['contact', 'Contact']];
+const miniUrl = (slug: string, p?: string) => `/v/?s=${encodeURIComponent(slug)}${p && p !== 'accueil' ? `&p=${p}` : ''}`;
+
+function MiniSiteFooter({ b, phone }: { b: BusinessDetail; phone: string | null }) {
+  const store = b.stores[0];
+  return (
+    <footer className="bg-navy text-white/80">
+      <div className="mx-auto grid max-w-wide gap-8 px-4 py-10 sm:grid-cols-3">
+        <div>
+          <div className="flex items-center gap-2.5"><Avatar name={b.name} url={b.logo_url} size="h-10 w-10 text-sm" /><b className="font-display text-lg text-white">{b.name}</b></div>
+          {b.slogan && <p className="mt-3 text-sm">{b.slogan}</p>}
+        </div>
+        <div className="text-sm">
+          <b className="block text-white">Nous trouver</b>
+          <p className="mt-2">📍 {[store?.city, ...b.cities].filter(Boolean)[0] ?? b.country_label}</p>
+          {phone && <a href={`tel:${phone}`} className="mt-1 block hover:text-white">☎ {phone}</a>}
+          {b.website && <a href={b.website} target="_blank" rel="noreferrer" className="mt-1 block hover:text-white">{b.website.replace(/^https?:\/\//, '')}</a>}
+        </div>
+        <div className="text-sm">
+          <b className="block text-white">Le site</b>
+          {MINI_PAGES.map(([k, label]) => <Link key={k} href={miniUrl(b.slug, k)} className="mt-1 block hover:text-white">{label}</Link>)}
+        </div>
+      </div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">
+        © {new Date().getFullYear()} {b.name}
+        {b.mini_branding !== false && <> · Propulsé par <Link href="/" onClick={clearMini} className="font-semibold text-white hover:underline">Belyah</Link></>}
+      </div>
+    </footer>
+  );
 }

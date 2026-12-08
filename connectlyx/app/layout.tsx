@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body className="flex min-h-screen flex-col pb-16 font-sans antialiased md:pb-0">
-        <MarketOnly><Header /></MarketOnly>
+        <MarketOnly slot="header"><Header /></MarketOnly>
         <main className="flex-1">{children}</main>
         <MarketOnly>
           <Footer />

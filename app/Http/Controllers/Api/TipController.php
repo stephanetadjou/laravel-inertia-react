@@ -41,7 +41,7 @@ class TipController extends Controller
             'published_at' => $t->published_at?->toDateString(), 'views' => (int) $t->views,
             'author' => $o ? ['name' => $o->name, 'slug' => $o->slug, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 // Image principale du pro (première photo du catalogue) : image du conseil par défaut.
-                'cover_url' => MarketplaceController::publicUrl(CatalogItem::where('organization_id', $o->id)->where('active', true)->whereNotNull('image_path')->orderBy('id')->value('image_path'))] : null,
+                'cover_url' => MarketplaceController::publicUrl(CatalogItem::where('organization_id', $o->id)->where('active', true)->whereNotNull('image_path')->where('image_path', 'not like', '%.svg')->orderBy('id')->value('image_path'))] : null,
         ];
     }
 

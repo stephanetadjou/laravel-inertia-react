@@ -4,6 +4,7 @@ import { TipHit, TipProLink } from '@/components/TipHit';
 import { EMPTY, SITE, TRADES, formatFcfa, practises, seoBusinesses, type SeoBusiness } from '@/lib/seo';
 import { authorName, getTips, type Tip, tipImage, tipUrl } from '@/lib/tips';
 import { sectorHref, UNIVERSES } from '@/lib/universes';
+import { sectorCover } from '@/lib/api';
 
 /*
  * Un conseil, lisible par Google (généré au build) : question, réponse en
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const t = await find((await params).slug);
   if (!t) return { title: 'Conseil', robots: { index: false } };
 
-  return { title: t.title, description: t.summary.slice(0, 160), alternates: { canonical: tipUrl(t.slug) }, openGraph: { title: t.title, description: t.summary, type: 'article', images: [tipImage(t)] } };
+  return { title: t.title, description: t.summary.slice(0, 160), alternates: { canonical: tipUrl(t.slug) }, openGraph: { title: t.title, description: t.summary, type: 'article', images: [t.image_url || t.author?.cover_url || sectorCover(t.univers)] } };
 }
 
 /** Pros du métier du conseil (l'auteur d'abord), sinon ceux de l'univers. */
