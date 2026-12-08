@@ -460,6 +460,23 @@ const AppHeader: React.FC = () => {
                         ))}
                     </nav>
                 )}
+                {(() => {
+                    const sub = tabs.find((tab) => tab.children && tab.children.length > 1 && tabIsActive(url, tab))?.children;
+                    return sub ? (
+                        <nav className="no-scrollbar flex gap-2 overflow-x-auto border-t border-gray-100 px-4 py-2 md:px-6 dark:border-gray-800" aria-label="Sous-menu">
+                            {sub.map((c) => (
+                                <Link
+                                    key={c.path}
+                                    href={c.path}
+                                    aria-current={tabIsActive(url, c) ? 'page' : undefined}
+                                    className="rounded-full px-3 py-1 text-[13px] font-medium whitespace-nowrap text-gray-600 hover:bg-gray-100 aria-[current=page]:bg-[#0B1F3A] aria-[current=page]:text-white dark:text-gray-300 dark:hover:bg-white/10"
+                                >
+                                    {c.name}
+                                </Link>
+                            ))}
+                        </nav>
+                    ) : null;
+                })()}
                 <PulseStrip app={section?.key} />
             </header>
             {mobile && userMenuOpen && auth?.user && (

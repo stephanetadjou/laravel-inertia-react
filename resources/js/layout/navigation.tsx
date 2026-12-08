@@ -14,6 +14,8 @@ export interface NavTab {
     path: string;
     /** Autres préfixes d'URL qui rendent l'onglet actif. */
     alsoActiveOn?: string[];
+    /** Sous-onglets (Paramètres regroupés) : affichés sous la barre quand l'onglet est actif. */
+    children?: NavTab[];
 }
 
 export interface NavSection {
@@ -78,29 +80,45 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
     const has = (module: string) => modules.includes(module);
     const agenda = has('rdv') || has('seances_groupe');
 
+    // Paramètres regroupés en 7 onglets, chacun avec ses sous-onglets. Belyah masque les réglages du commerce.
+    const belyah = typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah';
+    const group = (name: string, children: NavTab[]): NavTab[] =>
+        children.length === 0 ? [] : [{ name, path: children[0].path, alsoActiveOn: children.flatMap((c) => [c.path, ...(c.alsoActiveOn ?? [])]), children }];
     const settingsTabs: NavTab[] = [
+        ...group('Entreprise', [
+            ...(canManageOrganization ? [{ name: 'Entreprise', path: '/organisation' }] : []),
+            { name: has('lieux') ? 'Marques & boutiques' : 'Établissement', path: '/stores' },
+            ...(canManageOrganization ? [{ name: 'Modules', path: '/settings/modules' }] : []),
+        ]),
         ...(canManageOrganization
             ? [
-                  { name: 'Entreprise', path: '/organisation' },
-                  { name: 'Modules', path: '/settings/modules' },
-                  ...(has('reponses_auto') ? [{ name: 'Réponses automatiques', path: '/settings/auto-replies' }] : []),
-                  ...(has('agents_ia') ? [{ name: 'Agents IA', path: '/ai-agents' }] : []),
-                  ...(has('rdv') ? [{ name: 'Réservation en ligne', path: '/settings/booking' }] : []),
+                  ...group('Agenda', [
+                      ...(has('rdv') ? [{ name: 'Réservation en ligne', path: '/settings/booking' }] : []),
+                      ...(agenda ? [{ name: 'Intervenants', path: '/settings/staff' }] : []),
+                      ...(has('rdv') ? [{ name: 'Fermetures', path: '/settings/closures' }] : []),
+                      ...(!belyah && (agenda || has('ressources') || has('vehicules')) ? [{ name: 'Occupation', path: '/settings/occupation' }] : []),
+                  ]),
                   { name: 'Ma page en ligne', path: '/settings/online-page' },
-                  ...(agenda ? [{ name: 'Intervenants', path: '/settings/staff' }] : []),
-                  ...(has('rdv') ? [{ name: 'Fermetures', path: '/settings/closures' }] : []),
-                  ...(has('fidelite') ? [{ name: 'Fidélité', path: '/settings/loyalty' }] : []),
-                  ...(has('prospects') ? [{ name: 'Prospects', path: '/settings/prospects' }] : []),
-                  { name: 'Segments RFM', path: '/settings/rfm' },
-                  ...(agenda || has('ressources') || has('vehicules') ? [{ name: 'Occupation', path: '/settings/occupation' }] : []),
-                  { name: 'Rapports', path: '/settings/reports' },
-                  { name: 'Mon offre', path: '/settings/offre' },
+                  ...group('WhatsApp', [
+                      ...(whatsappApiEnabled ? [{ name: 'WhatsApp', path: '/settings/whatsapp' }] : []),
+                      ...(has('reponses_auto') ? [{ name: 'Réponses automatiques', path: '/settings/auto-replies' }] : []),
+                      ...(has('agents_ia') ? [{ name: 'Agents IA', path: '/ai-agents' }] : []),
+                  ]),
+                  ...group('Clients', [
+                      ...(has('fidelite') ? [{ name: 'Fidélité', path: '/settings/loyalty' }] : []),
+                      ...(!belyah && has('prospects') ? [{ name: 'Prospects', path: '/settings/prospects' }] : []),
+                      ...(!belyah ? [{ name: 'Segments RFM', path: '/settings/rfm' }] : []),
+                  ]),
+                  ...group('Équipe', [
+                      { name: 'Utilisateurs & rôles', path: '/users', alsoActiveOn: ['/roles'] },
+                      { name: 'Journal', path: '/settings/audit' },
+                  ]),
+                  ...group('Mon offre', [
+                      { name: 'Mon offre', path: '/settings/offre' },
+                      { name: 'Rapports', path: '/settings/reports' },
+                  ]),
               ]
             : []),
-        { name: has('lieux') ? 'Marques & boutiques' : 'Établissement', path: '/stores' },
-        ...(canManageOrganization ? [{ name: 'Utilisateurs & rôles', path: '/users', alsoActiveOn: ['/roles'] }] : []),
-        ...(canManageOrganization && whatsappApiEnabled ? [{ name: 'WhatsApp', path: '/settings/whatsapp' }] : []),
-        ...(canManageOrganization ? [{ name: 'Journal', path: '/settings/audit' }] : []),
     ];
 
     const sections: NavSection[] = [
@@ -319,7 +337,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
     }
 
     // Libellés traduits à l'affichage (anglais : lang/en.json).
-    return sections.map((sec) => ({ ...sec, name: t(sec.name), tabs: sec.tabs.map((tab) => ({ ...tab, name: t(tab.name) })) }));
+    return sections.map((sec) => ({ ...sec, name: t(sec.name), tabs: sec.tabs.map((tab) => ({ ...tab, name: t(tab.name), children: tab.children?.map((c) => ({ ...c, name: t(c.name) })) })) }));
 }
 
 export function matches(url: string, path: string): boolean {
@@ -327,7 +345,7 @@ export function matches(url: string, path: string): boolean {
 }
 
 export function tabIsActive(url: string, tab: NavTab): boolean {
-    return [tab.path, ...(tab.alsoActiveOn ?? [])].some((path) => matches(url, path));
+    return [tab.path, ...(tab.alsoActiveOn ?? [])].some((path) => matches(url, path)) || (tab.children ?? []).some((c) => tabIsActive(url, c));
 }
 
 /** Rubrique de la page courante : celle dont un onglet (ou le chemin) correspond. */
