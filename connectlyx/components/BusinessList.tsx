@@ -265,6 +265,18 @@ export function BusinessList() {
                       {b.sector_label}{b.price_from !== null ? <> · dès <b className="text-ink">{formatPrice(b.price_from)}</b></> : null}
                       {b.profile === 'independant' && (b.modes?.length ?? 0) > 0 ? ` · ${b.modes!.map((m) => MODES[m]).filter(Boolean).join(', ')}` : ''}
                     </p>
+                    {(b.services?.length ?? 0) > 0 && (
+                      <ul className="mt-2 divide-y divide-line rounded-xl border border-line text-sm">
+                        {b.services!.map((s) => (
+                          <li key={s.id}>
+                            <Link href={`${vitrine}&item=${s.id}`} prefetch={false} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-soft">
+                              <span className="min-w-0 truncate font-medium">{s.name}</span>
+                              <span className="shrink-0 text-muted">{[s.duration_minutes ? `${s.duration_minutes} min` : null, s.price ? formatPrice(s.price) : 'Sur devis'].filter(Boolean).join(' · ')}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {b.bookable && (
                       <div className="mt-2 grid w-fit grid-cols-[auto_repeat(3,4.75rem)] items-center gap-1.5 text-xs">
                         {(['am', 'pm'] as const).map((part) => (

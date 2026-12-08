@@ -100,7 +100,15 @@ class MarketplaceController extends Controller
             ->map(fn ($n, $key) => ['value' => $key, 'count' => $n])->values();
 
         return response()->json([
-            'businesses' => $all->filter(fn ($b) => $matches($b))->map(fn ($b) => collect($b)->except('keywords')->all())->values(),
+            'businesses' => $all->filter(fn ($b) => $matches($b))->map(function ($b) use ($q) {
+                // Carte de la liste : 3 services, ceux qui répondent à la recherche d'abord.
+                $services = collect($b['all_services']);
+                $hits = $q === '' ? collect() : $services->filter(fn ($s) => str_contains(mb_strtolower($s['name']), $q));
+                $b['services'] = $hits->merge($services->diffKeys($hits))->take(3)->values()->all();
+                $b['services_matched'] = $hits->count();
+
+                return collect($b)->except(['keywords', 'all_services'])->all();
+            })->values(),
             // Compteur de l'accueil : visites du jour.
             'visits_today' => MarketplaceStats::visitsToday(),
             'filters' => [
@@ -158,7 +166,7 @@ class MarketplaceController extends Controller
         $bookableIds = $bookable ? $booking->services($organization)->pluck('id')->all() : [];
 
         return response()->json([
-            ...collect($this->summary($organization))->except('keywords')->all(),
+            ...collect($this->summary($organization))->except(['keywords', 'all_services'])->all(),
             'problem' => $organization->marketplace_problem,
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
@@ -938,6 +946,10 @@ class MarketplaceController extends Controller
             'deals_count' => $deals->count(),
             'best_discount' => $deals->map(fn (MarketplaceDeal $d) => $d->old_price ? (int) round((1 - $d->price / $d->old_price) * 100) : 0)->max() ?: null,
             'keywords' => $names,
+            // Services montrés sur la carte de la liste (le tri se fait dans index()).
+            'all_services' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)
+                ->orderByRaw('image_path is null')->orderBy('name')->limit(40)->get(['id', 'name', 'price', 'duration_minutes'])
+                ->map(fn (CatalogItem $i) => ['id' => $i->id, 'name' => $i->name, 'price' => $i->price !== null ? (int) $i->price : null, 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null])->all(),
         ];
     }
 

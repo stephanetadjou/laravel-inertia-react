@@ -36,6 +36,9 @@ export interface Business {
   cover_url?: string | null; // première photo du catalogue
   services_count: number;
   price_from: number | null;
+  // Liste : 3 services de la carte (ceux de la recherche d'abord).
+  services?: { id: number; name: string; price: number | null; duration_minutes?: number | null }[];
+  services_matched?: number;
   bookable: boolean;
   featured?: boolean; // « À la une » : espace pub payant
   point?: { lat: number; lng: number } | null; // position sur la carte
