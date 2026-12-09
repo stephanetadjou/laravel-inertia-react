@@ -42,6 +42,11 @@ class ImportUnclaimedShowcases extends Command
             ['Soin du corps', 60, ['🧴', '#16807A', '#8FD3C8']],
             ['Soin du visage', 60, ['🧖🏾‍♀️', '#6D4C41', '#D7A86E']],
         ]],
+        'sport' => ['sport', 'Salle de sport', [
+            ['Séance à l’unité', 90, ['🏋🏾', '#0D47A1', '#64B5F6']],
+            ['Abonnement mensuel', 60, ['📅', '#1B5E20', '#81C784']],
+            ['Coaching personnel', 60, ['📣', '#E65100', '#FFB74D']],
+        ]],
         'barbier' => ['beaute', 'Barbier', [
             ['Coupe homme', 30, ['✂️', '#263238', '#90A4AE']],
             ['Dégradé', 40, ['💈', '#37474F', '#B0BEC5']],
@@ -65,7 +70,7 @@ class ImportUnclaimedShowcases extends Command
             $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
             foreach ($orgs as $o) {
                 $text = $o->name.' '.$o->activity.' '.CatalogItem::where('organization_id', $o->id)->pluck('name')->implode(' ');
-                $o->forceFill(['marketplace_tags' => BelyahTags::guess($text)])->save();
+                $o->forceFill(['marketplace_tags' => BelyahTags::guess($text, $o->sector === 'sport' ? 'mixte' : 'femme')])->save();
                 $this->line($o->name.' : '.implode(', ', $o->marketplace_tags));
             }
 
@@ -125,7 +130,7 @@ class ImportUnclaimedShowcases extends Command
             DigitalCard::where('organization_id', $organization->id)->delete();
             $organization->forceFill([
                 'claim_status' => MarketplaceClaims::UNCLAIMED, 'marketplace_universe' => null,
-                'marketplace_tags' => BelyahTags::guess($row['nom'].' '.$row['categorie'].' '.$activity.' '.implode(' ', array_column($services, 0))),
+                'marketplace_tags' => BelyahTags::guess($row['nom'].' '.$row['categorie'].' '.$activity.' '.implode(' ', array_column($services, 0)), $sector === 'sport' ? 'mixte' : 'femme'),
             ])->save();
 
             $store = $organization->stores()->first();
@@ -152,6 +157,7 @@ class ImportUnclaimedShowcases extends Command
         $c = Str::lower(Str::ascii($category));
 
         return match (true) {
+            str_contains($c, 'gym'), str_contains($c, 'fitness'), str_contains($c, 'sport'), str_contains($c, 'pilates'), str_contains($c, 'piscine'), str_contains($c, 'boxing') => 'sport',
             str_contains($c, 'barb'), str_contains($c, 'masculin'), str_contains($c, 'homme'), str_contains($c, "men's") => 'barbier',
             str_contains($c, 'coiffure'), str_contains($c, 'hair') => 'coiffure',
             str_contains($c, 'manucure') => 'manucure',

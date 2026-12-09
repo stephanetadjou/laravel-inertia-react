@@ -19,6 +19,9 @@ class StockPhotos
 
     /** Mot-clé du nom de la prestation => famille de photos. */
     private const FAMILIES = [
+        'seance' => 'fitness',
+        'abonnement' => 'fitness',
+        'coaching' => 'fitness',
         'barbe' => 'barbier',
         'degrade' => 'barbier',
         'homme' => 'barbier',

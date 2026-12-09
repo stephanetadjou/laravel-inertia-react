@@ -55,6 +55,16 @@ class BelyahTags
             'soins-corps' => ['Soins du corps', '🧴', ['corps', 'gommage', 'enveloppement']],
             'minceur' => ['Minceur', '⚖️', ['minceur', 'amincissant', 'drainage']],
         ]],
+        'sport' => ['Sport', [
+            'musculation' => ['Musculation', '🏋🏾', ['gym', 'musculation', 'body', 'force', 'salle de sport']],
+            'fitness-cardio' => ['Fitness et cardio', '🏃🏾‍♀️', ['fitness', 'cardio', 'energy']],
+            'coaching' => ['Coaching personnel', '📣', ['coach', 'one on one', 'coaching', 'particulier']],
+            'cours-collectifs' => ['Cours collectifs', '👯🏾', ['cours collectif', 'zumba', 'aerobic', 'club']],
+            'yoga-pilates' => ['Yoga et Pilates', '🧘🏾‍♀️', ['yoga', 'pilates']],
+            'boxe' => ['Boxe et arts martiaux', '🥊', ['boxe', 'boxing', 'karate', 'judo', 'taekwondo']],
+            'natation' => ['Piscine et natation', '🏊🏾', ['piscine', 'natation', 'aquatique']],
+            'gymnastique' => ['Gymnastique', '🤸🏾', ['gymnastique']],
+        ]],
         'pratique' => ['Pratique', [
             'domicile' => ['À domicile', '🏠', ['domicile']],
         ]],
@@ -96,7 +106,7 @@ class BelyahTags
     }
 
     /** Devine les catégories d'après le nom, le métier et les prestations ; « Femme » par défaut. */
-    public static function guess(string $text): array
+    public static function guess(string $text, string $default = 'femme'): array
     {
         $t = ' '.Str::lower(Str::ascii($text)).' ';
         $found = [];
@@ -110,8 +120,8 @@ class BelyahTags
                 }
             }
         }
-        if (! array_intersect($found, ['homme', 'mixte'])) {
-            $found[] = 'femme';
+        if (! array_intersect($found, ['homme', 'femme', 'mixte'])) {
+            $found[] = $default;
         }
 
         return self::clean(array_unique($found));
