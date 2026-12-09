@@ -65,7 +65,9 @@ const TRUST: [string, string, string][] = [
   ['📍', 'Près de chez vous', 'Par ville et par quartier'],
 ];
 /** Carte d'un pro : couverture, logo, univers, ville, prix d'appel. */
-function ProCard({ b, wide = false }: { b: Business; wide?: boolean }) {
+function ProCard({ b, wide = false, tagLabels = {} }: { b: Business; wide?: boolean; tagLabels?: Record<string, string> }) {
+  // Ce que fait le pro : ses prestations, sinon ses catégories (vitrine pas encore revendiquée).
+  const what = (b.services ?? []).length > 0 ? (b.services ?? []).map((x) => x.name) : (b.tags ?? []).filter((t) => !['femme', 'homme', 'mixte', 'enfant'].includes(t)).map((t) => tagLabels[t] ?? t);
   return (
     <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className={`group ${wide ? 'w-full' : 'w-[240px] shrink-0 snap-start md:w-[270px]'} overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5`}>
       <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
@@ -80,14 +82,19 @@ function ProCard({ b, wide = false }: { b: Business; wide?: boolean }) {
           <span className="block truncate text-xs text-muted">{b.sector_label} · {b.cities[0] ?? ''}</span>
         </span>
       </span>
+      {what.length > 0 && (
+        <span className="flex flex-wrap gap-1.5 border-t border-line px-3.5 py-2.5">
+          {what.slice(0, 4).map((w) => <span key={w} className="rounded-full bg-soft px-2 py-0.5 text-[11px] text-ink/80">{w}</span>)}
+        </span>
+      )}
       {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
     </Link>
   );
 }
 
-type FeedTab = 'all' | 'deal' | 'offer' | 'coach' | 'business';
-const TITLES: Record<FeedTab, string> = { all: '✨ Services et bons plans', deal: '🔥 Bons plans', offer: '✂️ Services', coach: '🧑‍🏫 Coachs', business: '🏪 Entreprises' };
-const FILTERS: [FeedTab, string][] = [['all', 'Pour vous'], ['deal', 'Bons plans'], ['offer', 'Services'], ['coach', 'Coachs'], ['business', 'Entreprises']];
+type FeedTab = 'all' | 'deal' | 'coach' | 'business';
+const TITLES: Record<FeedTab, string> = { all: '✨ Bons plans et pros près de chez vous', deal: '🔥 Bons plans', coach: '🧑‍🏫 Coachs', business: '🏪 Entreprises' };
+const FILTERS: [FeedTab, string][] = [['all', 'Pour vous'], ['deal', 'Bons plans'], ['coach', 'Coachs'], ['business', 'Entreprises']];
 
 export function FeedCard({ i, onOpen, from }: { i: FeedItem; onOpen?: () => void; from?: Point | null }) {
   const dist = from && i.business.point ? formatKm(km(from, i.business.point)) : null;
@@ -129,8 +136,9 @@ export function HomeFeed() {
   const [visits, setVisits] = useState<number | undefined>();
   const [error, setError] = useState(false);
   const [biz, setBiz] = useState<Business[]>([]);
+  const [tagLabels, setTagLabels] = useState<Record<string, string>>({});
   useEffect(() => {
-    listBusinesses({ country: 'GA' }).then((r) => setBiz(r.businesses)).catch(() => {});
+    listBusinesses({ country: 'GA' }).then((r) => { setBiz(r.businesses); setTagLabels(Object.fromEntries((r.filters?.tags ?? []).map((t) => [t.value, t.label]))); }).catch(() => {});
   }, []);
   const top = [...biz].sort((x, y) => Number(!!y.featured) - Number(!!x.featured) || y.services_count - x.services_count).slice(0, 10);
   const cityLinks = [...new Set(biz.flatMap((b) => b.cities))].sort();
@@ -156,8 +164,10 @@ export function HomeFeed() {
   }).map((x) => x.i);
   const deals = sorted.filter((i) => i.kind === 'deal' || i.kind === 'sponsored');
   const [tab, setTab] = useState<FeedTab>('all');
-  const shown = tab === 'deal' ? deals : tab === 'offer' ? sorted.filter((i) => i.kind === 'offer') : sorted;
-  const pros = biz.filter((b) => (tab === 'coach' ? b.profile === 'independant' : b.profile !== 'independant'));
+  // Pas de fil service par service (trop chargé) : les bons plans, puis les pros avec leurs prestations.
+  const shown = deals;
+  const pros = biz.filter((b) => (tab === 'coach' ? b.profile === 'independant' : tab === 'business' ? b.profile !== 'independant' : true))
+    .sort((x, y) => Number(!!y.featured) - Number(!!x.featured) || (geo.pos && x.point && y.point ? km(geo.pos, x.point) - km(geo.pos, y.point) : 0));
   const stories = deals.slice(0, 10);
   const [swipe, setSwipe] = useState<number | null>(null);
 
@@ -239,7 +249,7 @@ export function HomeFeed() {
           </div>
           <div className="-mx-4 mt-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
             {top.map((b) => (
-              <ProCard key={b.slug} b={b} />
+              <ProCard key={b.slug} b={b} tagLabels={tagLabels} />
             ))}
           </div>
         </section>
@@ -325,7 +335,7 @@ export function HomeFeed() {
         <div className="mb-3 mt-4 flex items-end justify-between">
           <div>
             <h2 className="font-display text-xl font-bold md:text-2xl">{TITLES[tab]}</h2>
-            {tab === 'all' && <p className="text-xs text-muted md:text-sm">Services sponsorisés et bons plans d’abord, puis les services des pros près de chez vous.</p>}
+            {tab === 'all' && <p className="text-xs text-muted md:text-sm">Les bons plans d’abord, puis les entreprises et les coachs près de chez vous.</p>}
           </div>
           <Link href="/tout/" className="shrink-0 text-sm font-semibold text-green-text">
             Voir tout →
@@ -340,22 +350,20 @@ export function HomeFeed() {
             ))}
           </div>
         )}
-        {items && items.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas encore de service dans votre ville. Revenez bientôt !</p>}
-        {items && items.length > 0 && (tab === 'coach' || tab === 'business') && (
+        {(tab === 'all' || tab === 'deal') && shown.length > 0 && (
+          <div className="mb-6 grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {shown.slice(0, 12).map((i) => (
+              <FeedCard key={i.id} i={i} from={geo.pos} onOpen={() => setSwipe(deals.indexOf(i))} />
+            ))}
+          </div>
+        )}
+        {tab === 'deal' && items && shown.length === 0 && <p className="rounded-2xl bg-soft p-6 text-center text-muted">Pas de bon plan en ce moment.</p>}
+        {tab !== 'deal' && (
           pros.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {pros.slice(0, 24).map((b) => <ProCard key={b.slug} b={b} wide />)}
+              {pros.slice(0, 24).map((b) => <ProCard key={b.slug} b={b} wide tagLabels={tagLabels} />)}
             </div>
           ) : <p className="rounded-2xl bg-soft p-6 text-center text-muted">{tab === 'coach' ? 'Pas encore de coach' : 'Pas encore d’entreprise'} dans votre ville.</p>
-        )}
-        {items && items.length > 0 && tab !== 'coach' && tab !== 'business' && (
-          shown.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {shown.slice(0, 24).map((i) => (
-                <FeedCard key={i.id} i={i} from={geo.pos} onOpen={i.kind === 'deal' || i.kind === 'sponsored' ? () => setSwipe(deals.indexOf(i)) : undefined} />
-              ))}
-            </div>
-          ) : <p className="rounded-2xl bg-soft p-6 text-center text-muted">{tab === 'deal' ? 'Pas de bon plan en ce moment.' : 'Rien à afficher pour ce filtre.'}</p>
         )}
 
       </div>
