@@ -108,10 +108,11 @@ class MarketplaceController extends Controller
                 // Carte de la liste : 3 services, ceux qui répondent à la recherche d'abord.
                 $services = collect($b['all_services']);
                 $hits = $q === '' ? collect() : $services->filter(fn ($s) => str_contains(mb_strtolower($s['name']), $q));
-                $b['services'] = $hits->merge($services->diffKeys($hits))->take(3)->values()->all();
+                // Vitrine à revendiquer : prestations types non publiées (le pro les confirmera).
+                $b['services'] = $b['unclaimed'] ? [] : $hits->merge($services->diffKeys($hits))->take(3)->values()->all();
                 $b['services_matched'] = $hits->count();
 
-                return collect($b)->except(['keywords', 'all_services'])->all();
+                return collect($b)->except(['keywords', 'all_services', 'unclaimed'])->all();
             })->values(),
             // Compteur de l'accueil : visites du jour.
             'visits_today' => MarketplaceStats::visitsToday(),
@@ -997,6 +998,7 @@ class MarketplaceController extends Controller
             'best_discount' => $deals->map(fn (MarketplaceDeal $d) => $d->old_price ? (int) round((1 - $d->price / $d->old_price) * 100) : 0)->max() ?: null,
             'keywords' => $names,
             // Services montrés sur la carte de la liste (le tri se fait dans index()).
+            'unclaimed' => MarketplaceClaims::isUnclaimed($organization),
             'all_services' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)
                 ->orderByRaw('image_path is null')->orderBy('name')->limit(40)->get(['id', 'name', 'price', 'duration_minutes'])
                 ->map(fn (CatalogItem $i) => ['id' => $i->id, 'name' => $i->name, 'price' => $i->price !== null ? (int) $i->price : null, 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null])->all(),

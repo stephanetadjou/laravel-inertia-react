@@ -151,7 +151,15 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
       {on('accueil', 'prestations', 'a-propos', 'conseils') && <div className="mx-auto grid max-w-wide gap-8 px-4 py-8 sm:py-12 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-10">
           {/* Prestations : chacune avec son bouton de réservation. */}
-          {on('accueil', 'prestations') && services.length > 0 && (
+          {/* Vitrine à revendiquer : les prestations ne sont pas encore confirmées par le pro. */}
+          {on('accueil', 'prestations') && b.claim && (
+            <section id="catalogue" className="scroll-mt-28 rounded-2xl border border-line bg-soft p-5">
+              <h2 className="font-display text-xl font-bold">Prestations et tarifs</h2>
+              <p className="mt-1 text-sm text-muted">Les prestations et tarifs de {b.name} seront bientôt disponibles. En attendant, écrivez-lui sur WhatsApp pour connaître ses services.</p>
+              {wa && <a href={wa} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95">Écrire sur WhatsApp</a>}
+            </section>
+          )}
+          {on('accueil', 'prestations') && !b.claim && services.length > 0 && (
             <section id="catalogue" className="scroll-mt-28">
               {page !== 'prestations' && <h2 className="font-display text-2xl font-bold sm:text-3xl">{mini ? 'Nos prestations phares' : 'Prestations'}</h2>}
               <p className="mt-1 text-sm text-muted">Choisissez votre prestation et réservez votre créneau en ligne.</p>
