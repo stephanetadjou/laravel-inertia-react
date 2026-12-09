@@ -125,7 +125,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
             <Avatar name={b.name} url={b.logo_url} size="h-14 w-14 text-lg" />
             <div className="min-w-0">
               <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{b.name}</h1>
-              <p className="text-sm text-muted">📍 {place} · {[b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')}</p>
+              <p className="text-sm text-muted">📍 {place} · {[b.sector_label, b.profile === 'independant' ? 'Indépendant' : null].filter(Boolean).join(' · ')}{(b.views ?? 0) > 0 ? ` · 👁 ${b.views} visite${b.views! > 1 ? 's' : ''}` : ''}</p>
               {b.slogan && <p className="text-sm font-semibold text-green-text">{b.slogan}</p>}
             </div>
           </div>

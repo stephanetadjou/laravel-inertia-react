@@ -22,6 +22,13 @@ class MarketplaceStats
     }
 
     /** Visites de l'accueil aujourd'hui. */
+    /** Visites de la page de chaque pro depuis son arrivée sur Belyah (organisation => nombre). */
+    public static function views(): array
+    {
+        return cache()->remember('belyah.views', 300, fn () => DB::table('marketplace_stats')->where('type', 'view')->whereNotNull('organization_id')
+            ->groupBy('organization_id')->selectRaw('organization_id, sum(count) as n')->pluck('n', 'organization_id')->map(fn ($n) => (int) $n)->all());
+    }
+
     public static function visitsToday(): int
     {
         return (int) DB::table('marketplace_stats')->whereNull('organization_id')->where('type', 'visit')

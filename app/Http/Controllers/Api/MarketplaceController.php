@@ -187,6 +187,7 @@ class MarketplaceController extends Controller
             // Numéro Belyah : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
             'assistant_number' => MarketplaceClaims::isUnclaimed($organization) ? null : FahberRelay::number(),
             // À revendiquer : bandeau « Êtes-vous ce professionnel ? » ; demande déjà envoyée et en cours de vérification.
+            'views' => MarketplaceStats::views()[$organization->id] ?? 0,
             'claim' => MarketplaceClaims::isUnclaimed($organization) ? [
                 'pending' => MarketplaceClaim::where('organization_id', $organization->id)->where('status', 'pending')->exists(),
                 'roles' => MarketplaceClaim::ROLES,
@@ -998,6 +999,8 @@ class MarketplaceController extends Controller
             'best_discount' => $deals->map(fn (MarketplaceDeal $d) => $d->old_price ? (int) round((1 - $d->price / $d->old_price) * 100) : 0)->max() ?: null,
             'keywords' => $names,
             // Services montrés sur la carte de la liste (le tri se fait dans index()).
+            // Compteur de visites de la page du pro (liste et vitrine).
+            'views' => MarketplaceStats::views()[$organization->id] ?? 0,
             'unclaimed' => MarketplaceClaims::isUnclaimed($organization),
             'all_services' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)
                 ->orderByRaw('image_path is null')->orderBy('name')->limit(40)->get(['id', 'name', 'price', 'duration_minutes'])

@@ -25,6 +25,7 @@ export interface Business {
   profile?: 'structure' | 'independant';
   modes?: string[]; // indépendant : domicile, en_ligne, sur_place
   tags?: string[]; // catégories : femme, homme, coiffure-africaine…
+  views?: number; // visites de la page du pro
   sector_label: string;
   country: string; // code ISO (GA, CM…)
   country_label: string;
