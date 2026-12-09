@@ -10,6 +10,7 @@ use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\MarketplaceClaims;
 use App\Services\MarketplaceSignup;
 use App\Services\PhoneNormalizer;
+use App\Support\StockPhotos;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
  */
 class ImportUnclaimedShowcases extends Command
 {
-    protected $signature = 'belyah:vitrines-a-revendiquer {file : Chemin du CSV} {--city=Libreville}';
+    protected $signature = 'belyah:vitrines-a-revendiquer {file? : Chemin du CSV} {--city=Libreville} {--photos : Remettre les photos du métier sur toutes les vitrines à revendiquer}';
 
     protected $description = 'Crée les vitrines « à revendiquer » des pros d\'une liste (CSV)';
 
@@ -49,6 +50,13 @@ class ImportUnclaimedShowcases extends Command
 
     public function handle(MarketplaceSignup $signup): int
     {
+        if ($this->option('photos')) {
+            $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
+            $orgs->each(fn (Organization $o) => StockPhotos::apply($o));
+            $this->info("Photos mises sur {$orgs->count()} vitrine(s) à revendiquer.");
+
+            return self::SUCCESS;
+        }
         $file = (string) $this->argument('file');
         if (! is_readable($file)) {
             $this->error("Fichier introuvable : {$file}");
@@ -99,10 +107,12 @@ class ImportUnclaimedShowcases extends Command
             $store = $organization->stores()->first();
             $store?->forceFill(['booking_hours' => $this->hours($row['fermeture'] ?? null)] + $this->point($row['adresse'] ?? ''))->save();
 
+            // Photos professionnelles du métier ; illustration dessinée seulement si la banque n'en a pas.
             foreach ($services as [$name, , $art]) {
                 CatalogItem::where('organization_id', $organization->id)->where('name', $name)
                     ->update(['image_path' => $this->draw($organization, $name, $art)]);
             }
+            StockPhotos::apply($organization);
 
             $this->info("Créée : {$organization->name} ({$organization->slug})");
             $created++;

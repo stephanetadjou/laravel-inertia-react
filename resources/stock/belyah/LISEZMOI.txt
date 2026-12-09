@@ -1,0 +1,3 @@
+Photos professionnelles Unsplash (licence Unsplash : usage commercial gratuit, sans attribution obligatoire).
+Illustrent les vitrines Belyah « à revendiquer » en attendant les photos du pro (App\Support\StockPhotos).
+Une famille par dossier : coiffure, manucure, visage, massage, salon.
