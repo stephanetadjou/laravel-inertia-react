@@ -43,3 +43,11 @@ export const UNIVERSES: Universe[] = [
 ];
 
 export const sectorHref = (u: string, q?: string) => `/explorer/?activite=${u}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
+
+/** Catégories de l'annuaire par univers (mêmes clés que BelyahTags côté API). */
+export const UNIVERSE_CATEGORIES: Record<string, [string, string, string][]> = {
+  eclat: [['pour', 'femme', '👩🏾 Femme'], ['pour', 'homme', '👨🏾 Homme'], ['pour', 'enfant', '🧒🏾 Enfant'], ['cat', 'coiffure-africaine', 'Coiffure africaine'], ['cat', 'cheveux-naturels', 'Cheveux naturels'], ['cat', 'locks', 'Locks'], ['cat', 'tissages-perruques', 'Tissages et perruques'], ['cat', 'coiffure-libanaise', 'Coiffure libanaise'], ['cat', 'coiffure-indienne', 'Coiffure indienne'], ['cat', 'coupe-homme', 'Coupe homme et dégradé'], ['cat', 'barbe', 'Barbe'], ['cat', 'manucure', 'Manucure et pédicure'], ['cat', 'soins-visage', 'Soins du visage'], ['cat', 'maquillage', 'Maquillage'], ['cat', 'domicile', 'À domicile']],
+  energie: [['cat', 'musculation', 'Musculation'], ['cat', 'fitness-cardio', 'Fitness et cardio'], ['cat', 'coaching', 'Coaching personnel'], ['cat', 'cours-collectifs', 'Cours collectifs'], ['cat', 'yoga-pilates', 'Yoga et Pilates'], ['cat', 'boxe', 'Boxe et arts martiaux'], ['cat', 'natation', 'Piscine et natation']],
+  vitalite: [['cat', 'massage', 'Massage'], ['cat', 'spa', 'Spa, hammam, sauna'], ['cat', 'soins-corps', 'Soins du corps'], ['cat', 'minceur', 'Minceur']],
+  image: [['cat', 'portrait', 'Portrait et shooting'], ['cat', 'mariage-evenement', 'Mariage et événements'], ['cat', 'video', 'Vidéo et films'], ['cat', 'photo-identite', 'Photo d’identité et tirages']],
+};

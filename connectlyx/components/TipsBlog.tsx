@@ -11,7 +11,7 @@ import { authorName, type TipsData, tipImage, tipUrl } from '@/lib/tips';
  * métier et thème. Chaque carte mène au conseil, puis aux pros à contacter.
  */
 export function TipsBlog({ data }: { data: TipsData }) {
-  const [univers, setUnivers] = useState('');
+  const [univers, setUnivers] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('univers') ?? '' : ''));
   const [trade, setTrade] = useState('');
   const [theme, setTheme] = useState('');
   const [q, setQ] = useState('');

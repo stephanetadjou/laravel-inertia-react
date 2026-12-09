@@ -70,7 +70,7 @@ export function HomeDeals({ country, city, sector }: { country?: string; city?: 
 /* Onglet Bons plans : toutes les offres du jour, filtrables par activité et ville, triables. */
 export function AllDeals() {
   const [deals, setDeals] = useState<Deal[] | null>(null);
-  const [sector, setSector] = useState('');
+  const [sector, setSector] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('univers') ?? '' : ''));
   const [city, setCity] = useState('');
   const [sort, setSort] = useState<'fin' | 'remise' | 'prix'>('fin');
   useEffect(() => {

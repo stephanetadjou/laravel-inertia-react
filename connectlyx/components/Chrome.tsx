@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { AccountMenuLink } from '@/components/AccountMenuLink';
 import { PRO_URL } from '@/lib/api';
-import { UNIVERSES, sectorHref } from '@/lib/universes';
+import { UNIVERSES, UNIVERSE_CATEGORIES, sectorHref } from '@/lib/universes';
 
 /* En-tête et pied de page Belyah. « Vous êtes un pro ? » mène à belyah.com/pro. */
 
@@ -55,12 +55,43 @@ function UniverseMenu() {
                     </li>
                   ))}
                 </ul>
+                {(UNIVERSE_CATEGORIES[u.key] ?? []).length > 0 && (
+                  <div className="md:col-start-2">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Catégories</p>
+                    <div className="flex flex-wrap gap-2">
+                      {UNIVERSE_CATEGORIES[u.key].map(([k, v, l]) => (
+                        <Link key={v} href={`/explorer/?activite=${u.key}&${k}=${v}`} className="rounded-full border border-line px-3 py-1 text-sm text-ink/85 hover:border-green hover:text-ink">{l}</Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </li>
         ))}
-        <li><Link href="/bons-plans/" className="inline-block px-3 py-3 text-[15px] font-semibold text-ink/80 hover:text-ink">🔥 Bons plans</Link></li>
-        <li><Link href="/conseils/" className="inline-block px-3 py-3 text-[15px] font-semibold text-ink/80 hover:text-ink">💡 Conseils &amp; Astuces</Link></li>
+        {([['/bons-plans/', '🔥 Bons plans', 'Les offres aux heures creuses, par univers.'], ['/conseils/', '💡 Conseils & Astuces', 'Les conseils des pros, par univers.']] as const).map(([href, label, hint]) => (
+          <li key={href} className="group">
+            <Link href={href} className="inline-block border-b-2 border-transparent px-3 py-3 text-[15px] font-semibold text-ink/80 group-hover:border-green group-hover:text-ink">{label}</Link>
+            <div className="invisible absolute inset-x-0 top-full z-40 border-b border-line bg-white opacity-0 shadow-float transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+              <div className="mx-auto grid max-w-wide gap-8 px-6 py-6 md:grid-cols-[220px_1fr]">
+                <div>
+                  <p className="font-display text-2xl font-bold">{label}</p>
+                  <p className="text-sm text-muted">{hint}</p>
+                  <Link href={href} className="mt-3 inline-block text-sm font-semibold text-green-text hover:underline">Tout voir →</Link>
+                </div>
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-4">
+                  {UNIVERSES.map((u) => (
+                    <li key={u.key}>
+                      <Link href={`${href}?univers=${u.key}`} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[15px] text-ink/85 hover:bg-soft hover:text-ink">
+                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: u.color }} aria-hidden />{u.label} <span className="text-muted">· {u.tagline}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </li>
+        ))}
       </ul>
     </nav>
   );
