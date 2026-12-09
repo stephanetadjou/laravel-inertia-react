@@ -4,6 +4,7 @@ import { AppShots } from '@/components/ProSection';
 import HeroScene from '@/components/pro/HeroScene';
 import { ProStats } from '@/components/pro/ProStats';
 import { demoUrl } from '@/components/pro/ProChrome';
+import { LaunchOffer } from '@/components/pro/LaunchOffer';
 import { TRIAL_URL } from '@/lib/pro';
 import { PRO_FEATURES } from '@/lib/proFeatures';
 import { UNIVERSES } from '@/lib/universes';
@@ -45,6 +46,7 @@ function Block({ dark = false, flip = false, kicker, title, text, points, visual
 export default function Page() {
   return (
     <>
+      <LaunchOffer />
       {/* 1. Premier écran sur le principe de ClientlyX : promesse centrée, boutons, puis les fonctions essentielles. */}
       <section className="bg-soft">
         <div className="mx-auto max-w-wide px-4 pb-14 pt-12 sm:pt-16">

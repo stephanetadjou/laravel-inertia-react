@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PricingPlans from '@/components/pro/PricingPlans';
 import { demoUrl } from '@/components/pro/ProChrome';
+import { LAUNCH_OFFER, LaunchOffer } from '@/components/pro/LaunchOffer';
 
 export const metadata: Metadata = {
   title: 'Tarifs Belyah Pro',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 const FAQ: [string, string][] = [
+  ['Comment profiter de l’offre de lancement ?', `Inscrivez-vous parmi les ${LAUNCH_OFFER.seats} premiers pros : votre premier mois de Solo, Équipe ou Premium est offert, après les 14 jours d’essai. Il est appliqué automatiquement par notre équipe à votre premier paiement, sans code à saisir.`],
   ['La vitrine est-elle vraiment gratuite ?', 'Oui, pour toujours. C’est votre carte de visite en ligne sur Belyah : vos prestations, vos prix, vos photos, et le chat avec vos clientes. Vous la mettez à jour quand vous voulez.'],
   ['Quand l’assistant IA WhatsApp est-il actif ?', 'Dès l’offre Solo, sur le numéro WhatsApp de Belyah : rien à connecter. Il répond à vos clientes 24 h/24 et prend leurs rendez-vous. Pendant l’essai de 14 jours, il répond jusqu’à 50 fois.'],
   ['L’assistant IA coûte-t-il en plus ?', 'Non, il est compris dans votre abonnement. Il peut répondre jusqu’à 300 fois par mois en Solo, 1 500 fois en Équipe et 5 000 fois en Premium : largement assez pour un salon. Les questions simples (prix, horaires, adresse) ne sont pas comptées. S’il ne connaît pas la réponse, il passe la conversation à votre équipe. Si la limite est atteinte, vos clientes peuvent toujours réserver avec les boutons.'],
@@ -20,6 +22,7 @@ const FAQ: [string, string][] = [
 export default function Page() {
   return (
     <>
+      <LaunchOffer />
       <section className="bg-soft">
         <div className="mx-auto max-w-wide px-4 py-14 text-center md:py-20">
           <h1 className="font-display text-4xl font-bold md:text-5xl">Des tarifs simples, en FCFA</h1>
