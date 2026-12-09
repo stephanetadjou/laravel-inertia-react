@@ -991,7 +991,7 @@ class MarketplaceController extends Controller
             'modes' => $organization->marketplace_modes ?? [],
             // Catégories (pour qui, spécialités) : pastilles de l'annuaire.
             'tags' => BelyahTags::of($organization),
-            'district' => preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null,
+            'district' => $organization->stores->firstWhere('district')?->district ?? (preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null),
             'hours' => $stores->first()?->bookingHours(),
             'deals_count' => $deals->count(),
             'best_discount' => $deals->map(fn (MarketplaceDeal $d) => $d->old_price ? (int) round((1 - $d->price / $d->old_price) * 100) : 0)->max() ?: null,

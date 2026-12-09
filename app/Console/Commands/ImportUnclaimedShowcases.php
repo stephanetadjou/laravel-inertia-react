@@ -11,6 +11,7 @@ use App\Services\MarketplaceClaims;
 use App\Services\MarketplaceSignup;
 use App\Services\PhoneNormalizer;
 use App\Support\BelyahTags;
+use App\Support\LibrevilleQuartiers;
 use App\Support\StockPhotos;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +27,7 @@ use Illuminate\Support\Str;
  */
 class ImportUnclaimedShowcases extends Command
 {
-    protected $signature = 'belyah:vitrines-a-revendiquer {file? : Chemin du CSV} {--city=Libreville} {--photos : Remettre les photos du métier sur toutes les vitrines à revendiquer} {--tags : Redéduire les catégories des vitrines à revendiquer}';
+    protected $signature = 'belyah:vitrines-a-revendiquer {file? : Chemin du CSV} {--city=Libreville} {--photos : Remettre les photos du métier sur toutes les vitrines à revendiquer} {--tags : Redéduire les catégories des vitrines à revendiquer} {--places : Remettre adresse et quartier depuis le fichier}';
 
     protected $description = 'Crée les vitrines « à revendiquer » des pros d\'une liste (CSV)';
 
@@ -71,6 +72,18 @@ class ImportUnclaimedShowcases extends Command
 
     public function handle(MarketplaceSignup $signup): int
     {
+        if ($this->option('places')) {
+            foreach ($this->rows((string) $this->argument('file')) as $row) {
+                $phone = PhoneNormalizer::normalize((string) ($row['telephone_e164'] ?? ''));
+                $store = $phone ? Store::where('booking_phone', $phone)->first() : null;
+                if ($store && Organization::whereKey($store->organization_id)->where('claim_status', MarketplaceClaims::UNCLAIMED)->exists()) {
+                    $store->forceFill($this->place($row['adresse'] ?? ''))->save();
+                    $this->line($row['nom'].' : '.($store->district ?? '—'));
+                }
+            }
+
+            return self::SUCCESS;
+        }
         if ($this->option('tags')) {
             $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
             foreach ($orgs as $o) {
@@ -139,7 +152,7 @@ class ImportUnclaimedShowcases extends Command
             ])->save();
 
             $store = $organization->stores()->first();
-            $store?->forceFill(['booking_hours' => $this->hours($row['fermeture'] ?? null)] + $this->point($row['adresse'] ?? ''))->save();
+            $store?->forceFill(['booking_hours' => $this->hours($row['fermeture'] ?? null)] + $this->place($row['adresse'] ?? ''))->save();
 
             // Photos professionnelles du métier ; illustration dessinée seulement si la banque n'en a pas.
             foreach ($services as [$name, , $art]) {
@@ -183,6 +196,23 @@ class ImportUnclaimedShowcases extends Command
     }
 
     /** Coordonnées écrites dans l'adresse (« 0.43, 9.42 »), sinon rien. */
+    /** Adresse, quartier reconnu et position (exacte si l'adresse a des coordonnées, sinon le centre du quartier). */
+    private function place(string $address): array
+    {
+        $q = LibrevilleQuartiers::find($address);
+        $clean = trim(preg_replace('/\s*,?\s*Libreville\s*$/iu', '', $address));
+
+        $base = array_filter([
+            'address' => $clean !== '' && ! preg_match('/^\d+$/', $clean) ? $clean : null,
+            'district' => $q[0] ?? null,
+            'latitude' => $q[1] ?? null,
+            'longitude' => $q[2] ?? null,
+        ], fn ($v) => $v !== null);
+
+        // Des coordonnées exactes dans l'adresse l'emportent sur le centre du quartier.
+        return $this->point($address) + $base;
+    }
+
     private function point(string $address): array
     {
         return preg_match('/(-?\d+\.\d{3,})\s*,\s*(-?\d+\.\d{3,})/', $address, $m) ? ['latitude' => (float) $m[1], 'longitude' => (float) $m[2]] : [];
@@ -205,5 +235,14 @@ SVG;
         Storage::disk('public')->put($path, $svg);
 
         return $path;
+    }
+
+    /** Lignes du fichier CSV (séparateur « ; »), indexées par l'en-tête. */
+    private function rows(string $file): array
+    {
+        $lines = array_values(array_filter(array_map('trim', file($file)), fn ($l) => $l !== ''));
+        $head = str_getcsv(ltrim(array_shift($lines), "\u{FEFF}"), ';');
+
+        return array_map(fn ($l) => array_combine($head, array_pad(str_getcsv($l, ';'), count($head), '')), $lines);
     }
 }
