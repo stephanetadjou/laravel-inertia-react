@@ -51,6 +51,38 @@ class StockPhotos
         return 'salon';
     }
 
+    /**
+     * Toutes les vitrines à revendiquer : chaque photo de la banque ne sert qu'à une seule
+     * vitrine (pas deux entreprises avec la même image). Les vitrines publiées passent d'abord.
+     */
+    public static function applyAll(): int
+    {
+        $used = [];
+        $count = 0;
+        $orgs = Organization::where('claim_status', 'unclaimed')->orderByDesc('marketplace_listed')->orderBy('id')->get();
+        foreach ($orgs as $organization) {
+            if (CatalogItem::where('organization_id', $organization->id)->where('image_path', 'like', '%salon-%.png')->exists()) {
+                continue; // vraies photos fournies (ex. Adora)
+            }
+            foreach (CatalogItem::where('organization_id', $organization->id)->orderBy('id')->get() as $item) {
+                $files = glob(resource_path(self::DIR.'/'.self::familyOf($item->name).'/*.jpg')) ?: [];
+                sort($files, SORT_NATURAL);
+                $free = array_values(array_diff($files, $used));
+                if ($free === []) {
+                    continue;
+                }
+                $file = $free[$organization->id % count($free)];
+                $used[] = $file;
+                $path = "vitrines/{$organization->id}/catalogue/".Str::slug($item->name).'.jpg';
+                Storage::disk('public')->put($path, file_get_contents($file));
+                $item->forceFill(['image_path' => $path])->save();
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
     /** Remplace les images des prestations de la vitrine par des photos de leur métier. */
     public static function apply(Organization $organization): int
     {

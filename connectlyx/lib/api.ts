@@ -26,6 +26,8 @@ export interface Business {
   modes?: string[]; // indépendant : domicile, en_ligne, sur_place
   tags?: string[]; // catégories : femme, homme, coiffure-africaine…
   views?: number; // visites de la page du pro
+  photos?: string[]; // photos de la carte (défilement)
+  whatsapp?: string | null;
   sector_label: string;
   country: string; // code ISO (GA, CM…)
   country_label: string;

@@ -3,10 +3,10 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { type MouseEvent, useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import type { Pin } from '@/components/ResultsMap';
-import { type Business, type Facets, MODES, formatPrice, listBusinesses } from '@/lib/api';
+import { type Business, type Facets, MODES, formatPrice, listBusinesses, track, waLink } from '@/lib/api';
 import { formatKm, km, useGeo } from '@/lib/geo';
 import { UNIVERSES } from '@/lib/universes';
 
@@ -271,8 +271,10 @@ export function BusinessList() {
               const days = nextDays(b.hours);
               return (
                 <article key={b.slug} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-card sm:flex-row sm:p-4">
-                  <Link href={vitrine} prefetch={false} className="relative block aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-blue-soft sm:w-56">
-                    {b.cover_url || b.logo_url
+                  <Link href={vitrine} prefetch={false} className="group relative block aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-blue-soft sm:w-56">
+                    {(b.photos?.length ?? 0) > 0
+                      ? <CardPhotos photos={b.photos!} />
+                      : b.cover_url || b.logo_url
                       ? <img src={b.cover_url || b.logo_url!} alt="" loading="lazy" className="h-full w-full object-cover" />
                       : <span className="grid h-full place-items-center"><Avatar name={b.name} url={null} size="h-16 w-16 text-lg" /></span>}
                     {b.featured && <span className="absolute left-2 top-2 rounded-full bg-sun px-2 py-0.5 text-[10px] font-bold text-navy">À la une</span>}
@@ -316,7 +318,9 @@ export function BusinessList() {
                       <Link href={vitrine} prefetch={false} className="text-sm font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink">Plus d’informations</Link>
                       {b.bookable
                         ? <Link href={reserve()} prefetch={false} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-deep">Prendre RDV</Link>
-                        : <Link href={vitrine} prefetch={false} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:border-navy/40">Contacter</Link>}
+                        : waLink(b.whatsapp ?? null, `Bonjour ${b.name}, je vous ai trouvé sur Belyah (belyah.com). Je souhaiterais avoir des informations sur vos prestations et vos tarifs.`)
+                          ? <a href={waLink(b.whatsapp ?? null, `Bonjour ${b.name}, je vous ai trouvé sur Belyah (belyah.com). Je souhaiterais avoir des informations sur vos prestations et vos tarifs.`)!} target="_blank" rel="noreferrer" onClick={() => track('whatsapp', b.slug)} className="rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-95">Contacter sur WhatsApp</a>
+                          : <Link href={vitrine} prefetch={false} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink hover:border-navy/40">Contacter</Link>}
                     </div>
                   </div>
                 </article>
@@ -330,5 +334,23 @@ export function BusinessList() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Photos de la carte : flèches pour les faire défiler sans ouvrir la vitrine. */
+function CardPhotos({ photos }: { photos: string[] }) {
+  const [n, setN] = useState(0);
+  const go = (e: MouseEvent, step: number) => { e.preventDefault(); e.stopPropagation(); setN((n + step + photos.length) % photos.length); };
+  return (
+    <>
+      <img src={photos[n]} alt="" loading="lazy" className="h-full w-full object-cover" />
+      {photos.length > 1 && (
+        <>
+          <button type="button" aria-label="Photo précédente" onClick={(e) => go(e, -1)} className="absolute left-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-lg font-bold text-ink shadow">‹</button>
+          <button type="button" aria-label="Photo suivante" onClick={(e) => go(e, 1)} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-lg font-bold text-ink shadow">›</button>
+          <span className="absolute bottom-2 right-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-semibold text-white">{n + 1}/{photos.length}</span>
+        </>
+      )}
+    </>
   );
 }

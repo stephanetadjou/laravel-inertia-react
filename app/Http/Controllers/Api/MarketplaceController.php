@@ -1001,6 +1001,10 @@ class MarketplaceController extends Controller
             // Services montrés sur la carte de la liste (le tri se fait dans index()).
             // Compteur de visites de la page du pro (liste et vitrine).
             'views' => MarketplaceStats::views()[$organization->id] ?? 0,
+            // Photos de la carte (défilement sans ouvrir la vitrine) et WhatsApp du bouton « Contacter ».
+            'photos' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->whereNotNull('image_path')->where('image_path', 'not like', '%.svg')
+                ->orderBy('id')->limit(6)->pluck('image_path')->map(fn ($p) => self::publicUrl($p))->filter()->values()->all(),
+            'whatsapp' => $stores->first(fn ($s) => $s->bookingPhone())?->bookingPhone(),
             'unclaimed' => MarketplaceClaims::isUnclaimed($organization),
             'all_services' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->where('type', CatalogItem::TYPE_SERVICE)
                 ->orderByRaw('image_path is null')->orderBy('name')->limit(40)->get(['id', 'name', 'price', 'duration_minutes'])

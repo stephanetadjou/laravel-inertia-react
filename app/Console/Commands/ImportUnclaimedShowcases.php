@@ -95,9 +95,7 @@ class ImportUnclaimedShowcases extends Command
             return self::SUCCESS;
         }
         if ($this->option('photos')) {
-            $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
-            $orgs->each(fn (Organization $o) => StockPhotos::apply($o));
-            $this->info("Photos mises sur {$orgs->count()} vitrine(s) à revendiquer.");
+            $this->info(StockPhotos::applyAll().' photo(s) posée(s), aucune en double entre deux vitrines.');
 
             return self::SUCCESS;
         }
@@ -159,7 +157,7 @@ class ImportUnclaimedShowcases extends Command
                 CatalogItem::where('organization_id', $organization->id)->where('name', $name)
                     ->update(['image_path' => $this->draw($organization, $name, $art)]);
             }
-            StockPhotos::apply($organization);
+            StockPhotos::applyAll();
 
             $this->info("Créée : {$organization->name} ({$organization->slug})");
             $created++;
