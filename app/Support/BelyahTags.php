@@ -65,6 +65,12 @@ class BelyahTags
             'natation' => ['Piscine et natation', '🏊🏾', ['piscine', 'natation', 'aquatique']],
             'gymnastique' => ['Gymnastique', '🤸🏾', ['gymnastique']],
         ]],
+        'image' => ['Photo et vidéo', [
+            'portrait' => ['Portrait et shooting', '📸', ['portrait', 'shooting', 'photo']],
+            'mariage-evenement' => ['Mariage et événements', '💍', ['mariage', 'wedding', 'evenement', 'bellimages']],
+            'video' => ['Vidéo et films', '🎬', ['video', 'film', 'production']],
+            'photo-identite' => ['Photo d’identité et tirages', '🪪', ['identite', 'labo', 'tirage', 'color']],
+        ]],
         'pratique' => ['Pratique', [
             'domicile' => ['À domicile', '🏠', ['domicile']],
         ]],
@@ -108,6 +114,10 @@ class BelyahTags
     /** Devine les catégories d'après le nom, le métier et les prestations ; « Femme » par défaut. */
     public static function guess(string $text, string $default = 'femme'): array
     {
+        // Studio photo : seulement « pour qui » et les catégories photo (pas « coiffure de mariée »).
+        if ($default === 'mixte' && str_contains(mb_strtolower($text), 'shooting')) {
+            return array_values(array_filter(self::guess($text, 'none'), fn ($t) => in_array(self::all()[$t]['group'] ?? 'none', ['image'], true))) ?: ['portrait'];
+        }
         $t = ' '.Str::lower(Str::ascii($text)).' ';
         $found = [];
         foreach (self::GROUPS as [, $tags]) {

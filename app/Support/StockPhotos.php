@@ -19,6 +19,8 @@ class StockPhotos
 
     /** Mot-clé du nom de la prestation => famille de photos. */
     private const FAMILIES = [
+        'shooting' => 'photo',
+        'mariage' => 'photo',
         'seance' => 'fitness',
         'abonnement' => 'fitness',
         'coaching' => 'fitness',
