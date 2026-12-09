@@ -188,10 +188,11 @@ export default function Page() {
         <div className="mx-auto max-w-wide px-4 py-14 md:py-20">
           <h2 className="text-center font-display text-3xl font-bold md:text-4xl">Une plateforme, tous les métiers du bien-être</h2>
           <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {UNIVERSES.flatMap((u) => u.sectors.slice(0, 3).map((s) => ({ u, s }))).map(({ u, s }) => (
+            {UNIVERSES.flatMap((u) => u.sectors.slice(0, 3).map((s) => ({ u, s }))).map(({ u, s }, i) => (
               <li key={u.key + s.label}>
                 <Link href={`/ajouter/?univers=${u.key}`} className="group relative block overflow-hidden rounded-2xl">
-                  <img src={PHOTO[u.key]} alt="" className="h-36 w-full -scale-x-100 object-cover brightness-75 transition duration-500 group-hover:scale-105 group-hover:brightness-90 md:h-44" style={{ objectPosition: '70% 25%' }} />
+                  {/* Une photo par métier (banque libre de droits des vitrines Belyah). */}
+                  <img src={`/metiers/${i}.jpg`} alt="" loading="lazy" className="h-36 w-full object-cover brightness-75 transition duration-500 group-hover:scale-105 group-hover:brightness-90 md:h-44" />
                   <span className="absolute bottom-3 left-3 font-display text-lg font-bold text-white drop-shadow">{s.label}</span>
                 </Link>
               </li>
