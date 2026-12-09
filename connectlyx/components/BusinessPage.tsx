@@ -88,7 +88,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
   // Assistant IA Belyah s'il est en place, sinon le WhatsApp de l'entreprise.
   setFahberAssistant(b.assistant_number, b.slug);
   const whatsapp = b.assistant_number ?? b.stores.find((s) => s.whatsapp)?.whatsapp ?? null;
-  const wa = waLink(whatsapp, `Bonjour ${b.name}, je vous ai trouvé sur Belyah.`);
+  const wa = waLink(whatsapp, b.claim ? `Bonjour ${b.name}, je vous ai trouvé sur Belyah (belyah.com). Je souhaiterais avoir des informations sur vos prestations et vos tarifs.` : `Bonjour ${b.name}, je vous ai trouvé sur Belyah.`);
   const place = [...b.cities, b.country_label].join(', ');
   const fleet: Item[] = (b.vehicles ?? []).map((v) => ({
     id: -v.id,
@@ -134,7 +134,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
             {phone && <a href={`tel:${phone}`} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">☎ Appeler</a>}
             {b.booking || !wa
               ? <a href={cta.href} className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-deep">{cta.label}</a>
-              : <a href={wa} target="_blank" rel="noreferrer" className="rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95">Réserver sur WhatsApp</a>}
+              : <a href={wa} target="_blank" rel="noreferrer" className="rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95">{b.claim ? 'Écrire sur WhatsApp' : 'Réserver sur WhatsApp'}</a>}
           </div>
         </div>
       </section>
