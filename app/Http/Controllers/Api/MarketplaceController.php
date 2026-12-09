@@ -12,6 +12,7 @@ use App\Models\CatalogItem;
 use App\Models\Contact;
 use App\Models\GroupClass;
 use App\Models\MarketplaceAccount;
+use App\Models\MarketplaceClaim;
 use App\Models\MarketplaceDeal;
 use App\Models\MarketplaceEvent;
 use App\Models\MarketplaceSession;
@@ -25,6 +26,7 @@ use App\Services\FahberAuth;
 use App\Services\FahberChat;
 use App\Services\FahberRelay;
 use App\Services\FahberRequests;
+use App\Services\MarketplaceClaims;
 use App\Services\MarketplaceSearchAi;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
@@ -178,7 +180,12 @@ class MarketplaceController extends Controller
             // Formules (module abonnements) : séance, pack, mois, année.
             'plans' => $organization->hasModule('abonnements') ? self::plansOf($organization) : [],
             // Numéro Belyah : l'assistant IA de la vitrine répond et réserve pour l'entreprise.
-            'assistant_number' => FahberRelay::number(),
+            'assistant_number' => MarketplaceClaims::isUnclaimed($organization) ? null : FahberRelay::number(),
+            // À revendiquer : bandeau « Êtes-vous ce professionnel ? » ; demande déjà envoyée et en cours de vérification.
+            'claim' => MarketplaceClaims::isUnclaimed($organization) ? [
+                'pending' => MarketplaceClaim::where('organization_id', $organization->id)->where('status', 'pending')->exists(),
+                'roles' => MarketplaceClaim::ROLES,
+            ] : null,
             'stores' => $organization->stores->map(fn (Store $s) => [
                 'id' => $s->id,
                 'name' => $s->name,
@@ -196,7 +203,8 @@ class MarketplaceController extends Controller
                 'name' => $i->name,
                 'category' => $i->category?->name,
                 'image_url' => self::publicUrl($i->image_path),
-                'price' => $i->price !== null ? (int) $i->price : null,
+                // Vitrine à revendiquer : prestations types sans prix (« Sur devis »).
+                'price' => $i->price !== null && ! (MarketplaceClaims::isUnclaimed($organization) && (int) $i->price === 0) ? (int) $i->price : null,
                 'duration_minutes' => $i->duration_minutes ? (int) $i->duration_minutes : null,
                 'bookable' => in_array($i->id, $bookableIds, true),
                 'store_ids' => $i->stores->pluck('id')->values(),
@@ -802,6 +810,34 @@ class MarketplaceController extends Controller
     }
 
     /** Demande de contact : fiche client (source Belyah) et tâche « À faire ». */
+    /** « Revendiquer ce profil » : le pro certifie être l'établissement ; l'équipe vérifie avant de lui confier la vitrine. */
+    public function claim(Request $request, string $slug): JsonResponse
+    {
+        $organization = $this->find($slug);
+        abort_unless(MarketplaceClaims::isUnclaimed($organization), 409, 'Cette vitrine est déjà gérée par son professionnel.');
+        $data = $request->validate([
+            'certify' => ['accepted'],
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:30'],
+            'role' => ['required', Rule::in(array_keys(MarketplaceClaim::ROLES))],
+            'message' => ['nullable', 'string', 'max:600'],
+            'site_web' => ['nullable', 'max:0'],
+        ], [
+            'certify.accepted' => 'Cochez la case pour certifier être ce professionnel.',
+            'name.required' => 'Indiquez votre nom.',
+            'phone.required' => 'Indiquez votre numéro WhatsApp.',
+        ]);
+        $phone = PhoneNormalizer::normalize($data['phone'])
+            ?? throw ValidationException::withMessages(['phone' => 'Numéro invalide : attendu '.PhoneNormalizer::EXPECTED_FORMAT.'.']);
+
+        MarketplaceClaim::updateOrCreate(
+            ['organization_id' => $organization->id, 'phone' => $phone, 'status' => 'pending'],
+            ['name' => $data['name'], 'role' => $data['role'], 'message' => $data['message'] ?? null, 'certified_at' => now(), 'ip' => $request->ip()],
+        );
+
+        return response()->json(['ok' => true], 201);
+    }
+
     public function contact(Request $request, string $slug): JsonResponse
     {
         $organization = $this->find($slug);
@@ -970,6 +1006,10 @@ class MarketplaceController extends Controller
     /** Réservation en ligne ouverte et au moins une prestation réservable. */
     private function bookable(Organization $organization): bool
     {
+        // Vitrine créée par Belyah, pas encore revendiquée : pas de réservation au nom d'un salon qui ne le sait pas.
+        if (MarketplaceClaims::isUnclaimed($organization)) {
+            return false;
+        }
         if (! ($organization->bookingSettings()['enabled'] ?? false) || ! $organization->hasModule('rdv')) {
             return false;
         }

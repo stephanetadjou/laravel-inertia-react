@@ -71,5 +71,6 @@ Route::prefix('public/v1')->group(function () {
         Route::post('/businesses', [MarketplaceController::class, 'store'])->middleware('throttle:leads')->name('api.marketplace.store');
         Route::get('/businesses/{slug}', [MarketplaceController::class, 'show'])->name('api.marketplace.show');
         Route::post('/businesses/{slug}/contact', [MarketplaceController::class, 'contact'])->middleware('throttle:leads')->name('api.marketplace.contact');
+        Route::post('/businesses/{slug}/claim', [MarketplaceController::class, 'claim'])->middleware('throttle:leads')->name('api.marketplace.claim');
     });
 });

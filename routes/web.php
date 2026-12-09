@@ -501,6 +501,8 @@ Route::middleware(['auth', 'platform-admin'])->prefix('admin')->name('admin.')->
     Route::post('/organizations/{organization}/activate', [Admin\OrganizationController::class, 'activate'])->name('organizations.activate');
     Route::post('/organizations/{organization}/suspend', [Admin\OrganizationController::class, 'suspend'])->name('organizations.suspend');
     Route::post('/organizations/{organization}/reactivate', [Admin\OrganizationController::class, 'reactivate'])->name('organizations.reactivate');
+    Route::get('/claims', [Admin\ClaimController::class, 'index'])->name('claims.index');
+    Route::put('/claims/{claim}', [Admin\ClaimController::class, 'update'])->name('claims.update');
     Route::get('/tips', [Admin\TipController::class, 'index'])->name('tips.index');
     Route::put('/tips/{tip}', [Admin\TipController::class, 'update'])->name('tips.update');
     Route::get('/leads', [Admin\LeadController::class, 'index'])->name('leads.index');

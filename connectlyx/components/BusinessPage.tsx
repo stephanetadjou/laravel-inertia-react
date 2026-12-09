@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { ShareShowcase } from '@/components/ShareShowcase';
+import { ClaimBanner } from '@/components/ClaimBanner';
 import { PlansSection } from '@/components/Plans';
 import { sectorTheme } from '@/lib/sectors';
 import { DealsRow } from '@/components/Deals';
@@ -129,7 +130,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a href={chatUrl(b)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">💬 Discuter</a>
+            {!b.claim && <a href={chatUrl(b)} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">💬 Discuter</a>}
             {phone && <a href={`tel:${phone}`} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:border-navy/40">☎ Appeler</a>}
             {b.booking || !wa
               ? <a href={cta.href} className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-deep">{cta.label}</a>
@@ -142,6 +143,8 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
 
       {/* Galerie photos en mosaïque : la grande à gauche, quatre petites, « Voir les N photos ». */}
       {on('accueil', 'galerie') && <div className={mini ? 'pt-6' : ''}><PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} /></div>}
+
+      {b.claim && <div className="mx-auto max-w-wide px-4 pt-6"><ClaimBanner slug={b.slug} name={b.name} claim={b.claim} /></div>}
 
       {isMock && <p className="mx-auto mt-6 max-w-wide px-4 text-sm text-muted">Fiche d’exemple : la réservation et l’envoi sont simulés.</p>}
 

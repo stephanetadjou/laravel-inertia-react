@@ -60,6 +60,7 @@ export type Plan = { id: number; name: string; period: string; period_label: str
 export interface BusinessDetail extends Business {
   mini_site?: boolean; // mini-site /v/ autorisé (offre payante)
   mini_branding?: boolean; // « Propulsé par Belyah » affiché
+  claim?: { pending: boolean; roles: Record<string, string> } | null; // vitrine créée par Belyah, à revendiquer
 
   problem: string | null;
   plans?: Plan[];
@@ -561,4 +562,23 @@ export const MODES: Record<string, string> = { domicile: '🏠 À domicile', en_
 export async function requestPlan(slug: string, planId: number, message: string): Promise<boolean> {
   const r = await call(`/businesses/${encodeURIComponent(slug)}/plans/${planId}/request`, { method: 'POST', body: JSON.stringify({ message }) });
   return r.ok;
+}
+
+/** « Revendiquer ce profil » : demande vérifiée par l'équipe Belyah avant de confier la vitrine. */
+export async function sendClaim(
+  slug: string,
+  body: { certify: boolean; name: string; phone: string; role: string; message: string; site_web: string },
+): Promise<ContactResult> {
+  if (isMock) return { ok: true };
+  const res = await fetch(`${BASE}/businesses/${encodeURIComponent(slug)}/claim`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (res?.ok) return { ok: true };
+  if (res?.status === 429) return { ok: false, errors: { form: 'Trop d’envois, réessayez dans une minute.' } };
+  const json = res ? await res.json().catch(() => ({})) : {};
+  const errors: Record<string, string> = {};
+  for (const [k, v] of Object.entries(json.errors ?? {})) errors[k] = Array.isArray(v) ? String(v[0]) : String(v);
+  return { ok: false, errors: Object.keys(errors).length ? errors : { form: json.message ?? 'Envoi impossible, réessayez.' } };
 }

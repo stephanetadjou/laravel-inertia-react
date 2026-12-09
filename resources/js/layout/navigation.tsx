@@ -325,6 +325,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
                 { name: 'Entreprises', path: '/admin/organizations' },
                 { name: 'Demandes de démo', path: '/admin/leads' },
                 { name: 'Conseils à relire', path: '/admin/tips' },
+                { name: 'Vitrines revendiquées', path: '/admin/claims' },
             ],
         });
     }
