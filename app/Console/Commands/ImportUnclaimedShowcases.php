@@ -41,6 +41,11 @@ class ImportUnclaimedShowcases extends Command
             ['Soin du corps', 60, ['🧴', '#16807A', '#8FD3C8']],
             ['Soin du visage', 60, ['🧖🏾‍♀️', '#6D4C41', '#D7A86E']],
         ]],
+        'barbier' => ['beaute', 'Barbier', [
+            ['Coupe homme', 30, ['✂️', '#263238', '#90A4AE']],
+            ['Dégradé', 40, ['💈', '#37474F', '#B0BEC5']],
+            ['Taille de barbe', 20, ['🧔🏾', '#4E342E', '#BCAAA4']],
+        ]],
         'coiffure' => ['beaute', 'Salon de coiffure', [
             ['Coupe et coiffage', 45, ['✂️', '#8E24AA', '#CE93D8']],
             ['Tresses', 180, ['👩🏾‍🦱', '#6D4C41', '#D7A86E']],
@@ -133,6 +138,7 @@ class ImportUnclaimedShowcases extends Command
         $c = Str::lower(Str::ascii($category));
 
         return match (true) {
+            str_contains($c, 'barb'), str_contains($c, 'masculin'), str_contains($c, 'homme'), str_contains($c, "men's") => 'barbier',
             str_contains($c, 'coiffure'), str_contains($c, 'hair') => 'coiffure',
             str_contains($c, 'manucure') => 'manucure',
             str_contains($c, 'massage'), str_contains($c, 'spa') => 'massage',
