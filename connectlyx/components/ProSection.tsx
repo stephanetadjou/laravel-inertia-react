@@ -149,7 +149,12 @@ export function ProSection({ proHref, hasBusiness }: { proHref: string; hasBusin
           <p className="mt-5 max-w-xl text-lg text-white/75">
             De Libreville à Douala, d’Abidjan à Dakar : salons, instituts, spas, coachs et studios gèrent leur agenda, leur vitrine et leurs clients au même endroit. Vos clients réservent seuls, les rappels partent sur WhatsApp, les paiements en espèces ou Mobile Money sont suivis, et vos heures creuses se remplissent.
           </p>
-          {!hasBusiness && <p className="mt-5 inline-block rounded-full bg-sun/15 px-4 py-2 text-sm font-semibold text-sun">🎁 Offre de lancement : {LAUNCH_OFFER.text} pour les {LAUNCH_OFFER.seats} premiers pros.</p>}
+          {!hasBusiness && (
+            <p className="mt-5 inline-flex flex-wrap items-center gap-3 rounded-full bg-sun/15 py-1.5 pl-4 pr-1.5 text-sm font-semibold text-sun">
+              🎁 Offre de lancement : {LAUNCH_OFFER.text} pour les {LAUNCH_OFFER.seats} premiers pros.
+              <Link href="/ajouter/" className="rounded-full bg-sun px-4 py-1.5 font-bold text-navy hover:brightness-95">J’en profite</Link>
+            </p>
+          )}
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href={proHref} className="inline-flex items-center gap-2 rounded-full bg-sun px-6 py-3.5 font-semibold text-navy transition hover:brightness-95">
               {hasBusiness ? 'Gérer mon espace' : 'Créer mon espace gratuit'} <span aria-hidden>→</span>
