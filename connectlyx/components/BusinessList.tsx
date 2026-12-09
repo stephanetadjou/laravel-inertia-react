@@ -142,7 +142,7 @@ export function BusinessList() {
     () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#16807A' : '#0F3D3E', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
     [list],
   );
-  const active = (['type', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;
+  const active = (['type', 'activite', 'pour', 'cat', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv'] as Key[]).filter((k) => f[k]).length;
   const universes = facets?.sectors ?? [];
 
   return (
@@ -167,24 +167,6 @@ export function BusinessList() {
         </button>
       </div>
 
-      {/* Catégories : pour qui (femme, homme, enfant), puis les spécialités présentes dans l'annuaire. */}
-      {(facets?.tags?.length ?? 0) > 0 && (
-        <div className="mt-3 space-y-2">
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            {facets!.tags!.filter((t) => t.group === 'pour' && t.value !== 'mixte').map((t) => (
-              <button key={t.value} type="button" className="cx-chip shrink-0" aria-pressed={f.pour === t.value} onClick={() => set({ pour: f.pour === t.value ? '' : t.value })}>
-                {t.icon} {t.label}
-              </button>
-            ))}
-            <span className="mx-1 w-px shrink-0 bg-line" aria-hidden />
-            {facets!.tags!.filter((t) => t.group !== 'pour').sort((a, b) => b.count - a.count).map((t) => (
-              <button key={t.value} type="button" className="cx-chip shrink-0" aria-pressed={f.cat === t.value} onClick={() => set({ cat: f.cat === t.value ? '' : t.value })}>
-                {t.icon} {t.label} <span className="text-xs opacity-70">{t.count}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* Filtres : zone, heure, prix, bon plan, réservation, tri */}
       {showFilters && (
@@ -195,6 +177,25 @@ export function BusinessList() {
           <button key={v} type="button" className="cx-chip shrink-0" aria-pressed={f.type === v} onClick={() => set({ type: v })}>{l}</button>
         ))}
       </div>
+
+      {/* Catégories : pour qui (femme, homme, enfant), puis les spécialités par métier. */}
+      {(facets?.tag_groups ?? []).map((g) => {
+        const tags = (facets?.tags ?? []).filter((t) => t.group === g.key && t.value !== 'mixte');
+        if (!tags.length) return null;
+        const key: Key = g.key === 'pour' ? 'pour' : 'cat';
+        return (
+          <div key={g.key} className="col-span-2 lg:col-span-4">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">{g.label}</p>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <button key={t.value} type="button" className="cx-chip shrink-0" aria-pressed={f[key] === t.value} onClick={() => set({ [key]: f[key] === t.value ? '' : t.value })}>
+                  {t.icon} {t.label}{key === 'cat' && <span className="text-xs opacity-70"> {t.count}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
 
       {/* Activités */}
       <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-4">
@@ -243,7 +244,7 @@ export function BusinessList() {
             </select>
           </label>
           {active > 0 && (
-            <button type="button" className="self-end pb-3 text-sm font-semibold text-green-text" onClick={() => set({ type: '', activite: '', ville: '', quartier: '', quand: '', prix: '', bonplan: '', rdv: '' })}>
+            <button type="button" className="self-end pb-3 text-sm font-semibold text-green-text" onClick={() => set({ type: '', activite: '', pour: '', cat: '', ville: '', quartier: '', quand: '', prix: '', bonplan: '', rdv: '' })}>
               Effacer les filtres
             </button>
           )}
