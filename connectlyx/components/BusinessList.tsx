@@ -24,7 +24,7 @@ const TYPES: [string, string][] = [['', 'Tout'], ['lieu', '🏢 Établissements'
 const WHEN: [string, string][] = [['', 'Peu importe'], ['now', 'Ouvert maintenant'], ['evening', 'Ce soir (après 18 h)'], ['sat', 'Samedi'], ['sun', 'Dimanche']];
 const PRICES: [string, string][] = [['', 'Tous les prix'], ['5000', 'Dès 5 000 F ou moins'], ['10000', 'Dès 10 000 F ou moins'], ['20000', 'Dès 20 000 F ou moins'], ['50000', 'Dès 50 000 F ou moins']];
 const SORTS: [string, string][] = [['near', 'Les plus proches'], ['top', 'Mis en avant'], ['price', 'Prix croissant'], ['deal', 'Meilleures réductions']];
-const KEYS = ['q', 'type', 'activite', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv', 'tri'] as const;
+const KEYS = ['q', 'type', 'activite', 'pour', 'cat', 'ville', 'quartier', 'quand', 'prix', 'bonplan', 'rdv', 'tri'] as const;
 type Key = (typeof KEYS)[number];
 
 type Hours = Record<string, { open: string; close: string } | null>;
@@ -122,6 +122,8 @@ export function BusinessList() {
       (b) =>
         (!f.type || (f.type === 'coach') === (b.profile === 'independant')) &&
         (!f.activite || b.univers === f.activite) &&
+        (!f.pour || (b.tags ?? []).includes(f.pour) || (b.tags ?? []).includes('mixte')) &&
+        (!f.cat || (b.tags ?? []).includes(f.cat)) &&
         (!f.ville || b.cities.some((c) => c.toLowerCase() === f.ville.toLowerCase())) &&
         (!quartier || `${b.district ?? ''} ${b.description}`.toLowerCase().includes(quartier)) &&
         (!f.quand || openAt(b.hours, f.quand)) &&
@@ -134,7 +136,7 @@ export function BusinessList() {
     else if (tri === 'price') out.sort((a, b) => (a.price_from ?? Infinity) - (b.price_from ?? Infinity));
     else if (tri === 'deal') out.sort((a, b) => (b.best_discount ?? 0) - (a.best_discount ?? 0));
     return out;
-  }, [rows, f.type, f.activite, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
+  }, [rows, f.type, f.activite, f.pour, f.cat, f.ville, f.quartier, f.quand, f.prix, f.bonplan, f.rdv, tri, me]);
 
   const pins: Pin[] = useMemo(
     () => list.filter((b) => b.point).map((b) => ({ id: b.slug, lat: b.point!.lat, lng: b.point!.lng, color: (b.deals_count ?? 0) > 0 ? '#16807A' : '#0F3D3E', href: `/entreprise/?s=${encodeURIComponent(b.slug)}`, title: b.name, label: b.name.length > 22 ? `${b.name.slice(0, 21)}…` : b.name, sub: b.price_from ? `dès ${formatPrice(b.price_from)}` : null })),
@@ -164,6 +166,25 @@ export function BusinessList() {
           <span aria-hidden>⚙️</span> Filtres{active ? ` (${active})` : ''}
         </button>
       </div>
+
+      {/* Catégories : pour qui (femme, homme, enfant), puis les spécialités présentes dans l'annuaire. */}
+      {(facets?.tags?.length ?? 0) > 0 && (
+        <div className="mt-3 space-y-2">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {facets!.tags!.filter((t) => t.group === 'pour' && t.value !== 'mixte').map((t) => (
+              <button key={t.value} type="button" className="cx-chip shrink-0" aria-pressed={f.pour === t.value} onClick={() => set({ pour: f.pour === t.value ? '' : t.value })}>
+                {t.icon} {t.label}
+              </button>
+            ))}
+            <span className="mx-1 w-px shrink-0 bg-line" aria-hidden />
+            {facets!.tags!.filter((t) => t.group !== 'pour').sort((a, b) => b.count - a.count).map((t) => (
+              <button key={t.value} type="button" className="cx-chip shrink-0" aria-pressed={f.cat === t.value} onClick={() => set({ cat: f.cat === t.value ? '' : t.value })}>
+                {t.icon} {t.label} <span className="text-xs opacity-70">{t.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Filtres : zone, heure, prix, bon plan, réservation, tri */}
       {showFilters && (

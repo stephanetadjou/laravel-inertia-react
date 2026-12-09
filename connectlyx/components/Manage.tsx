@@ -20,7 +20,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; card_url?: string | null; plan?: string; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean };
+  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; card_url?: string | null; plan?: string; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean; tags?: string[]; tag_catalog?: { key: string; label: string; tags: { value: string; label: string; icon: string }[] }[] };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
@@ -144,7 +144,7 @@ export function Manage() {
       <div className="mt-4 md:mt-0">
         {flash && <p className="mb-3 rounded-xl bg-emerald-50 p-2 text-center text-sm text-emerald-800">{flash}</p>}
         {tab === 'home' && <Home d={d} send={send} go={setTab} locationUrl={base.replace(/\/manage$/, '/location')} reload={load} />}
-        {tab === 'profile' && <Profile d={d} send={send} />}
+        {tab === 'profile' && <><Profile d={d} send={send} /><Tags d={d} send={send} /></>}
         {tab === 'catalog' && <Catalog d={d} send={send} />}
         {tab === 'hours' && <Hours d={d} send={send} />}
         {tab === 'plans' && <Plans d={d} send={send} />}
@@ -416,6 +416,29 @@ function Catalog({ d, send }: { d: Data; send: Send }) {
         {d.items.length === 0 && <p className="rounded-2xl bg-soft p-4 text-sm text-muted">Ajoutez vos prestations et produits avec une photo : c’est ce qui fait réserver.</p>}
       </div>
     </>
+  );
+}
+
+/** Catégories de la vitrine : les clientes filtrent l'annuaire par « Femme », « Coiffure africaine »… */
+function Tags({ d, send }: { d: Data; send: Send }) {
+  const [tags, setTags] = useState<string[]>(d.business.tags ?? []);
+  const toggle = (t: string) => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t]);
+  return (
+    <section className="mt-6">
+      <h2 className="font-display text-lg font-bold">Catégories de votre vitrine</h2>
+      <p className="text-sm text-muted">Les clientes filtrent Belyah par catégorie : cochez celles qui vous correspondent.</p>
+      {(d.business.tag_catalog ?? []).map((g) => (
+        <div key={g.key} className="mt-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">{g.label}</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {g.tags.map((t) => (
+              <button key={t.value} type="button" className="cx-chip" aria-pressed={tags.includes(t.value)} onClick={() => toggle(t.value)}>{t.icon} {t.label}</button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <button type="button" className="cx-btn mt-4 w-full" onClick={() => send('/tags', { tags })}>Enregistrer les catégories</button>
+    </section>
   );
 }
 

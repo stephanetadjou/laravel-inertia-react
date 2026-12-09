@@ -10,6 +10,7 @@ use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Services\MarketplaceClaims;
 use App\Services\MarketplaceSignup;
 use App\Services\PhoneNormalizer;
+use App\Support\BelyahTags;
 use App\Support\StockPhotos;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
  */
 class ImportUnclaimedShowcases extends Command
 {
-    protected $signature = 'belyah:vitrines-a-revendiquer {file? : Chemin du CSV} {--city=Libreville} {--photos : Remettre les photos du métier sur toutes les vitrines à revendiquer}';
+    protected $signature = 'belyah:vitrines-a-revendiquer {file? : Chemin du CSV} {--city=Libreville} {--photos : Remettre les photos du métier sur toutes les vitrines à revendiquer} {--tags : Redéduire les catégories des vitrines à revendiquer}';
 
     protected $description = 'Crée les vitrines « à revendiquer » des pros d\'une liste (CSV)';
 
@@ -60,6 +61,16 @@ class ImportUnclaimedShowcases extends Command
 
     public function handle(MarketplaceSignup $signup): int
     {
+        if ($this->option('tags')) {
+            $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
+            foreach ($orgs as $o) {
+                $text = $o->name.' '.$o->activity.' '.CatalogItem::where('organization_id', $o->id)->pluck('name')->implode(' ');
+                $o->forceFill(['marketplace_tags' => BelyahTags::guess($text)])->save();
+                $this->line($o->name.' : '.implode(', ', $o->marketplace_tags));
+            }
+
+            return self::SUCCESS;
+        }
         if ($this->option('photos')) {
             $orgs = Organization::where('claim_status', MarketplaceClaims::UNCLAIMED)->get();
             $orgs->each(fn (Organization $o) => StockPhotos::apply($o));
@@ -112,7 +123,10 @@ class ImportUnclaimedShowcases extends Command
 
             // Pas de carte de visite au nom d'un pro qui n'a encore rien demandé.
             DigitalCard::where('organization_id', $organization->id)->delete();
-            $organization->forceFill(['claim_status' => MarketplaceClaims::UNCLAIMED, 'marketplace_universe' => null])->save();
+            $organization->forceFill([
+                'claim_status' => MarketplaceClaims::UNCLAIMED, 'marketplace_universe' => null,
+                'marketplace_tags' => BelyahTags::guess($row['nom'].' '.$row['categorie'].' '.$activity.' '.implode(' ', array_column($services, 0))),
+            ])->save();
 
             $store = $organization->stores()->first();
             $store?->forceFill(['booking_hours' => $this->hours($row['fermeture'] ?? null)] + $this->point($row['adresse'] ?? ''))->save();

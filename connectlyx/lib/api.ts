@@ -24,6 +24,7 @@ export interface Business {
   univers?: string | null;
   profile?: 'structure' | 'independant';
   modes?: string[]; // indépendant : domicile, en_ligne, sur_place
+  tags?: string[]; // catégories : femme, homme, coiffure-africaine…
   sector_label: string;
   country: string; // code ISO (GA, CM…)
   country_label: string;
@@ -154,6 +155,8 @@ export interface Facets {
   countries: Facet[];
   cities: Facet[];
   sectors: Facet[];
+  tags?: (Facet & { icon: string; group: string })[];
+  tag_groups?: { key: string; label: string }[];
 }
 
 export interface Filters {

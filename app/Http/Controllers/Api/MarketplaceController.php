@@ -31,6 +31,7 @@ use App\Services\MarketplaceSearchAi;
 use App\Services\MarketplaceSignup;
 use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
+use App\Support\BelyahTags;
 use App\Support\BrandContext;
 use App\Support\FahberUniverses;
 use Illuminate\Database\Eloquent\Builder;
@@ -96,7 +97,7 @@ class MarketplaceController extends Controller
         $matches = fn (array $b, array $except = []) => (in_array('country', $except, true) || empty($data['country']) || $b['country'] === strtoupper($data['country']))
             && (in_array('city', $except, true) || empty($data['city']) || in_array(mb_strtolower($data['city']), array_map('mb_strtolower', $b['cities']), true))
             && (in_array('sector', $except, true) || empty($data['sector']) || $b['univers'] === FahberUniverses::key($data['sector']))
-            && ($q === '' || str_contains(mb_strtolower($b['name'].' '.$b['description'].' '.$b['sector_label'].' '.implode(' ', $b['cities']).' '.implode(' ', $b['keywords'])), $q));
+            && ($q === '' || str_contains(mb_strtolower($b['name'].' '.$b['description'].' '.$b['sector_label'].' '.implode(' ', $b['cities']).' '.implode(' ', $b['keywords']).' '.implode(' ', array_map(fn ($t) => BelyahTags::all()[$t]['label'] ?? '', $b['tags']))), $q));
 
         $count = fn (string $facet, callable $values) => $all->filter(fn ($b) => $matches($b, [$facet]))
             ->flatMap(fn ($b) => (array) $values($b))->filter()->countBy()->sortKeys()
@@ -117,6 +118,9 @@ class MarketplaceController extends Controller
             'filters' => [
                 'countries' => $count('country', fn ($b) => $b['country'])->map(fn ($c) => [...$c, 'label' => Organization::COUNTRIES[$c['value']] ?? $c['value']]),
                 'cities' => $count('city', fn ($b) => $b['cities'])->map(fn ($c) => [...$c, 'label' => $c['value']]),
+                // Catégories présentes dans l'annuaire, avec leur groupe (pour qui, coiffure, ongles…).
+                'tags' => $count('tags', fn ($b) => $b['tags'])->map(fn ($c) => [...$c, ...(BelyahTags::all()[$c['value']] ?? ['label' => $c['value'], 'icon' => '', 'group' => ''])])->values(),
+                'tag_groups' => collect(BelyahTags::GROUPS)->map(fn ($g, $k) => ['key' => $k, 'label' => $g[0]])->values(),
                 'sectors' => $count('sector', fn ($b) => $b['univers'])->map(fn ($c) => [...$c, 'label' => FahberUniverses::label($c['value']), 'icon' => FahberUniverses::ALL[$c['value']]['icon'] ?? '✨']),
             ],
         ]);
@@ -985,6 +989,8 @@ class MarketplaceController extends Controller
             // Indépendant (coach, praticien sans structure) et où il suit ses clients.
             'profile' => $organization->marketplace_profile ?: 'structure',
             'modes' => $organization->marketplace_modes ?? [],
+            // Catégories (pour qui, spécialités) : pastilles de l'annuaire.
+            'tags' => BelyahTags::of($organization),
             'district' => preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null,
             'hours' => $stores->first()?->bookingHours(),
             'deals_count' => $deals->count(),

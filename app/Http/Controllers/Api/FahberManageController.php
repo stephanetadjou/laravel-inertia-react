@@ -16,6 +16,7 @@ use App\Services\DealSuggestions;
 use App\Services\FahberAuth;
 use App\Services\MarketplaceStats;
 use App\Services\Occupation;
+use App\Support\BelyahTags;
 use App\Support\FahberUniverses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,8 @@ class FahberManageController extends Controller
         return response()->json([
             'business' => [
                 'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'color' => $o->marketplace_color, 'univers' => FahberUniverses::of($o), 'sector' => $o->sector, 'plan' => $o->plan ?? 'gratuit', 'whatsapp' => $store?->bookingPhone(), 'city' => $store?->city, 'card_url' => DigitalCard::where('organization_id', $o->id)->where('is_active', true)->orderBy('id')->first()?->publicUrl(), 'problem' => $o->marketplace_problem,
+                // Catégories de la vitrine (filtres de l'annuaire Belyah).
+                'tags' => BelyahTags::of($o), 'tag_catalog' => BelyahTags::catalog(),
                 'description' => $o->marketplace_description, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
                 'located' => $store?->latitude !== null && $store?->longitude !== null,
@@ -93,6 +96,16 @@ class FahberManageController extends Controller
         $o->save();
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Catégories de la vitrine : pour qui, spécialités, à domicile. */
+    public function tags(Request $request, string $slug): JsonResponse
+    {
+        [, $o] = $this->own($request, $slug);
+        $data = $request->validate(['tags' => ['present', 'array', 'max:20'], 'tags.*' => ['string', Rule::in(array_keys(BelyahTags::all()))]]);
+        $o->forceFill(['marketplace_tags' => BelyahTags::clean($data['tags'])])->save();
+
+        return response()->json(['ok' => true, 'tags' => BelyahTags::of($o)]);
     }
 
     public function item(Request $request, string $slug): JsonResponse

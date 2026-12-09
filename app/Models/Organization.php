@@ -398,6 +398,7 @@ class Organization extends Model
             'marketplace_listed' => 'boolean',
             'marketplace_featured_until' => 'date',
             'marketplace_modes' => 'array',
+            'marketplace_tags' => 'array',
             'action_messages' => 'array',
             'booking_settings' => 'array',
             'report_settings' => 'array',

@@ -4,6 +4,7 @@ use App\Models\MarketplaceAccount;
 use App\Models\MarketplaceClaim;
 use App\Models\Organization;
 use App\Models\User;
+use App\Support\BelyahTags;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -42,4 +43,14 @@ it('lets the pro claim the showcase and the team hand it over', function () {
     expect($this->salon->fresh()->claim_status)->toBeNull()
         ->and(MarketplaceAccount::where('phone', '24177112233')->first()->organizations()->pluck('organizations.id')->all())->toBe([$this->salon->id]);
     $this->postJson($url, ['certify' => true, 'name' => 'X', 'phone' => '077000000', 'role' => 'owner'])->assertStatus(409);
+});
+
+it('guesses categories and exposes them as directory filters', function () {
+    expect(BelyahTags::guess('KAUSA BARBER & SHOP Barbier Coupe homme'))->toContain('homme', 'coupe-homme', 'barbe')->not->toContain('femme')
+        ->and(BelyahTags::guess('Salon Awa Tresses'))->toContain('femme', 'coiffure-africaine')
+        ->and($this->salon->marketplace_tags)->toContain('femme');
+
+    $this->getJson('/api/public/v1/marketplace/businesses')->assertOk()
+        ->assertJsonPath('businesses.0.tags', $this->salon->marketplace_tags)
+        ->assertJsonFragment(['value' => 'femme', 'count' => 1, 'group' => 'pour']);
 });
