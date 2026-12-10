@@ -78,6 +78,7 @@ interface PageProps {
     preview: PurchaseImportPreview | null;
     canExport: boolean;
     manualSale: ManualSaleOptions | null;
+    posUrl?: string | null;
     auth: { organization: { sells_products: boolean } | null };
     flash?: { success: string | null; error: string | null };
     [key: string]: unknown;
@@ -102,7 +103,7 @@ function plural(n: number, word: string, pluralWord = word + 's'): string {
 }
 
 function PurchasesIndex() {
-    const { filters, stores, categories, kpis, purchases, preview, flash, canExport, manualSale, auth } = usePage<PageProps>().props;
+    const { filters, stores, categories, kpis, purchases, preview, flash, canExport, manualSale, posUrl, auth } = usePage<PageProps>().props;
     const retail = auth.organization?.sells_products ?? false;
     const headerHeight = useHeaderHeight();
     const [isImportOpen, setIsImportOpen] = useState(() => preview !== null);
@@ -203,7 +204,7 @@ function PurchasesIndex() {
                 <div className="mdash-top-in">
                     <div className="mpur-title">
                         <div>
-                            <h1>Ventes</h1>
+                            <h1>Historique des ventes</h1>
                             <small>{retail ? 'Tickets et factures de tous vos points de vente' : 'Prestations encaissées et ventes de produits, par établissement'}</small>
                         </div>
                         <div className="mpur-actions">
@@ -232,7 +233,19 @@ function PurchasesIndex() {
                                     Importer un historique
                                 </button>
                             )}
-                            {manualSale && (
+                            {posUrl && (
+                                <Link href="/cash" className="mdash-btn ghost">
+                                    Clôture de caisse
+                                </Link>
+                            )}
+                            {posUrl ? (
+                                <Link href={posUrl} className="mdash-btn brand">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                                        <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                    Encaisser une vente
+                                </Link>
+                            ) : manualSale && (
                                 <button type="button" className="mdash-btn brand" onClick={() => setIsSaleOpen(true)}>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                                         <path d="M12 5v14M5 12h14" />

@@ -30,16 +30,21 @@ interface PageProps {
 const money = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
-function CustomerPicker({ value, onChange }: { value: Found | null; onChange: (c: Found | null) => void }) {
+type Client = { mode: 'existing'; id: number; name: string; phone: string | null } | { mode: 'new'; name: string; phone: string } | { mode: 'anonymous' };
+
+/** Cliente de la vente : on la cherche ; si elle n'existe pas, on la crée (nom + numéro) ; sinon « client de passage ». */
+function CustomerPicker({ value, onChange }: { value: Client | null; onChange: (c: Client | null) => void }) {
     const [q, setQ] = useState('');
     const [found, setFound] = useState<Found[]>([]);
+    const [searched, setSearched] = useState('');
+    const [creating, setCreating] = useState<{ name: string; phone: string } | null>(null);
     useEffect(() => {
-        if (q.trim().length < 2) return setFound([]);
+        if (q.trim().length < 2) { setFound([]); setSearched(''); return; }
         const ctrl = new AbortController();
         const t = setTimeout(() => {
             fetch(`/purchases/manual/customers?q=${encodeURIComponent(q.trim())}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, signal: ctrl.signal })
                 .then((r) => (r.ok ? r.json() : []))
-                .then(setFound)
+                .then((rows: Found[]) => { setFound(rows); setSearched(q.trim()); })
                 .catch(() => undefined);
         }, 200);
         return () => { clearTimeout(t); ctrl.abort(); };
@@ -48,25 +53,49 @@ function CustomerPicker({ value, onChange }: { value: Found | null; onChange: (c
     if (value) {
         return (
             <div className="flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-sm dark:bg-white/5">
-                <span>👤 <b>{value.name}</b></span>
-                <button type="button" className="text-xs font-semibold text-gray-500 hover:text-gray-800" onClick={() => onChange(null)}>Changer</button>
+                <span>
+                    {value.mode === 'anonymous' ? '🚶 Client de passage' : <>👤 <b>{value.name}</b>{value.phone ? <span className="text-gray-500"> · {value.phone}</span> : null}{value.mode === 'new' && <span className="ml-1 rounded-full bg-emerald-100 px-1.5 text-[10px] font-semibold text-emerald-800">nouvelle fiche</span>}</>}
+                </span>
+                <button type="button" className="text-xs font-semibold text-gray-500 hover:text-gray-800" onClick={() => { onChange(null); setQ(''); setCreating(null); }}>Changer</button>
             </div>
         );
     }
+    if (creating) {
+        const ok = creating.name.trim() !== '' && creating.phone.replace(/\D/g, '').length >= 8;
+        return (
+            <div className="space-y-1.5 rounded-xl border border-brand-200 p-2">
+                <b className="text-sm">Nouvelle cliente</b>
+                <input autoFocus value={creating.name} onChange={(e) => setCreating({ ...creating, name: e.target.value })} placeholder="Nom et prénom" className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-transparent" />
+                <input value={creating.phone} onChange={(e) => setCreating({ ...creating, phone: e.target.value })} inputMode="tel" placeholder="Numéro WhatsApp (077 12 34 56)" className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm dark:border-gray-700 dark:bg-transparent" />
+                <div className="flex gap-2">
+                    <button type="button" disabled={!ok} onClick={() => onChange({ mode: 'new', name: creating.name.trim(), phone: creating.phone.trim() })} className="flex-1 rounded-lg bg-brand-500 py-1.5 text-sm font-semibold text-white disabled:opacity-40">Créer la fiche</button>
+                    <button type="button" onClick={() => setCreating(null)} className="rounded-lg px-3 text-sm text-gray-500">Annuler</button>
+                </div>
+            </div>
+        );
+    }
+    const digits = q.replace(/\D/g, '');
     return (
         <div className="relative">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cliente : nom ou numéro (facultatif)" className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-white/[0.03]" />
-            {found.length > 0 && (
-                <ul className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cliente : nom ou numéro" className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-white/[0.03]" />
+            {q.trim().length >= 2 && (
+                <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900">
                     {found.map((c) => (
                         <li key={c.id}>
-                            <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-white/5" onClick={() => { onChange(c); setQ(''); setFound([]); }}>
+                            <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-gray-50 dark:hover:bg-white/5" onClick={() => onChange({ mode: 'existing', id: c.id, name: c.name, phone: c.phone })}>
                                 <b>{c.name}</b> <span className="text-gray-500">{c.phone}</span>
                             </button>
                         </li>
                     ))}
+                    {searched === q.trim() && found.length === 0 && <li className="px-3 py-1.5 text-xs text-gray-500">Aucune fiche trouvée.</li>}
+                    <li>
+                        <button type="button" className="block w-full border-t border-gray-100 px-3 py-2 text-left text-sm font-semibold text-brand-600 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-white/5" onClick={() => setCreating(digits.length >= 6 ? { name: '', phone: q.trim() } : { name: q.trim(), phone: '' })}>
+                            + Créer la fiche « {q.trim()} »
+                        </button>
+                    </li>
                 </ul>
             )}
+            <button type="button" className="mt-1 text-xs font-semibold text-gray-500 hover:text-gray-800" onClick={() => onChange({ mode: 'anonymous' })}>Client de passage (sans fiche)</button>
         </div>
     );
 }
@@ -77,15 +106,16 @@ function CashPos() {
     const [search, setSearch] = useState('');
     const [lines, setLines] = useState<Line[]>([]);
     const [who, setWho] = useState<number | null>(staff.length === 1 ? staff[0].id : null);
-    const [customer, setCustomer] = useState<Found | null>(null);
+    const [customer, setCustomer] = useState<Client | null>(null);
     const [method, setMethod] = useState<string>('cash');
     const [busy, setBusy] = useState(false);
 
     const tabs = useMemo(() => {
         const cats = Array.from(new Set(items.map((i) => i.category).filter(Boolean))) as string[];
-        return [['all', 'Tout'], ...(items.some((i) => i.type === 'product') ? [['product', 'Produits']] : []), ...cats.map((c) => [`c:${c}`, c])];
+        const both = items.some((i) => i.type === 'product') && items.some((i) => i.type === 'service');
+        return [['all', 'Tout'], ...(both ? [['service', '✂️ Prestations'], ['product', '🧴 Produits']] : []), ...cats.map((c) => [`c:${c}`, c])];
     }, [items]);
-    const shown = items.filter((i) => (tab === 'all' || (tab === 'product' ? i.type === 'product' : i.category === tab.slice(2))) && (!search || i.name.toLowerCase().includes(search.toLowerCase())));
+    const shown = items.filter((i) => (tab === 'all' || (tab === 'product' || tab === 'service' ? i.type === tab : i.category === tab.slice(2))) && (!search || i.name.toLowerCase().includes(search.toLowerCase())));
     const total = lines.reduce((s, l) => s + l.item.price * l.quantity - l.discount, 0);
     const staffName = (id: number | null) => staff.find((s) => s.id === id)?.name;
 
@@ -99,7 +129,10 @@ function CashPos() {
         setBusy(true);
         router.post('/cash/pos', {
             store_id: store,
-            customer_id: customer?.id ?? null,
+            customer_mode: customer?.mode,
+            customer_id: customer?.mode === 'existing' ? customer.id : null,
+            name: customer?.mode === 'new' ? customer.name : null,
+            phone: customer?.mode === 'new' ? customer.phone : null,
             payment_method: method,
             lines: lines.map((l) => ({ catalog_item_id: l.item.id, quantity: l.quantity, unit_price: l.item.price, discount: l.discount, staff_member_id: l.staff })),
         }, {
@@ -123,7 +156,8 @@ function CashPos() {
                         </select>
                     )}
                     <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Rechercher une prestation, un produit…" className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-transparent" />
-                    <Link href="/cash" className="text-sm font-semibold text-brand-text hover:underline">Caisse du jour →</Link>
+                    <Link href="/purchases" className="text-sm font-semibold text-brand-text hover:underline">Historique →</Link>
+                    <Link href={`/cash?store=${store}`} className="text-sm font-semibold text-brand-text hover:underline">Clôture de caisse →</Link>
                 </div>
 
                 <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
@@ -155,7 +189,7 @@ function CashPos() {
                             </span>
                         </button>
                     ))}
-                    {shown.length === 0 && <p className="col-span-full rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-white/5">Aucune prestation ni produit. Ajoutez-les dans Paramètres › Catalogue, avec une photo.</p>}
+                    {shown.length === 0 && <p className="col-span-full rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-white/5">Aucune prestation ni produit. Ajoutez-les dans Ventes › Catalogue (prestations et produits vendus), avec une photo.</p>}
                 </div>
             </section>
 
@@ -198,8 +232,8 @@ function CashPos() {
                     {errors && Object.values(errors)[0] && <p className="mt-2 text-sm text-red-600">{Object.values(errors)[0]}</p>}
                     <div className="mt-2 flex items-baseline justify-between text-lg font-bold"><span>Total</span><span>{money(total)} {currency}</span></div>
                     {lines.some((l) => l.staff === null) && staff.length > 0 && <p className="text-xs text-amber-700">Une ligne n’a pas d’employée : elle ne comptera pour personne.</p>}
-                    <button type="button" disabled={lines.length === 0 || busy} onClick={pay} className="mt-2 w-full rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white hover:bg-emerald-700 disabled:opacity-40">
-                        {busy ? 'Encaissement…' : `Encaisser ${money(total)} ${currency}`}
+                    <button type="button" disabled={lines.length === 0 || busy || customer === null} onClick={pay} className="mt-2 w-full rounded-xl bg-emerald-600 py-3.5 text-base font-bold text-white hover:bg-emerald-700 disabled:opacity-40">
+                        {busy ? 'Encaissement…' : customer === null && lines.length > 0 ? 'Choisissez la cliente' : `Encaisser ${money(total)} ${currency}`}
                     </button>
                     {lines.length > 0 && <button type="button" className="mt-1 w-full py-1 text-xs font-semibold text-gray-500 hover:text-gray-800" onClick={() => { setLines([]); setCustomer(null); }}>Vider le ticket</button>}
                 </div>

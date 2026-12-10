@@ -172,7 +172,7 @@ class Organization extends Model
     }
 
     /** Modules actifs d'office pour les pros Belyah : les 10 entrées du menu (Agenda, Campagnes, Carte digitale…). */
-    public const BELYAH_MODULES = ['rdv', 'catalogue', 'carte_digitale'];
+    public const BELYAH_MODULES = ['rdv', 'catalogue', 'carte_digitale', 'caisse'];
 
     /**
      * Belyah Pro : les seuls modules proposés aux pros du bien-être, rangés par besoin, avec une
@@ -335,10 +335,11 @@ class Organization extends Model
     public const SECTOR_PINNED_APPS = [
         'location' => ['rental', 'fleet', 'customers', 'discussions'],
         'vehicules' => ['fleet', 'customers', 'discussions', 'sales'],
-        'beaute' => ['agenda', 'customers', 'discussions', 'sales'],
-        'sante' => ['agenda', 'customers', 'discussions', 'invoices'],
+        // « Encaisser » (rubrique cash) en 2e place ; Ventes reprend sa place si la caisse est désactivée.
+        'beaute' => ['agenda', 'cash', 'customers', 'discussions', 'sales'],
+        'sante' => ['agenda', 'cash', 'customers', 'discussions', 'invoices'],
         'optique' => ['agenda', 'customers', 'discussions', 'stock', 'invoices'],
-        'sport' => ['agenda', 'customers', 'sales', 'discussions'],
+        'sport' => ['agenda', 'cash', 'customers', 'sales', 'discussions'],
         'formation' => ['customers', 'agenda', 'sales', 'discussions'],
         'technique' => ['agenda', 'customers', 'invoices', 'discussions'],
         'pro' => ['customers', 'invoices', 'agenda', 'discussions'],

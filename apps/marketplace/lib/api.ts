@@ -27,6 +27,7 @@ export interface Business {
   tags?: string[]; // catégories : femme, homme, coiffure-africaine…
   views?: number; // visites de la page du pro
   trains?: boolean; // propose des formations
+  products_count?: number; // produits vendus au salon
   photos?: string[]; // photos de la carte (défilement)
   whatsapp?: string | null;
   sector_label: string;

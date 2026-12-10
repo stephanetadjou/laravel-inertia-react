@@ -34,14 +34,12 @@
     },
     {
       "name": "marketplace",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "cmd",
       "runtimeArgs": [
-        "--prefix",
-        "apps/marketplace",
-        "run",
-        "dev"
+        "/c",
+        "cd apps\\marketplace && npx next dev -p 3002"
       ],
-      "port": 3001
+      "port": 3002
     },
     {
       "name": "site-clientlyx",

@@ -199,8 +199,9 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
 
           {/* Produits */}
           {on('prestations') && b.products.length > 0 && (
-            <section>
-              <h2 className="font-display text-2xl font-bold sm:text-3xl">Produits</h2>
+            <section id="produits" className="scroll-mt-24">
+              <h2 className="font-display text-2xl font-bold sm:text-3xl">🧴 Produits en vente au salon</h2>
+              <p className="mt-1 text-sm text-muted">Soins, huiles, accessoires… à acheter sur place, ou à réserver sur WhatsApp.</p>
               <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
             </section>
           )}
@@ -863,6 +864,28 @@ function MiniHome({ b, place, details }: { b: BusinessDetail; place: string; det
           ))}
         </div>
       </section>
+
+      {b.products.length > 0 && (
+        <section className="mx-auto max-w-wide px-4 pt-16">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--cx-theme)' }}>La boutique</p>
+              <h2 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Nos produits</h2>
+            </div>
+            <Link href={`${miniUrl(b.slug, 'prestations')}#produits`} className="hidden shrink-0 font-semibold text-green-text hover:underline sm:inline">Tous les produits →</Link>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {b.products.slice(0, 4).map((i) => (
+              <li key={i.id} className="overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line">
+                <button type="button" onClick={() => details(i)} className="block aspect-square w-full overflow-hidden bg-soft">
+                  {i.image_url ? <img src={i.image_url} alt={i.name} loading="lazy" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-4xl">🧴</span>}
+                </button>
+                <div className="p-3"><b className="block truncate">{i.name}</b><span className="text-sm text-muted">{formatPrice(i.price)}</span></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {photos.length > 3 && (
         <section className="mx-auto max-w-wide px-4 pt-16">

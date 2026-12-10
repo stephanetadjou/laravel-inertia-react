@@ -35,6 +35,7 @@ it('records a ticket with one employee per line', function () {
 
     $this->actingAs($this->admin)->post('/cash/pos', [
         'store_id' => $this->store->id,
+        'customer_mode' => 'existing',
         'customer_id' => $customer->id,
         'payment_method' => 'airtel_money',
         'lines' => [
@@ -58,14 +59,32 @@ it('records an anonymous counter sale and refuses foreign staff', function () {
     $other = StaffMember::create(['organization_id' => Organization::factory()->create()->id, 'store_id' => $this->store->id, 'name' => 'Ailleurs', 'active' => true]);
 
     $this->actingAs($this->admin)->post('/cash/pos', [
-        'store_id' => $this->store->id, 'payment_method' => 'cash',
+        'store_id' => $this->store->id, 'customer_mode' => 'anonymous', 'payment_method' => 'cash',
         'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000, 'staff_member_id' => $other->id]],
     ])->assertSessionHasErrors('lines.0.staff_member_id');
 
     $this->actingAs($this->admin)->post('/cash/pos', [
-        'store_id' => $this->store->id, 'payment_method' => 'cash',
+        'store_id' => $this->store->id, 'customer_mode' => 'anonymous', 'payment_method' => 'cash',
         'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000]],
     ])->assertSessionHas('success');
 
     expect(Purchase::sole()->contact_id)->toBeNull();
+});
+
+it('creates the customer card when she does not exist yet', function () {
+    $this->actingAs($this->admin)->post('/cash/pos', [
+        'store_id' => $this->store->id, 'customer_mode' => 'new', 'name' => 'Awa Mba', 'phone' => '077 12 34 56', 'payment_method' => 'cash',
+        'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000, 'staff_member_id' => $this->ines->id]],
+    ])->assertSessionHas('success');
+
+    $customer = Customer::where('organization_id', $this->organization->id)->sole();
+    expect($customer->name)->toBe('Awa Mba')->and($customer->phone_e164)->toEndWith('77123456')
+        ->and(Purchase::sole()->contact->customer_id)->toBe($customer->id);
+});
+
+it('asks who the customer is', function () {
+    $this->actingAs($this->admin)->post('/cash/pos', [
+        'store_id' => $this->store->id, 'payment_method' => 'cash',
+        'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000]],
+    ])->assertSessionHasErrors('customer_mode');
 });

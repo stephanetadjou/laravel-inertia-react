@@ -76,7 +76,10 @@ class PosController extends Controller
 
         $data = $request->validate([
             'store_id' => ['required', 'integer', Rule::in($this->stores($user)->pluck('id')->all())],
-            'customer_id' => ['nullable', 'integer'],
+            'customer_mode' => ['required', Rule::in(['existing', 'new', 'anonymous'])],
+            'customer_id' => ['required_if:customer_mode,existing', 'nullable', 'integer'],
+            'name' => ['required_if:customer_mode,new', 'nullable', 'string', 'max:255'],
+            'phone' => ['required_if:customer_mode,new', 'nullable', 'string', 'max:30'],
             'payment_method' => ['required', Rule::in(array_keys(Purchase::PAYMENT_METHODS))],
             'lines' => ['required', 'array', 'min:1', 'max:50'],
             'lines.*.catalog_item_id' => ['required', 'integer', Rule::exists('catalog_items', 'id')->where('organization_id', $organization->id)],
@@ -87,15 +90,21 @@ class PosController extends Controller
         ], [
             'lines.required' => 'Touchez une prestation ou un produit pour l’ajouter au ticket.',
             'payment_method.required' => 'Choisissez le moyen de paiement.',
+            'customer_mode.required' => 'Choisissez la cliente : existante, nouvelle ou client de passage.',
+            'customer_id.required_if' => 'Choisissez la cliente.',
+            'name.required_if' => 'Indiquez le nom de la nouvelle cliente.',
+            'phone.required_if' => 'Indiquez le numéro de la nouvelle cliente.',
         ]);
 
-        if (! empty($data['customer_id']) && ! Customer::where('organization_id', $organization->id)->whereKey($data['customer_id'])->exists()) {
+        if ($data['customer_mode'] === 'existing' && ! Customer::where('organization_id', $organization->id)->whereKey($data['customer_id'])->exists()) {
             throw ValidationException::withMessages(['customer_id' => 'Cette cliente est introuvable.']);
         }
 
         $purchase = $sales->record($user, [
-            'customer_mode' => empty($data['customer_id']) ? 'anonymous' : 'existing',
+            'customer_mode' => $data['customer_mode'],
             'customer_id' => $data['customer_id'] ?? null,
+            'name' => $data['name'] ?? null,
+            'phone' => $data['phone'] ?? null,
             'store_id' => $data['store_id'],
             'purchased_at' => now()->toDateTimeString(),
             'payment_method' => $data['payment_method'],

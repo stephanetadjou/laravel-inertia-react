@@ -995,6 +995,8 @@ class MarketplaceController extends Controller
             // Catégories (pour qui, spécialités) : pastilles de l'annuaire.
             'tags' => BelyahTags::of($organization),
             // Le pro propose des formations (badge « Forme aussi »).
+            // Produits vendus au salon (pastille « Produits en vente » de l'annuaire).
+            'products_count' => CatalogItem::where('organization_id', $organization->id)->where('type', CatalogItem::TYPE_PRODUCT)->where('active', true)->count(),
             'trains' => FahberManageController::trainingsOf($organization)['enabled'] && FahberManageController::trainingsOf($organization)['items'] !== [],
             'district' => $organization->stores->firstWhere('district')?->district ?? (preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null),
             'hours' => $stores->first()?->bookingHours(),

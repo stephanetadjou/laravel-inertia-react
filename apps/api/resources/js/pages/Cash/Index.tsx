@@ -94,9 +94,9 @@ function CashIndex() {
 
     return (
         <Page
-            title={isToday ? 'Caisse du jour' : 'Caisse'}
-            subtitle={`${dayLabel} · ${store.name}`}
-            actions={<Link href={`/cash/pos?store=${store.id}`} className="mdash-btn primary">✂️ Encaisser au comptoir</Link>}
+            title={isToday ? 'Clôture de caisse' : 'Caisse'}
+            subtitle={`${dayLabel} · ${store.name} · l’argent du jour par moyen de paiement, les dépenses et la clôture du soir`}
+            actions={<><Link href="/purchases" className="mdash-btn ghost">Historique des ventes</Link><Link href={`/cash/pos?store=${store.id}`} className="mdash-btn primary">✂️ Encaisser une vente</Link></>}
             filters={
                 <>
                     <span className="inline-flex items-center gap-1">

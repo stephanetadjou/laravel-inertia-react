@@ -6,7 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { NotificationBell } from '../components/notifications/Notifications';
 import DemoSwitcher from '../components/common/DemoSwitcher';
 import { MenentiaSymbol } from '../components/common/MenentiaLogo';
-import { buildSections, currentSection, forMobile, groupByPillar, navContext, NavSection, tabIsActive } from './navigation';
+import { buildSections, currentSection, forMobile, groupByPillar, navContext, NavSection, tabIsActive, tabIsCurrent } from './navigation';
 import useIsMobile from './useIsMobile';
 import { AppIcon } from './apps';
 import CommandPalette from './CommandPalette';
@@ -47,11 +47,12 @@ export function railOrder(sections: NavSection[], pinned: string[] = []): NavSec
 /** Belyah Pro : rail court et fixe ; les applications proches sont groupées dans un menu déroulant. */
 const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
     'actions',
+    // « Encaisser » en 2e place : écran de caisse, puis historique des ventes, factures, stock.
+    { name: 'Encaisser', keys: ['cash', 'sales', 'invoices', 'stock'] },
     'agenda',
     'discussions',
     'vitrine',
     { name: 'Clientes', keys: ['customers', 'campaigns'] },
-    { name: 'Ventes', keys: ['sales', 'cash', 'invoices', 'stock'] },
     { name: 'Analyses', keys: ['analytics', 'imports'] },
     'cards',
 ];
@@ -363,7 +364,7 @@ const AppHeader: React.FC = () => {
                     {tabs.length > 1 && (
                         <nav className="no-scrollbar ml-4 hidden h-14 min-w-0 items-end gap-5 overflow-x-auto md:flex" aria-label={`Menu ${section?.name ?? ''}`}>
                             {tabs.map((tab) => (
-                                <Link key={tab.path} href={tab.path} aria-current={tabIsActive(url, tab) ? 'page' : undefined} className="nx-tab">
+                                <Link key={tab.path} href={tab.path} aria-current={tabIsCurrent(url, tab, tabs) ? 'page' : undefined} className="nx-tab">
                                     {tab.name === 'Automatisations' ? '⚡ Automatisations' : tab.name}
                                 </Link>
                             ))}
@@ -454,7 +455,7 @@ const AppHeader: React.FC = () => {
                 {tabs.length > 1 && (
                     <nav className="no-scrollbar -mt-2 flex gap-5 overflow-x-auto px-4 md:hidden" aria-label={`Menu ${section?.name ?? ''}`}>
                         {tabs.map((tab) => (
-                            <Link key={tab.path} href={tab.path} aria-current={tabIsActive(url, tab) ? 'page' : undefined} className="nx-tab">
+                            <Link key={tab.path} href={tab.path} aria-current={tabIsCurrent(url, tab, tabs) ? 'page' : undefined} className="nx-tab">
                                 {tab.name === 'Automatisations' ? '⚡ Automatisations' : tab.name}
                             </Link>
                         ))}

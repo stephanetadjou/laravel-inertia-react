@@ -393,6 +393,8 @@ class PurchaseController extends Controller
             'canExport' => $user->canExport(),
             // Ventes › Ajouter une vente (null : pas le droit de saisir).
             'manualSale' => ManualSaleController::formOptions($user),
+            // Écran de caisse : « Ajouter une vente » ouvre Encaisser (même saisie que la caisse).
+            'posUrl' => $user->canRecordSales() && $user->organization->hasModule('caisse') && ! $user->organization->sellsProducts() ? '/cash/pos' : null,
             'purchases' => $page->through(fn (Purchase $purchase) => [
                 'id' => $purchase->id,
                 'receipt_number' => $purchase->receipt_number,

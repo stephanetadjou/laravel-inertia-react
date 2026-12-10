@@ -212,7 +212,10 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
             icon: <DollarLineIcon />,
             path: '/purchases',
             tabs: [
-                { name: 'Ventes', path: '/purchases' },
+                // Mêmes onglets que la Caisse : Encaisser (créer une vente), Historique, Clôture du soir.
+                ...(has('caisse') && !sellsProducts ? [{ name: 'Encaisser', path: '/cash/pos' }] : []),
+                { name: 'Historique des ventes', path: '/purchases' },
+                ...(has('caisse') ? [{ name: 'Clôture de caisse', path: '/cash' }] : []),
                 ...(has('tranches') || has('abonnements') ? [{ name: 'Échéances', path: '/installments', alsoActiveOn: ['/payment-schedules'] }] : []),
                 ...(has('abonnements') ? [{ name: 'Formules', path: '/plans', alsoActiveOn: ['/subscriptions'] }] : []),
                 ...(canManageOrganization && has('catalogue') ? [{ name: 'Catalogue', path: '/catalog' }] : []),
@@ -236,7 +239,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
         });
     }
     if (has('caisse')) {
-        sections.push({ key: 'cash', name: 'Caisse', icon: <DollarLineIcon />, path: '/cash', tabs: [{ name: 'Encaisser', path: '/cash/pos' }, { name: 'Caisse du jour', path: '/cash' }] });
+        sections.push({ key: 'cash', name: sellsProducts ? 'Caisse' : 'Encaisser', icon: <DollarLineIcon />, path: sellsProducts ? '/cash' : '/cash/pos', tabs: [...(!sellsProducts ? [{ name: 'Encaisser', path: '/cash/pos' }] : []), { name: 'Historique des ventes', path: '/purchases' }, { name: 'Clôture de caisse', path: '/cash' }] });
     }
     if (has('stock')) {
         sections.push({
@@ -349,8 +352,18 @@ export function tabIsActive(url: string, tab: NavTab): boolean {
     return [tab.path, ...(tab.alsoActiveOn ?? [])].some((path) => matches(url, path)) || (tab.children ?? []).some((c) => tabIsActive(url, c));
 }
 
+/** Onglet actif parmi ses voisins : le plus précis l'emporte (/cash/pos → « Encaisser », pas « Clôture » sur /cash). */
+export function tabIsCurrent(url: string, tab: NavTab, tabs: NavTab[]): boolean {
+    if (!tabIsActive(url, tab)) return false;
+    const exact = tabs.find((t) => url === t.path || url.startsWith(t.path + '?'));
+    return exact ? exact === tab : true;
+}
+
 /** Rubrique de la page courante : celle dont un onglet (ou le chemin) correspond. */
 export function currentSection(sections: NavSection[], url: string): NavSection | undefined {
+    // Le chemin propre d'une rubrique l'emporte (/cash/pos → Encaisser, même si Ventes a aussi cet onglet).
+    const own = sections.find((s) => url === s.path || url.startsWith(s.path + '?'));
+    if (own) return own;
     const exact = sections.find((s) => matches(url, s.path) || s.tabs.some((t) => tabIsActive(url, t)));
     if (exact) return exact;
     // Écrans de détail (/invoices/12) : l'application dont le chemin, sans paramètres, préfixe l'URL.
