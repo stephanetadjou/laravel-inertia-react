@@ -25,6 +25,7 @@ jobs:
           port: ${{ secrets.SSH_PORT }}
           script: |
             set -e
+            # Monorepo : le Laravel est dans apps/api (racine web = apps/api/public). Chemins à revoir avec le workflow Azure.
             PHP=/opt/cpanel/ea-php83/root/usr/bin/php
             COMPOSER=$(which composer)
             DEPLOY_PATH=${{ secrets.DEPLOY_PATH }}

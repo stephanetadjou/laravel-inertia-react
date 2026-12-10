@@ -5,19 +5,19 @@
 // Usage : node site/assemble.mjs [--build]
 //   --build : lance d'abord `npm run build` dans chaque site.
 // Dossiers (modifiables par variables d'environnement) :
-//   CLIENTLYX_DIR  (défaut docs/clientlyx-site)
-//   CONNECTLYX_DIR (défaut connectlyx)
-// Résultat : site/out, à déployer tel quel (Azure Static Web Apps).
+//   CLIENTLYX_DIR  (défaut apps/site-clientlyx)
+//   CONNECTLYX_DIR (défaut apps/marketplace)
+// Résultat : tools/site-assembler/out, à déployer tel quel (Azure Static Web Apps).
 
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const pro = resolve(root, process.env.CLIENTLYX_DIR ?? 'docs/clientlyx-site');
-const market = resolve(root, process.env.CONNECTLYX_DIR ?? 'connectlyx');
-const dest = join(root, 'site', 'out');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const pro = resolve(root, process.env.CLIENTLYX_DIR ?? 'apps/site-clientlyx');
+const market = resolve(root, process.env.CONNECTLYX_DIR ?? 'apps/marketplace');
+const dest = join(root, 'tools', 'site-assembler', 'out');
 
 for (const dir of [pro, market]) {
   if (!existsSync(join(dir, 'package.json'))) throw new Error(`Site introuvable : ${dir}`);

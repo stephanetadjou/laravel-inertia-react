@@ -9,18 +9,18 @@
 /.cursor/
 /.idea
 /.nova
-/.phpunit.cache
+/apps/api/.phpunit.cache
 /.vscode
 /.zed
-/auth.json
-/node_modules
-/public/build
-/public/fonts-manifest.dev.json
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+/apps/api/auth.json
+/apps/api/node_modules
+/apps/api/public/build
+/apps/api/public/fonts-manifest.dev.json
+/apps/api/public/hot
+/apps/api/public/storage
+/apps/api/storage/*.key
+/apps/api/storage/pail
+/apps/api/vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
@@ -35,10 +35,10 @@ Thumbs.db
 # Fichiers verrous Office (~$Document.docx)
 ~$*
 # Sauvegardes locales de la base SQLite (données clients) : jamais versionnées.
-/storage/backups/
+/apps/api/storage/backups/
 # Fichiers temporaires de l'éditeur (LSP) générés dans storage/framework.
-/storage/framework/lsp-*.php
+/apps/api/storage/framework/lsp-*.php
 # Anciennes pages conservées localement pour référence.
 /_archive_pages/
 
-/site/out
+/tools/site-assembler/out

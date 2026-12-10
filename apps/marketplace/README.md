@@ -4,7 +4,7 @@ La vitrine sociale de la ville : les habitants trouvent un professionnel, voient
 
 ## Architecture
 
-- Projet **Next.js autonome** à la racine du dépôt (`connectlyx/`), comme le site vitrine ClientlyX. Site statique (`output: 'export'`), mobile first.
+- Projet **Next.js autonome** du monorepo (`apps/marketplace/`), à côté du site ClientlyX (`apps/site-clientlyx/`). Site statique (`output: 'export'`), mobile first.
 - **Aucun accès direct à la base** : tout passe par l'API publique du SaaS ClientlyX (Laravel), `/api/public/v1/marketplace/*` (`app/Http/Controllers/Api/MarketplaceController.php`).
 - Le SaaS reste la seule source de vérité (entreprises, catalogue, réservations, fiches clients, discussions).
 - Écrire à une entreprise ou publier une annonce demande une connexion par code OTP envoyé sur WhatsApp (via l'API WhatsApp ClientlyX).

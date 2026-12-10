@@ -17,6 +17,14 @@ Chaque boutique gère aujourd'hui WhatsApp de façon artisanale (téléphone per
 
 **Spécification complète** : [`docs/Cahier des charges - CRM WhatsApp Retail Group.docx`](docs/Cahier%20des%20charges%20-%20CRM%20WhatsApp%20Retail%20Group.docx) — analyse fonctionnelle, périmètre par module (connexion WhatsApp, chat, chatbot, gestion des contacts, segmentation RFM, campagnes, automatisations, analytics), architecture, modèle de données, MVP détaillé. Se référer à ce document avant d'ajouter une fonctionnalité non listée ici.
 
+## Organisation du dépôt (monorepo, 10/12/2026)
+
+Belyah et ClientlyX sont **le même SaaS** (même code, style par marque). Dossiers :
+- `apps/api/` : le SaaS Laravel (logiciel des pros + API publique). **Toutes les commandes `composer`, `npm`, `php artisan`, `vendor/bin/pint` se lancent depuis `apps/api/`.** Les chemins `app/…`, `config/…`, `database/…`, `routes/…`, `resources/…` cités plus bas sont relatifs à `apps/api/`.
+- `apps/marketplace/` : vitrine clients Next.js (Belyah aujourd'hui, ConnectlyX demain ; ancien dossier `connectlyx/`).
+- `apps/site-clientlyx/` : site commercial ClientlyX (ancien `docs/clientlyx-site/`).
+- `tools/site-assembler/` : assemblage des deux sites sur un domaine (ancien `site/`).
+
 ## Stack technique
 
 - Backend : Laravel 13 (PHP ^8.3)
