@@ -142,7 +142,10 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
       </>}
 
       {/* Galerie photos en mosaïque : la grande à gauche, quatre petites, « Voir les N photos ». */}
-      {on('accueil', 'galerie') && <div className={mini ? 'pt-6' : ''}><PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} /></div>}
+      {/* Site du pro (accueil) : infos clés, prestations en cartes photo, pourquoi nous, galerie. */}
+      {mini && page === 'accueil' && <MiniHome b={b} place={place} details={details} />}
+
+      {(mini ? page === 'galerie' : true) && <div className={mini ? 'pt-6' : ''}><PhotoMosaic items={catalog} sector={b.univers ?? b.sector} onOpen={(at) => setGallery(at)} /></div>}
 
       {b.claim && <div className="mx-auto max-w-wide px-4 pt-6"><ClaimBanner slug={b.slug} name={b.name} claim={b.claim} /></div>}
 
@@ -159,7 +162,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
               {wa && <a href={wa} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95">Écrire sur WhatsApp</a>}
             </section>
           )}
-          {on('accueil', 'prestations') && !b.claim && services.length > 0 && (
+          {on('accueil', 'prestations') && !b.claim && services.length > 0 && !(mini && page === 'accueil') && (
             <section id="catalogue" className="scroll-mt-28">
               {page !== 'prestations' && <h2 className="font-display text-2xl font-bold sm:text-3xl">{mini ? 'Nos prestations phares' : 'Prestations'}</h2>}
               <p className="mt-1 text-sm text-muted">Choisissez votre prestation et réservez votre créneau en ligne.</p>
@@ -771,6 +774,93 @@ function chatUrl(b: BusinessDetail): string {
 }
 
 /* Mini-site d'un pro (offres payantes) : menu du site, grand bandeau d'accueil, pied de page. */
+/** Accueil du site du pro : bandeau d'infos, prestations phares en cartes photo, atouts, galerie. */
+function MiniHome({ b, place, details }: { b: BusinessDetail; place: string; details: (i: Item) => void }) {
+  const store = b.stores[0];
+  const today = ((new Date().getDay() + 6) % 7) + 1;
+  const h = store?.hours?.find((x) => x.day === today);
+  const photos = b.services.filter((i) => i.image_url && !i.image_url.endsWith('.svg'));
+  const featured = (photos.length >= 3 ? photos : b.services).slice(0, 6);
+  const facts: [string, string, string][] = [
+    ['🕘', 'Aujourd’hui', h?.open ? `${h.open} – ${h.close}` : 'Fermé'],
+    ['📍', 'Adresse', place],
+    ['📅', 'Réservation', b.booking ? 'En ligne, 24 h/24' : 'Par WhatsApp'],
+    ['💳', 'Paiement', 'Espèces, Airtel et Moov Money'],
+  ];
+  return (
+    <>
+      <section className="relative z-10 mx-auto -mt-10 max-w-wide px-4">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line shadow-float ring-1 ring-line md:grid-cols-4">
+          {facts.map(([icon, label, value]) => (
+            <li key={label} className="flex items-center gap-3 bg-white p-4">
+              <span className="text-2xl" aria-hidden>{icon}</span>
+              <span className="min-w-0"><span className="block text-xs uppercase tracking-wider text-muted">{label}</span><b className="block truncate text-sm">{value}</b></span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {featured.length > 0 && (
+        <section className="mx-auto max-w-wide px-4 pt-14">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--cx-theme)' }}>Nos prestations</p>
+              <h2 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Nos incontournables</h2>
+            </div>
+            <Link href={miniUrl(b.slug, 'prestations')} className="hidden shrink-0 font-semibold text-green-text hover:underline sm:inline">Toute la carte →</Link>
+          </div>
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((i) => (
+              <li key={i.id} className="group overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-1 hover:shadow-float">
+                <button type="button" onClick={() => details(i)} className="relative block aspect-[4/3] w-full overflow-hidden">
+                  <img src={i.image_url || ''} alt={i.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                  {i.category && <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink">{i.category}</span>}
+                </button>
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <b className="block truncate font-display text-lg">{i.name}</b>
+                    <span className="text-sm text-muted">{[i.duration_minutes ? `${i.duration_minutes >= 60 ? `${Math.floor(i.duration_minutes / 60)} h${i.duration_minutes % 60 ? ` ${i.duration_minutes % 60}` : ''}` : `${i.duration_minutes} min`}` : null, formatPrice(i.price)].filter(Boolean).join(' · ')}</span>
+                  </div>
+                  {b.booking && i.bookable !== false
+                    ? <a href={reserveUrl(b, i.id)} className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-white hover:brightness-110" style={{ background: 'var(--cx-theme)' }}>Réserver</a>
+                    : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Link href={miniUrl(b.slug, 'prestations')} className="mt-5 inline-block font-semibold text-green-text hover:underline sm:hidden">Toute la carte →</Link>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-wide px-4 pt-16">
+        <div className="grid gap-4 rounded-3xl p-6 text-white sm:grid-cols-3 sm:p-10" style={{ background: 'var(--cx-theme)' }}>
+          {[['✨', 'Des professionnels', 'Une équipe passionnée, à l’écoute, qui vous conseille sur mesure.'], ['⏱️', 'À l’heure', b.booking ? 'Réservez votre créneau en ligne : pas d’attente, un rappel la veille sur WhatsApp.' : 'Écrivez-nous sur WhatsApp : on vous répond et on fixe votre créneau.'], ['💖', 'Un accueil soigné', 'Un cadre agréable, des produits de qualité et le sourire en prime.']].map(([icon, t, d]) => (
+            <div key={t}>
+              <span className="text-3xl" aria-hidden>{icon}</span>
+              <h3 className="mt-2 font-display text-xl font-bold">{t}</h3>
+              <p className="mt-1 text-sm text-white/85">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {photos.length > 3 && (
+        <section className="mx-auto max-w-wide px-4 pt-16">
+          <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: 'var(--cx-theme)' }}>Galerie</p>
+          <h2 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Nos réalisations</h2>
+          <div className="mt-6 grid auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[200px] md:grid-cols-4">
+            {photos.slice(0, 5).map((i, n) => (
+              <button key={i.id} type="button" onClick={() => details(i)} className={`group overflow-hidden rounded-2xl ${n === 0 ? 'col-span-2 row-span-2' : ''}`}>
+                <img src={i.image_url || ''} alt={i.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
 function MiniSiteTop({ b, page, cta, wa, phone, place, cover }: { b: BusinessDetail; page: string; cta: { href: string; label: string }; wa: string | null; phone: string | null; place: string; cover: string }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [page]);
