@@ -14,6 +14,7 @@ use App\Modules\Stock\Models\StockItem;
 use App\Services\NotificationService;
 use App\Support\Modules\ModuleRegistry;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,7 +26,7 @@ use Inertia\Response;
  */
 class AppsController extends Controller
 {
-    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
+    public function index(Request $request): Response|RedirectResponse
     {
         // Belyah Pro : pas de « Ma journée », l'Accueil reprend le pouls client du jour.
         if ($request->user()->organization->isBelyah()) {

@@ -10,7 +10,7 @@ use App\Support\BrandContext;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Abonnement : essai de 14 jours (pack de l'essai : config nentix.trial_pack), demande de paiement
+ * Abonnement : essai de 7 jours (pack de l'essai : config nentix.trial_pack), demande de paiement
  * (référence à indiquer dans le paiement Mobile Money), validation par l'équipe, rappels de fin
  * d'essai (J-3, J-1, J0) et retour à l'offre gratuite à la fin de l'essai ou de la période payée.
  * On ne bloque jamais l'accès : les données restent, seuls les modules payants se mettent en pause.
@@ -39,9 +39,24 @@ class Billing
         PlatformLog::record('organization.trial_started', 'Essai démarré', ['email' => $email, 'plan' => $plan], $organization);
     }
 
-    public static function amount(string $plan, string $cycle): int
+    public static function amount(string $plan, string $cycle, ?Organization $organization = null): int
     {
+        if ($cycle === 'month' && $organization !== null && ($launch = self::launchPrice($organization, $plan)) !== null) {
+            return $launch;
+        }
+
         return (int) (Organization::PLANS[$plan][$cycle === 'year' ? 'annual' : 'price'] ?? 0);
+    }
+
+    /** Prix de lancement du 1er mois : jamais encore payé, offre concernée. */
+    public static function launchPrice(Organization $organization, string $plan): ?int
+    {
+        $price = config("nentix.launch_prices.$plan");
+        if ($price === null || SubscriptionPayment::where('organization_id', $organization->id)->where('status', 'paid')->exists()) {
+            return null;
+        }
+
+        return (int) $price;
     }
 
     /** Demande de paiement : une seule en attente par entreprise (la précédente est remplacée). */
@@ -58,7 +73,7 @@ class Billing
 
         return SubscriptionPayment::create([
             'organization_id' => $organization->id, 'plan' => $plan, 'cycle' => $cycle,
-            'amount' => self::amount($plan, $cycle), 'reference' => $reference, 'method' => $method, 'status' => 'pending',
+            'amount' => self::amount($plan, $cycle, $organization), 'reference' => $reference, 'method' => $method, 'status' => 'pending',
         ]);
     }
 

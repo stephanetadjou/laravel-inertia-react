@@ -770,7 +770,7 @@ function ProBridge({ base, plan }: { base: string; plan?: string }) {
   return (
     <div className="mt-3 rounded-2xl border border-line bg-white p-3">
       <button type="button" onClick={open} disabled={busy} className="cx-btn w-full">{busy ? 'Ouverture…' : 'Gérer mon activité'}</button>
-      <p className="mt-1.5 text-center text-xs text-muted">Agenda, caisse, IA WhatsApp{free ? ' · essai gratuit 14 jours' : ''} · avec votre e-mail ou numéro et un mot de passe</p>
+      <p className="mt-1.5 text-center text-xs text-muted">Agenda, caisse, IA WhatsApp{free ? ' · essai gratuit 7 jours' : ''} · avec votre e-mail ou numéro et un mot de passe</p>
       {error && <p className="mt-1 text-center text-xs text-red-700">{error}</p>}
     </div>
   );

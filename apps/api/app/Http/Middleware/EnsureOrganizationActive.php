@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\OfferController;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -18,6 +19,15 @@ class EnsureOrganizationActive
     {
         $user = $request->user();
         $organization = $user?->organization;
+
+        // Belyah Pro, essai terminé sans paiement : seuls l'offre, la vitrine et le compte restent ouverts.
+        if ($organization?->toolsLocked() && ! $organization->isSuspended() && ! $request->routeIs('logout')
+            && ! $request->is('settings/offre*', 'vitrine*', 'settings/online-page*', 'settings/marketplace*', 'profile*', 'acces*', 'pont/*', 'admin', 'admin/*', 'logout')
+            && $request->isMethod('GET') && ! ($request->expectsJson() && ! $request->header('X-Inertia'))) {
+            return redirect('/settings/offre')->with('error', OfferController::hadTrial($organization)
+                ? 'Votre essai est terminé : votre vitrine reste en ligne. Choisissez votre offre pour retrouver vos outils.'
+                : 'Démarrez vos 7 jours d’essai gratuit pour ouvrir l’agenda, la caisse, les rappels WhatsApp et l’assistant IA.');
+        }
 
         if (! $organization?->isSuspended()
             || $request->routeIs('logout')

@@ -69,7 +69,7 @@ export function CreateWizard() {
         <p className="mt-2 text-muted">Vous gérez plusieurs établissements ? Passez à l’offre Premium pour les réunir dans un seul compte, ou écrivez-nous sur WhatsApp.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {account.trial_available && account.businesses[0] ? (
-            <button type="button" onClick={() => openSaas(account.businesses[0].slug)} className="cx-btn">Essayer Belyah Pro 14 jours gratuits</button>
+            <button type="button" onClick={() => openSaas(account.businesses[0].slug)} className="cx-btn">Essayer Belyah Pro 7 jours gratuits</button>
           ) : (
             <a href={`${PRO_URL}/tarifs/`} className="cx-btn">Voir les offres</a>
           )}

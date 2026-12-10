@@ -29,15 +29,15 @@ class ModuleController extends Controller
             'modules' => collect(Organization::MODULES)
                 ->when($organization->isBelyah(), fn ($all) => $all->only(Organization::belyahAllowedModules()))
                 ->map(fn ($module, $key) => [
-                'key' => $key,
-                'label' => $belyah[$key][0] ?? $module['label'],
-                'description' => $belyah[$key][1] ?? $module['description'],
-                'enabled' => $organization->hasModule($key),
-                'suggested' => $key === 'carte_digitale' || in_array($key, [
-                    ...($sector['modules'] ?? []), ...($sector['suggested'] ?? []),
-                    ...(SectorPresets::PRESETS[$organization->sector]['modules'] ?? []), ...(SectorPresets::PRESETS[$organization->sector]['optional'] ?? []),
-                ], true),
-            ])->values(),
+                    'key' => $key,
+                    'label' => $belyah[$key][0] ?? $module['label'],
+                    'description' => $belyah[$key][1] ?? $module['description'],
+                    'enabled' => $organization->hasModule($key),
+                    'suggested' => $key === 'carte_digitale' || in_array($key, [
+                        ...($sector['modules'] ?? []), ...($sector['suggested'] ?? []),
+                        ...(SectorPresets::PRESETS[$organization->sector]['modules'] ?? []), ...(SectorPresets::PRESETS[$organization->sector]['optional'] ?? []),
+                    ], true),
+                ])->values(),
             'settings' => collect(array_keys(Organization::MODULE_DEFAULTS))->mapWithKeys(fn ($key) => [$key => $organization->moduleSettings($key)]),
             'beneficiaryLabels' => collect(Organization::BENEFICIARY_LABELS)->map(fn ($labels, $key) => ['value' => $key, 'label' => $labels[0]])->values(),
             'sectorLabel' => $sector['label'] ?? null,

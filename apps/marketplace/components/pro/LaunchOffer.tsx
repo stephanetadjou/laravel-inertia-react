@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
-/** Offre de lancement pour les pros : le premier mois offert (à ajuster ou retirer ici). */
-export const LAUNCH_OFFER = { seats: 50, text: '1er mois offert sur Solo, Équipe ou Premium' };
+/** Offre de lancement pour les pros : 7 jours gratuits puis 1er mois à prix réduit (à ajuster ou retirer ici). */
+export const LAUNCH_OFFER = { seats: 50, text: '7 jours gratuits, puis 1er mois dès 2 500 FCFA' };
 
 export function LaunchOffer({ compact = false }: { compact?: boolean }) {
   return (

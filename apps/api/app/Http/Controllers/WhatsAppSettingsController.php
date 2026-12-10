@@ -6,6 +6,7 @@ use App\Models\Store;
 use App\Services\PhoneNormalizer;
 use App\Services\WhatsAppApiException;
 use App\Services\WhatsAppEmbeddedSignup;
+use App\Support\BrandContext;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +71,7 @@ class WhatsAppSettingsController extends Controller
         $this->authorizeStore($request, $store);
 
         if ($store->whatsapp_managed) {
-            return back()->with('error', "Le WhatsApp de {$store->name} est géré par ".\App\Support\BrandContext::name(\App\Support\BrandContext::current())." : contactez l'équipe ".\App\Support\BrandContext::name(\App\Support\BrandContext::current())." pour le modifier.");
+            return back()->with('error', "Le WhatsApp de {$store->name} est géré par ".BrandContext::name(BrandContext::current())." : contactez l'équipe ".BrandContext::name(BrandContext::current()).' pour le modifier.');
         }
 
         $data = $request->validate([

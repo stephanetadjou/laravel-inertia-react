@@ -12,6 +12,7 @@ interface Plan {
     label: string;
     month: number;
     year: number;
+    launch?: number | null;
     tagline: string;
     users: number | null;
     highlights: string[];
@@ -157,7 +158,7 @@ function OfferPage() {
                         ))}
                     </div>
                 </div>
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <div className={`grid gap-4 md:grid-cols-2 ${plans.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'}`}>
                     {plans.map((p) => {
                         const isCurrent = current.status !== 'trial' && current.plan === p.key;
                         const price = cycle === 'year' ? p.year : p.month;
@@ -167,9 +168,20 @@ function OfferPage() {
                                 {p.key === 'equipe' && <span className="mb-2 self-start rounded-full bg-[#16807A] px-2.5 py-0.5 text-[11px] font-bold text-white">Le plus choisi</span>}
                                 <h3 className="text-lg font-extrabold text-[#0F3D3E]">{p.label}</h3>
                                 <p className="text-xs text-gray-500">{p.tagline}</p>
+                                {cycle === 'month' && p.launch ? (
+                                    <>
+                                        <span className="mt-2 self-start rounded-full bg-[#C2185B] px-2.5 py-0.5 text-[11px] font-bold text-white">🚀 Offre de lancement</span>
+                                        <p className="mt-2">
+                                            <s className="mr-1.5 text-gray-400">{fmt(p.month)}</s>
+                                            <b className="text-3xl text-[#0F3D3E]">{fmt(p.launch)}</b> <span className="text-sm text-gray-500">F le 1er mois</span>
+                                        </p>
+                                        <p className="text-xs text-gray-500">puis {fmt(p.month)} F / mois · sans engagement</p>
+                                    </>
+                                ) : (
                                 <p className="mt-3">
                                     <b className="text-3xl text-[#0F3D3E]">{price === 0 ? '0' : fmt(price)}</b> <span className="text-sm text-gray-500">F {price === 0 ? '' : cycle === 'year' ? '/ an' : '/ mois'}</span>
                                 </p>
+                                )}
                                 {cycle === 'year' && saving > 0 && <p className="text-xs font-semibold text-[#16807A]">soit {fmt(Math.round(p.year / 12))} F / mois · {fmt(saving)} F économisés</p>}
                                 <ul className="mt-3 flex-1 space-y-1.5 text-sm text-gray-700">
                                     {p.users && <li>✓ {p.users === 1 ? '1 utilisateur' : `Jusqu’à ${p.users} utilisateurs`}</li>}

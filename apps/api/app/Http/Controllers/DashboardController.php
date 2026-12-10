@@ -15,6 +15,7 @@ use App\Models\Store;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Modules\Location\Models\VehicleRequest;
+use App\Modules\Socle\Services\CustomerPulse;
 use App\Services\ActionLists;
 use App\Services\Fleet;
 use App\Services\HomeOverview;
@@ -22,8 +23,8 @@ use App\Services\Occupation;
 use App\Services\Onboarding;
 use App\Services\ProspectPipeline;
 use App\Services\SalesPerformance;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,7 +76,7 @@ class DashboardController extends Controller
             'vitrine' => $organization->isBelyah() ? VitrineController::week($organization) : null,
             // Belyah Pro : les ventes du jour / de la semaine / du mois, comparées à la période d'avant.
             // Belyah Pro : le pouls client du jour (ex-« Ma journée »).
-            'day' => $organization->isBelyah() ? app(\App\Modules\Socle\Services\CustomerPulse::class)->day($user) : null,
+            'day' => $organization->isBelyah() ? app(CustomerPulse::class)->day($user) : null,
             'sales' => $organization->isBelyah() && $user->canManageOrganization() ? $this->sales($request, $storeIds) : null,
             // « Pour bien démarrer » : étapes selon le secteur et les modules, cochées toutes seules.
             'onboarding' => $user->canManageOrganization() ? (new Onboarding($organization))->forDashboard() : null,

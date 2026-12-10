@@ -67,7 +67,7 @@ class HandleInertiaRequests extends Middleware
                 'organization' => $user?->organization ? [
                     'name' => $user->organization->name,
                     // Bandeau d'essai : jours restants (null hors essai).
-                    'trial_days_left' => $user->organization->status === \App\Models\Organization::STATUS_TRIAL && $user->organization->trial_ends_at
+                    'trial_days_left' => $user->organization->status === Organization::STATUS_TRIAL && $user->organization->trial_ends_at
                         ? max(0, (int) ceil(now()->diffInHours($user->organization->trial_ends_at, false) / 24)) : null,
                     'whatsapp_api_enabled' => $user->organization->usesWhatsAppApi(),
                     // Secteur : vocabulaire « familles » du commerce ; agenda = module Rendez-vous.

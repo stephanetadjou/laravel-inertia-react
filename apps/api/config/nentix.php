@@ -10,7 +10,11 @@ return [
     // (cadenas, « Disponible en Équipe ») sans retirer de module aux comptes existants.
     'enforce_packs' => (bool) env('NENTIX_ENFORCE_PACKS', false),
 
-    // Pack appliqué pendant l'essai gratuit de 14 jours.
+    // Offre de lancement : prix du 1er mois payé (puis prix normal), pour les 50 premiers pros.
+    'launch_prices' => ['solo' => 2500, 'equipe' => 5000, 'premium' => 10000],
+    'launch_places' => 50,
+
+    // Pack appliqué pendant l'essai gratuit de 7 jours.
     'trial_pack' => 'equipe',
 
     // Paiement manuel de l'abonnement (Mobile Money), validé dans /admin. Numéros dans le .env.

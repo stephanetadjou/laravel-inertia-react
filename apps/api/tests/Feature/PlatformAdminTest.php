@@ -51,7 +51,7 @@ it('starts a new sign-up with a 14-day trial', function () {
     $organization = Organization::where('name', 'Nouvelle entreprise')->sole();
     expect($organization->status)->toBe('trial')
         ->and($organization->plan)->toBe('solo')
-        ->and($organization->trial_ends_at->toDateString())->toBe('2026-11-13');
+        ->and($organization->trial_ends_at->toDateString())->toBe('2026-11-06');
 });
 
 it('shows the dashboard: statuses, sectors, sign-ups and trials ending this week', function () {

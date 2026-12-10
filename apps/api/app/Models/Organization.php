@@ -119,7 +119,7 @@ class Organization extends Model
     }
 
     /** Durée de l'essai gratuit d'une nouvelle inscription. */
-    public const TRIAL_DAYS = 14;
+    public const TRIAL_DAYS = 7;
 
     public const STATUS_TRIAL = 'trial';
 
@@ -222,7 +222,7 @@ class Organization extends Model
         return $this->brandKey() === 'belyah';
     }
 
-    /** Essai en cours (14 jours, pas encore terminé). */
+    /** Essai en cours (7 jours, pas encore terminé). */
     public function onActiveTrial(): bool
     {
         return $this->status === self::STATUS_TRIAL && $this->trial_ends_at?->isFuture() === true;
@@ -248,6 +248,15 @@ class Organization extends Model
     public function automationAllowed(): bool
     {
         return (bool) (ModuleRegistry::pack($this->pack())['automation'] ?? true);
+    }
+
+    /**
+     * Belyah Pro sans offre payée ni essai en cours : la vitrine reste en ligne,
+     * les outils (agenda, caisse, rappels, IA…) attendent le paiement.
+     */
+    public function toolsLocked(): bool
+    {
+        return $this->isBelyah() && $this->pack() === 'gratuit' && ! $this->onActiveTrial();
     }
 
     public function isSuspended(): bool

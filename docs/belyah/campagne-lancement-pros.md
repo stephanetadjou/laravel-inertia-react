@@ -1,8 +1,8 @@
 # Campagne de lancement Belyah Pro — décembre 2026
 
-**Objectif** : 50 pros inscrits (offre de lancement : 1er mois offert sur Solo, Équipe ou Premium) et 15 vitrines revendiquées avant fin janvier 2027.
+**Objectif** : 50 pros inscrits (offre de lancement : 7 jours gratuits, puis 1er mois à 2 500 F en Solo, 5 000 F en Équipe, 10 000 F en Premium) et 15 vitrines revendiquées avant fin janvier 2027.
 **Cible** : salons de coiffure (femme et homme), barbiers, instituts, ongleries, spas, salles de sport, coachs, studios photo de Libreville.
-**Promesse** : « Vos clientes réservent seules, les rappels partent sur WhatsApp, vos heures creuses se remplissent. Vitrine gratuite, 1er mois offert. »
+**Promesse** : « Vos clientes réservent seules, les rappels partent sur WhatsApp, vos heures creuses se remplissent. 7 jours gratuits, puis 1er mois dès 2 500 F. »
 **Lien unique** : belyah.com/pro (ajouter `?utm_source=facebook|instagram|linkedin|whatsapp|tiktok` pour mesurer chaque réseau).
 
 ---
@@ -36,7 +36,7 @@
 > ✅ Les rendez-vous pris tout seuls, même la nuit
 > ✅ Les rappels envoyés sur WhatsApp : fini les clientes qui oublient
 > ✅ Vos fiches clientes, votre caisse, vos bons plans aux heures creuses
-> 🎁 **Offre de lancement : 1er mois offert pour les 50 premiers pros.**
+> 🎁 **Offre de lancement : 7 jours gratuits, puis votre 1er mois dès 2 500 FCFA, pour les 50 premiers pros.**
 > 👉 belyah.com/pro
 
 ### Série « une fonctionnalité par post » (16 → 31/12)
@@ -54,30 +54,30 @@
 
 > **Angle « gérant absent »** : c'est le message qui parle le plus aux propriétaires qui ne sont pas toujours au salon (plusieurs salons, autre activité, à l'étranger). À utiliser aussi en publicité payante et dans le message WhatsApp du jour J : « Suivez vos ventes et vos employées depuis votre téléphone. »
 
-Chaque post se termine par : *🎁 1er mois offert pour les 50 premiers pros · belyah.com/pro*
+Chaque post se termine par : *🎁 7 jours gratuits, puis 1er mois dès 2 500 F · 50 premiers pros · belyah.com/pro*
 
 ### Message WhatsApp aux vitrines déjà créées (jour J)
 
 > Bonjour [Prénom / nom du salon], je suis [prénom] de Belyah, la nouvelle plateforme de réservation beauté et bien-être à Libreville.
 > Nous avons déjà créé la page de [nom du salon] : [lien de la vitrine]. Elle a été vue [X] fois.
 > Vous pouvez la revendiquer gratuitement pour mettre vos vraies prestations, vos prix et vos photos, et recevoir les demandes de vos clientes.
-> 🎁 Et pour les 50 premiers pros, le 1er mois de l'offre complète (agenda, rappels WhatsApp, assistant IA) est offert.
+> 🎁 Et pour les 50 premiers pros, 7 jours gratuits, puis le 1er mois de l'offre complète (agenda, rappels WhatsApp, assistant IA) dès 2 500 FCFA.
 > Je peux vous montrer en 10 minutes ?
 
-Relance J+3 : « Petit rappel 🙂 : votre page Belyah vous attend, [lien]. Il reste [X] places pour le mois offert. »
+Relance J+3 : « Petit rappel 🙂 : votre page Belyah vous attend, [lien]. Il reste [X] places au prix de lancement. »
 
 ### Post LinkedIn « fondateur »
 
 > À Libreville, la plupart des salons et instituts gèrent leurs rendez-vous sur un cahier et leur WhatsApp personnel. Résultat : des appels manqués, des clientes qui oublient, des heures creuses jamais remplies.
 > Nous avons créé **Belyah** pour leur donner les mêmes outils qu'à Paris ou à Lagos, pensés pour l'Afrique : réservation en ligne, rappels WhatsApp, Mobile Money, assistant IA.
-> Aujourd'hui, nous ouvrons la plateforme aux pros. Les 50 premiers ont leur 1er mois offert.
+> Aujourd'hui, nous ouvrons la plateforme aux pros. Les 50 premiers ont 7 jours gratuits, puis leur 1er mois dès 2 500 FCFA.
 > Vous connaissez un salon, un spa, un coach ? Partagez-lui ce post 🙏 belyah.com/pro
 
 ## 4. Visuels à préparer
 
 - **Vidéo démo 45 s** (capture d'écran du téléphone) : une cliente trouve un salon → réserve → reçoit le rappel WhatsApp → le pro voit le RDV dans son agenda.
 - **8 visuels carrés**, un par fonctionnalité, aux couleurs Belyah, avec la phrase-clé en gros.
-- **Visuel offre** « 🎁 1er mois offert · 50 places », réutilisé en story avec le compteur de places.
+- **Visuel offre** « 🎁 7 jours gratuits + 1er mois dès 2 500 F · 50 places », réutilisé en story avec le compteur de places.
 - **Avant/après** : le cahier de rendez-vous raturé → l'agenda Belyah.
 - Photos : les vrais salons dès qu'ils ont revendiqué leur vitrine (avec leur accord), sinon la banque Unsplash.
 
@@ -102,12 +102,12 @@ Relance J+3 : « Petit rappel 🙂 : votre page Belyah vous attend, [lien]. Il r
 | Vitrines revendiquées | 15 |
 | Visites belyah.com/pro (par réseau, liens utm) | 3 000 |
 | Coût d'un pro inscrit (pub) | < 2 000 FCFA |
-| Premiers paiements après le mois offert | 20 |
+| Premiers paiements après l'essai | 20 |
 
 ## 8. Avant de publier (prérequis)
 
 - [ ] Belyah en ligne sur belyah.com (déploiement Azure fait)
 - [ ] Le numéro WhatsApp Belyah connecté (rappels et assistant)
-- [ ] Le mois offert accordé à la main au premier paiement (pas encore automatique)
+- [x] Prix de lancement appliqué automatiquement au premier paiement
 - [ ] Les pages Facebook, Instagram, LinkedIn et TikTok « Belyah » créées, avec le même logo et le même lien
 - [ ] La vidéo démo et les 8 visuels prêts

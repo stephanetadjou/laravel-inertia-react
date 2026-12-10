@@ -63,7 +63,7 @@ const COMPARE: [string, string, string, string, string][] = [
   ['Qui paie Meta ?', 'Personne', 'Compris dans votre offre', 'Vous, directement à Meta', 'Vous, directement à Meta'],
   ['Messages automatiques inclus', '—', 'Solo 300 · Équipe 1 000 · Premium 3 000 / mois', 'Sans quota Belyah (facturés par Meta)', 'Illimités (facturés par Meta)'],
   ['Réponses de l’assistant IA', '—', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Solo 300 · Équipe 1 500 · Premium 5 000 / mois', 'Selon votre offre, ou votre propre clé IA'],
-  ['Pendant l’essai de 14 jours', '—', '25 messages automatiques et 50 réponses IA', 'Après l’essai seulement', 'Sans plafond Belyah'],
+  ['Pendant l’essai de 7 jours', '—', '25 messages automatiques et 50 réponses IA', 'Après l’essai seulement', 'Sans plafond Belyah'],
   ['Mise en place', 'Rien à faire', 'Rien à faire', '45 min avec notre équipe · offerte aux premiers salons, puis 15 000 FCFA une fois (offerte en Premium et à l’année)', '1 à 2 heures, plus la vérification Meta'],
   ['Pour qui ?', 'Démarrer gratuitement', 'Tous les salons, dès aujourd’hui', 'Salons qui veulent leur numéro', 'Chaînes, groupes, prestataires'],
 ];
@@ -120,7 +120,7 @@ const FAQ = [
 const STEPS = [
   ['Créez votre vitrine', 'Gratuite sur Belyah : vos clientes vous trouvent et vous écrivent depuis votre page.'],
   ['Complétez vos informations', 'Prestations, prix, horaires, adresse : Belyah et l’assistant s’en servent pour répondre à votre place.'],
-  ['Choisissez votre offre', 'Dès Solo : rappels automatiques et assistant IA par le numéro Belyah. Essai gratuit de 14 jours.'],
+  ['Choisissez votre offre', 'Dès Solo : rappels automatiques et assistant IA par le numéro Belyah. Essai gratuit de 7 jours.'],
   ['Recevez les alertes', 'Une demande pour vous ? Vous êtes prévenu sur votre WhatsApp et vous répondez dans Discussions.'],
 ]
 

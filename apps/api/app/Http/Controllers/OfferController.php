@@ -38,11 +38,12 @@ class OfferController extends Controller
                 'email_optional' => filled($request->user()->phone),
                 'client_code' => $organization->client_code,
             ],
-            'plans' => collect(['gratuit', ...self::PAID])->map(fn ($key) => [
+            'plans' => collect($organization->isBelyah() ? self::PAID : ['gratuit', ...self::PAID])->map(fn ($key) => [
                 'key' => $key,
                 'label' => $organization->isBelyah() && $key === 'gratuit' ? 'Vitrine' : Organization::PLANS[$key]['label'],
                 'month' => Organization::PLANS[$key]['price'],
                 'year' => Organization::PLANS[$key]['annual'],
+                'launch' => Billing::launchPrice($organization, $key),
                 'tagline' => $packs[$key]['tagline'] ?? '',
                 'users' => $packs[$key]['users'] ?? null,
                 'highlights' => $packs[$key]['highlights'] ?? [],
