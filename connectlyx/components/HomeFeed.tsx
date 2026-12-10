@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { DealSwiper } from '@/components/DealSwiper';
 import { HomeSearch } from '@/components/HomeSearch';
-import { type Business, type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, listBusinesses, sectorCover, track } from '@/lib/api';
+import { type Business, type FeedItem, KIND_LABEL, PRO_URL, feedHref, formatPrice, getFeed, listBusinesses, sectorCover, track, waLink } from '@/lib/api';
 import { useAccount } from '@/lib/auth';
 import { type Point, formatKm, km, useGeo } from '@/lib/geo';
 
@@ -68,8 +68,11 @@ const TRUST: [string, string, string][] = [
 function ProCard({ b, wide = false, tagLabels = {} }: { b: Business; wide?: boolean; tagLabels?: Record<string, string> }) {
   // Ce que fait le pro : ses prestations, sinon ses catégories (vitrine pas encore revendiquée).
   const what = (b.services ?? []).length > 0 ? (b.services ?? []).map((x) => x.name) : (b.tags ?? []).filter((t) => !['femme', 'homme', 'mixte', 'enfant'].includes(t)).map((t) => tagLabels[t] ?? t);
+  const fiche = `/entreprise/?s=${encodeURIComponent(b.slug)}`;
+  const wa = waLink(b.whatsapp ?? null, `Bonjour ${b.name}, je vous ai trouvé sur Belyah (belyah.com). Je souhaiterais avoir des informations sur vos prestations et vos tarifs.`);
   return (
-    <Link href={`/entreprise/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className={`group ${wide ? 'w-full' : 'w-[240px] shrink-0 snap-start md:w-[270px]'} overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5`}>
+    <div className={`group flex flex-col ${wide ? 'w-full' : 'w-[240px] shrink-0 snap-start md:w-[270px]'} overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5`}>
+     <Link href={fiche} prefetch={false} className="block flex-1">
       <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
         <img src={b.cover_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
@@ -88,7 +91,17 @@ function ProCard({ b, wide = false, tagLabels = {} }: { b: Business; wide?: bool
         </span>
       )}
       {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
-    </Link>
+     </Link>
+      {/* Deux actions : voir la fiche, ou réserver (sinon écrire sur WhatsApp). */}
+      <span className="grid grid-cols-2 gap-2 border-t border-line p-3">
+        <Link href={fiche} prefetch={false} className="rounded-xl border border-line px-2 py-2 text-center text-xs font-semibold text-ink hover:border-navy/40">Voir la fiche</Link>
+        {b.bookable
+          ? <Link href={`/reserver/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="rounded-xl bg-navy px-2 py-2 text-center text-xs font-semibold text-white hover:bg-navy-deep">Réserver</Link>
+          : wa
+          ? <a href={wa} target="_blank" rel="noreferrer" onClick={() => track('whatsapp', b.slug)} className="rounded-xl bg-[#25D366] px-2 py-2 text-center text-xs font-semibold text-white hover:brightness-95">Contacter</a>
+          : <Link href={fiche} prefetch={false} className="rounded-xl bg-navy px-2 py-2 text-center text-xs font-semibold text-white">Contacter</Link>}
+      </span>
+    </div>
   );
 }
 
