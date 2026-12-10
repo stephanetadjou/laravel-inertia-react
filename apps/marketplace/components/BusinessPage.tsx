@@ -202,7 +202,7 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
             <section id="produits" className="scroll-mt-24">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">🧴 Produits en vente au salon</h2>
               <p className="mt-1 text-sm text-muted">Soins, huiles, accessoires… à acheter sur place, ou à réserver sur WhatsApp.</p>
-              <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} />
+              <ItemGrid items={b.products} sector={b.sector} b={b} whatsapp={whatsapp} onDetails={details} product />
             </section>
           )}
 
@@ -664,7 +664,7 @@ function ReserveButton({ item, b, whatsapp, className = '' }: { item: Item; b: B
   );
 }
 
-function ItemGrid({ items, sector, b, whatsapp, onDetails, extra }: { items: Item[]; sector: string; b: BusinessDetail; whatsapp: string | null; onDetails: (i: Item) => void; extra?: React.ReactNode }) {
+function ItemGrid({ items, sector, b, whatsapp, onDetails, extra, product }: { items: Item[]; sector: string; b: BusinessDetail; whatsapp: string | null; onDetails: (i: Item) => void; extra?: React.ReactNode; product?: boolean }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
       {items.map((i) => (
@@ -679,7 +679,10 @@ function ItemGrid({ items, sector, b, whatsapp, onDetails, extra }: { items: Ite
               {[i.duration_minutes ? duration(i.duration_minutes) : null, formatPrice(i.price) ? `${formatPrice(i.price)}${i.unit ? ` ${i.unit}` : ''}` : 'Sur devis'].filter(Boolean).join(' · ')}
             </p>
             <div className="mt-auto flex items-center gap-4 pt-3 sm:pt-4">
-              <ReserveButton item={i} b={b} whatsapp={whatsapp} className="w-full justify-center sm:w-auto" />
+              {product && !whatsapp && <a href="#contact" className="inline-flex w-full justify-center rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-deep sm:w-auto">Commander</a>}
+              {product
+                ? whatsapp && <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(`Bonjour, je vous contacte via Belyah : je voudrais commander « ${i.name} »${formatPrice(i.price) ? ` (${formatPrice(i.price)})` : ''}. Est-il disponible ?`)}`} target="_blank" rel="noreferrer" className="inline-flex w-full justify-center rounded-xl bg-[#25D366] px-4 py-2 text-sm font-semibold text-white hover:brightness-95 sm:w-auto">Commander</a>
+                : <ReserveButton item={i} b={b} whatsapp={whatsapp} className="w-full justify-center sm:w-auto" />}
               <button type="button" onClick={() => onDetails(i)} className="hidden text-sm font-semibold text-navy hover:text-green-text sm:inline">
                 En savoir plus →
               </button>
