@@ -20,7 +20,7 @@ import { authHeaders, useAccount } from '@/lib/auth';
 
 type Item = { id: number; type: 'service' | 'product'; name: string; price: number | null; duration_minutes: number | null; active: boolean; bookable: boolean; image_url: string | null };
 type Data = {
-  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; card_url?: string | null; plan?: string; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean; tags?: string[]; tag_catalog?: { key: string; label: string; tags: { value: string; label: string; icon: string }[] }[] };
+  business: { slug: string; name: string; slogan: string | null; color: string | null; univers?: string | null; sector?: string | null; whatsapp?: string | null; city?: string | null; card_url?: string | null; plan?: string; problem: string | null; description: string | null; logo_url: string | null; listed: boolean; located: boolean; tags?: string[]; trainings?: { enabled: boolean; items: Training[] }; tag_catalog?: { key: string; label: string; tags: { value: string; label: string; icon: string }[] }[] };
   hours: Record<string, { open: string; close: string } | null>;
   items: Item[];
   deals: { id: number; title: string; price: number | null; old_price: number | null; ends_on: string; views: number; opens: number; saves: number }[];
@@ -29,8 +29,8 @@ type Data = {
   conversations: { account_id: number; name: string; last: string; from_client: boolean; at: string }[];
   stats: Record<string, number>;
 };
-type Tab = 'home' | 'profile' | 'catalog' | 'plans' | 'hours' | 'deals' | 'tips' | 'card' | 'chat';
-const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['plans', '🎫 Formules'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['tips', '💡 Mes conseils'], ['card', '🪪 Ma carte'], ['chat', '💬 Clients']];
+type Tab = 'home' | 'profile' | 'catalog' | 'plans' | 'trainings' | 'hours' | 'deals' | 'tips' | 'card' | 'chat';
+const TABS: [Tab, string][] = [['home', '🏠 Aperçu'], ['profile', '🖼️ Profil'], ['catalog', '✂️ Catalogue'], ['plans', '🎫 Formules'], ['trainings', '🎓 Formations'], ['hours', '🕘 Horaires'], ['deals', '🔥 Bons plans'], ['tips', '💡 Mes conseils'], ['card', '🪪 Ma carte'], ['chat', '💬 Clients']];
 /* Étapes pour compléter la vitrine (maquette « vitrine complète à 60 % ») : calculées depuis les données, jamais cochées à la main. */
 type Step = { key: string; label: string; hint: string; done: boolean; tab?: Tab };
 function steps(d: Data): Step[] {
@@ -147,6 +147,7 @@ export function Manage() {
         {tab === 'profile' && <><Profile d={d} send={send} /><Tags d={d} send={send} /></>}
         {tab === 'catalog' && <Catalog d={d} send={send} />}
         {tab === 'hours' && <Hours d={d} send={send} />}
+        {tab === 'trainings' && <Trainings d={d} send={send} />}
         {tab === 'plans' && <Plans d={d} send={send} />}
         {tab === 'deals' && <Deals d={d} send={send} base={base} />}
         {tab === 'tips' && <ManageTips base={base} univers={d.business.univers} />}
@@ -439,6 +440,53 @@ function Tags({ d, send }: { d: Data; send: Send }) {
       ))}
       <button type="button" className="cx-btn mt-4 w-full" onClick={() => send('/tags', { tags })}>Enregistrer les catégories</button>
     </section>
+  );
+}
+
+type Training = { title: string; kind?: 'metier' | 'ouverture' | null; duration?: string | null; price?: number | null; level?: string | null; next_session?: string | null; description?: string | null };
+
+/** Formations : le pro indique s'il forme (apprendre un métier, ouvrir son salon) et liste ses formations, affichées sur sa vitrine. */
+function Trainings({ d, send }: { d: Data; send: Send }) {
+  const [enabled, setEnabled] = useState(d.business.trainings?.enabled ?? false);
+  const [items, setItems] = useState<Training[]>(d.business.trainings?.items ?? []);
+  const set = (n: number, patch: Partial<Training>) => setItems(items.map((t, i) => (i === n ? { ...t, ...patch } : t)));
+  return (
+    <>
+      <h1 className="font-display text-xl font-bold">Formations</h1>
+      <p className="text-sm text-muted">Vous formez des apprenti(e)s ou accompagnez l’ouverture d’un salon ? Présentez vos formations sur votre vitrine Belyah.</p>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <button type="button" className="cx-chip justify-center py-3" aria-pressed={enabled} onClick={() => setEnabled(true)}>🎓 Oui, je donne des formations</button>
+        <button type="button" className="cx-chip justify-center py-3" aria-pressed={!enabled} onClick={() => setEnabled(false)}>Non, pas de formation</button>
+      </div>
+      {enabled && (
+        <div className="mt-4 space-y-3">
+          {items.map((t, n) => (
+            <div key={n} className="space-y-2 rounded-2xl border border-line bg-white p-4">
+              <div className="flex items-center justify-between gap-2">
+                <b className="text-sm">Formation {n + 1}</b>
+                <button type="button" className="text-xs font-semibold text-red-600" onClick={() => setItems(items.filter((_, i) => i !== n))}>Retirer</button>
+              </div>
+              <label className="block text-sm font-semibold">Intitulé<input value={t.title} onChange={(e) => set(n, { title: e.target.value })} maxLength={120} placeholder="Ex. : Tresses africaines, débutante" className="cx-input mt-1" /></label>
+              <label className="block text-sm font-semibold">Type
+                <select value={t.kind ?? 'metier'} onChange={(e) => set(n, { kind: e.target.value as Training['kind'] })} className="cx-input mt-1">
+                  <option value="metier">Apprendre un métier</option>
+                  <option value="ouverture">Ouvrir son salon / institut (accompagnement, matériel)</option>
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="block text-sm font-semibold">Durée<input value={t.duration ?? ''} onChange={(e) => set(n, { duration: e.target.value })} maxLength={60} placeholder="Ex. : 4 semaines" className="cx-input mt-1" /></label>
+                <label className="block text-sm font-semibold">Prix (FCFA)<input type="number" min={0} value={t.price ?? ''} onChange={(e) => set(n, { price: e.target.value === '' ? null : Number(e.target.value) })} className="cx-input mt-1" /></label>
+                <label className="block text-sm font-semibold">Niveau<input value={t.level ?? ''} onChange={(e) => set(n, { level: e.target.value })} maxLength={60} placeholder="Débutant, perfectionnement…" className="cx-input mt-1" /></label>
+                <label className="block text-sm font-semibold">Prochaine session<input value={t.next_session ?? ''} onChange={(e) => set(n, { next_session: e.target.value })} maxLength={60} placeholder="Ex. : 12 janvier" className="cx-input mt-1" /></label>
+              </div>
+              <label className="block text-sm font-semibold">Programme<textarea value={t.description ?? ''} onChange={(e) => set(n, { description: e.target.value })} maxLength={600} rows={3} placeholder="Ce qu’on apprend, le matériel fourni, le certificat…" className="cx-input mt-1" /></label>
+            </div>
+          ))}
+          {items.length < 20 && <button type="button" className="w-full rounded-2xl border-2 border-dashed border-line py-3 text-sm font-semibold text-muted hover:border-navy/40" onClick={() => setItems([...items, { title: '', kind: 'metier' }])}>+ Ajouter une formation</button>}
+        </div>
+      )}
+      <button type="button" className="cx-btn mt-4 w-full" onClick={() => send('/trainings', { enabled, items: enabled ? items : [] })}>Enregistrer</button>
+    </>
   );
 }
 

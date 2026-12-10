@@ -26,6 +26,7 @@ export interface Business {
   modes?: string[]; // indépendant : domicile, en_ligne, sur_place
   tags?: string[]; // catégories : femme, homme, coiffure-africaine…
   views?: number; // visites de la page du pro
+  trains?: boolean; // propose des formations
   photos?: string[]; // photos de la carte (défilement)
   whatsapp?: string | null;
   sector_label: string;
@@ -62,6 +63,7 @@ export interface Item {
 export type Plan = { id: number; name: string; period: string; period_label: string; price: number; sessions_count: number | null; description: string | null; label: string };
 
 export interface BusinessDetail extends Business {
+  trainings?: { title: string; kind?: string | null; duration?: string | null; price?: number | null; level?: string | null; next_session?: string | null; description?: string | null }[];
   mini_site?: boolean; // mini-site /v/ autorisé (offre payante)
   mini_branding?: boolean; // « Propulsé par Belyah » affiché
   claim?: { pending: boolean; roles: Record<string, string> } | null; // vitrine créée par Belyah, à revendiquer

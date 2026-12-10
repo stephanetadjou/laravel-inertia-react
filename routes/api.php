@@ -53,6 +53,7 @@ Route::prefix('public/v1')->group(function () {
             Route::post('/items', [FahberManageController::class, 'item'])->name('api.marketplace.manage.item');
             Route::post('/hours', [FahberManageController::class, 'hours'])->name('api.marketplace.manage.hours');
             Route::post('/tags', [FahberManageController::class, 'tags'])->name('api.marketplace.manage.tags');
+            Route::post('/trainings', [FahberManageController::class, 'trainings'])->name('api.marketplace.manage.trainings');
             Route::post('/deals', [FahberManageController::class, 'deal'])->name('api.marketplace.manage.deal');
             Route::get('/quiet', [FahberManageController::class, 'quiet'])->name('api.marketplace.manage.quiet');
             Route::post('/plans', [FahberManageController::class, 'plan'])->name('api.marketplace.manage.plan');

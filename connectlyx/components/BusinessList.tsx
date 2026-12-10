@@ -282,6 +282,7 @@ export function BusinessList() {
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <Link href={vitrine} prefetch={false} className="font-display text-lg font-bold leading-snug hover:underline">{b.name}</Link>
+                    {b.trains && <span className="mt-0.5 self-start whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-semibold text-amber-800">🎓 Forme aussi</span>}
                     {(b.views ?? 0) > 0 && <span className="ml-2 whitespace-nowrap align-middle text-xs text-muted" title="Visites de la page">👁 {b.views} {b.views! > 1 ? 'visites' : 'visite'}</span>}
                     <p className="truncate text-sm text-muted">
                       📍 {[b.district, b.cities[0]].filter(Boolean).join(', ') || b.country_label}{d !== null ? ` · ${formatKm(d)}` : ''}

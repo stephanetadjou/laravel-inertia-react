@@ -178,6 +178,7 @@ class MarketplaceController extends Controller
             'problem' => $organization->marketplace_problem,
             // Mini-site sans le menu Belyah (/v/) : offres payantes seulement ; « Propulsé par Belyah » selon l'offre.
             'mini_site' => $organization->pack() !== 'gratuit',
+            'trainings' => FahberManageController::trainingsOf($organization)['enabled'] ? FahberManageController::trainingsOf($organization)['items'] : [],
             'mini_branding' => (bool) config('nentix.packs.'.$organization->pack().'.card_branding', true),
             'events' => MarketplaceEvent::upcoming()->where('organization_id', $organization->id)->withSum('registrations', 'seats')->orderBy('starts_at')->limit(10)->get()->each->setRelation('organization', $organization)->map->toPublic()->values(),
             'deals' => MarketplaceDeal::active()->where('organization_id', $organization->id)->with('catalogItem:id,name,image_path')->orderBy('ends_on')->get()->map->toPublic()->values(),
@@ -993,6 +994,8 @@ class MarketplaceController extends Controller
             'modes' => $organization->marketplace_modes ?? [],
             // Catégories (pour qui, spécialités) : pastilles de l'annuaire.
             'tags' => BelyahTags::of($organization),
+            // Le pro propose des formations (badge « Forme aussi »).
+            'trains' => FahberManageController::trainingsOf($organization)['enabled'] && FahberManageController::trainingsOf($organization)['items'] !== [],
             'district' => $organization->stores->firstWhere('district')?->district ?? (preg_match('/Quartier\s*:\s*([^—\n.]+)/u', (string) $organization->marketplace_description, $m) ? trim($m[1]) : null),
             'hours' => $stores->first()?->bookingHours(),
             'deals_count' => $deals->count(),

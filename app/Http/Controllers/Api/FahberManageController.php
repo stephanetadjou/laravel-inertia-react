@@ -53,6 +53,8 @@ class FahberManageController extends Controller
                 'slug' => $o->slug, 'name' => $o->name, 'slogan' => $o->marketplace_slogan, 'color' => $o->marketplace_color, 'univers' => FahberUniverses::of($o), 'sector' => $o->sector, 'plan' => $o->plan ?? 'gratuit', 'whatsapp' => $store?->bookingPhone(), 'city' => $store?->city, 'card_url' => DigitalCard::where('organization_id', $o->id)->where('is_active', true)->orderBy('id')->first()?->publicUrl(), 'problem' => $o->marketplace_problem,
                 // Catégories de la vitrine (filtres de l'annuaire Belyah).
                 'tags' => BelyahTags::of($o), 'tag_catalog' => BelyahTags::catalog(),
+                // Formations : le pro indique s'il forme et liste ses formations.
+                'trainings' => self::trainingsOf($o),
                 'description' => $o->marketplace_description, 'logo_url' => MarketplaceController::publicUrl($o->marketplace_logo),
                 'listed' => (bool) $o->marketplace_listed,
                 'located' => $store?->latitude !== null && $store?->longitude !== null,
@@ -106,6 +108,34 @@ class FahberManageController extends Controller
         $o->forceFill(['marketplace_tags' => BelyahTags::clean($data['tags'])])->save();
 
         return response()->json(['ok' => true, 'tags' => BelyahTags::of($o)]);
+    }
+
+    /** Formations proposées : le pro forme-t-il, et lesquelles (métiers de son univers, ouverture de salon). */
+    public function trainings(Request $request, string $slug): JsonResponse
+    {
+        [, $o] = $this->own($request, $slug);
+        $data = $request->validate([
+            'enabled' => ['required', 'boolean'],
+            'items' => ['present', 'array', 'max:20'],
+            'items.*.title' => ['required', 'string', 'max:120'],
+            'items.*.kind' => ['nullable', Rule::in(['metier', 'ouverture'])],
+            'items.*.duration' => ['nullable', 'string', 'max:60'],
+            'items.*.price' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'items.*.level' => ['nullable', 'string', 'max:60'],
+            'items.*.next_session' => ['nullable', 'string', 'max:60'],
+            'items.*.description' => ['nullable', 'string', 'max:600'],
+        ], ['items.*.title.required' => 'Indiquez le nom de chaque formation.']);
+        $o->forceFill(['marketplace_trainings' => ['enabled' => $data['enabled'], 'items' => array_values($data['items'])]])->save();
+
+        return response()->json(['ok' => true, 'trainings' => self::trainingsOf($o)]);
+    }
+
+    /** @return array{enabled: bool, items: list<array<string, mixed>>} */
+    public static function trainingsOf(Organization $o): array
+    {
+        $t = $o->marketplace_trainings ?? [];
+
+        return ['enabled' => (bool) ($t['enabled'] ?? false), 'items' => array_values($t['items'] ?? [])];
     }
 
     public function item(Request $request, string $slug): JsonResponse

@@ -209,6 +209,26 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
 
           {on('conseils') && <ProTips slug={b.slug} name={b.name} univers={mini ? (b.univers ?? b.sector) : null} bare={mini} />}
 
+          {/* Formations proposées par le pro : apprendre un métier, ouvrir son salon. */}
+          {on('accueil', 'a-propos') && (b.trainings?.length ?? 0) > 0 && (
+            <section id="formations" className="scroll-mt-24">
+              <h2 className="font-display text-2xl font-bold">🎓 Formations</h2>
+              <p className="mt-1 text-sm text-muted">{b.name} forme aussi aux métiers de la beauté et accompagne l’ouverture de salons.</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {b.trainings!.map((t, n) => (
+                  <li key={n} className="flex flex-col rounded-2xl border border-line bg-white p-4">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">{t.kind === 'ouverture' ? 'Ouvrir son salon' : 'Apprendre un métier'}</span>
+                    <b className="mt-1 font-display text-lg">{t.title}</b>
+                    <span className="text-sm text-muted">{[t.duration, t.level, t.price != null ? formatPrice(t.price) : null].filter(Boolean).join(' · ')}</span>
+                    {t.next_session && <span className="mt-1 text-sm font-semibold text-green-text">Prochaine session : {t.next_session}</span>}
+                    {t.description && <p className="mt-2 whitespace-pre-line text-sm">{t.description}</p>}
+                    {wa && <a href={`${wa.split('?')[0]}?text=${encodeURIComponent(`Bonjour, je vous contacte via Belyah : je suis intéressé(e) par la formation « ${t.title} ».`)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex self-start rounded-xl bg-[#25D366] px-4 py-2 text-sm font-semibold text-white hover:brightness-95">Je suis intéressé(e)</a>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {on('accueil', 'a-propos') && b.description && (
             <section id="a-propos" className="scroll-mt-24">
               <h2 className="font-display text-2xl font-bold sm:text-3xl">À propos</h2>
