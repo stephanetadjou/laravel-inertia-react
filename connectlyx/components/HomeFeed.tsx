@@ -72,11 +72,16 @@ function ProCard({ b, wide = false, tagLabels = {} }: { b: Business; wide?: bool
   const wa = waLink(b.whatsapp ?? null, `Bonjour ${b.name}, je vous ai trouvé sur Belyah (belyah.com). Je souhaiterais avoir des informations sur vos prestations et vos tarifs.`);
   return (
     <div className={`group flex flex-col ${wide ? 'w-full' : 'w-[240px] shrink-0 snap-start md:w-[270px]'} overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition hover:-translate-y-0.5`}>
+     <span className="relative">
+      {b.bookable
+        ? <Link href={`/reserver/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="absolute right-2.5 top-2.5 z-10 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy shadow hover:bg-white">Réserver</Link>
+        : wa && <a href={wa} target="_blank" rel="noreferrer" aria-label={`Écrire à ${b.name} sur WhatsApp`} onClick={() => track('whatsapp', b.slug)} className="absolute right-2.5 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-white shadow hover:brightness-95"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.4-.7a11.7 11.7 0 0 1-4.6-4.1c-.4-.6-1-1.7-1-2.9s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z" /></svg></a>}
+     </span>
      <Link href={fiche} prefetch={false} className="block flex-1">
       <span className="relative block aspect-[4/3] overflow-hidden bg-blue-soft">
         <img src={b.cover_url || sectorCover(b.univers ?? b.sector)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         {b.featured && <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink">À la une</span>}
-        {b.bookable && <span className="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-semibold text-white">Réservation en ligne</span>}
+
       </span>
       <span className="flex items-center gap-3 p-3.5">
         <Avatar name={b.name} url={b.logo_url} size="h-9 w-9 text-[10px]" />
@@ -92,15 +97,6 @@ function ProCard({ b, wide = false, tagLabels = {} }: { b: Business; wide?: bool
       )}
       {formatPrice(b.price_from) && <span className="block border-t border-line px-3.5 py-2.5 text-xs text-muted">À partir de <b className="text-sm text-ink">{formatPrice(b.price_from)}</b></span>}
      </Link>
-      {/* Deux actions : voir la fiche, ou réserver (sinon écrire sur WhatsApp). */}
-      <span className="grid grid-cols-2 gap-2 border-t border-line p-3">
-        <Link href={fiche} prefetch={false} className="rounded-xl border border-line px-2 py-2 text-center text-xs font-semibold text-ink hover:border-navy/40">Voir la fiche</Link>
-        {b.bookable
-          ? <Link href={`/reserver/?s=${encodeURIComponent(b.slug)}`} prefetch={false} className="rounded-xl bg-navy px-2 py-2 text-center text-xs font-semibold text-white hover:bg-navy-deep">Réserver</Link>
-          : wa
-          ? <a href={wa} target="_blank" rel="noreferrer" onClick={() => track('whatsapp', b.slug)} className="rounded-xl bg-[#25D366] px-2 py-2 text-center text-xs font-semibold text-white hover:brightness-95">Contacter</a>
-          : <Link href={fiche} prefetch={false} className="rounded-xl bg-navy px-2 py-2 text-center text-xs font-semibold text-white">Contacter</Link>}
-      </span>
     </div>
   );
 }
