@@ -110,7 +110,7 @@ function CashPos() {
     };
 
     return (
-        <div className="flex h-[calc(100vh-4rem)] flex-col gap-3 p-3 lg:flex-row">
+        <div className="flex flex-col gap-3 p-3 lg:h-[calc(100vh-4rem)] lg:flex-row">
             <Head title="Écran de caisse" />
 
             {/* Tuiles */}
@@ -143,7 +143,7 @@ function CashPos() {
                     </div>
                 )}
 
-                <div className="mt-2 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2.5 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                <div className="mt-2 grid auto-rows-min grid-cols-2 gap-2.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                     {shown.map((i) => (
                         <button key={i.id} type="button" onClick={() => add(i)} className="group overflow-hidden rounded-xl border border-gray-200 bg-white text-left transition hover:-translate-y-0.5 hover:shadow-md active:scale-[.98] dark:border-gray-700 dark:bg-white/[0.02]">
                             {i.image_url
@@ -165,7 +165,7 @@ function CashPos() {
                 <h2 className="flex items-center justify-between font-bold">Ticket <span className="text-sm font-normal text-gray-500">{lines.length} ligne{lines.length > 1 ? 's' : ''}</span></h2>
                 <div className="mt-2"><CustomerPicker value={customer} onChange={setCustomer} /></div>
 
-                <ul className="mt-2 min-h-0 flex-1 space-y-2 overflow-y-auto">
+                <ul className="mt-2 space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                     {lines.map((l) => (
                         <li key={l.key} className="rounded-xl border border-gray-200 p-2 text-sm dark:border-gray-700">
                             <div className="flex items-start justify-between gap-2">
