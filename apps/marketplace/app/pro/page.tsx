@@ -138,11 +138,11 @@ export default function Page() {
         visual={<div className="overflow-hidden rounded-2xl border border-white/10 bg-white shadow-float"><div className="flex items-center gap-1.5 border-b border-line bg-soft px-3 py-2" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-[#FF6159]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C941]" /><span className="ml-3 rounded-md bg-white px-3 py-0.5 text-[11px] text-muted">belyah.com</span></div><img src="/images/pro/recherche-belyah.jpg" alt="Les clientes trouvent votre vitrine sur Belyah et réservent directement" className="block w-full" loading="lazy" /></div>}
         href="/pro/fonctionnalites/vitrine-reservation/" />
 
-      <Block flip kicker="Agenda" title={<>L’agenda se remplit<br />tout seul.</>}
-        text="Plus besoin de décrocher : vos clientes réservent leur rendez-vous en autonomie, avec l’intervenant de leur choix."
-        points={['Réservation 24 h/24', 'Planning de chaque intervenant', 'Heures creuses remplies avec les bons plans', 'Réservation depuis vos réseaux sociaux']}
-        visual={<img src="/images/pro/agenda-ordinateur.jpg" alt="L’agenda de Belyah Pro" className="w-full rounded-2xl border border-line shadow-float" />}
-        href="/pro/fonctionnalites/agenda-rappels/" />
+      <Block flip kicker="Encaisser" title={<>Encaissez en un clic,<br />stock compris.</>}
+        text="Touchez les prestations et les produits en photo, choisissez la cliente et l’employée : le ticket est prêt. Le stock baisse tout seul à chaque vente."
+        points={['Prestations et produits en photos', 'Ventes suivies par employée', 'Espèces, Airtel Money, Moov Money, carte', 'Alerte quand un produit est bientôt en rupture']}
+        visual={<img src="/images/pro/caisse-ordinateur.webp" alt="L’écran Encaisser de Belyah Pro : prestations et produits en photos, ticket et moyens de paiement" className="w-full rounded-2xl border border-line shadow-float" />}
+        href="/pro/tarifs/" />
 
       <Block dark title={<>Des clientes qui viennent<br />au rendez-vous.</>}
         text="La veille, votre cliente reçoit un rappel sur WhatsApp avec les boutons « Je confirme » ou « Déplacer ». Fini les fauteuils vides."
