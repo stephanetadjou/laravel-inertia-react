@@ -151,7 +151,7 @@ export function ZuriChat() {
                       ))}
                     </div>
                   )}
-                  {m.ask && <Link href={`/tout/?ask=${encodeURIComponent(m.ask)}`} onClick={() => setOpen(false)} className="mt-2 block text-[12.5px] font-semibold text-green-text">Voir tous les résultats et la carte →</Link>}
+                  {m.ask && <Link href={`/explorer/?q=${encodeURIComponent(m.ask)}`} onClick={() => setOpen(false)} className="mt-2 block text-[12.5px] font-semibold text-green-text">Voir tous les résultats et la carte →</Link>}
                 </div>
               </div>
             ))}

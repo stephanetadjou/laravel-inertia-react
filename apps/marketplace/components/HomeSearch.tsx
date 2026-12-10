@@ -45,16 +45,16 @@ export function HomeSearch({ biz }: { biz: Business[] }) {
   const pros = biz.filter((b) => (!needle || norm(`${b.name} ${b.sector_label}`).includes(needle))
     && (tab === 'all' || tab === 'soins' ? true : (b.profile ?? 'structure') === tab)).slice(0, 6);
 
-  // Toute recherche ouvre la page générale ; un texte saisi lance l'assistant de recherche (IA du site).
+  // Toute recherche ouvre la page unique de recherche (liste + carte, /explorer/).
   function go(next: { q?: string; activite?: string } = {}) {
     const p = new URLSearchParams();
     const text = (next.q ?? q).trim();
-    if (text) p.set('ask', text);
+    if (text) p.set('q', text);
     if (next.activite) p.set('activite', next.activite);
     if (city) p.set('ville', city);
     if (when) p.set('quand', when);
     if (tab === 'independant') p.set('type', 'coach');
-    router.push(`/tout/?${p.toString()}`);
+    router.push(`/explorer/?${p.toString()}`);
   }
 
   const seg = 'flex min-w-0 flex-1 items-center gap-2.5 rounded-full px-4 py-3 text-left text-sm transition md:py-3.5';
