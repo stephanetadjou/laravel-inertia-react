@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Contact;
 use App\Models\MessageTemplate;
+use App\Services\AutoMessageQuota;
 use App\Services\WhatsAppApiException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -48,6 +49,10 @@ class SendWelcomeMessageJob implements ShouldQueue
             return;
         }
 
+        if (! AutoMessageQuota::allows($store)) {
+            return;
+        }
+
         $client = $store->whatsappClient();
 
         try {
@@ -57,6 +62,7 @@ class SendWelcomeMessageJob implements ShouldQueue
                 MessageTemplate::languageFor($store->organization_id, $this->templateName),
             );
             $this->contact->update(['welcome_message_sent_at' => now()]);
+            AutoMessageQuota::count($store);
         } catch (WhatsAppApiException|ConnectionException $e) {
             report($e);
         }

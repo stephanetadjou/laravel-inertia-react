@@ -42,6 +42,8 @@ class Organization extends Model
         'plan',
         'status',
         'trial_ends_at',
+        'plan_ends_at',
+        'trial_reminder',
         'suspended_at',
         'suspension_reason',
         'modules',
@@ -55,6 +57,25 @@ class Organization extends Model
         'message_credits',
         'marketing_message_cost',
         'sector_preset_applied_at',
+        'marketplace_listed',
+        'marketplace_description',
+        'marketplace_slogan',
+        'marketplace_color',
+        'marketplace_problem',
+        'marketplace_logo',
+        'marketplace_website',
+        'country',
+    ];
+
+    /** Pays proposés sur Belyah (code ISO => nom affiché). */
+    public const COUNTRIES = [
+        'GA' => 'Gabon',
+        'CM' => 'Cameroun',
+        'CG' => 'Congo',
+        'CI' => 'Côte d’Ivoire',
+        'SN' => 'Sénégal',
+        'TG' => 'Togo',
+        'BJ' => 'Bénin',
     ];
 
     /**
@@ -65,8 +86,15 @@ class Organization extends Model
     protected static function booted(): void
     {
         static::creating(function (Organization $organization) {
+            // Belyah : toute entreprise apparaît dans l'annuaire, sauf si elle s'en retire.
+            if (! array_key_exists('marketplace_listed', $organization->getAttributes())) {
+                $organization->marketplace_listed = true;
+            }
             if (blank($organization->slug)) {
                 $organization->slug = static::uniqueSlug((string) $organization->name);
+            }
+            if (blank($organization->client_code)) {
+                $organization->client_code = static::newClientCode();
             }
         });
     }
@@ -107,18 +135,104 @@ class Organization extends Model
 
     /** Offres et prix mensuels (FCFA, Gabon) du cahier de cadrage. */
     public const PLANS = [
-        'gratuit' => ['label' => 'Gratuit', 'price' => 0],
-        'solo' => ['label' => 'Solo', 'price' => 9900],
-        'equipe' => ['label' => 'Équipe', 'price' => 25000],
-        'premium' => ['label' => 'Premium', 'price' => 50000],
-        'entreprise' => ['label' => 'Entreprise', 'price' => null],
+        // Prix pour le marché gabonais (FCFA) ; à l'année : montant fixe = 2 mois offerts.
+        'gratuit' => ['label' => 'Gratuit', 'price' => 0, 'annual' => 0],
+        'solo' => ['label' => 'Solo', 'price' => 9900, 'annual' => 99000],
+        'equipe' => ['label' => 'Équipe', 'price' => 24900, 'annual' => 249000],
+        'premium' => ['label' => 'Premium', 'price' => 49900, 'annual' => 499000],
+        'entreprise' => ['label' => 'Entreprise', 'price' => null, 'annual' => null],
     ];
 
+    /** Compte Belyah (numéro WhatsApp) qui a créé la vitrine, s'il existe. */
+    public function marketplaceOwner(): ?MarketplaceAccount
+    {
+        return MarketplaceAccount::whereHas('organizations', fn ($q) => $q->where('organizations.id', $this->id)->where('marketplace_account_organization.role', 'owner'))->orderBy('id')->first();
+    }
+
+    /** Code client fixe (ex. BY48215), à indiquer dans le motif de chaque paiement Mobile Money. */
+    public static function newClientCode(): string
+    {
+        do {
+            $code = 'BY'.random_int(10000, 99999);
+        } while (static::where('client_code', $code)->exists());
+
+        return $code;
+    }
+
     /** Pack en vigueur : celui de l'essai pendant l'essai, sinon l'offre souscrite. */
+    /** Marques du logiciel : un même code, un habillage par marque. */
+    public const BRANDS = [
+        'clientlyx' => 'ClientlyX',
+        'belyah' => 'Belyah Pro',
+    ];
+
+    public function brandKey(): string
+    {
+        return $this->brand === 'belyah' ? 'belyah' : 'clientlyx';
+    }
+
+    /** Modules actifs d'office pour les pros Belyah : les 10 entrées du menu (Agenda, Campagnes, Carte digitale…). */
+    public const BELYAH_MODULES = ['rdv', 'catalogue', 'carte_digitale'];
+
+    /**
+     * Belyah Pro : les seuls modules proposés aux pros du bien-être, rangés par besoin, avec une
+     * description en vocabulaire salon. Les autres modules ne sont jamais visibles ni activables.
+     * « bons_cadeaux » n'existe pas encore : affiché « bientôt ».
+     */
+    public const BELYAH_CATALOG = [
+        'Fidéliser' => [
+            'fidelite' => ['Fidélité', 'Des points à chaque passage et des récompenses qui font revenir vos clientes.'],
+            'bons_cadeaux' => ['Bons cadeaux', 'Vendez des bons cadeaux à offrir (Saint-Valentin, fêtes, anniversaires).'],
+            'relance_cycle' => ['Relance après prestation', 'Rappel automatique quand une cliente devrait revenir (retouche, entretien, cure).'],
+        ],
+        'Vendre plus' => [
+            'abonnements' => ['Abonnements et cures', 'Vendez des cures de 10 séances, des forfaits mensuels ou des abonnements de salle.'],
+            'seances_groupe' => ['Cours collectifs', 'Yoga, fitness, danse : planning des cours, inscriptions et présences.'],
+            'tranches' => ['Paiement en plusieurs fois', 'Laissez vos clientes payer une cure ou un forfait en plusieurs tranches.'],
+            'produits' => ['Vente de produits', 'Vendez vos soins et cosmétiques en plus des prestations.'],
+            'stock' => ['Stock', 'Suivez vos produits et soyez prévenue avant la rupture.'],
+            'caisse' => ['Caisse', 'Encaissez et faites votre clôture du jour.'],
+        ],
+        'Gagner du temps' => [
+            'assistant' => ['Assistant IA', 'Répond à vos clientes sur WhatsApp et prend les rendez-vous, même la nuit.'],
+            'rappels_rdv' => ['Rappels de RDV', 'Rappel WhatsApp la veille : moins de rendez-vous oubliés.'],
+            'campagnes' => ['Campagnes WhatsApp', 'Envoyez vos offres aux clientes qui ont donné leur accord.'],
+        ],
+        'Gérer' => [
+            'factures' => ['Devis et factures', 'Devis pour une mariée ou un événement, factures et acomptes.'],
+            'depenses' => ['Dépenses', 'Notez vos achats et charges pour connaître votre vrai bénéfice.'],
+        ],
+    ];
+
+    /** @return list<string> modules qu'une organisation Belyah peut avoir (base comprise) */
+    public static function belyahAllowedModules(): array
+    {
+        return array_values(array_unique([...self::BELYAH_MODULES, ...collect(self::BELYAH_CATALOG)->flatMap(fn ($g) => array_keys($g))->reject(fn ($k) => $k === 'bons_cadeaux')->all()]));
+    }
+
+    /** Marque Belyah Pro avec ses modules par défaut (ceux du secteur sont gardés) et les campagnes. */
+    public function applyBelyahDefaults(): void
+    {
+        $this->setModules(array_values(array_unique([...$this->enabledModules(), ...self::BELYAH_MODULES])));
+        $this->forceFill(['brand' => 'belyah', 'whatsapp_api_enabled' => true])->save();
+    }
+
+    public function isBelyah(): bool
+    {
+        return $this->brandKey() === 'belyah';
+    }
+
+    /** Essai en cours (14 jours, pas encore terminé). */
+    public function onActiveTrial(): bool
+    {
+        return $this->status === self::STATUS_TRIAL && $this->trial_ends_at?->isFuture() === true;
+    }
+
     public function pack(): string
     {
-        if ($this->status === self::STATUS_TRIAL) {
-            return (string) config('nentix.trial_pack', 'equipe');
+        if ($this->status === self::STATUS_TRIAL && ($this->trial_ends_at === null || $this->trial_ends_at->isFuture())) {
+            // L'essai donne les fonctionnalités de l'offre essayée.
+            return array_key_exists((string) $this->trial_plan, self::PLANS) ? (string) $this->trial_plan : (string) config('nentix.trial_pack', 'equipe');
         }
 
         return array_key_exists((string) $this->plan, self::PLANS) ? (string) $this->plan : 'solo';
@@ -147,7 +261,9 @@ class Organization extends Model
      */
     public function offerLabel(): string
     {
-        return $this->sector === 'commerce' ? 'ClientlyX · Analyse' : 'ClientlyX';
+        $name = $this->isBelyah() ? 'Belyah Pro' : 'ClientlyX';
+
+        return $this->sector === 'commerce' ? $name.' · Analyse' : $name;
     }
 
     /**
@@ -177,6 +293,10 @@ class Organization extends Model
         'sport' => ['label' => 'Sport et fitness', 'sector' => 'sport', 'metiers' => [
             'Salle de sport' => 'sport', 'Coaching sportif' => 'sport', 'Yoga et Pilates' => 'sport', 'Club sportif' => 'sport',
             'Danse' => 'sport', 'Piscine et centre aquatique' => 'sport',
+        ]],
+        'image' => ['label' => 'Image, photo et style', 'sector' => 'pro', 'metiers' => [
+            'Photographe et vidéaste' => 'pro', 'Studio photo' => 'pro', 'Création de contenu' => 'pro', 'Styliste et couturier' => 'pro',
+            'Maquillage événementiel' => 'beaute', 'Coiffure de mariée' => 'beaute', 'Personal shopper' => 'pro', 'Graphiste' => 'pro',
         ]],
         'formation' => ['label' => 'Éducation et formation', 'sector' => 'formation', 'metiers' => [
             'Centre de formation professionnelle' => 'formation', 'École privée' => 'formation', 'Formation informatique' => 'formation',
@@ -275,6 +395,11 @@ class Organization extends Model
             // Envoi par l'API WhatsApp Cloud (campagnes, modèles, bienvenue, webhook).
             // Désactivé : le CRM fonctionne avec des relances manuelles par lien wa.me.
             'whatsapp_api_enabled' => 'boolean',
+            'marketplace_listed' => 'boolean',
+            'marketplace_featured_until' => 'date',
+            'marketplace_modes' => 'array',
+            'marketplace_tags' => 'array',
+            'marketplace_trainings' => 'array',
             'action_messages' => 'array',
             'booking_settings' => 'array',
             'report_settings' => 'array',
@@ -291,6 +416,7 @@ class Organization extends Model
             'onboarding_dismissed_at' => 'datetime',
             'history_import_closed_at' => 'datetime',
             'trial_ends_at' => 'datetime',
+            'plan_ends_at' => 'datetime',
             'suspended_at' => 'datetime',
         ];
     }
@@ -507,7 +633,7 @@ class Organization extends Model
             'description' => 'Message d’accueil, message hors horaires et menu à boutons (prix, horaires, rendez-vous, parler à quelqu’un).',
         ],
         'assistant' => [
-            'label' => 'Assistant IA ClientlyX',
+            'label' => 'Assistant IA',
             'description' => 'Répond aux clients sur WhatsApp à partir de votre base de connaissances, prend les rendez-vous par boutons et apprend des réponses de votre équipe.',
         ],
         'agents_ia' => [

@@ -162,7 +162,7 @@ export default function RideRequestForm({ action, fares, stores = [] }: { action
                 )}
             </p>
 
-            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[#E8590C] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
+            <button type="submit" disabled={processing} className="w-full rounded-xl bg-[var(--color-brand)] px-4 py-3.5 text-[16px] font-bold text-white disabled:opacity-60">
                 {processing ? 'Envoi…' : 'Demander la course'}
             </button>
         </form>

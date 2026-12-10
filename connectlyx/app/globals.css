@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: #ffffff; color: #0F3D3E; }
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: #E8C07D; color: #0F3D3E; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Marque : Belyah en gras, le X en orange (comme ClientlyX). */
+.cx-brand { font-weight: 800; letter-spacing: -0.01em; }
+.cx-x { color: #16807A; }
+
+/* Touche Belyah : un réseau de points reliés (les entreprises connectées). */
+.cx-network {
+  background-color: var(--cx-theme, #0F3D3E);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 212, 59, 0.35) 1.5px, transparent 0),
+    radial-gradient(ellipse at 85% 0%, rgba(232, 89, 12, 0.35), transparent 55%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+.cx-chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink transition hover:border-green;
+}
+.cx-chip[aria-pressed='true'] { @apply border-navy bg-navy text-white; }
+
+.cx-input {
+  @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink outline-none transition focus:border-green focus:ring-2 focus:ring-green/20;
+}
+
+.cx-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-green px-4 py-2.5 font-semibold text-white transition hover:bg-green-text disabled:opacity-60;
+}
+.cx-btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 font-semibold text-ink transition hover:border-navy;
+}
+
+@keyframes cxfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Bandeau « À la une » : défilement continu de droite à gauche (deux copies, -50 %). */
+@keyframes cxmarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.cx-marquee-track { animation: cxmarquee linear infinite; }
+.cx-marquee:hover .cx-marquee-track, .cx-marquee:active .cx-marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .cx-marquee { overflow-x: auto; } .cx-marquee-track { animation: none !important; } }
+
+/* Carte digitale ouverte par le lien court : la carte seule, sans l'habillage du site. */
+body.cx-card-only header.sticky,
+body.cx-card-only footer,
+body.cx-card-only nav[aria-label="Navigation"],
+body.cx-card-only .cx-zuri {
+  display: none;
+}
+
+/* Grands écrans (27 à 32 pouces) : texte et largeur grandissent un peu, marges limitées. */
+@media (min-width: 2200px) { html { font-size: 18px; } }
+@media (min-width: 3000px) { html { font-size: 24px; } }

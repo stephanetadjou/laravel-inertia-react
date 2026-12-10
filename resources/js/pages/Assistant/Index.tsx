@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useRef, useState } from 'react';
 
@@ -418,7 +419,7 @@ function Facts() {
     const label = (key: string) => sections.find((s) => s.key === key)?.label ?? key;
 
     return (
-        <Panel title="1. Ce que l’assistant sait déjà" sub="Lu dans votre configuration ClientlyX, toujours à jour : rien à ressaisir">
+        <Panel title="1. Ce que l’assistant sait déjà" sub={`Lu dans votre configuration ${brandLabel()}, toujours à jour : rien à ressaisir`}>
             <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-800">
                 {facts.map((f) => (
                     <li key={f.title} className="py-2">
@@ -664,7 +665,7 @@ function SettingsPanel() {
                         <b className="block text-gray-800 dark:text-white/90">IA pour les questions libres (Claude Haiku)</b>
                         <span className="text-xs text-gray-500">
                             Désactivée : l’assistant répond seulement avec la fiche la plus proche, sinon il passe la main à l’équipe.
-                            {!status.ai_global && ' L’IA n’est pas encore activée sur la plateforme ClientlyX.'}
+                            {!status.ai_global && ` L’IA n’est pas encore activée sur la plateforme ${brandLabel()}.`}
                             {status.ai_global && ` ${status.used} question(s) IA ce mois${status.quota !== null ? ` sur ${status.quota}` : ''}.`}
                         </span>
                     </span>
@@ -675,7 +676,7 @@ function SettingsPanel() {
                         <b className="block text-gray-800 dark:text-white/90">Écouter les notes vocales</b>
                         <span className="text-xs text-gray-500">
                             La note est transcrite, puis l’assistant répond comme à un message écrit. Le texte apparaît dans Discussions.
-                            {!status.voice_global && ' La transcription n’est pas encore activée sur la plateforme ClientlyX : le client est invité à écrire.'}
+                            {!status.voice_global && ` La transcription n’est pas encore activée sur la plateforme ${brandLabel()} : le client est invité à écrire.`}
                             {status.voice_global && ` ${status.voice_minutes} minute(s) écoutée(s) ce mois.`}
                         </span>
                     </span>
@@ -747,7 +748,7 @@ function AssistantIndex() {
     return (
         <Page
             title="Assistant IA"
-            subtitle="Votre assistant ClientlyX répond aux clients sur WhatsApp à partir de votre base de connaissances"
+            subtitle={`Votre assistant ${brandLabel()} répond aux clients sur WhatsApp à partir de votre base de connaissances`}
             actions={
                 <button type="button" className="mdash-btn brand" onClick={() => setModal({ entry: null, section: 'faq' })}>
                     <PlusIcon />

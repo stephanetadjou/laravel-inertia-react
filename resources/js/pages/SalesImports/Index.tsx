@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -52,7 +53,7 @@ function SalesImportsIndex() {
     return (
         <Page
             title="Imports de ventes"
-            subtitle="Déposez l’export de votre caisse ou de votre ERP : ClientlyX range chaque vente sur la bonne fiche client"
+            subtitle={`Déposez l’export de votre caisse ou de votre ERP : ${brandLabel()} range chaque vente sur la bonne fiche client`}
             actions={
                 <a href="/modeles/ventes" className="mdash-btn ghost" title="Modèle Excel avec les bonnes colonnes et une aide">
                     Télécharger le modèle Excel
@@ -63,7 +64,7 @@ function SalesImportsIndex() {
                 <div className={`mdash-flash ${open ? 'ok' : 'bad'}`} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
                     <span style={{ flex: 1 }}>
                         {open
-                            ? 'Reprise de l’historique : importez vos ventes passées une seule fois. Ensuite, les ventes se saisissent dans ClientlyX.'
+                            ? `Reprise de l’historique : importez vos ventes passées une seule fois. Ensuite, les ventes se saisissent dans ${brandLabel()}.`
                             : 'Reprise de l’historique terminée : les imports de ventes sont désactivés.'}
                     </span>
                     {isAdmin && open && (
@@ -126,7 +127,7 @@ function SalesImportsIndex() {
                     </form>
                 </Panel>
 
-                <Panel title="Ce que ClientlyX sait lire" sub="Les colonnes sont reconnues automatiquement, puis vous vérifiez" className="c7">
+                <Panel title={`Ce que ${brandLabel()} sait lire`} sub="Les colonnes sont reconnues automatiquement, puis vous vérifiez" className="c7">
                     <div className="mdash-tbl mpage-table">
                         <table>
                             <tbody>

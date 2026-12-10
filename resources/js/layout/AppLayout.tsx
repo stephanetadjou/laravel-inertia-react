@@ -2,6 +2,8 @@ import { ReactNode } from 'react';
 import { SidebarProvider } from '../context/SidebarContext';
 import { Link, usePage } from '@inertiajs/react';
 import AppHeader from './AppHeader';
+import ChatFab from './ChatFab';
+import TrialBanner from './TrialBanner';
 import { isConfigPath } from './navigation';
 import useIsMobile from './useIsMobile';
 import '../pages/Dashboard/dashboard.css';
@@ -24,7 +26,7 @@ function DesktopOnly() {
                 </svg>
             </span>
             <h1 className="text-lg font-bold text-[#0B1F3A] dark:text-white">À faire sur ordinateur</h1>
-            <p className="text-[14px] text-gray-500">Le paramétrage de ClientlyX se fait depuis un ordinateur. Sur téléphone, gardez l’essentiel : vos clients, vos rendez-vous, vos encaissements.</p>
+            <p className="text-[14px] text-gray-500">Le paramétrage se fait depuis un ordinateur. Sur téléphone, gardez l’essentiel : vos clients, vos rendez-vous, vos encaissements.</p>
             <Link href="/apps" className="mt-1 rounded-full bg-gradient-to-r from-blue-700 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white">
                 Retour à Ma journée
             </Link>
@@ -33,7 +35,7 @@ function DesktopOnly() {
 }
 
 const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const { url } = usePage();
+    const { url, props } = usePage<{ app_brand?: string }>();
     const mobile = useIsMobile();
     const blocked = mobile && isConfigPath(url);
 
@@ -41,7 +43,11 @@ const AppLayout: React.FC<{ children: ReactNode }> = ({ children }) => {
         <SidebarProvider>
             <div className="nx-app min-h-screen pb-20 md:pb-0 md:pl-[84px]">
                 <AppHeader />
-                <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">{blocked ? <DesktopOnly /> : children}</main>
+                <main className="mx-auto max-w-(--breakpoint-2xl) p-4 md:p-6">
+                    <TrialBanner />
+                    {blocked ? <DesktopOnly /> : children}
+                </main>
+                {(props as { app_brand?: string }).app_brand === 'belyah' && <ChatFab />}
             </div>
         </SidebarProvider>
     );

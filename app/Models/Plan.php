@@ -15,6 +15,7 @@ class Plan extends Model
     public const PERIODS = [
         'month' => 'Au mois',
         'season' => 'À la saison',
+        'year' => 'À l’année',
         'sessions' => 'Carte de séances',
         'once' => 'Paiement unique',
     ];
@@ -59,6 +60,7 @@ class Plan extends Model
         return match ($this->period) {
             'month' => "{$price} / mois",
             'season' => "{$price} / saison",
+            'year' => "{$price} / an",
             'sessions' => "{$this->sessions_count} séances : {$price}",
             default => $price,
         };

@@ -10,7 +10,9 @@ use App\Models\Organization;
 use App\Models\PlatformLog;
 use App\Models\Purchase;
 use App\Models\Store;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\Billing;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,7 +75,18 @@ class OrganizationController extends Controller
                 'stores_count' => $storeIds->count(),
                 'purchases_count' => Purchase::whereIn('store_id', $storeIds)->count(),
                 'appointments_count' => Appointment::whereIn('store_id', $storeIds)->count(),
+                // Compte Belyah propriétaire (numéro WhatsApp) : vitrines créées et limite.
+                'belyah_owner' => ($owner = $organization->marketplaceOwner()) ? [
+                    'phone' => $owner->phone, 'name' => $owner->name,
+                    'businesses' => $owner->organizations()->wherePivot('role', 'owner')->count(),
+                    'limit' => $owner->businessLimit(), 'custom' => $owner->business_limit !== null,
+                ] : null,
             ],
+            // Abonnement : paiements Mobile Money à valider et payés.
+            'payments' => SubscriptionPayment::where('organization_id', $organization->id)->whereIn('status', ['pending', 'paid'])->latest()->limit(12)->get()
+                ->map(fn ($p) => ['id' => $p->id, 'reference' => $p->reference, 'plan' => Organization::PLANS[$p->plan]['label'] ?? $p->plan, 'cycle' => $p->cycle === 'year' ? 'Annuel' : 'Mensuel',
+                    'amount' => $p->amount, 'method' => SubscriptionPayment::METHODS[$p->method] ?? null, 'status' => $p->status,
+                    'at' => $p->created_at?->format('d/m/Y H:i'), 'ends' => $p->period_ends_at?->format('d/m/Y')]),
             'users' => $organization->users()->with('role:id,name')->orderBy('name')->get()->map(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
@@ -144,6 +157,44 @@ class OrganizationController extends Controller
         ], $organization);
 
         return back()->with('success', "Essai prolongé jusqu’au {$organization->trial_ends_at->format('d/m/Y')}.");
+    }
+
+    /** Marque de l'entreprise (habillage Belyah Pro ou ClientlyX). */
+    /** Lever (ou rétablir) la limite de vitrines du compte Belyah propriétaire. */
+    public function businessLimit(Request $request, Organization $organization): RedirectResponse
+    {
+        $data = $request->validate(['limit' => ['nullable', 'integer', 'min:1', 'max:500']]);
+        $owner = $organization->marketplaceOwner() ?? abort(404, 'Aucun compte Belyah propriétaire.');
+        $owner->forceFill(['business_limit' => $data['limit'] ?? null])->save();
+        PlatformLog::record('organization.business_limit', 'Limite de vitrines : '.$owner->businessLimit(), ['phone' => $owner->phone, 'limit' => $data['limit'] ?? null], $organization);
+
+        return back()->with('success', 'Ce compte peut créer '.$owner->businessLimit().' vitrines.');
+    }
+
+    public function changeBrand(Request $request, Organization $organization): RedirectResponse
+    {
+        $data = $request->validate(['brand' => ['required', Rule::in(array_keys(Organization::BRANDS))]]);
+
+        if ($data['brand'] === $organization->brandKey()) {
+            return back();
+        }
+
+        $previous = $organization->brandKey();
+        $organization->forceFill(['brand' => $data['brand']])->save();
+        PlatformLog::record('organization.brand_changed', 'Marque '.Organization::BRANDS[$data['brand']], ['from' => $previous, 'to' => $data['brand']], $organization);
+
+        return back()->with('success', 'Marque '.Organization::BRANDS[$data['brand']].' enregistrée.');
+    }
+
+    /** Paiement Mobile Money reçu : l'offre s'active pour la période payée. */
+    public function validatePayment(Request $request, SubscriptionPayment $payment): RedirectResponse
+    {
+        if ($payment->status !== 'pending') {
+            return back()->with('error', 'Ce paiement n’est plus en attente.');
+        }
+        Billing::validate($payment, $request->user());
+
+        return back()->with('success', 'Paiement '.$payment->reference.' validé : offre active jusqu’au '.$payment->fresh()->period_ends_at->format('d/m/Y').'.');
     }
 
     public function changePlan(Request $request, Organization $organization): RedirectResponse
@@ -290,12 +341,14 @@ class OrganizationController extends Controller
             'signup_source' => $o->signup_source,
             'offer' => $o->offerLabel(),
             'plan' => $o->plan,
+            'brand' => $o->brandKey(),
             'plan_label' => Organization::PLANS[$o->plan]['label'] ?? $o->plan,
             'status' => $o->status,
             'status_label' => $trialExpired ? 'Essai terminé' : (Organization::STATUSES[$o->status] ?? $o->status),
             'trial_expired' => $trialExpired,
             'created_at' => $o->created_at?->toIso8601String(),
             'trial_ends_at' => $o->trial_ends_at?->toIso8601String(),
+            'client_code' => $o->client_code,
             'users_count' => (int) $o->users_count,
             'customers_count' => (int) $o->customers_count,
             'last_activity' => $o->last_activity ? date(DATE_ATOM, (int) $o->last_activity) : null,
@@ -326,6 +379,7 @@ class OrganizationController extends Controller
         return [
             'statuses' => $list(self::STATUS_FILTERS),
             'sectors' => $list(Organization::SECTORS),
+            'brands' => collect(Organization::BRANDS)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values()->all(),
             'plans' => collect(Organization::PLANS)->map(fn ($p, $key) => ['value' => $key, 'label' => $p['label'].' · '.($p['price'] === null ? 'sur devis' : number_format($p['price'], 0, ',', ' ').' FCFA / mois')])->values()->all(),
             'offers' => [['value' => 'menentia', 'label' => 'ClientlyX'], ['value' => 'retail', 'label' => 'Analyse commerciale']],
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\FahberRelay;
 use App\Support\Locale;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         // Langue de base (tâches en file, commandes) : français ; chaque requête,
         // message WhatsApp ou envoi applique ensuite la langue de l'utilisateur ou de l'entreprise.
         Locale::apply(Locale::DEFAULT);
+
+        // Belyah : RDV et discussions à reprendre sur le numéro de la vitrine → WhatsApp au gérant.
+        FahberRelay::boot();
 
         // Réservation en ligne : compteurs séparés (la recherche de créneaux ne
         // consomme pas le quota d'envoi), par adresse IP ; dépassement affiché

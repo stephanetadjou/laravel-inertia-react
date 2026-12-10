@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\MarketplaceController;
 use App\Models\BookableResource;
 use App\Models\CatalogItem;
 use App\Models\Customer;
+use App\Models\MarketplaceDeal;
+use App\Models\MarketplaceEvent;
 use App\Models\Organization;
 use App\Models\Task;
 use App\Modules\CarteDigitale\Models\DigitalCard;
@@ -16,12 +19,14 @@ use App\Modules\Location\Services\RentalDesk;
 use App\Services\ActionLists;
 use App\Services\Audit;
 use App\Services\Fleet;
+use App\Services\MarketplaceStats;
 use App\Services\PhoneNormalizer;
 use App\Support\OnlinePage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -175,9 +180,32 @@ class OnlinePageController extends Controller
             'enabled' => OnlinePage::isEnabled($organization),
             'available' => collect(OnlinePage::available($organization))->map(fn ($k) => ['key' => $k, ...OnlinePage::CHOICES[$k], 'stage_label' => OnlinePage::STAGES[OnlinePage::CHOICES[$k]['stage']]])->values(),
             'selected' => OnlinePage::enabledChoices($organization),
-            'url' => $organization->bookingUrl(),
+            // Belyah Pro : le lien à partager est la vitrine Belyah (réservation, chat), pas la page /rdv du logiciel.
+            'url' => $organization->isBelyah() ? rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug : $organization->bookingUrl(),
             'rideUrl' => $organization->hasModule('location') ? url("/rdv/{$organization->slug}/course") : null,
             'name' => $organization->name,
+            'marketplace' => [
+                'listed' => (bool) $organization->marketplace_listed,
+                'description' => (string) $organization->marketplace_description,
+                'slogan' => (string) $organization->marketplace_slogan,
+                'problem' => (string) $organization->marketplace_problem,
+                'logo_url' => MarketplaceController::publicUrl($organization->marketplace_logo),
+                'items' => CatalogItem::where('organization_id', $organization->id)->where('active', true)->orderBy('type')->orderBy('name')->limit(60)->get()
+                    ->map(fn (CatalogItem $i) => ['id' => $i->id, 'name' => $i->name, 'type' => $i->type, 'image_url' => MarketplaceController::publicUrl($i->image_path)]),
+                'country' => $organization->country ?: 'GA',
+                'countries' => Organization::COUNTRIES,
+                'cities' => $organization->stores()->whereNotNull('city')->pluck('city')->unique()->values(),
+                'stats' => MarketplaceStats::forOrganization($organization->id),
+                'events' => MarketplaceEvent::where('organization_id', $organization->id)->upcoming()->with('registrations')->orderBy('starts_at')->get()
+                    ->map(fn (MarketplaceEvent $e) => [
+                        'id' => $e->id, 'title' => $e->title, 'starts_at' => $e->starts_at->format('Y-m-d H:i'), 'venue' => $e->venue, 'city' => $e->city,
+                        'price' => $e->price, 'capacity' => $e->capacity, 'places_left' => $e->placesLeft(),
+                        'registrations' => $e->registrations->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'phone' => $r->phone, 'seats' => $r->seats])->values(),
+                    ]),
+                'deals' => MarketplaceDeal::where('organization_id', $organization->id)->where('ends_on', '>=', today()->toDateString())->orderBy('starts_on')->get()
+                    ->map(fn (MarketplaceDeal $d) => ['id' => $d->id, 'title' => $d->title, 'price' => $d->price, 'old_price' => $d->old_price, 'starts_on' => $d->starts_on->toDateString(), 'ends_on' => $d->ends_on->toDateString(), 'item' => $d->catalogItem?->name, 'views' => (int) $d->views, 'skips' => (int) $d->skips, 'opens' => (int) $d->opens, 'saves' => (int) $d->saves]),
+                'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
+            ],
         ]);
     }
 
@@ -189,6 +217,129 @@ class OnlinePageController extends Controller
         Audit::record('settings.online_page', $organization, 'Ma page en ligne mise à jour', $data);
 
         return back()->with('success', 'Votre page en ligne est à jour.');
+    }
+
+    /** Ma vitrine Belyah : apparaître dans l'annuaire, présentation, pays. */
+    public function saveMarketplace(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'listed' => ['boolean'],
+            'slogan' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:600'],
+            'problem' => ['nullable', 'string', 'max:600'],
+            'country' => ['required', Rule::in(array_keys(Organization::COUNTRIES))],
+            'logo' => ['nullable', 'image', 'max:3072'],
+        ]);
+
+        if ($request->hasFile('logo')) {
+            $old = $organization->marketplace_logo;
+            $organization->marketplace_logo = $request->file('logo')->store("vitrines/{$organization->id}", 'public');
+            if ($old) {
+                Storage::disk('public')->delete($old);
+            }
+        }
+
+        $organization->forceFill([
+            'marketplace_listed' => (bool) ($data['listed'] ?? false),
+            'marketplace_slogan' => $data['slogan'] ?? null,
+            'marketplace_description' => $data['description'] ?? null,
+            'marketplace_problem' => $data['problem'] ?? null,
+            'country' => $data['country'],
+        ])->save();
+        Audit::record('settings.marketplace', $organization, 'Vitrine Belyah mise à jour', collect($data)->except('logo')->all());
+
+        return back()->with('success', $organization->marketplace_listed ? 'Votre vitrine est publiée sur Belyah.' : 'Votre vitrine est enregistrée (non publiée).');
+    }
+
+    /** Affiche A4 imprimable avec le QR de la vitrine Belyah. */
+    public function poster(Request $request): Response
+    {
+        $organization = $request->user()->organization;
+
+        return Inertia::render('Settings/MarketplacePoster', [
+            'name' => $organization->name,
+            'slogan' => $organization->marketplace_slogan,
+            'url' => rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.$organization->slug,
+            'logo_url' => MarketplaceController::publicUrl($organization->marketplace_logo),
+        ]);
+    }
+
+    /** Événement Belyah : date, lieu, prix, places ; les inscriptions arrivent depuis la marketplace. */
+    public function storeEvent(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'venue' => ['nullable', 'string', 'max:160'],
+            'city' => ['required', 'string', 'max:80'],
+            'price' => ['nullable', 'integer', 'min:0'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'image' => ['nullable', 'image', 'max:3072'],
+        ], ['title.required' => 'Donnez un titre à votre événement.', 'starts_at.after' => 'La date doit être à venir.', 'city.required' => 'Indiquez la ville.']);
+
+        $event = MarketplaceEvent::create([...collect($data)->except('image')->all(), 'organization_id' => $organization->id]);
+        if ($request->hasFile('image')) {
+            $event->update(['image_path' => $request->file('image')->store("vitrines/{$organization->id}/evenements", 'public')]);
+        }
+        Audit::record('settings.marketplace_event', $organization, 'Événement Belyah publié : '.$data['title'], collect($data)->except('image')->all());
+
+        return back()->with('success', 'Événement publié sur Belyah.');
+    }
+
+    public function destroyEvent(Request $request, MarketplaceEvent $event): RedirectResponse
+    {
+        abort_unless($event->organization_id === $request->user()->organization_id, 404);
+        if ($event->image_path) {
+            Storage::disk('public')->delete($event->image_path);
+        }
+        $event->delete();
+
+        return back()->with('success', 'Événement retiré.');
+    }
+
+    /** Bon plan du jour Belyah : offre limitée (au plus 30 jours). */
+    public function storeDeal(Request $request): RedirectResponse
+    {
+        $organization = $request->user()->organization;
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:300'],
+            'catalog_item_id' => ['nullable', 'integer', Rule::exists('catalog_items', 'id')->where('organization_id', $organization->id)],
+            'price' => ['nullable', 'integer', 'min:0'],
+            'old_price' => ['nullable', 'integer', 'min:0', 'gt:price'],
+            'starts_on' => ['required', 'date', 'after_or_equal:today'],
+            'ends_on' => ['required', 'date', 'after_or_equal:starts_on', 'before_or_equal:'.today()->addDays(30)->toDateString()],
+        ], ['title.required' => 'Donnez un titre à votre bon plan.', 'ends_on.before_or_equal' => 'Un bon plan dure 30 jours au plus.', 'old_price.gt' => 'Le prix habituel doit être plus élevé que le prix du bon plan.']);
+
+        MarketplaceDeal::create([...$data, 'organization_id' => $organization->id]);
+        Audit::record('settings.marketplace_deal', $organization, 'Bon plan Belyah publié : '.$data['title'], $data);
+
+        return back()->with('success', 'Bon plan publié sur Belyah.');
+    }
+
+    public function destroyDeal(Request $request, MarketplaceDeal $deal): RedirectResponse
+    {
+        abort_unless($deal->organization_id === $request->user()->organization_id, 404);
+        $deal->delete();
+
+        return back()->with('success', 'Bon plan retiré.');
+    }
+
+    /** Photo d'une prestation ou d'un produit (vitrine Belyah) ; sans fichier = retirer la photo. */
+    public function saveItemPhoto(Request $request, CatalogItem $item): RedirectResponse
+    {
+        abort_unless($item->organization_id === $request->user()->organization_id, 404);
+        $request->validate(['photo' => ['nullable', 'image', 'max:3072']]);
+
+        if ($item->image_path) {
+            Storage::disk('public')->delete($item->image_path);
+        }
+        $item->forceFill(['image_path' => $request->file('photo')?->store("vitrines/{$item->organization_id}/catalogue", 'public')])->save();
+
+        return back()->with('success', $item->image_path ? "Photo de « {$item->name} » enregistrée." : "Photo de « {$item->name} » retirée.");
     }
 
     public function card(Organization $organization, mixed $slug): ?DigitalCard

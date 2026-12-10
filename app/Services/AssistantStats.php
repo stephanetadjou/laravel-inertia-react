@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  */
 class AssistantStats
 {
-    public const BOOKED_NOTE = 'Pris sur WhatsApp par l’assistant ClientlyX';
+    public const BOOKED_NOTE = 'Pris sur WhatsApp par l’assistant IA';
 
     /**
      * @return array{days: int, current: array<string, int>, previous: array<string, int>, daily: list<array{day: string, received: int, answered: int, handoffs: int}>, voice_minutes: int, ai_questions: int}

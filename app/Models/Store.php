@@ -136,6 +136,12 @@ class Store extends Model
             : $this->whatsapp_app_secret;
     }
 
+    /** Numéro branché sur le propre compte Meta de l'entreprise : Meta le facture, pas de plafond ClientlyX. */
+    public function usesOwnWhatsAppAccount(): bool
+    {
+        return ! $this->whatsapp_managed && filled($this->whatsapp_access_token);
+    }
+
     private function mayUseSharedAccount(): bool
     {
         return (bool) $this->organization?->uses_shared_whatsapp_account;

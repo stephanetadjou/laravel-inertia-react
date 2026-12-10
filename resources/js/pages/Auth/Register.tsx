@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -140,7 +141,10 @@ function Arrow({ open }: { open: boolean }) {
 }
 
 export default function Register() {
-    const { sectors, families, prefill } = usePage<RegisterProps>().props;
+    const { sectors, families, prefill, app_brand } = usePage<RegisterProps>().props;
+    // Venu de Belyah : seulement les métiers de la marketplace (beauté, bien-être, sport).
+    const belyah = app_brand === 'belyah';
+    const BELYAH_KEYS = ['beaute', 'sante', 'sport', 'image'];
     const { data, setData, post, processing, errors } = useForm<RegisterForm>({
         organization_name: prefill?.organization_name ?? '',
         sector: '',
@@ -205,18 +209,18 @@ export default function Register() {
     };
 
     const header = (title: string, lead: string) => (
-        <div className="mb-8 text-center">
-            <div className="mb-5 flex justify-center">
-                <MenentiaLogo symbolClassName="h-10 w-10" wordmarkClassName="text-[28px]" />
+        <div className="mb-6">
+            <div className="mb-5 lg:hidden">
+                <MenentiaLogo symbolClassName="h-9 w-9" wordmarkClassName="text-2xl" />
             </div>
             <p className="mb-2 text-xs font-semibold text-brand-text">{t('Étape :n sur 2', { n: step })}</p>
             <h1 className="text-xl font-bold text-ink-strong dark:text-white">{title}</h1>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{lead}</p>
             {prefill?.offer === 'carte' && (
-                <p className="mx-auto mt-4 max-w-md rounded-lg bg-[#FFF4E6] px-4 py-2 text-sm font-medium text-[#B8460A]">{t('Votre carte digitale gratuite sera créée avec les informations saisies, juste après l’inscription.')}</p>
+                <p className="mt-4 max-w-md rounded-lg bg-[#FFF4E6] px-4 py-2 text-sm font-medium text-[#B8460A]">{t('Votre carte digitale gratuite sera créée avec les informations saisies, juste après l’inscription.')}</p>
             )}
             {prefill?.offer === 'devis' && (
-                <p className="mx-auto mt-4 max-w-md rounded-lg bg-[#FFF4E6] px-4 py-2 text-sm font-medium text-[#B8460A]">{t('Devis express : 3 devis gratuits par mois.')}</p>
+                <p className="mt-4 max-w-md rounded-lg bg-[#FFF4E6] px-4 py-2 text-sm font-medium text-[#B8460A]">{t('Devis express : 3 devis gratuits par mois.')}</p>
             )}
         </div>
     );
@@ -225,19 +229,62 @@ export default function Register() {
         <>
             <Head title={t('Créer un compte entreprise')} />
 
-            <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-10 dark:bg-gray-900">
+            <div className="grid min-h-screen bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] dark:bg-gray-900">
+                <aside className={`relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col xl:p-14 ${belyah ? 'bg-[#0F3D3E]' : 'bg-[#2B1A3D]'}`}>
+                    <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/5" />
+                    <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-white/5" />
+                    <MenentiaLogo onDark symbolClassName="h-10 w-10" wordmarkClassName="text-[28px]" />
+                    <div className="relative mt-auto mb-auto py-10">
+                        <h2 className="text-3xl leading-tight font-bold xl:text-4xl">
+                            {belyah ? t('Le logiciel des pros de la beauté, du bien-être, du sport et de l’image.') : t('Mieux connaître vos clients, mieux leur parler, faire grandir votre activité.')}
+                        </h2>
+                        <p className="mt-4 text-base text-white/75">
+                            {belyah
+                                ? t('Votre vitrine sur Belyah, vos rendez-vous, vos clientes et WhatsApp au même endroit.')
+                                : t('Le CRM WhatsApp des PME africaines : clients, rendez-vous, ventes et relances.')}
+                        </p>
+                        <ul className="mt-8 space-y-4 text-[15px]">
+                            {[
+                                ['📅', t('Agenda et réservation en ligne, rappel WhatsApp la veille')],
+                                ['👥', t('Une fiche par client : visites, achats, habitudes')],
+                                ['🔔', t('Les clients à relancer chaque jour, message prêt')],
+                                ['📊', t('Le rapport du soir : chiffre, rendez-vous, nouveaux clients')],
+                            ].map(([icon, text]) => (
+                                <li key={text} className="flex items-start gap-3">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-lg">{icon}</span>
+                                    <span className="pt-1.5 text-white/90">{text}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <ol className="relative space-y-3 border-t border-white/15 pt-6 text-sm">
+                        {[t('Votre activité et votre métier'), t('Votre entreprise et votre accès'), t('C’est prêt : tout est déjà réglé')].map((label, i) => {
+                            const n = i + 1;
+                            const done = n < step;
+                            const current = n === step;
+                            return (
+                                <li key={label} className={`flex items-center gap-3 ${current ? 'font-semibold text-white' : 'text-white/60'}`}>
+                                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${current ? (belyah ? 'bg-[#E8C07D] text-[#0F3D3E]' : 'bg-white text-[#2B1A3D]') : done ? 'bg-white/25' : 'border border-white/30'}`}>{done ? '✓' : n}</span>
+                                    {label}
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </aside>
+
+                <main className="flex items-center justify-center px-5 py-10 sm:px-10 xl:px-16">
                 {step === 1 ? (
-                    <div className="w-full max-w-6xl rounded-2xl border border-gray-200 bg-white p-8 shadow-theme-md dark:border-gray-800 dark:bg-gray-900">
-                        {header(t('Créer un compte entreprise'), t('Choisissez votre activité puis votre métier : ClientlyX se règle tout seul.'))}
+                    <div className="w-full max-w-3xl">
+                        {header(t('Créer un compte entreprise'), t(`Choisissez votre activité puis votre métier : ${brandLabel()} se règle tout seul.`))}
 
                         <form onSubmit={next} className="space-y-6">
                             {[
-                                { title: t('Beauté, bien-être, santé et sport'), keys: ['beaute', 'sante', 'sport'], big: true },
-                                { title: t('Autres établissements de services'), keys: families.map((f) => f.key).filter((k) => !['beaute', 'sante', 'sport'].includes(k)), big: false },
+                                { title: t('Beauté, bien-être, sport et image'), keys: BELYAH_KEYS, big: true },
+                                ...(belyah ? [] : [{ title: t('Autres établissements de services'), keys: families.map((f) => f.key).filter((k) => !BELYAH_KEYS.includes(k)), big: false }]),
                             ].map((group) => (
                                 <div key={group.title}>
                                     <p className="mb-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">{group.title}</p>
-                                    <div role="radiogroup" aria-label={group.title} className={`grid gap-2.5 ${group.big ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-7'}`}>
+                                    <div role="radiogroup" aria-label={group.title} className={`grid gap-2.5 ${group.big ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'}`}>
                                         {families
                                             .filter((f) => group.keys.includes(f.key))
                                             .map((f) => {
@@ -286,9 +333,9 @@ export default function Register() {
 
                             {shown && BENEFITS[shown.key] && (
                                 <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-5 dark:border-white/10 dark:bg-white/5">
-                                    <p className="text-xs font-semibold text-brand-text">{t(':sector : ce que ClientlyX vous apporte', { sector: shown.label })}</p>
+                                    <p className="text-xs font-semibold text-brand-text">{t(`:sector : ce que ${brandLabel()} vous apporte`, { sector: shown.label })}</p>
                                     <p className="mt-1 text-base font-bold text-ink-strong dark:text-white">{t(BENEFITS[shown.key].resource)}</p>
-                                    <ul className="mt-3 grid gap-2 text-sm text-gray-700 sm:grid-cols-3 dark:text-gray-300">
+                                    <ul className="mt-3 grid gap-2 text-sm text-gray-700 dark:text-gray-300">
                                         {BENEFITS[shown.key].points.map((p) => (
                                             <li key={p} className="flex gap-2">
                                                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
@@ -306,7 +353,8 @@ export default function Register() {
 
                             {errors.sector && <p className="text-sm text-error-500">{t('Choisissez votre activité et votre métier.')}</p>}
 
-                            <div className="flex flex-col gap-4 border-t border-gray-100 pt-5 md:flex-row md:items-center md:justify-between dark:border-gray-800">
+                            <div className="flex flex-col gap-4 border-t border-gray-100 pt-5 2xl:flex-row 2xl:items-center 2xl:justify-between dark:border-gray-800">
+                                {belyah ? <span /> : (
                                 <label className="flex cursor-pointer items-start gap-3 text-sm">
                                     <input
                                         type="checkbox"
@@ -321,10 +369,11 @@ export default function Register() {
                                         </span>
                                     </span>
                                 </label>
-                                <div className="flex shrink-0 items-center gap-4">
+                                )}
+                                <div className="flex shrink-0 items-center justify-end gap-4">
                                     <span className="text-sm text-gray-500 dark:text-gray-400">
                                         {t('Déjà un compte ?')}{' '}
-                                        <Link href="/login" className="font-medium text-brand-text hover:underline">
+                                        <Link href={typeof window !== "undefined" && window.location.search.includes("marque=belyah") ? "/login?marque=belyah" : "/login"} className="font-medium text-brand-text hover:underline">
                                             {t('Se connecter')}
                                         </Link>
                                     </span>
@@ -338,7 +387,7 @@ export default function Register() {
                         </form>
                     </div>
                 ) : (
-                    <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-8 shadow-theme-md dark:border-gray-800 dark:bg-gray-900">
+                    <div className="w-full max-w-lg">
                         {header(t('Votre entreprise et votre accès'), t('Activité : :activity. Il reste à créer votre compte.', { activity: data.activity || sector?.label || '' }))}
 
                         <form onSubmit={submit} className="space-y-5" noValidate>
@@ -367,6 +416,7 @@ export default function Register() {
                         </form>
                     </div>
                 )}
+                </main>
             </div>
         </>
     );

@@ -25,6 +25,8 @@ interface Available {
     description: string;
     pack: string;
     allowed: boolean;
+    group?: string;
+    soon?: boolean;
 }
 
 interface PageProps {
@@ -36,6 +38,26 @@ interface PageProps {
 }
 
 /** Recherche sans accents ni casse. */
+/** Belyah Pro : un seul groupe « Vos applications », dans l'ordre du menu, avec des phrases bien-être. */
+const BELYAH_ORDER = ['actions', 'agenda', 'discussions', 'vitrine', 'customers', 'campaigns', 'sales', 'cash', 'invoices', 'stock', 'expenses', 'analytics', 'cards', 'settings'];
+const BELYAH_TAGLINES: Record<string, string> = {
+    actions: 'Les clientes à relancer aujourd’hui',
+    agenda: 'Rendez-vous, rappels et réservation en ligne',
+    discussions: 'WhatsApp et assistant IA',
+    vitrine: 'Votre page Belyah et ce qu’elle rapporte',
+    customers: 'Fiches clientes et fidélité',
+    campaigns: 'Offres envoyées à vos clientes',
+    sales: 'Ventes et prestations encaissées',
+    analytics: 'Ventes détaillées, rapports, sources',
+    settings: 'Salon, équipe, prestations, modules',
+    cash: 'Encaissements et clôture du soir',
+    invoices: 'Devis mariée ou événement, factures, acomptes',
+    stock: 'Soins et cosmétiques en vente',
+    expenses: 'Achats et charges du salon',
+    cards: 'Cartes de visite avec QR : chaque contact devient une cliente',
+};
+const tagline = (key: string, belyah: boolean) => (belyah && BELYAH_TAGLINES[key]) || appStyle(key).tagline;
+
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 function AppsAll() {
@@ -46,8 +68,12 @@ function AppsAll() {
     const q = fold(query.trim());
     const matches = (...texts: string[]) => q === '' || texts.some((t) => fold(t).includes(q));
     const sections = (mobile ? forMobile(buildSections(navContext(auth))) : buildSections(navContext(auth))).filter((s) => s.key !== 'platform');
-    const groups = groupByPillar(sections)
-        .map((g) => ({ ...g, sections: g.sections.filter((s) => matches(s.name, appStyle(s.key).tagline)) }))
+    const belyah = typeof document !== 'undefined' && document.documentElement.dataset.brand === 'belyah';
+    const pillars = belyah
+        ? [{ key: 'mine', name: 'Vos applications', sub: 'déjà dans votre menu', sections: sections.filter((s) => s.key !== 'home').sort((a, b) => (BELYAH_ORDER.indexOf(a.key) + 99) % 99 - (BELYAH_ORDER.indexOf(b.key) + 99) % 99) }]
+        : groupByPillar(sections);
+    const groups = pillars
+        .map((g) => ({ ...g, sections: g.sections.filter((s) => matches(s.name, tagline(s.key, belyah))) }))
         .filter((g) => g.sections.length > 0);
     const available = allAvailable.filter((m) => matches(m.label, m.description));
 
@@ -104,8 +130,8 @@ function AppsAll() {
                                         </span>
                                     )}
                                 </span>
-                                <span className="text-[13px] leading-tight font-semibold text-gray-800 dark:text-gray-100">{section.name}</span>
-                                <span className="text-[11px] leading-tight text-gray-500">{appStyle(section.key).tagline}</span>
+                                <span className="text-[13px] leading-tight font-semibold text-gray-800 dark:text-gray-100">{belyah && section.key === 'customers' ? 'Clientes' : section.name}</span>
+                                <span className="text-[11px] leading-tight text-gray-500">{tagline(section.key, belyah)}</span>
                                 {q !== '' && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Installé</span>}
                             </Link>
                         );
@@ -124,8 +150,11 @@ function AppsAll() {
                             </Link>
                         )}
                     </div>
+                    {[...new Set(available.map((m) => m.group ?? ''))].map((g) => (
+                    <div key={g} className="mb-5">
+                    {g && <h3 className="mb-2 text-[13px] font-bold text-[var(--color-brand-text)]">{g}</h3>}
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {available.map((m) => (
+                        {available.filter((m) => (m.group ?? '') === g).map((m) => (
                             <div key={m.key} className="flex flex-col gap-1 rounded-2xl border border-dashed border-gray-300 bg-white/60 p-4 dark:border-gray-700 dark:bg-white/5">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-[14.5px] font-semibold text-gray-900 dark:text-white">{m.label}</span>
@@ -135,8 +164,8 @@ function AppsAll() {
                                 </div>
                                 <p className="text-[13px] text-gray-500">{m.description}</p>
                                 <div className="mt-1 flex items-center justify-between gap-2">
-                                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">Disponible</span>
-                                    {canManage && (
+                                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">{m.soon ? 'Bientôt' : 'Disponible'}</span>
+                                    {canManage && !m.soon && (
                                         <Link href="/settings/modules" className="text-[13px] font-semibold text-brand-text hover:underline">
                                             Ajouter →
                                         </Link>
@@ -145,6 +174,8 @@ function AppsAll() {
                             </div>
                         ))}
                     </div>
+                    </div>
+                    ))}
                 </section>
             )}
         </>

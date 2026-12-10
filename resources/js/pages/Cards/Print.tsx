@@ -29,7 +29,7 @@ export default function CardPrint() {
             <div className="min-h-screen bg-gray-100 print:bg-white">
                 <div className="no-print mx-auto flex max-w-xl flex-col items-center gap-3 px-4 pt-8 text-center">
                     <p className="text-sm text-gray-600">Format carte de visite 85 × 55 mm, recto et verso. Dans la fenêtre d’impression, choisissez « Enregistrer en PDF » pour l’envoyer à votre imprimeur.</p>
-                    <button type="button" onClick={() => window.print()} className="rounded-full bg-[#E8590C] px-6 py-2.5 font-semibold text-white">
+                    <button type="button" onClick={() => window.print()} className="rounded-full bg-[var(--color-brand)] px-6 py-2.5 font-semibold text-white">
                         Imprimer ou enregistrer en PDF
                     </button>
                 </div>
@@ -38,7 +38,7 @@ export default function CardPrint() {
                         <div className="flex items-center gap-[3mm]">
                             {card.photo_url && <img src={card.photo_url} alt="" className="h-[14mm] w-[14mm] rounded-full object-cover" />}
                             <div>
-                                <p className="text-[13pt] font-bold leading-tight text-[#2B1A3D]">{card.name}</p>
+                                <p className="text-[13pt] font-bold leading-tight text-[var(--color-ink-strong)]">{card.name}</p>
                                 {card.job_title && <p className="text-[8pt] text-gray-600">{card.job_title}</p>}
                                 {card.company && (
                                     <p className="text-[8.5pt] font-semibold" style={{ color: card.color }}>

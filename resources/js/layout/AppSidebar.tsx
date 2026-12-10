@@ -1,7 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 
 import { useSidebar } from '../context/SidebarContext';
-import { MenentiaSymbol, MenentiaWordmark } from '../components/common/MenentiaLogo';
+import { MenentiaSymbol, MenentiaWordmark, brandLabel } from '../components/common/MenentiaLogo';
 import { InfoIcon, LockIcon } from '../icons';
 import { buildSections, currentSection, navContext } from './navigation';
 
@@ -51,7 +51,7 @@ const AppSidebar: React.FC = () => {
             onMouseLeave={() => setIsHovered(false)}
         >
             <div className={`flex h-16 shrink-0 items-center ${showLabels ? 'px-2' : 'justify-center'}`}>
-                <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="ClientlyX, accueil">
+                <Link href="/dashboard" className="flex items-center gap-2.5" aria-label={`${brandLabel()}, accueil`}>
                     <MenentiaSymbol className="h-8 w-8" onDark />
                     {showLabels && <MenentiaWordmark onDark className="text-[24px]" />}
                 </Link>
@@ -86,11 +86,11 @@ const AppSidebar: React.FC = () => {
                             title={showLabels ? undefined : section.name}
                             className={`${itemBase} ${
                                 isActive
-                                    ? 'border-white/25 bg-white font-semibold text-[#2b1a3d] shadow-lg shadow-black/20'
+                                    ? 'border-white/25 bg-white font-semibold text-[var(--color-ink-strong)] shadow-lg shadow-black/20'
                                     : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/10 hover:text-white'
                             } ${section.key === 'settings' ? 'mt-3' : ''}`}
                         >
-                            <span className={`shrink-0 [&_svg]:size-[18px] ${isActive ? 'text-[#e8590c]' : 'text-cyan-200/90 group-hover:text-white'}`}>{section.icon}</span>
+                            <span className={`shrink-0 [&_svg]:size-[18px] ${isActive ? 'text-[var(--color-brand)]' : 'text-cyan-200/90 group-hover:text-white'}`}>{section.icon}</span>
                             {showLabels && <span>{section.name}</span>}
                         </Link>
                     );

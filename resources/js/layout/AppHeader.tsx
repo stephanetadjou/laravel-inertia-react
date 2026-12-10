@@ -44,6 +44,120 @@ export function railOrder(sections: NavSection[], pinned: string[] = []): NavSec
     return [...fixed, ...rest].slice(0, RAIL_MAX);
 }
 
+/** Belyah Pro : rail court et fixe ; les applications proches sont groupées dans un menu déroulant. */
+const BELYAH_RAIL: (string | { name: string; keys: string[] })[] = [
+    'actions',
+    'agenda',
+    'discussions',
+    'vitrine',
+    { name: 'Clientes', keys: ['customers', 'campaigns'] },
+    { name: 'Ventes', keys: ['sales', 'cash', 'invoices', 'stock'] },
+    { name: 'Analyses', keys: ['analytics', 'imports'] },
+    'cards',
+];
+
+const BELYAH_OPTIONAL = [
+    { key: 'fidelite', module: 'fidelite', name: 'Fidélité', path: '/fidelite' },
+    { key: 'abonnements', module: 'abonnements', name: 'Cures', path: '/plans' },
+    { key: 'cours', module: 'seances_groupe', name: 'Cours', path: '/classes' },
+    { key: 'assistant', module: 'assistant', name: 'Assistant IA', path: '/assistant' },
+];
+
+function BelyahRail({ sections, current }: { sections: NavSection[]; current?: string }) {
+    const find = (k: string) => sections.find((s) => s.key === k);
+    // Discussions à traiter : nombre publié par le bouton chat flottant (ChatFab).
+    const [todo, setTodo] = useState(0);
+    useEffect(() => {
+        const on = (e: Event) => setTodo((e as CustomEvent<number>).detail);
+        window.addEventListener('bx-chat-todo', on);
+        return () => window.removeEventListener('bx-chat-todo', on);
+    }, []);
+    const listed = BELYAH_RAIL.flatMap((e) => (typeof e === 'string' ? [e] : e.keys));
+    void listed;
+    // Modules en option : ajoutés au menu seulement quand ils sont activés (rien d'autre de ClientlyX).
+    const { url } = usePage();
+    const mods = ((usePage().props as { auth?: { organization?: { modules?: string[] } | null } }).auth?.organization?.modules ?? []) as string[];
+    const base = find('customers');
+    const others: NavSection[] = base
+        ? BELYAH_OPTIONAL.filter((o) => mods.includes(o.module)).map((o) => ({ ...base, key: o.key, name: o.name, path: o.path, tabs: [] }))
+        : [];
+    const onOptional = others.find((o) => url.startsWith(o.path) || (o.key === 'abonnements' && url.startsWith('/subscriptions')));
+    if (onOptional) current = onOptional.key;
+    const settings = find('settings');
+    const link = (s: NavSection) =>
+        s.key === 'discussions' ? (
+            <Link key={s.key} href={s.path} className="nx-rail-item" aria-current={current === s.key ? 'page' : undefined} title={todo ? `Discussions : ${todo} à traiter` : 'Discussions'}>
+                <span className="relative">
+                    <AppIcon section={s} size="sm" active={current === s.key} />
+                    {todo > 0 && <span className="absolute -top-1.5 -right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-[#0f3d3e]">{todo > 99 ? '99+' : todo}</span>}
+                </span>
+                <span className="max-w-full truncate font-bold text-white">{s.name}</span>
+            </Link>
+        ) : (
+            <Link key={s.key} href={s.path} className="nx-rail-item" aria-current={current === s.key ? 'page' : undefined} title={s.name}>
+                <AppIcon section={s} size="sm" active={current === s.key} />
+                <span className="max-w-full truncate">{s.name}</span>
+            </Link>
+        );
+
+    return (
+        <aside className="nx-rail bx-rail fixed inset-y-0 left-0 z-99999 hidden w-[84px] flex-col items-stretch px-2 py-3 md:flex">
+            <Link href="/dashboard" className="mb-2 flex flex-col items-center gap-1 text-[10px] font-semibold tracking-wider text-cyan-200" aria-label="Dashboard">
+                <MenentiaSymbol className="h-8 w-8" onDark />
+                DASHBOARD
+            </Link>
+            <nav className="flex flex-1 flex-col gap-0.5" aria-label="Applications">
+                {BELYAH_RAIL.map((e) => {
+                    if (typeof e === 'string') {
+                        const s = find(e);
+                        return s ? link(s) : null;
+                    }
+                    const items = e.keys.map(find).filter((s): s is NavSection => !!s);
+                    if (items.length === 0) return null;
+                    if (items.length === 1) return link(items[0]);
+                    const active = items.some((s) => s.key === current);
+                    return (
+                        <div key={e.name} className="group relative">
+                            <Link href={items[0].path} className="nx-rail-item" aria-current={active ? 'page' : undefined} aria-haspopup="menu">
+                                <AppIcon section={items[0]} size="sm" active={active} />
+                                <span className="max-w-full truncate">{e.name} ▾</span>
+                            </Link>
+                            <div className="invisible absolute top-0 left-full z-10 pl-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100" role="menu">
+                                <div className="min-w-[190px] rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-black/10">
+                                    <p className="px-2.5 pt-1 pb-1.5 text-[11px] font-bold tracking-wider text-gray-400 uppercase">{e.name}</p>
+                                    {items.map((s) => (
+                                        <Link
+                                            key={s.key}
+                                            href={s.path}
+                                            role="menuitem"
+                                            className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] font-medium ${s.key === current ? 'bg-[var(--color-brand-50)] text-[var(--color-brand-text)]' : 'text-[var(--color-ink-strong)] hover:bg-gray-100'}`}
+                                        >
+                                            <span className="text-[var(--color-brand)] [&_svg]:size-[18px]">{s.icon}</span>
+                                            {s.name}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+                {others.map(link)}
+            </nav>
+            <div className="mt-1 border-t border-white/10 pt-2">
+                <Link href="/apps/toutes" className="nx-rail-item" aria-current={url.startsWith('/apps/toutes') ? 'page' : undefined} title="Tous les modules du bien-être">
+                    <span className="flex h-8 w-7 items-center justify-center" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            {[5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.1" />))}
+                        </svg>
+                    </span>
+                    <span>Modules</span>
+                </Link>
+                {settings && link(settings)}
+            </div>
+        </aside>
+    );
+}
+
 function AppRail({ sections, current, pinned }: { sections: NavSection[]; current?: string; pinned?: string[] }) {
     const essentials = railOrder(sections, pinned);
     const settings = sections.find((s) => s.key === 'settings');
@@ -91,7 +205,8 @@ function MobileDock({ sections, current, fixed }: { sections: NavSection[]; curr
                     <span className="max-w-full truncate">{s.name}</span>
                 </Link>
             ))}
-            <Link href="/apps" className="flex w-16 flex-col items-center gap-0.5 text-[10.5px] text-gray-500">
+            {/* Belyah Pro : « Ma journée » n'existe plus, « Tout » ouvre la liste des modules. */}
+            <Link href={document.documentElement.dataset.brand === 'belyah' ? '/apps/toutes' : '/apps'} className="flex w-16 flex-col items-center gap-0.5 text-[10.5px] text-gray-500">
                 <MenentiaSymbol className="h-8 w-7" />
                 <span>Tout</span>
             </Link>
@@ -230,7 +345,11 @@ const AppHeader: React.FC = () => {
 
     return (
         <>
-            <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
+            {(props as { app_brand?: string }).app_brand === 'belyah' ? (
+                <BelyahRail sections={sections.filter((s) => s.key !== 'platform')} current={section?.key} />
+            ) : (
+                <AppRail sections={sections.filter((s) => s.key !== 'platform')} current={onAll ? 'all' : section?.key} pinned={auth?.organization?.pinned_apps} />
+            )}
             <MobileDock sections={sections} current={section?.key} fixed={auth?.organization?.pinned_apps} />
             <CommandPalette sections={sections} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
@@ -341,6 +460,23 @@ const AppHeader: React.FC = () => {
                         ))}
                     </nav>
                 )}
+                {(() => {
+                    const sub = tabs.find((tab) => tab.children && tab.children.length > 1 && tabIsActive(url, tab))?.children;
+                    return sub ? (
+                        <nav className="no-scrollbar flex gap-2 overflow-x-auto border-t border-gray-100 px-4 py-2 md:px-6 dark:border-gray-800" aria-label="Sous-menu">
+                            {sub.map((c) => (
+                                <Link
+                                    key={c.path}
+                                    href={c.path}
+                                    aria-current={tabIsActive(url, c) ? 'page' : undefined}
+                                    className="rounded-full px-3 py-1 text-[13px] font-medium whitespace-nowrap text-gray-600 hover:bg-gray-100 aria-[current=page]:bg-[#0B1F3A] aria-[current=page]:text-white dark:text-gray-300 dark:hover:bg-white/10"
+                                >
+                                    {c.name}
+                                </Link>
+                            ))}
+                        </nav>
+                    ) : null;
+                })()}
                 <PulseStrip app={section?.key} />
             </header>
             {mobile && userMenuOpen && auth?.user && (

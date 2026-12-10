@@ -80,7 +80,7 @@ it('résume la conversation avec l’IA, ou à partir des données sans IA', fun
     $this->actingAs($admin)->post("/discussions/{$contact->id}/summary")->assertRedirect();
     expect(Customer::first()->ai_summary)->toContain('80 000 FCFA')->toContain('Dernier message');
 
-    config(['clientlyx_ai.enabled' => true, 'clientlyx_ai.anthropic_key' => 'sk-ant-test']);
+    config(['clientlyx_ai.enabled' => true, 'clientlyx_ai.anthropic_key' => 'sk-ant-test', 'clientlyx_ai.monthly_questions' => array_fill_keys(['gratuit', 'solo', 'equipe', 'premium'], 50)]);
     $org->update(['assistant_settings' => [...$org->assistant_settings ?? [], 'use_ai' => true]]);
     Http::fake(['api.anthropic.com/*' => Http::response(['content' => [['type' => 'text', 'text' => "Paul veut un shooting.\nBudget 80 000 FCFA.\nLui proposer samedi."]]])]);
 

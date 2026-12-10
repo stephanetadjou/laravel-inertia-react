@@ -70,7 +70,7 @@ class WhatsAppSettingsController extends Controller
         $this->authorizeStore($request, $store);
 
         if ($store->whatsapp_managed) {
-            return back()->with('error', "Le WhatsApp de {$store->name} est géré par ClientlyX : contactez l'équipe ClientlyX pour le modifier.");
+            return back()->with('error', "Le WhatsApp de {$store->name} est géré par ".\App\Support\BrandContext::name(\App\Support\BrandContext::current())." : contactez l'équipe ".\App\Support\BrandContext::name(\App\Support\BrandContext::current())." pour le modifier.");
         }
 
         $data = $request->validate([

@@ -19,6 +19,8 @@ import OccupationPanel, {
 import OnboardingChecklist, {
     OnboardingData,
 } from "../../components/common/OnboardingChecklist";
+import BelyahSales, { BelyahSalesData } from "../../components/dashboard/BelyahSales";
+import DayPulse, { DayPulseData } from "../../components/dashboard/DayPulse";
 import "./dashboard.css";
 import "./home.css";
 
@@ -110,10 +112,13 @@ interface PageProps {
     recommendations: Recommendation[];
     comparison: { rows: StoreRow[]; active_sum: number; active_total: number; identification: boolean } | null;
     sector: SectorTile[];
+    sales?: BelyahSalesData | null;
+    day?: DayPulseData | null;
+    vitrine?: { view: number; whatsapp: number; booking: number; contact: number; rdv: number } | null;
     today: TodayAppointment[];
     occupation: OccupationData | null;
     flash?: { success?: string; error?: string };
-    auth?: { organization?: { has_agenda?: boolean } | null };
+    auth?: { organization?: { name?: string; has_agenda?: boolean; marketplace_incomplete?: boolean } | null };
     [key: string]: unknown;
 }
 
@@ -177,7 +182,7 @@ function Info({ text }: { text: string }) {
 
 function DashboardIndex() {
     const props = usePage<PageProps>().props;
-    const { onboarding, header, filters, periods, stores, activity, todo, recommendations, comparison, sector, today, occupation, flash, auth } = props;
+    const { onboarding, header, filters, periods, stores, activity, todo, recommendations, comparison, sector, sales, day: pulse, vitrine, today, occupation, flash, auth } = props;
     const hasAgenda = auth?.organization?.has_agenda ?? true;
     const headerHeight = useHeaderHeight();
     const day = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -198,7 +203,7 @@ function DashboardIndex() {
         <div className="mdash mhome">
             <Head title="Accueil" />
 
-            <header className="mdash-top" style={{ top: headerHeight }}>
+            {!sales && (<header className="mdash-top" style={{ top: headerHeight }}>
                 <div className="mdash-top-in">
                     <div>
                         <h1>Bonjour {header.first_name}</h1>
@@ -237,13 +242,26 @@ function DashboardIndex() {
                         )}
                     </div>
                 </div>
-            </header>
+            </header>)}
+
+            {auth?.organization?.marketplace_incomplete && (
+                <div className="mdash-flash">
+                    Votre entreprise est sur Belyah, la vitrine des pros du bien-être : ajoutez votre image de profil, votre slogan et les photos de vos prestations.{" "}
+                    <Link href="/settings/online-page#vitrine" className="font-semibold underline">
+                        Finaliser ma vitrine
+                    </Link>
+                </div>
+            )}
 
             {flash?.success && <div className="mdash-flash ok">{flash.success}</div>}
             {flash?.error && <div className="mdash-flash bad">{flash.error}</div>}
 
+            {/* Belyah Pro : ventes du jour / semaine / mois et pouls client en tête. */}
+            {sales && <BelyahSales data={sales} name={auth?.organization?.name ?? ""} appointments={today.length} toRecall={0} />}
+            {pulse && <div className="mt-4"><DayPulse data={pulse} /></div>}
+
             {/* « Pour bien démarrer » en tête tant qu'il n'y a aucune activité, sinon en bas de page. */}
-            {onboarding && !hasActivity && <OnboardingChecklist data={onboarding} />}
+            {onboarding && !hasActivity && document.documentElement.dataset.brand !== "belyah" && <OnboardingChecklist data={onboarding} />}
 
             {/* 1. Mon activité */}
             <section className="mhome-section" aria-labelledby="activity-title">
@@ -453,12 +471,41 @@ function DashboardIndex() {
                 </section>
             )}
 
+            {vitrine && (
+                <section className="mdash-grid" aria-label="Ma vitrine cette semaine">
+                    <article className="mdash-panel c12">
+                        <div className="mdash-ph">
+                            <h2>🪟 Ma vitrine cette semaine</h2>
+                            <Link href="/vitrine" className="text-sm font-semibold">Voir les statistiques →</Link>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-5">
+                            {[
+                                ['Fiche vue', vitrine.view],
+                                ['Clics WhatsApp', vitrine.whatsapp],
+                                ['Clics réservation', vitrine.booking],
+                                ['Demandes', vitrine.contact],
+                                ['RDV pris en ligne', vitrine.rdv],
+                            ].map(([label, n]) => (
+                                <div key={label as string} className="rounded-lg border border-gray-200 p-2.5 dark:border-gray-800">
+                                    <b className="block text-xl">{n}</b>
+                                    <span className="text-xs text-gray-500">{label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </article>
+                </section>
+            )}
             {occupation && <OccupationPanel data={occupation} />}
 
             {onboarding && hasActivity && (
                 <div className="mhome-section">
                     <OnboardingChecklist data={onboarding} />
                 </div>
+            )}
+            {sales && (
+                <Link href="/performance" className="self-end text-sm font-semibold text-[#16807A] hover:underline">
+                    Voir les ventes détaillées →
+                </Link>
             )}
         </div>
     );

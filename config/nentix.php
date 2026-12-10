@@ -13,6 +13,13 @@ return [
     // Pack appliqué pendant l'essai gratuit de 14 jours.
     'trial_pack' => 'equipe',
 
+    // Paiement manuel de l'abonnement (Mobile Money), validé dans /admin. Numéros dans le .env.
+    'payment_numbers' => [
+        'airtel_money' => env('BILLING_AIRTEL_NUMBER'),
+        'moov_money' => env('BILLING_MOOV_NUMBER'),
+    ],
+    'payment_name' => env('BILLING_ACCOUNT_NAME', 'Mercure Solutions'),
+
     'packs' => [
         'gratuit' => [
             'label' => 'Gratuit',
@@ -44,7 +51,7 @@ return [
             'automation' => true,
             // Cartes digitales : nombre (null = illimité), mention « Créé avec ClientlyX »,
             // période maximale des statistiques (jours), impression 85 × 55 mm.
-            'cards' => 10,
+            'cards' => 3,
             'card_branding' => true,
             // Tunnels de vente actifs (0 = non inclus, null = illimité).
             // Devis créés par mois calendaire (null = illimité).
@@ -52,11 +59,11 @@ return [
             'funnels' => 1,
             'card_stats_days' => 30,
             'card_print' => false,
-            'highlights' => ['Le module de votre secteur', 'Rappels et réponses automatiques WhatsApp', 'Relance par cycle de prestation', '10 cartes digitales'],
+            'highlights' => ['Le module de votre secteur', 'Rappels et réponses automatiques WhatsApp', 'Relance par cycle de prestation', '3 cartes digitales'],
         ],
         'equipe' => [
             'label' => 'Équipe',
-            'price' => 25000,
+            'price' => 24900,
             'tagline' => 'Piloter l’entreprise au quotidien',
             'users' => 5,
             'sites' => 1,
@@ -76,7 +83,7 @@ return [
         ],
         'premium' => [
             'label' => 'Premium',
-            'price' => 50000,
+            'price' => 49900,
             'tagline' => 'Plusieurs sites, l’analyse et l’IA',
             'users' => 15,
             'sites' => 5,

@@ -40,6 +40,8 @@ class Subscriptions
         $seasonEnd = Carbon::parse($settings['season_end']);
         $end = filled($data['ends_on'] ?? null) ? Carbon::parse($data['ends_on']) : match ($plan->period) {
             'month', 'season' => $seasonEnd->gt($start) ? $seasonEnd : $start->copy()->addYear()->subDay(),
+            // À l'année : douze mois à partir du début, payés en une fois ou en tranches.
+            'year' => $start->copy()->addYear()->subDay(),
             default => null,
         };
 
@@ -56,7 +58,7 @@ class Subscriptions
         $parts = max(1, (int) ($data['season_installments'] ?? 1));
         $lines = [...$lines, ...match ($plan->period) {
             'month' => $this->monthly($start, $end, (int) $plan->price + $recurring, (int) $organization->moduleSettings('tranches')['due_day']),
-            'season' => collect(Installments::split((int) $plan->price + $recurring, $parts, $start))
+            'season', 'year' => collect(Installments::split((int) $plan->price + $recurring, $parts, $start))
                 ->map(fn ($line, $i) => [...$line, 'label' => $plan->name.($parts > 1 ? ' — tranche '.($i + 1) : '')])->all(),
             default => [['label' => $plan->name, 'amount' => (int) $plan->price + $recurring, 'due_on' => $start->toDateString()]],
         }];

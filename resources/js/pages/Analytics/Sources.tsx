@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -87,7 +88,7 @@ function SourcesReport() {
             {noData ? (
                 <Panel>
                     <Empty title="Pas encore de source enregistrée">
-                        Quand un client écrit sur WhatsApp après avoir cliqué sur une pub Facebook ou Instagram (« Click to WhatsApp »), ClientlyX note la pub sur sa fiche. Les autres arrivent en « Direct ».
+                        Quand un client écrit sur WhatsApp après avoir cliqué sur une pub Facebook ou Instagram (« Click to WhatsApp »), {brandLabel()} note la pub sur sa fiche. Les autres arrivent en « Direct ».
                     </Empty>
                 </Panel>
             ) : (

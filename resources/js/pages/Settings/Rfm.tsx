@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
@@ -32,7 +33,7 @@ function RfmSettings() {
     };
 
     return (
-        <Page title="Segments RFM" subtitle={`Comment ClientlyX classe vos clients (règles version ${settings.version}), pour le groupe et pour chaque marque`}>
+        <Page title="Segments RFM" subtitle={`Comment ${brandLabel()} classe vos clients (règles version ${settings.version}), pour le groupe et pour chaque marque`}>
             <div className="mdash-grid">
                 <Panel title="Règles" className="c7">
                     <form onSubmit={submit} className="mpage-form" style={{ padding: '0 18px 18px' }}>

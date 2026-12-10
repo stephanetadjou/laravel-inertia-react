@@ -38,6 +38,11 @@ return [
         ],
     ],
 
+    // ConnectlyX : annuaire public des entreprises (front Next.js, connectlyx).
+    'connectlyx' => [
+        'url' => env('CONNECTLYX_URL', 'https://clientlyx.com'),
+    ],
+
     // Site vitrine : retour après le formulaire de démo, et adresse qui reçoit les demandes.
     'menentia' => [
         'site_url' => env('CLIENTLYX_SITE_URL') ?: env('MENENTIA_SITE_URL', 'https://clientlyx.com'),
@@ -55,6 +60,28 @@ return [
     // ClientlyX : coût par défaut d'un message marketing (FCFA), modifiable par entreprise dans /admin.
     'nentix' => [
         'marketing_message_cost' => (int) env('NENTIX_MARKETING_MESSAGE_COST', 50),
+    ],
+
+    // ConnectlyX : un seul numéro WhatsApp (celui d'un établissement de ClientlyX) sert
+    // d'assistant IA à toutes les entreprises de la vitrine, cf. App\Services\FahberRelay.
+    'fahber' => [
+        'whatsapp_store_id' => env('FAHBER_WHATSAPP_STORE_ID'),
+        'whatsapp_number' => env('FAHBER_WHATSAPP_NUMBER'),
+        'manager_template' => env('FAHBER_MANAGER_TEMPLATE', 'fahber_alerte_gerant'),
+        'template_language' => env('FAHBER_TEMPLATE_LANGUAGE', 'fr'),
+        // Code de connexion (modèle d'authentification) et confirmation d'entreprise créée.
+        'otp_template' => env('FAHBER_OTP_TEMPLATE', 'fahber_code'),
+        'created_template' => env('FAHBER_CREATED_TEMPLATE', 'fahber_entreprise_cree'),
+        'request_template' => env('FAHBER_REQUEST_TEMPLATE', 'fahber_annonce_publiee'),
+        // false = compte créé ou retrouvé avec le seul numéro, sans code WhatsApp (en attendant le modèle approuvé).
+        // Univers affichés sur ConnectlyX (App\Support\FahberUniverses), dans l'ordre.
+        'universes' => env('FAHBER_UNIVERSES', 'eclat,energie,vitalite,image'),
+        'otp_required' => (bool) env('FAHBER_OTP_REQUIRED', true),
+        // Langue de chaque modèle chez Meta (par défaut template_language).
+        'otp_language' => env('FAHBER_OTP_LANGUAGE'),
+        'created_language' => env('FAHBER_CREATED_LANGUAGE'),
+        'request_language' => env('FAHBER_REQUEST_LANGUAGE'),
+        'manager_language' => env('FAHBER_MANAGER_LANGUAGE'),
     ],
 
     'meta_whatsapp' => [

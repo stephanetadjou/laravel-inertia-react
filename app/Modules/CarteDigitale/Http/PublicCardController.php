@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Modules\CarteDigitale\Models\DigitalCard;
 use App\Modules\CarteDigitale\Services\DigitalCards;
 use App\Services\PhoneNormalizer;
+use App\Support\FahberUniverses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -24,6 +26,10 @@ class PublicCardController extends Controller
         $card->record($request->query('src') === 'qr' ? 'scan' : 'view');
         $organization = $card->organization;
         $booking = $card->booking_enabled && $organization->hasModule('rdv') && (bool) ($organization->bookingSettings()['enabled'] ?? false);
+        // Entreprise en vitrine sur Belyah : la carte renvoie vers la vitrine (présentation,
+        // prix, RDV) et reprend ses textes quand la carte ne les précise pas.
+        $vitrine = $organization->marketplace_listed ? rtrim((string) config('services.connectlyx.url'), '/').'/entreprise/?s='.urlencode($organization->slug) : null;
+        $reserve = $organization->marketplace_listed ? rtrim((string) config('services.connectlyx.url'), '/').'/reserver/?s='.urlencode($organization->slug) : null;
 
         return Inertia::render('Cards/Public', [
             'card' => [
@@ -35,15 +41,18 @@ class PublicCardController extends Controller
                 'phone' => $card->phone_e164 ? '+'.$card->phone_e164 : null,
                 'whatsapp' => $card->whatsapp_e164,
                 'email' => $card->email,
-                'website' => $card->website,
+                'website' => $card->website ?: $vitrine,
                 'socials' => $card->socialLinks(),
-                'address' => $card->address,
-                'bio' => $card->bio,
+                'address' => $card->address ?: $organization->stores()->orderBy('id')->value('city'),
+                'bio' => $card->bio ?: ($organization->marketplace_slogan ?: Str::limit((string) $organization->marketplace_description, 220) ?: null),
                 'color' => $card->color,
                 'photo_url' => $card->photo_path ? url("/c/{$card->slug}/photo") : null,
-                'booking_url' => $booking ? url("/rdv/{$organization->slug}") : null,
+                'booking_url' => $booking ? ($reserve ?? url("/rdv/{$organization->slug}")) : null,
             ],
             'branding' => DigitalCards::showsBranding($organization),
+            // Pros du bien-être (univers Belya) : carte aux couleurs et au logo de Belya.
+            'brand' => FahberUniverses::of($organization) !== null ? 'belya' : 'clientlyx',
+            'belyaUrl' => rtrim((string) config('services.connectlyx.url'), '/'),
             'signupUrl' => url('/register?offre=carte'),
         ]);
     }

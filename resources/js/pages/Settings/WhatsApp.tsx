@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler, useState } from 'react';
 
@@ -160,8 +161,8 @@ function StoreCard({ store }: { store: StoreSettings }) {
                 {store.managed ? (
                     <div className="space-y-4 text-sm">
                         <p className="text-gray-700 dark:text-gray-300">
-                            Ce numéro est <b>géré par ClientlyX</b> : votre compte WhatsApp est partagé avec ClientlyX, qui s'occupe du token et du webhook.
-                            Pour changer de numéro, contactez l'équipe ClientlyX.
+                            Ce numéro est <b>géré par {brandLabel()}</b> : votre compte WhatsApp est partagé avec {brandLabel()}, qui s'occupe du token et du webhook.
+                            Pour changer de numéro, contactez l'équipe {brandLabel()}.
                         </p>
                         <dl className="grid gap-2 sm:grid-cols-2">
                             <div>
@@ -354,8 +355,25 @@ function StoreCard({ store }: { store: StoreSettings }) {
 }
 
 function WhatsAppSettings() {
-    const { stores, flash, help } = usePage<PageProps>().props;
+    const { stores, flash, help, app_brand } = usePage<PageProps & { app_brand?: string }>().props;
     const selfService = stores.filter((s) => !s.managed);
+    const belyah = app_brand === 'belyah';
+
+    const ownSetup = (
+        <>
+            {selfService.length > 0 && <WhatsAppGuide help={help} defaultOpen={!belyah && selfService.every((s) => !s.connected)} />}
+
+            {stores.length === 0 ? (
+                <div className="mdash-panel p-6 text-sm text-gray-500">Aucun établissement : créez-en un dans Marques & boutiques.</div>
+            ) : (
+                <div className="space-y-6">
+                    {stores.map((store) => (
+                        <StoreCard key={store.id} store={store} />
+                    ))}
+                </div>
+            )}
+        </>
+    );
 
     return (
         <div className="mdash">
@@ -378,16 +396,34 @@ function WhatsAppSettings() {
                 </div>
             )}
 
-            {selfService.length > 0 && <WhatsAppGuide help={help} defaultOpen={selfService.every((s) => !s.connected)} />}
-
-            {stores.length === 0 ? (
-                <div className="mdash-panel p-6 text-sm text-gray-500">Aucun établissement : créez-en un dans Marques & boutiques.</div>
+            {belyah ? (
+                <>
+                    <div className="mdash-panel space-y-3 p-6 text-sm">
+                        <b className="text-base text-[#0F3D3E]">Rien à connecter : Belyah s’occupe de WhatsApp pour vous</b>
+                        <ul className="list-disc space-y-1.5 pl-5 text-gray-700">
+                            <li>Vos clientes écrivent au <b>numéro WhatsApp de Belyah</b> (ou depuis votre vitrine) : chaque message arrive dans Discussions, avec sa fiche.</li>
+                            <li>Belyah répond tout seul à partir des informations de votre salon (prestations, prix, horaires, adresse) et l’<b>assistant IA</b> propose et réserve les créneaux.</li>
+                            <li>Dès qu’une demande vous concerne (nouvelle réservation, question sans réponse, client qui veut vous parler), <b>vous êtes prévenu sur votre WhatsApp</b> et vous répondez dans Discussions.</li>
+                            <li>Les rappels de la veille partent du numéro Belyah, au nom de votre salon.</li>
+                            <li>Vous continuez à utiliser <b>votre WhatsApp Business comme avant</b> : rien ne change sur votre téléphone.</li>
+                        </ul>
+                        <p className="text-gray-500">Pour de meilleures réponses, complétez vos prestations, vos horaires et Discussions › Assistant IA.</p>
+                    </div>
+                    <details className="mdash-panel p-6 text-sm">
+                        <summary className="cursor-pointer font-semibold text-[#0F3D3E]">L’assistant IA sur votre propre numéro : connexion assistée</summary>
+                        <div className="mt-4 space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#E8F4F2] p-4">
+                                <p className="max-w-2xl text-gray-700">
+                                    Notre équipe relie votre numéro à Belyah avec vous (45 minutes environ). Dès Solo, après l’essai : <b>offerte aux premiers salons</b>, puis 15 000 FCFA une fois (toujours offerte en Premium et à l’année). Vos messages sont ensuite facturés directement par Meta. Sans coexistence, votre numéro quitte l’application WhatsApp Business : choisissez un second numéro si vous voulez garder l’application.
+                                </p>
+                                <HelpButton help={help} step="la connexion assistée de mon numéro" className="mdash-btn sm" />
+                            </div>
+                            {ownSetup}
+                        </div>
+                    </details>
+                </>
             ) : (
-                <div className="space-y-6">
-                    {stores.map((store) => (
-                        <StoreCard key={store.id} store={store} />
-                    ))}
-                </div>
+                ownSetup
             )}
         </div>
     );

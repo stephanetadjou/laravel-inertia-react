@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Organization;
 use App\Services\NotificationService;
+use App\Support\BrandContext;
 use App\Support\DemoSwitcher;
 use App\Support\Locale;
 use Illuminate\Http\Request;
@@ -44,6 +45,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             // Langue de l'interface et traductions anglaises (clé = texte français), cf. App\Support\Locale.
+            // Marque du logiciel (belyah | clientlyx) : couleurs, logo et nom (cf. App\Support\BrandContext).
+            'app_brand' => fn () => BrandContext::current($request),
             'locale' => fn () => app()->getLocale(),
             'translations' => fn () => Locale::dictionary(app()->getLocale()),
             'flash' => [
@@ -63,6 +66,9 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
                 'organization' => $user?->organization ? [
                     'name' => $user->organization->name,
+                    // Bandeau d'essai : jours restants (null hors essai).
+                    'trial_days_left' => $user->organization->status === \App\Models\Organization::STATUS_TRIAL && $user->organization->trial_ends_at
+                        ? max(0, (int) ceil(now()->diffInHours($user->organization->trial_ends_at, false) / 24)) : null,
                     'whatsapp_api_enabled' => $user->organization->usesWhatsAppApi(),
                     // Secteur : vocabulaire « familles » du commerce ; agenda = module Rendez-vous.
                     'sector' => $user->organization->sector,
@@ -73,6 +79,8 @@ class HandleInertiaRequests extends Middleware
                     'customer_label' => $user->organization->customerLabelKey(),
                     'sales_import_open' => $user->organization->salesImportOpen(),
                     'has_agenda' => $user->organization->hasAgenda(),
+                    // Belyah : vitrine sans slogan ni image de profil = bandeau « Finaliser ma vitrine » à l'accueil.
+                    'marketplace_incomplete' => (bool) $user->organization->marketplace_listed && (blank($user->organization->marketplace_slogan) || blank($user->organization->marketplace_logo)),
                     'sells_products' => $user->organization->sellsProducts(),
                     'pinned_apps' => $user->organization->pinnedApps(),
                     'currency' => $user->organization->currency ?? 'XAF',

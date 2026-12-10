@@ -10,6 +10,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredOrganizationController;
 use App\Http\Controllers\AutoReplySettingsController;
+use App\Http\Controllers\BelyahBridgeController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\BiDashboardController;
 use App\Http\Controllers\BookingController;
@@ -41,9 +42,11 @@ use App\Http\Controllers\MessageTemplateController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\MultibrandController;
 use App\Http\Controllers\OccupationController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\OnlinePageController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PdfReportController;
+use App\Http\Controllers\PerformanceController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\PlatformWhatsAppWebhookController;
 use App\Http\Controllers\PrivacyPolicyController;
@@ -61,6 +64,7 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VehicleController;
+use App\Http\Controllers\VitrineController;
 use App\Http\Controllers\WhatsAppEmbeddedSignupController;
 use App\Http\Controllers\WhatsAppSettingsController;
 use App\Http\Controllers\WhatsAppWebhookController;
@@ -86,6 +90,11 @@ Route::get('/rdv/{organization:slug}/disponibles', [OnlinePageController::class,
 Route::post('/rdv/{organization:slug}/demande', [OnlinePageController::class, 'submit'])->middleware('throttle:5,1')->name('online-page.submit');
 Route::get('/rdv/{organization:slug}/c/{token}', [BookingController::class, 'confirmation'])->name('booking.confirmation');
 Route::post('/rdv/{organization:slug}/c/{token}/annuler', [BookingController::class, 'cancel'])->middleware('throttle:booking-submit')->name('booking.cancel');
+
+// Pont belyah.com → Belyah Pro (lien à usage unique, hors « guest » : il remplace une autre session ouverte).
+Route::get('/acces', [BelyahBridgeController::class, 'create'])->name('belyah.access');
+Route::post('/acces', [BelyahBridgeController::class, 'store'])->middleware('throttle:10,1')->name('belyah.access.store');
+Route::get('/pont/{token}', BelyahBridgeController::class)->middleware('throttle:10,1')->name('belyah.bridge');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -224,6 +233,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/customers/{customer}/loyalty/adjust', [LoyaltyController::class, 'adjust'])->middleware('module:fidelite')->name('customers.loyalty.adjust');
 
     // Discussions WhatsApp (boîte de réception partagée) et tableau par source de pub.
+    Route::get('/performance', [PerformanceController::class, 'index'])->name('performance.index');
+    Route::get('/vitrine', [VitrineController::class, 'index'])->name('vitrine.index');
+    Route::get('/discussions-quick', [ConversationController::class, 'quick'])->name('discussions.quick');
+    Route::get('/discussions-quick/{contact}', [ConversationController::class, 'quickThread'])->name('discussions.quick-thread');
     Route::get('/discussions', [ConversationController::class, 'index'])->name('discussions.index');
     Route::get('/discussions/{contact}', [ConversationController::class, 'show'])->name('discussions.show');
     Route::post('/discussions/{contact}/reply', [ConversationController::class, 'reply'])->name('discussions.reply');
@@ -330,6 +343,10 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::get('/reports/daily', [ReportController::class, 'daily'])->name('reports.daily');
+        Route::get('/settings/offre', [OfferController::class, 'index'])->name('settings.offer');
+        Route::post('/settings/offre/essai', [OfferController::class, 'trial'])->name('settings.offer.trial');
+        Route::post('/settings/offre/paiement', [OfferController::class, 'pay'])->name('settings.offer.pay');
+        Route::delete('/settings/offre/paiement', [OfferController::class, 'cancel'])->name('settings.offer.cancel');
         Route::get('/settings/reports', [ReportController::class, 'settings'])->name('settings.reports');
         Route::put('/settings/reports', [ReportController::class, 'update'])->name('settings.reports.update');
         Route::post('/settings/reports/test', [ReportController::class, 'test'])->middleware('throttle:5,1')->name('settings.reports.test');
@@ -338,6 +355,13 @@ Route::middleware('auth')->group(function () {
         // Ma page en ligne : le lien public de l'entreprise (tous secteurs).
         Route::get('/settings/online-page', [OnlinePageController::class, 'settings'])->name('settings.online-page');
         Route::put('/settings/online-page', [OnlinePageController::class, 'saveSettings'])->name('settings.online-page.update');
+        Route::post('/settings/marketplace', [OnlinePageController::class, 'saveMarketplace'])->name('settings.marketplace.update');
+        Route::get('/settings/marketplace/affiche', [OnlinePageController::class, 'poster'])->name('settings.marketplace.poster');
+        Route::post('/settings/marketplace/events', [OnlinePageController::class, 'storeEvent'])->name('settings.marketplace.events.store');
+        Route::delete('/settings/marketplace/events/{event}', [OnlinePageController::class, 'destroyEvent'])->name('settings.marketplace.events.destroy');
+        Route::post('/settings/marketplace/deals', [OnlinePageController::class, 'storeDeal'])->name('settings.marketplace.deals.store');
+        Route::delete('/settings/marketplace/deals/{deal}', [OnlinePageController::class, 'destroyDeal'])->name('settings.marketplace.deals.destroy');
+        Route::post('/settings/marketplace/items/{item}/photo', [OnlinePageController::class, 'saveItemPhoto'])->name('settings.marketplace.photo');
         Route::middleware('module:rdv,seances_groupe,ressources,vehicules')->group(function () {
             Route::get('/settings/occupation', [OccupationController::class, 'settings'])->name('settings.occupation');
             Route::put('/settings/occupation', [OccupationController::class, 'update'])->name('settings.occupation.update');
@@ -472,12 +496,19 @@ Route::middleware(['auth', 'platform-admin'])->prefix('admin')->name('admin.')->
     Route::get('/organizations/{organization}', [Admin\OrganizationController::class, 'show'])->name('organizations.show');
     Route::post('/organizations/{organization}/trial', [Admin\OrganizationController::class, 'extendTrial'])->name('organizations.trial');
     Route::put('/organizations/{organization}/plan', [Admin\OrganizationController::class, 'changePlan'])->name('organizations.plan');
+    Route::put('/organizations/{organization}/brand', [Admin\OrganizationController::class, 'changeBrand'])->name('organizations.brand');
+    Route::put('/organizations/{organization}/business-limit', [Admin\OrganizationController::class, 'businessLimit'])->name('organizations.business-limit');
     Route::post('/organizations/{organization}/activate', [Admin\OrganizationController::class, 'activate'])->name('organizations.activate');
     Route::post('/organizations/{organization}/suspend', [Admin\OrganizationController::class, 'suspend'])->name('organizations.suspend');
     Route::post('/organizations/{organization}/reactivate', [Admin\OrganizationController::class, 'reactivate'])->name('organizations.reactivate');
+    Route::get('/claims', [Admin\ClaimController::class, 'index'])->name('claims.index');
+    Route::put('/claims/{claim}', [Admin\ClaimController::class, 'update'])->name('claims.update');
+    Route::get('/tips', [Admin\TipController::class, 'index'])->name('tips.index');
+    Route::put('/tips/{tip}', [Admin\TipController::class, 'update'])->name('tips.update');
     Route::get('/leads', [Admin\LeadController::class, 'index'])->name('leads.index');
     Route::get('/leads/export', [Admin\LeadController::class, 'export'])->name('leads.export');
     Route::put('/leads/{lead}', [Admin\LeadController::class, 'update'])->name('leads.update');
     Route::put('/organizations/{organization}/stores/{store}/whatsapp', [Admin\OrganizationController::class, 'manageWhatsApp'])->name('organizations.stores.whatsapp');
+    Route::post('/payments/{payment}/validate', [Admin\OrganizationController::class, 'validatePayment'])->name('payments.validate');
     Route::post('/organizations/{organization}/credits', [Admin\OrganizationController::class, 'credits'])->name('organizations.credits');
 });

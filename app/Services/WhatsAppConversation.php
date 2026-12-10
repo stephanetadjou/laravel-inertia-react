@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\User;
 use App\Models\WhatsAppOutboundMessage;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -80,10 +81,16 @@ class WhatsAppConversation
         $status = 'sent';
         $error = null;
         $id = null;
+        $store = $contact->sendingStore();
+        $automatic = $user === null && AutoMessageQuota::isAutomatic($origin);
 
         try {
-            $response = $call($contact->store->whatsappClient());
+            if ($automatic && ! AutoMessageQuota::allows($store)) {
+                throw new RuntimeException("Plafond de messages automatiques de l'essai atteint.");
+            }
+            $response = $call($store->whatsappClient());
             $id = $response['messages'][0]['id'] ?? null;
+            $automatic && AutoMessageQuota::count($store);
         } catch (Throwable $e) {
             $status = 'failed';
             $error = mb_substr($e->getMessage(), 0, 1000);

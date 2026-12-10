@@ -253,6 +253,39 @@ class WhatsAppClient
     }
 
     /**
+     * Code de connexion par un modèle d'authentification Meta : le code va dans
+     * le corps ({{1}}) et dans le bouton « Copier le code » (bouton URL, index 0).
+     */
+    public function sendAuthCode(string $to, string $templateName, string $languageCode, string $code): array
+    {
+        $template = [
+            'name' => $templateName,
+            'language' => ['code' => $languageCode],
+            'components' => [
+                ['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $code]]],
+                ['type' => 'button', 'sub_type' => 'url', 'index' => '0', 'parameters' => [['type' => 'text', 'text' => $code]]],
+            ],
+        ];
+
+        if (self::simulated()) {
+            return $this->simulateSend($to, ['type' => 'template', 'template' => $template]);
+        }
+
+        $response = $this->baseRequest()->post("/{$this->phoneNumberId}/messages", [
+            'messaging_product' => 'whatsapp',
+            'to' => $to,
+            'type' => 'template',
+            'template' => $template,
+        ]);
+
+        if ($response->failed()) {
+            throw new WhatsAppApiException($to, $response->status(), $response->json());
+        }
+
+        return $response->json();
+    }
+
+    /**
      * Envoie un message texte libre. Ne fonctionne que si le destinataire a
      * écrit à la boutique dans les 24 dernières heures (fenêtre de service
      * WhatsApp) — en dehors de cette fenêtre, Meta rejette l'envoi (erreur

@@ -10,12 +10,14 @@ export interface AdminOrganization {
     signup_source: string | null;
     offer: string;
     plan: string;
+    brand?: string;
     plan_label: string;
     status: 'trial' | 'active' | 'suspended';
     status_label: string;
     trial_expired: boolean;
     created_at: string | null;
     trial_ends_at: string | null;
+    client_code?: string | null;
     users_count: number;
     customers_count: number;
     last_activity: string | null;

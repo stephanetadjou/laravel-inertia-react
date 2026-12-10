@@ -130,6 +130,19 @@ class BookingController extends Controller
 
     public function store(Request $request, Organization $organization): RedirectResponse
     {
+        $utm = $request->hasSession() ? $request->session()->get("booking_utm.{$organization->id}") : null;
+        $appointment = $this->book($request, $organization, is_string($utm) ? $utm : null);
+
+        return redirect()->route('booking.confirmation', [$organization->slug, $appointment->cancel_token]);
+    }
+
+    /**
+     * Crée la réservation (page /rdv et marketplace Belyah) : mêmes règles,
+     * même verrou de l'établissement. $utm = source du lien (« site_demo »,
+     * « connectlyx »…), gardée sur la fiche créée.
+     */
+    public function book(Request $request, Organization $organization, ?string $utm = null): Appointment
+    {
         $settings = $this->settings($organization);
 
         $data = $request->validate([
@@ -173,9 +186,7 @@ class BookingController extends Controller
 
         $serviceIds = $items->pluck('id')->all();
 
-        $utm = $request->session()->get("booking_utm.{$organization->id}");
-
-        $appointment = DB::transaction(function () use ($store, $settings, $start, $duration, $items, $serviceIds, $data, $phone, $utm) {
+        return DB::transaction(function () use ($store, $settings, $start, $duration, $items, $serviceIds, $data, $phone, $utm) {
             // Verrou de l'établissement : deux réservations simultanées sont traitées l'une après l'autre.
             $locked = Store::whereKey($store->id)->lockForUpdate()->first();
             $locked->touch();
@@ -206,11 +217,16 @@ class BookingController extends Controller
                 }
             }
 
-            // Source de la fiche, une seule fois : « site » si le lien vient du site vitrine, sinon « réservation en ligne ».
+            // Source de la fiche, une seule fois : « site » si le lien vient du site vitrine,
+            // « marketplace » depuis Belyah, sinon « réservation en ligne ».
             $customer = $contact->fresh()->customer;
             if ($customer !== null && $customer->acquisition_source === null) {
                 $customer->forceFill([
-                    'acquisition_source' => is_string($utm) && str_starts_with($utm, 'site') ? 'site' : 'reservation',
+                    'acquisition_source' => match (true) {
+                        is_string($utm) && str_starts_with($utm, 'site') => 'site',
+                        $utm === 'connectlyx' => 'marketplace',
+                        default => 'reservation',
+                    },
                     'acquisition_data' => is_string($utm) ? ['utm_source' => $utm] : null,
                     'acquired_at' => now(),
                 ])->saveQuietly();
@@ -242,8 +258,6 @@ class BookingController extends Controller
 
             return $appointment;
         });
-
-        return redirect()->route('booking.confirmation', [$organization->slug, $appointment->cancel_token]);
     }
 
     public function confirmation(Organization $organization, string $token): Response
@@ -283,7 +297,7 @@ class BookingController extends Controller
     }
 
     /** @return array{enabled: bool, auto_confirm: bool, slot_step: int, min_notice_minutes: int, horizon_days: int, welcome: string} */
-    private function settings(Organization $organization): array
+    public function settings(Organization $organization): array
     {
         $settings = $organization->bookingSettings();
 
@@ -295,7 +309,7 @@ class BookingController extends Controller
     }
 
     /** @return Collection<int, Store> établissements ouverts au moins un jour */
-    private function stores(Organization $organization): Collection
+    public function stores(Organization $organization): Collection
     {
         return $organization->stores()->orderBy('name')->get()
             ->filter(fn (Store $s) => array_filter($s->bookingHours()) !== [])
@@ -303,7 +317,7 @@ class BookingController extends Controller
     }
 
     /** @return Collection<int, CatalogItem> */
-    private function services(Organization $organization): Collection
+    public function services(Organization $organization): Collection
     {
         return CatalogItem::where('organization_id', $organization->id)
             ->where('type', CatalogItem::TYPE_SERVICE)

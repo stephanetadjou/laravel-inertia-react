@@ -1,3 +1,4 @@
+import { brandLabel } from '@/components/common/MenentiaLogo';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -80,7 +81,7 @@ function MappingForm() {
 
     return (
         <>
-            <Panel className="c12" title="1. Associer les colonnes" sub="Chaque champ de ClientlyX ← une colonne de votre fichier. Les colonnes non associées deviennent des attributs de la vente.">
+            <Panel className="c12" title="1. Associer les colonnes" sub={`Chaque champ de ${brandLabel()} ← une colonne de votre fichier. Les colonnes non associées deviennent des attributs de la vente.`}>
                 {formErrors?.mapping && <div className="mdash-flash bad">{formErrors.mapping}</div>}
                 <div className="mpage-form-grid" style={{ padding: '4px 18px 18px' }}>
                     {fields.map((f) => (
