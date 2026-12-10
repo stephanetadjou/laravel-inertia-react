@@ -236,7 +236,7 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
         });
     }
     if (has('caisse')) {
-        sections.push({ key: 'cash', name: 'Caisse', icon: <DollarLineIcon />, path: '/cash', tabs: [] });
+        sections.push({ key: 'cash', name: 'Caisse', icon: <DollarLineIcon />, path: '/cash', tabs: [{ name: 'Encaisser', path: '/cash/pos' }, { name: 'Caisse du jour', path: '/cash' }] });
     }
     if (has('stock')) {
         sections.push({

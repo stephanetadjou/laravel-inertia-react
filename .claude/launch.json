@@ -2,41 +2,69 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "mercure_crm",
-      "runtimeExecutable": "php",
-      "runtimeArgs": [
-        "artisan",
-        "serve"
-      ],
-      "port": 8000
-    },
-    {
-      "name": "mercure_crm_php83",
+      "name": "saas",
       "runtimeExecutable": "C:/wamp64/bin/php/php8.3.6/php.exe",
       "runtimeArgs": [
-        "artisan",
-        "serve"
+        "apps/api/artisan",
+        "serve",
+        "--port=8020"
       ],
-      "port": 8000
+      "port": 8020
     },
     {
-      "name": "vite",
+      "name": "saas-vite",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
+        "--prefix",
+        "apps/api",
         "run",
         "dev"
       ],
       "port": 5173
     },
     {
-      "name": "mercure_crm_retail",
+      "name": "api-marketplace",
       "runtimeExecutable": "C:/wamp64/bin/php/php8.3.6/php.exe",
       "runtimeArgs": [
-        "artisan",
+        "apps/api/artisan",
         "serve",
         "--port=8010"
       ],
       "port": 8010
+    },
+    {
+      "name": "marketplace",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/marketplace",
+        "run",
+        "dev"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "site-clientlyx",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/site-clientlyx",
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "site-assemble",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve@14.2.4",
+        "tools/site-assembler/out",
+        "-l",
+        "4000"
+      ],
+      "port": 4000
     },
     {
       "name": "menentia-site",
@@ -44,50 +72,6 @@
       "runtimeArgs": [
         "--prefix",
         "docs/Menentia doc/menentia-site/menentia-site",
-        "run",
-        "dev"
-      ],
-      "port": 3000
-    },
-    {
-      "name": "connectlyx-api",
-      "runtimeExecutable": "C:/wamp64/bin/php/php8.3.6/php.exe",
-      "runtimeArgs": [
-        "../mercure_crm_connect/artisan",
-        "serve",
-        "--port=8010"
-      ],
-      "port": 8010
-    },
-    {
-      "name": "connectlyx",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "../mercure_crm_connect/connectlyx",
-        "run",
-        "dev"
-      ],
-      "port": 3001
-    },
-    {
-      "name": "site",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": [
-        "--yes",
-        "serve@14.2.4",
-        "site/out",
-        "-l",
-        "4000"
-      ],
-      "port": 4000
-    },
-    {
-      "name": "clientlyx-site",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "--prefix",
-        "docs/clientlyx-site",
         "run",
         "dev"
       ],

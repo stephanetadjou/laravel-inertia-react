@@ -47,6 +47,7 @@ class ManualSaleController extends Controller
             'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:9999'],
             'lines.*.unit_price' => ['required', 'integer', 'min:0', 'max:100000000'],
             'lines.*.discount' => ['nullable', 'integer', 'min:0'],
+            'lines.*.staff_member_id' => ['nullable', 'integer', Rule::exists('staff_members', 'id')->where('organization_id', $organization->id)],
         ], [
             'customer_mode.required' => 'Choisissez le client : existant, nouveau ou vente anonyme.',
             'customer_id.required_if' => 'Choisissez le client.',

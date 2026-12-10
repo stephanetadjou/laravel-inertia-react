@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PurchaseItem extends Model
 {
     protected $fillable = [
+        'staff_member_id',
         'purchase_id',
         'catalog_item_id',
         'type',

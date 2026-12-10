@@ -96,6 +96,7 @@ function CashIndex() {
         <Page
             title={isToday ? 'Caisse du jour' : 'Caisse'}
             subtitle={`${dayLabel} · ${store.name}`}
+            actions={<Link href={`/cash/pos?store=${store.id}`} className="mdash-btn primary">✂️ Encaisser au comptoir</Link>}
             filters={
                 <>
                     <span className="inline-flex items-center gap-1">

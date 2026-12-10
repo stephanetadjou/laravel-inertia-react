@@ -58,6 +58,7 @@ class ManualSale
                 'article' => $lines->count() === 1 ? $main['article'] : null,
                 'purchased_at' => $data['purchased_at'],
                 'payment_method' => $data['payment_method'] ?? null,
+                'staff_member_id' => $lines->firstWhere('staff_member_id', '!=', null)['staff_member_id'] ?? null,
                 'receipt_number' => $receipt,
                 'source_key' => $receipt !== null ? 'r:'.$receipt : null,
                 'type' => Purchase::TYPE_SALE,
@@ -76,6 +77,7 @@ class ManualSale
                     'unit_price' => $line['unit_price'],
                     'amount' => $line['amount'],
                     'discount_amount' => $line['discount_amount'],
+                    'staff_member_id' => $line['staff_member_id'],
                     'category_id' => $line['category_id'],
                     'product_category' => $line['product_category'],
                     'article_id' => $line['article'] !== null ? $this->articleId($organization->id, $line['article'], $line['category_id']) : null,
@@ -149,6 +151,7 @@ class ManualSale
                 'category_id' => $categoryId,
                 'product_category' => $retail ? $categories[$categoryId] : $item?->category?->name,
                 'article' => $article,
+                'staff_member_id' => isset($line['staff_member_id']) ? (int) $line['staff_member_id'] : null,
             ];
         });
     }
