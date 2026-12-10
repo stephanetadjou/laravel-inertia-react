@@ -9,6 +9,7 @@ use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Store;
 use App\Models\User;
+use App\Modules\Stock\Models\StockItem;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -46,6 +47,7 @@ class NotificationService
             $this->customersToFollowUp($user, $storeIds),
             $this->bookingRequests($storeIds),
             $this->appointmentsToday($storeIds),
+            $this->stockAlerts($user),
             $api ? $this->stuckCampaigns($storeIds) : null,
             $api ? $this->failedSends($storeIds) : null,
             $api ? $this->disconnectedStores($storeIds) : null,
@@ -101,6 +103,32 @@ class NotificationService
     }
 
     /** @param array<int, int> $storeIds */
+    /** Produits en rupture ou sous le seuil d'alerte (module Stock). */
+    private function stockAlerts(User $user): ?array
+    {
+        if (! $user->organization?->hasModule('stock')) {
+            return null;
+        }
+        $items = StockItem::where('organization_id', $user->organization_id)
+            ->whereColumn('quantity', '<=', 'min_quantity')->get(['quantity']);
+        $count = $items->count();
+        if ($count === 0) {
+            return null;
+        }
+        $out = $items->where('quantity', '<=', 0)->count();
+
+        return [
+            'key' => 'stock_alerts',
+            'tone' => $out > 0 ? 'bad' : 'warn',
+            'count' => $count,
+            'title' => $out > 0
+                ? ($out > 1 ? "{$out} produits en rupture de stock" : '1 produit en rupture de stock').($count > $out ? ', '.($count - $out).' bientôt' : '')
+                : ($count > 1 ? "{$count} produits bientôt en rupture" : '1 produit bientôt en rupture'),
+            'detail' => 'Stock au niveau du seuil d’alerte : pensez au réassort.',
+            'href' => '/stock',
+        ];
+    }
+
     private function bookingRequests(array $storeIds): ?array
     {
         $count = Appointment::whereIn('store_id', $storeIds)

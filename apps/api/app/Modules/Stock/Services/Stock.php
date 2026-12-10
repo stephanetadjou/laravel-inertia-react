@@ -2,6 +2,7 @@
 
 namespace App\Modules\Stock\Services;
 
+use App\Models\Organization;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\User;
@@ -86,6 +87,14 @@ class Stock
         }
 
         $item = StockItem::where('catalog_item_id', $line->catalog_item_id)->first();
+
+        // Un produit vendu (pas une prestation) est suivi d'office dès sa première vente.
+        if ($item === null) {
+            $product = $line->catalogItem;
+            if ($product?->type === 'product' && Organization::find($product->organization_id)?->hasModule('stock')) {
+                $item = StockItem::create(['organization_id' => $product->organization_id, 'catalog_item_id' => $product->id, 'quantity' => 0]);
+            }
+        }
 
         return $item && $item->organization?->hasModule('stock') ? $item : null;
     }

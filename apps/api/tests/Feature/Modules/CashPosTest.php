@@ -8,6 +8,8 @@ use App\Models\Purchase;
 use App\Models\StaffMember;
 use App\Models\Store;
 use App\Models\User;
+use App\Modules\Stock\Models\StockItem;
+use App\Services\NotificationService;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /* Écran de caisse en tuiles : catalogue en photos, ticket, employée par ligne. */
@@ -87,4 +89,36 @@ it('asks who the customer is', function () {
         'store_id' => $this->store->id, 'payment_method' => 'cash',
         'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000]],
     ])->assertSessionHasErrors('customer_mode');
+});
+
+it('lowers the stock of a product sold at the till and raises the bell alert under the threshold', function () {
+    $this->organization->setModules(['rdv', 'catalogue', 'caisse', 'stock']);
+    $this->organization->save();
+    $stock = StockItem::create(['organization_id' => $this->organization->id, 'catalog_item_id' => $this->oil->id, 'quantity' => 4, 'min_quantity' => 2]);
+
+    $sell = fn (int $qty) => $this->actingAs($this->admin)->post('/cash/pos', [
+        'store_id' => $this->store->id, 'customer_mode' => 'anonymous', 'payment_method' => 'cash',
+        'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => $qty, 'unit_price' => 4000, 'discount' => 0]],
+    ])->assertSessionHas('success');
+
+    $sell(2);
+    expect($stock->fresh()->quantity)->toBe(2)->and($stock->fresh()->level())->toBe('low');
+    $alert = collect(app(NotificationService::class)->forUser($this->admin)['items'])->firstWhere('key', 'stock_alerts');
+    expect($alert['tone'])->toBe('warn')->and($alert['title'])->toContain('bientôt en rupture');
+
+    $sell(2);
+    $alert = collect(app(NotificationService::class)->forUser($this->admin)['items'])->firstWhere('key', 'stock_alerts');
+    expect($stock->fresh()->quantity)->toBe(0)->and($alert['tone'])->toBe('bad')->and($alert['title'])->toContain('rupture de stock');
+});
+
+it('tracks a product automatically on its first sale', function () {
+    $this->organization->setModules(['rdv', 'catalogue', 'caisse', 'stock']);
+    $this->organization->save();
+
+    $this->actingAs($this->admin)->post('/cash/pos', [
+        'store_id' => $this->store->id, 'customer_mode' => 'anonymous', 'payment_method' => 'cash',
+        'lines' => [['catalog_item_id' => $this->oil->id, 'quantity' => 1, 'unit_price' => 4000, 'discount' => 0], ['catalog_item_id' => $this->braids->id, 'quantity' => 1, 'unit_price' => 25000, 'discount' => 0]],
+    ])->assertSessionHas('success');
+
+    expect(StockItem::pluck('catalog_item_id')->all())->toBe([$this->oil->id]);
 });

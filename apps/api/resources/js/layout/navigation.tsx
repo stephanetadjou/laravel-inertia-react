@@ -239,7 +239,14 @@ export function buildSections({ canManageOrganization, whatsappApiEnabled, modul
         });
     }
     if (has('caisse')) {
-        sections.push({ key: 'cash', name: sellsProducts ? 'Caisse' : 'Encaisser', icon: <DollarLineIcon />, path: sellsProducts ? '/cash' : '/cash/pos', tabs: [...(!sellsProducts ? [{ name: 'Encaisser', path: '/cash/pos' }] : []), { name: 'Historique des ventes', path: '/purchases' }, { name: 'Clôture de caisse', path: '/cash' }] });
+        sections.push({ key: 'cash', name: sellsProducts ? 'Caisse' : 'Encaisser', icon: <DollarLineIcon />, path: sellsProducts ? '/cash' : '/cash/pos', tabs: [
+            ...(!sellsProducts ? [{ name: 'Encaisser', path: '/cash/pos' }] : []),
+            { name: 'Historique des ventes', path: '/purchases' },
+            { name: 'Clôture de caisse', path: '/cash' },
+            ...(canManageOrganization && has('catalogue') ? [{ name: 'Catalogue', path: '/catalog' }] : []),
+            ...(!sellsProducts && has('catalogue') ? [{ name: 'Catégories', path: '/categories' }] : []),
+            ...(has('stock') ? [{ name: 'Stock', path: '/stock' }] : []),
+        ] });
     }
     if (has('stock')) {
         sections.push({

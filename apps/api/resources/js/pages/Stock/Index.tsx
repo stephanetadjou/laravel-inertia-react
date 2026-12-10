@@ -204,7 +204,17 @@ function StockIndex() {
                                         <td>{row.days_left === null ? '—' : `≈ ${row.days_left} jour(s)`}</td>
                                         <td>
                                             <span className={`mdash-pill ${LEVEL[row.level].cls}`}>{LEVEL[row.level].label}</span>
-                                            <span className="block text-xs text-gray-500">alerte à {row.min_quantity}</span>
+                                            <button
+                                                type="button"
+                                                className="block text-xs text-gray-500 underline decoration-dotted hover:text-[var(--color-brand-text)]"
+                                                title="Modifier le seuil d'alerte"
+                                                onClick={() => {
+                                                    const v = window.prompt(`Seuil d'alerte pour « ${row.name} » : alerte quand il reste … ou moins`, String(row.min_quantity));
+                                                    if (v !== null && v.trim() !== '' && Number(v) >= 0) router.put(`/stock/${row.id}`, { min_quantity: Number(v), cost_price: row.cost_price, supplier: row.supplier }, { preserveScroll: true });
+                                                }}
+                                            >
+                                                alerte à {row.min_quantity} ✎
+                                            </button>
                                         </td>
                                         <td>
                                             <span className="mpage-rowlinks">
