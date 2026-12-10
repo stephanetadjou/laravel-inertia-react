@@ -228,7 +228,15 @@ export function BusinessPage({ mini = false }: { mini?: boolean }) {
               </div>
             </div>
           ))}
-          {!mini && <div className="rounded-2xl border border-line bg-white p-4"><p className="mb-2 text-sm font-semibold">Partager cette vitrine</p><ShareShowcase slug={b.slug} name={b.name} /></div>}
+          {/* Partager = la vitrine Belyah (les clients reviennent sur Belyah). La carte digitale reste l'outil du pro, dans Gérer. */}
+          {!mini && <div className="rounded-2xl border border-line bg-white p-4"><p className="mb-2 text-sm font-semibold">Partager cette vitrine</p><ShareShowcase slug={b.slug} name={b.name} path={`/entreprise/?s=${encodeURIComponent(b.slug)}`} /></div>}
+          {/* Site web du pro, sans l'en-tête Belyah (offres payantes). */}
+          {!mini && b.mini_site && (
+            <a href={miniUrl(b.slug)} target="_blank" rel="noreferrer" className="block rounded-2xl border border-line bg-white p-4 text-sm hover:border-green">
+              <span className="block font-semibold">🌐 Site web de {b.name}</span>
+              <span className="block truncate text-green-text">{(typeof window !== 'undefined' ? window.location.host : 'belyah.com') + miniUrl(b.slug)} ↗</span>
+            </a>
+          )}
           {b.website && (
             <a href={b.website} target="_blank" rel="noreferrer" className="block rounded-2xl border border-line bg-white p-4 text-sm font-semibold text-green-text hover:underline">
               {b.website.replace(/^https?:\/\//, '')} ↗

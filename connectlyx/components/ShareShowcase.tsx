@@ -9,14 +9,15 @@ export function showcaseLink(slug: string): string {
 }
 
 /** Copier le lien court, l'envoyer sur WhatsApp ou par le partage du téléphone. */
-export function ShareShowcase({ slug, name, dark = false }: { slug: string; name: string; dark?: boolean }) {
+export function ShareShowcase({ slug, name, dark = false, path }: { slug: string; name: string; dark?: boolean; path?: string }) {
   const [url, setUrl] = useState(`https://clientlyx.com/${slug}`);
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   useEffect(() => {
-    setUrl(showcaseLink(slug));
+    // path : un autre lien que le lien court (ex. la vitrine Belyah /entreprise/?s=…).
+    setUrl(path ? `${(process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin).replace(/\/$/, '')}${path}` : showcaseLink(slug));
     setCanShare(typeof navigator !== 'undefined' && 'share' in navigator);
-  }, [slug]);
+  }, [slug, path]);
 
   const text = `Découvrez ${name} et réservez en ligne : ${url}`;
   const copy = async () => {
